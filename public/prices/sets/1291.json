@@ -1,7 +1,7 @@
 [
-["RP01-EN000","Secret Rare","Limited",29.48,78070,23995346,"Blue-Eyes Ultimate Dragon"],
+["RP01-EN000","Secret Rare","Limited",29.33,78070,23995346,"Blue-Eyes Ultimate Dragon"],
 ["RP01-EN001","Ultra Rare","Unlimited",99.99,78071,89631139,"Blue-Eyes White Dragon"],
-["RP01-EN002","Common","Unlimited",0.82,78072,45231177,"Flame Swordsman"],
+["RP01-EN002","Common","Unlimited",0.99,78072,45231177,"Flame Swordsman"],
 ["RP01-EN003","Ultra Rare","Unlimited",149.99,78073,46986414,"Dark Magician"],
 ["RP01-EN004","Common","Unlimited",0.87,78074,6368038,"Gaia The Fierce Knight"],
 ["RP01-EN005","Ultra Rare","Unlimited",8.43,78075,12580477,"Raigeki"],
@@ -12,7 +12,7 @@
 ["RP01-EN010","Common","Unlimited",0.5,78080,13039848,"Giant Soldier of Stone"],
 ["RP01-EN011","Ultra Rare","Unlimited",null,78081,74677422,"Red-Eyes Black Dragon"],
 ["RP01-EN012","Super Rare","Unlimited",2.3,78082,72302403,"Swords of Revealing Light"],
-["RP01-EN013","Common","Unlimited",0.57,78083,9076207,"Armed Ninja"],
+["RP01-EN013","Common","Unlimited",0.48,78083,9076207,"Armed Ninja"],
 ["RP01-EN014","Common","Unlimited",0.43,78084,54652250,"Man-Eater Bug"],
 ["RP01-EN015","Common","Unlimited",0.44,78085,7089711,"Hane-Hane"],
 ["RP01-EN016","Super Rare","Unlimited",13.64,78086,83764719,"Monster Reborn"],
@@ -50,7 +50,7 @@
 ["RP01-EN048","Rare","Unlimited",24.99,78118,19613556,"Heavy Storm"],
 ["RP01-EN049","Common","Unlimited",0.48,78119,41462083,"Thousand Dragon"],
 ["RP01-EN050","Rare","Unlimited",9.64,78120,53183600,"Blue-Eyes Toon Dragon"],
-["RP01-EN051","Rare","Unlimited",null,78121,40619825,"Axe of Despair"],
+["RP01-EN051","Rare","Unlimited",2.99,78121,40619825,"Axe of Despair"],
 ["RP01-EN052","Common","Unlimited",null,78122,65169794,"Black Pendant"],
 ["RP01-EN053","Common","Unlimited",0.33,78123,93013676,"Maha Vailo"],
 ["RP01-EN054","Ultra Rare","Unlimited",15.86,78124,64631466,"Relinquished"],
@@ -95,8 +95,8 @@
 ["RP01-EN093","Secret Rare","Unlimited",22.98,78163,37507488,"Relieve Monster"],
 ["RP01-EN094","Secret Rare","Unlimited",null,78164,86871614,"Cloning"],
 ["RP01-EN095","Secret Rare","Unlimited",null,78165,34627841,"Kaibaman"],
-["RP01-EN097","Secret Rare","Unlimited",199.99,78167,29654737,"Amazoness Chain Master"],
+["RP01-EN097","Secret Rare","Unlimited",258.98,78167,29654737,"Amazoness Chain Master"],
 ["RP01-EN098","Secret Rare","Unlimited",38.08,78168,28649820,"Embodiment of Apophis"],
-["RP01-EN099","Secret Rare","Unlimited",40.94,78169,17484499,"Exchange of the Spirit"],
+["RP01-EN099","Secret Rare","Unlimited",55.32,78169,17484499,"Exchange of the Spirit"],
 ["RP01-EN100","Secret Rare","Unlimited",null,78170,54912977,"Ancient Lamp"]
 ]

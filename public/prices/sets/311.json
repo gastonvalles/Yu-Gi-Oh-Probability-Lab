@@ -1,7 +1,7 @@
 [
 ["SD10-EN001","Ultra Rare","1st Edition",1.94,25558,50933533,"Ancient Gear Gadjiltron Dragon"],
 ["SD10-EN001","Ultra Rare","Unlimited",1.89,25558,50933533,"Ancient Gear Gadjiltron Dragon"],
-["SD10-EN002","Common","1st Edition",0.34,25559,86321248,"Ancient Gear Gadjiltron Chimera"],
+["SD10-EN002","Common","1st Edition",0.31,25559,86321248,"Ancient Gear Gadjiltron Chimera"],
 ["SD10-EN002","Common","Unlimited",0.43,25559,86321248,"Ancient Gear Gadjiltron Chimera"],
 ["SD10-EN003","Common","1st Edition",0.39,25560,1953925,"Ancient Gear Engineer"],
 ["SD10-EN003","Common","Unlimited",0.11,25560,1953925,"Ancient Gear Engineer"],
@@ -53,7 +53,7 @@
 ["SD10-EN026","Common","Unlimited",4.29,25580,19613556,"Heavy Storm"],
 ["SD10-EN027","Common","1st Edition",0.29,25581,98045062,"Enemy Controller"],
 ["SD10-EN027","Common","Unlimited",0.1,25581,98045062,"Enemy Controller"],
-["SD10-EN028","Common","1st Edition",0.26,25582,10035717,"Weapon Change"],
+["SD10-EN028","Common","1st Edition",0.25,25582,10035717,"Weapon Change"],
 ["SD10-EN028","Common","Unlimited",0.09,25582,10035717,"Weapon Change"],
 ["SD10-EN029","Common","1st Edition",0.34,25583,63995093,"Machine Duplication"],
 ["SD10-EN029","Common","Unlimited",0.18,25583,63995093,"Machine Duplication"],
@@ -69,7 +69,7 @@
 ["SD10-EN034","Common","Unlimited",0.1,25588,18190572,"Micro Ray"],
 ["SD10-EN035","Common","1st Edition",0.24,25589,12503902,"Rare Metalmorph"],
 ["SD10-EN035","Common","Unlimited",0.12,25589,12503902,"Rare Metalmorph"],
-["SD10-EN036","Common","1st Edition",0.28,25590,74458486,"Covering Fire"],
+["SD10-EN036","Common","1st Edition",0.27,25590,74458486,"Covering Fire"],
 ["SD10-EN036","Common","Unlimited",0.11,25590,74458486,"Covering Fire"],
 ["SD10-EN037","Common","1st Edition",0.18,25591,91597389,"Roll Out!"],
 ["SD10-EN037","Common","Unlimited",null,25591,91597389,"Roll Out!"]
