@@ -1,5 +1,5 @@
 [
-["LEDU-EN000","Common","1st Edition",1.44,144947,74677422,"Red-Eyes Black Dragon"],
+["LEDU-EN000","Common","1st Edition",1.45,144947,74677422,"Red-Eyes Black Dragon"],
 ["LEDU-EN001","Ultra Rare","1st Edition",12.81,144948,58257569,"Red-Eyes Baby Dragon"],
 ["LEDU-EN002","Ultra Rare","1st Edition",4.36,144949,85651167,"Gearfried the Red-Eyes Iron Knight"],
 ["LEDU-EN003","Ultra Rare","1st Edition",4.67,144951,21140872,"Red-Eyes Slash Dragon"],
@@ -9,10 +9,10 @@
 ["LEDU-EN007","Common","1st Edition",0.2,144955,52684508,"Inferno Fire Blast"],
 ["LEDU-EN008","Super Rare","1st Edition",10.75,144957,84539520,"Amazoness Princess"],
 ["LEDU-EN009","Ultra Rare","1st Edition",3.16,144959,10928224,"Amazoness Baby Tiger"],
-["LEDU-EN010","Rare","1st Edition",1.16,144961,57312333,"Amazoness Call"],
-["LEDU-EN011","Rare","1st Edition",0.73,144962,83407038,"Amazoness Onslaught"],
+["LEDU-EN010","Rare","1st Edition",2.05,144961,57312333,"Amazoness Call"],
+["LEDU-EN011","Rare","1st Edition",0.77,144962,83407038,"Amazoness Onslaught"],
 ["LEDU-EN012","Common","1st Edition",0.74,144965,91869203,"Amazoness Archer"],
-["LEDU-EN013","Common","1st Edition",0.49,144966,94004268,"Amazoness Swords Woman"],
+["LEDU-EN013","Common","1st Edition",0.5,144966,94004268,"Amazoness Swords Woman"],
 ["LEDU-EN014","Common","1st Edition",0.45,144968,712559,"Amazoness Village"],
 ["LEDU-EN015","Super Rare","1st Edition",1.17,144970,19801646,"The Legendary Fisherman II"],
 ["LEDU-EN016","Ultra Rare","1st Edition",0.69,144972,46290741,"Citadel Whale"],
@@ -48,7 +48,7 @@
 ["LEDU-EN046","Common","1st Edition",0.17,145026,43359262,"Sergeant Electro"],
 ["LEDU-EN047","Common","1st Edition",0.18,145027,34016756,"Riryoku"],
 ["LEDU-EN048","Common","1st Edition",0.26,145028,74848038,"Monster Reincarnation"],
-["LEDU-EN049","Common","1st Edition",0.22,145030,78574395,"Wonder Balloons"],
+["LEDU-EN049","Common","1st Edition",0.2,145030,78574395,"Wonder Balloons"],
 ["LEDU-EN050","Common","1st Edition",0.19,145032,42671151,"The Golden Apples"],
 ["LEDU-EN051","Common","1st Edition",0.11,145035,45898858,"Bonding - H2O"]
 ]

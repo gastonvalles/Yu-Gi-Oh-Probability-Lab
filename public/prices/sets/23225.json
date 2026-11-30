@@ -7,9 +7,9 @@
 ["DEM6-EN006","Common","Unlimited",0.52,500554,59383041,"Toon Alligator"],
 ["DEM6-EN007","Common","Unlimited",0.54,500558,99261403,"Dark Rabbit"],
 ["DEM6-EN008","Common","Unlimited",0.2,500566,25652259,"Queen's Knight"],
-["DEM6-EN009","Common","Unlimited",0.29,500568,88819587,"Baby Dragon"],
-["DEM6-EN010","Common","Unlimited",0.43,500570,66672569,"Dragon Zombie"],
-["DEM6-EN011","Common","Unlimited",0.32,477465,89091579,"Basic Insect"],
+["DEM6-EN009","Common","Unlimited",0.36,500568,88819587,"Baby Dragon"],
+["DEM6-EN010","Common","Unlimited",0.42,500570,66672569,"Dragon Zombie"],
+["DEM6-EN011","Common","Unlimited",0.25,477465,89091579,"Basic Insect"],
 ["DEM6-EN012","Common","Unlimited",0.45,500574,63695531,"Gravekeeper's Spear Soldier"],
 ["DEM6-EN013","Common","Unlimited",0.38,500578,51534754,"Yomi Ship"],
 ["DEM6-EN014","Common","Unlimited",0.58,500580,26376390,"Copycat"],
@@ -17,7 +17,7 @@
 ["DEM6-EN016","Common","Unlimited",0.3,500583,98495314,"Sword of Deep-Seated"],
 ["DEM6-EN017","Common","Unlimited",0.18,500584,25880422,"Block Attack"],
 ["DEM6-EN018","Common","Unlimited",0.27,500585,34016756,"Riryoku"],
-["DEM6-EN019","Common","Unlimited",0.38,500586,17814387,"Reinforcements"],
+["DEM6-EN019","Common","Unlimited",0.36,500586,17814387,"Reinforcements"],
 ["DEM6-EN020","Common","Unlimited",0.15,500587,59744639,"Windstorm of Etaqua"],
 ["DEM6-ENS01","Common","Unlimited",0.56,500548,300302021,"Power Up!"]
 ]

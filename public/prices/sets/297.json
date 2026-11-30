@@ -12,7 +12,6 @@
 ["YSDS-EN005","Common","1st Edition",0.72,26375,49881766,"Archfiend Soldier"],
 ["YSDS-EN005","Common","Unlimited",null,26375,49881766,"Archfiend Soldier"],
 ["YSDS-EN006","Common","1st Edition",0.5,26376,45945685,"Cycroid"],
-["YSDS-EN006","Common","Unlimited",null,26376,45945685,"Cycroid"],
 ["YSDS-EN007","Common","1st Edition",0.75,26377,23635815,"Jerry Beans Man"],
 ["YSDS-EN008","Common","1st Edition",0.26,26378,7459013,"Zure, Knight of Dark World"],
 ["YSDS-EN008","Common","Unlimited",null,26378,7459013,"Zure, Knight of Dark World"],
@@ -36,7 +35,7 @@
 ["YSDS-EN017","Common","Unlimited",null,26387,99861526,"Submarineroid"],
 ["YSDS-EN018","Common","1st Edition",0.72,26388,36378213,"Ambulanceroid"],
 ["YSDS-EN018","Common","Unlimited",null,26388,36378213,"Ambulanceroid"],
-["YSDS-EN019","Common","1st Edition",0.44,26389,24311595,"Rescueroid"],
+["YSDS-EN019","Common","1st Edition",0.31,26389,24311595,"Rescueroid"],
 ["YSDS-EN019","Common","Unlimited",0.2,26389,24311595,"Rescueroid"],
 ["YSDS-EN020","Common","1st Edition",0.12,26390,12694768,"Abaki"],
 ["YSDS-EN020","Common","Unlimited",null,26390,12694768,"Abaki"],
@@ -74,6 +73,6 @@
 ["YSDS-EN038","Common","Unlimited",0.75,26408,62279055,"Magic Cylinder"],
 ["YSDS-EN039","Common","1st Edition",0.16,26409,78211862,"Rising Energy"],
 ["YSDS-EN039","Common","Unlimited",null,26409,78211862,"Rising Energy"],
-["YSDS-EN040","Common","1st Edition",0.48,26410,97705809,"Supercharge"],
+["YSDS-EN040","Common","1st Edition",0.55,26410,97705809,"Supercharge"],
 ["YSDS-EN040","Common","Unlimited",null,26410,97705809,"Supercharge"]
 ]
