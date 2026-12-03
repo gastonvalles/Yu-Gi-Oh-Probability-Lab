@@ -108,7 +108,7 @@
 ["LOB-052","Super Rare","1st Edition",199.97,21873,53129443,"Dark Hole","Magic"],
 ["LOB-052","Super Rare","Unlimited",3.73,21873,53129443,"Dark Hole","Magic"],
 ["LOB-053","Super Rare","1st Edition",219.45,22327,12580477,"Raigeki"],
-["LOB-053","Super Rare","Unlimited",3.55,22327,12580477,"Raigeki"],
+["LOB-053","Super Rare","Unlimited",3.54,22327,12580477,"Raigeki"],
 ["LOB-054","Common","1st Edition",2.77,22340,38199696,"Red Medicine"],
 ["LOB-054","Common","Unlimited",0.2,22340,38199696,"Red Medicine"],
 ["LOB-055","Common","1st Edition",4.8,22427,76103675,"Sparks"],
@@ -127,7 +127,7 @@
 ["LOB-061","Rare","Unlimited",0.32,22554,83887306,"Two-Pronged Attack"],
 ["LOB-062","Super Rare","1st Edition",245.2,22251,15025844,"Mystical Elf"],
 ["LOB-062","Super Rare","Unlimited",5.43,22251,15025844,"Mystical Elf"],
-["LOB-063","Common","1st Edition",2.01,22555,72842870,"Tyhone"],
+["LOB-063","Common","1st Edition",2.07,22555,72842870,"Tyhone"],
 ["LOB-063","Common","Unlimited",0.16,22555,72842870,"Tyhone"],
 ["LOB-064","Common","1st Edition",8.72,21776,32452818,"Beaver Warrior"],
 ["LOB-064","Common","Unlimited",0.27,21776,32452818,"Beaver Warrior"],
@@ -190,7 +190,7 @@
 ["LOB-093","Common","1st Edition",2.28,21943,37820550,"Electro-Whip"],
 ["LOB-093","Common","Unlimited",0.19,21943,37820550,"Electro-Whip"],
 ["LOB-094","Common","1st Edition",14.63,22253,36607978,"Mystical Moon"],
-["LOB-094","Common","Unlimited",0.4,22253,36607978,"Mystical Moon"],
+["LOB-094","Common","Unlimited",0.41,22253,36607978,"Mystical Moon"],
 ["LOB-095","Rare","1st Edition",15.37,22459,63102017,"Stop Defense"],
 ["LOB-095","Rare","Unlimited",0.55,22459,63102017,"Stop Defense"],
 ["LOB-096","Common","1st Edition",8.95,22170,25769732,"Machine Conversion Factory"],
@@ -204,7 +204,7 @@
 ["LOB-100","Rare","1st Edition",16.88,21968,73134082,"Final Flame"],
 ["LOB-100","Rare","Unlimited",0.46,21968,73134082,"Final Flame"],
 ["LOB-101","Super Rare","1st Edition",204.95,22474,72302403,"Swords of Revealing Light"],
-["LOB-101","Super Rare","Unlimited",5.09,22474,72302403,"Swords of Revealing Light"],
+["LOB-101","Super Rare","Unlimited",5.08,22474,72302403,"Swords of Revealing Light"],
 ["LOB-102","Rare","1st Edition",13.03,22214,9293977,"Metal Dragon"],
 ["LOB-102","Rare","Unlimited",0.61,22214,9293977,"Metal Dragon"],
 ["LOB-103","Common","1st Edition",1.85,22434,85326399,"Spike Seadra"],
@@ -252,5 +252,5 @@
 ["LOB-124","Ultra Rare","1st Edition",1349.99,21954,33396948,"Exodia the Forbidden One"],
 ["LOB-124","Ultra Rare","Unlimited",62.8,21954,33396948,"Exodia the Forbidden One"],
 ["LOB-125","Secret Rare","1st Edition",410.68,22002,66889139,"Gaia the Dragon Champion"],
-["LOB-125","Secret Rare","Unlimited",9.31,22002,66889139,"Gaia the Dragon Champion"]
+["LOB-125","Secret Rare","Unlimited",9.24,22002,66889139,"Gaia the Dragon Champion"]
 ]

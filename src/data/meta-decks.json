@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-02T03:07:37.944Z",
+  "fetchedAt": "2026-12-03T07:52:57.813Z",
   "windowDays": 56,
   "source": "https://ygoprodeck.com/deck-search/",
   "cards": {
@@ -744,6 +744,7 @@
     {"id":747015,"region":"tcg","name":"Tri-Brigade Toon","date":"2026-11-27","tournament":"Jeddah WCQ Regional","placement":"Top 8","players":38,"player":"Rakan Khabti","cover":51097887,"url":"tri-brigade-toon-747015","main":[[42141493,3],[84192580,3],[14558127,3],[59438930,3],[94145021,1],[97268402,3],[10045474,3]],"side":[[27204311,2],[2729965,2],[14883228,3]]},
     {"id":747014,"region":"tcg","name":"Radiant Typhoon","date":"2026-11-27","tournament":"Jeddah WCQ Regional","placement":"Winner","players":38,"player":"Mohammed Al-Zahrani","cover":48130397,"url":"radiant-typhoon-747014","main":[[12197223,3],[42141493,3],[14558127,3],[94145021,1],[5318639,3],[48130397,3]],"side":[[84192580,2],[59438930,3]]},
     {"id":747013,"region":"tcg","name":"R.B.","date":"2026-11-27","tournament":"Jeddah WCQ Regional","placement":"Top 8","players":38,"player":"Hashem Al-Sharif","cover":52782439,"url":"r-b-747013","main":[[42141493,3],[84192580,2],[14558127,3],[59438930,3],[94145021,1],[97268402,3]],"side":[[67750322,3],[14883228,3]]},
+    {"id":747720,"region":"tcg","name":"Primite Blue-Eyes","date":"2026-11-22","tournament":"Ourense WCQ Regional","placement":"Runner-Up","players":34,"player":"Julio Valls","cover":30397786,"url":"primite-blue-eyes-747720","main":[[97268402,3],[59438930,3],[14558127,3],[42141493,3],[70088809,3],[33854624,1],[94145021,1],[10045474,3],[97045737,3]],"side":[[27204311,3],[67750322,3],[84192580,3],[87126721,3],[14883228,3]]},
     {"id":747646,"region":"tcg","name":"Memento","date":"2026-11-22","tournament":"Ourense WCQ Regional","placement":"Top 4","players":34,"player":"Fabrizzio Hernández","cover":20508881,"url":"memento-747646","main":[[42141493,3],[84192580,2],[5318639,1],[48130397,3],[66236707,2]],"side":[[84192580,1],[87126721,2],[14558127,3],[59438930,3],[94145021,1],[2729965,2],[66236707,1]]},
     {"id":746751,"region":"tcg","name":"Ars Magna Power Patron Light and Darkness Ritual","date":"2026-11-22","tournament":"Rende WCQ Regional","placement":"Top 8","players":28,"player":"Davide Riitano","cover":2857636,"url":"ars-magna-power-patron-light-and-darkness-ritual-746751","main":[[42141493,3],[14558127,3],[59438930,3],[94145021,1],[14965712,3],[10045474,3]],"side":[[102380,2],[67750322,3],[84192580,2],[8267140,3]]},
     {"id":746749,"region":"tcg","name":"Ars Magna Power Patron Elfnote","date":"2026-11-22","tournament":"Ourense WCQ Regional","placement":"Top 8","players":34,"player":"Sergio Carballa","cover":14307929,"url":"ars-magna-power-patron-elfnote-746749","main":[[14558127,3],[59438930,3],[42141493,3],[10045474,3]],"side":[[94145021,1],[67750322,3],[34267821,3],[14883228,3]]},

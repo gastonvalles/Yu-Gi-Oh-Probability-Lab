@@ -10,7 +10,7 @@
 ["SS04-ENA09","Common","1st Edition",1.2,213964,40575313,"Shadow Specter"],
 ["SS04-ENA10","Common","1st Edition",1.58,213966,7841921,"Charging Gaia the Fierce Knight"],
 ["SS04-ENA11","Common","1st Edition",0.32,213968,23401839,"Senju of the Thousand Hands"],
-["SS04-ENA12","Common","1st Edition",0.64,213970,45141844,"Old Vindictive Magician"],
+["SS04-ENA12","Common","1st Edition",0.66,213970,45141844,"Old Vindictive Magician"],
 ["SS04-ENA13","Common","1st Edition",1.15,213971,40640057,"Kuriboh"],
 ["SS04-ENA14","Common","1st Edition",0.79,213972,31560081,"Magician of Faith"],
 ["SS04-ENA15","Common","1st Edition",0.52,213974,33245030,"Sphere Kuriboh"],
@@ -37,7 +37,7 @@
 ["SS04-ENB05","Common","1st Edition",0.17,214015,38369349,"Manga Ryu-Ran"],
 ["SS04-ENB06","Common","1st Edition",0.57,214018,28112535,"Toon Barrel Dragon"],
 ["SS04-ENB07","Common","1st Edition",0.92,214020,61190918,"Toon Buster Blader"],
-["SS04-ENB08","Common","1st Edition",7.01,214023,21296502,"Toon Dark Magician"],
+["SS04-ENB08","Common","1st Edition",6.96,214023,21296502,"Toon Dark Magician"],
 ["SS04-ENB09","Common","1st Edition",0.41,214026,91842653,"Toon Summoned Skull"],
 ["SS04-ENB10","Common","1st Edition",0.54,214028,65458948,"Toon Mermaid"],
 ["SS04-ENB11","Common","1st Edition",0.66,214031,16392422,"Toon Masked Sorcerer"],
@@ -65,5 +65,5 @@
 ["SS04-ENS03","Common","1st Edition",0.26,214225,300204003,"Thousand-Eyes Spell"],
 ["SS04-ENS04","Common","1st Edition",0.43,214226,300204004,"Toon Mayhem!"],
 ["SS04-ENV01","Ultra Rare","1st Edition",1.63,214066,46052429,"Advanced Ritual Art"],
-["SS04-ENV02","Ultra Rare","1st Edition",1.88,214067,24508238,"D.D. Crow"]
+["SS04-ENV02","Ultra Rare","1st Edition",1.87,214067,24508238,"D.D. Crow"]
 ]

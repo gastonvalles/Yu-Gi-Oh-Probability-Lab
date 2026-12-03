@@ -29,14 +29,14 @@
 ["DP04-EN014","Super Rare","Unlimited",1.66,26512,40418351,"Cyberdark Dragon"],
 ["DP04-EN015","Common","1st Edition",0.39,26513,5318639,"Mystical Space Typhoon"],
 ["DP04-EN015","Common","Unlimited",0.41,26513,5318639,"Mystical Space Typhoon"],
-["DP04-EN016","Common","1st Edition",0.25,26514,23171610,"Limiter Removal"],
+["DP04-EN016","Common","1st Edition",0.27,26514,23171610,"Limiter Removal"],
 ["DP04-EN016","Common","Unlimited",0.16,26514,23171610,"Limiter Removal"],
-["DP04-EN017","Common","1st Edition",0.68,26515,95286165,"De-Fusion"],
+["DP04-EN017","Common","1st Edition",0.67,26515,95286165,"De-Fusion"],
 ["DP04-EN017","Common","Unlimited",0.39,26515,95286165,"De-Fusion"],
 ["DP04-EN018","Common","1st Edition",0.59,26516,31036355,"Creature Swap"],
 ["DP04-EN018","Common","Unlimited",0.22,26516,31036355,"Creature Swap"],
 ["DP04-EN019","Common","1st Edition",0.23,26517,11961740,"Different Dimension Capsule"],
-["DP04-EN019","Common","Unlimited",0.09,26517,11961740,"Different Dimension Capsule"],
+["DP04-EN019","Common","Unlimited",0.1,26517,11961740,"Different Dimension Capsule"],
 ["DP04-EN020","Rare","1st Edition",0.67,26518,37630732,"Power Bond"],
 ["DP04-EN020","Rare","Unlimited",0.46,26518,37630732,"Power Bond"],
 ["DP04-EN021","Common","1st Edition",0.37,26519,66607691,"Photon Generator Unit"],
@@ -48,7 +48,7 @@
 ["DP04-EN024","Super Rare","1st Edition",1.53,26522,73148972,"Ruthless Denial"],
 ["DP04-EN024","Super Rare","Unlimited",1.07,26522,73148972,"Ruthless Denial"],
 ["DP04-EN025","Common","1st Edition",0.29,26523,97077563,"Call of the Haunted"],
-["DP04-EN025","Common","Unlimited",0.24,26523,97077563,"Call of the Haunted"],
+["DP04-EN025","Common","Unlimited",0.25,26523,97077563,"Call of the Haunted"],
 ["DP04-EN026","Common","1st Edition",1.21,26524,19252988,"Trap Jammer"],
 ["DP04-EN026","Common","Unlimited",0.45,26524,19252988,"Trap Jammer"],
 ["DP04-EN027","Common","1st Edition",0.45,26525,91989718,"Attack Reflector Unit"],
@@ -58,5 +58,5 @@
 ["DP04-EN029","Ultra Rare","1st Edition",8.27,26527,46031686,"Damage Polarizer"],
 ["DP04-EN029","Ultra Rare","Unlimited",2.27,26527,46031686,"Damage Polarizer"],
 ["DP04-EN030","Super Rare","1st Edition",1.47,26528,73026394,"Fusion Guard"],
-["DP04-EN030","Super Rare","Unlimited",0.99,26528,73026394,"Fusion Guard"]
+["DP04-EN030","Super Rare","Unlimited",0.85,26528,73026394,"Fusion Guard"]
 ]
