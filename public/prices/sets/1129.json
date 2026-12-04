@@ -16,7 +16,7 @@
 ["YS13-ENV07","Common","Unlimited",null,69078,54635862,"Gentlemander"],
 ["YS13-ENV08","Common","1st Edition",0.47,69079,47506081,"Grenosaurus"],
 ["YS13-ENV08","Common","Unlimited",null,69079,47506081,"Grenosaurus"],
-["YS13-ENV09","Common","1st Edition",0.76,69080,81330115,"Number 30: Acid Golem of Destruction"],
+["YS13-ENV09","Common","1st Edition",0.69,69080,81330115,"Number 30: Acid Golem of Destruction"],
 ["YS13-ENV09","Common","Unlimited",0.5,69080,81330115,"Number 30: Acid Golem of Destruction"],
 ["YS13-ENV10","Common","1st Edition",0.47,69081,97170107,"Shining Elf"],
 ["YS13-ENV10","Common","Unlimited",null,69081,97170107,"Shining Elf"],
@@ -29,6 +29,6 @@
 ["YS13-ENV13","Super Rare","Unlimited",1.76,69084,72302403,"Swords of Revealing Light"],
 ["YS13-ENV14","Super Rare","1st Edition",2.48,69085,44095762,"Mirror Force"],
 ["YS13-ENV14","Super Rare","Unlimited",1.83,69085,44095762,"Mirror Force"],
-["YS13-ENV15","Super Rare","1st Edition",0.69,69086,62279055,"Magic Cylinder"],
+["YS13-ENV15","Super Rare","1st Edition",0.68,69086,62279055,"Magic Cylinder"],
 ["YS13-ENV15","Super Rare","Unlimited",0.75,69086,62279055,"Magic Cylinder"]
 ]

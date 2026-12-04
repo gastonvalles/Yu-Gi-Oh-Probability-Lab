@@ -26,7 +26,7 @@
 ["SDJ-013","Common","1st Edition",0.52,22996,23289281,"Karate Man"],
 ["SDJ-013","Common","Unlimited",0.17,22996,23289281,"Karate Man"],
 ["SDJ-014","Common","1st Edition",0.67,22997,7489323,"Milus Radiant"],
-["SDJ-014","Common","Unlimited",0.42,22997,7489323,"Milus Radiant"],
+["SDJ-014","Common","Unlimited",0.4,22997,7489323,"Milus Radiant"],
 ["SDJ-015","Common","1st Edition",4.78,22998,71625222,"Time Wizard"],
 ["SDJ-015","Common","Unlimited",0.8,22998,71625222,"Time Wizard"],
 ["SDJ-016","Common","1st Edition",0.74,22999,93013676,"Maha Vailo"],
@@ -53,7 +53,7 @@
 ["SDJ-026","Common","Unlimited",0.35,23009,53129443,"Dark Hole"],
 ["SDJ-027","Common","1st Edition",0.54,23010,84257640,"Dian Keto the Cure Master"],
 ["SDJ-027","Common","Unlimited",0.37,23010,84257640,"Dian Keto the Cure Master"],
-["SDJ-028","Common","1st Edition",0.56,23011,66788016,"Fissure"],
+["SDJ-028","Common","1st Edition",0.54,23011,66788016,"Fissure"],
 ["SDJ-028","Common","Unlimited",0.29,23011,66788016,"Fissure"],
 ["SDJ-029","Common","1st Edition",0.46,23012,19159413,"De-Spell"],
 ["SDJ-029","Common","Unlimited",0.34,23012,19159413,"De-Spell"],
@@ -98,5 +98,5 @@
 ["SDJ-049","Common","1st Edition",0.78,23032,3027001,"Fake Trap"],
 ["SDJ-049","Common","Unlimited",0.45,23032,3027001,"Fake Trap"],
 ["SDJ-050","Common","1st Edition",0.44,23033,77622396,"Reverse Trap"],
-["SDJ-050","Common","Unlimited",0.21,23033,77622396,"Reverse Trap"]
+["SDJ-050","Common","Unlimited",0.2,23033,77622396,"Reverse Trap"]
 ]
