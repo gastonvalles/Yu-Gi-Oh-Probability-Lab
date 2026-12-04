@@ -1,8 +1,11 @@
 {
-  "fetchedAt": "2026-12-03T08:20:01.636Z",
+  "fetchedAt": "2026-12-04T15:24:17.942Z",
   "windowDays": 75,
   "channels": {"eu":{"name":"Yu-Gi-Oh! TCG Europe","url":"https://www.youtube.com/@YuGiOhCardEU"},"tcg":{"name":"Yu-Gi-Oh! TCG","url":"https://www.youtube.com/@OfficialYuGiOhTCG"}},
   "videos": [
+    {"id":"zuPT0d1J_9o","channel":"eu","title":"Genesys Championship Day 1 | Round 3 - Gabriele S. vs. Bob S. | YCS Bologna 2026","duration":"54:30","date":"2026-12-04"},
+    {"id":"jGxR_GtqBOY","channel":"eu","title":"Genesys Championship Day 1 | Round 2 - Emre K. vs. Sasha T. | YCS Bologna 2026","duration":"32:24","date":"2026-12-04"},
+    {"id":"B4wG026M_xM","channel":"eu","title":"Genesys Championship Day 1 | Round 1 - Silvan B. vs. Petar P. | YCS Bologna 2026","duration":"47:19","date":"2026-12-04"},
     {"id":"0yJYrr_QlbU","channel":"eu","title":"YCS Paris 2026 - Day 2 - FINAL - Timoti B. vs. Vladis B.","duration":"31:38","date":"2026-09-21"},
     {"id":"JmUBa1BWRV4","channel":"eu","title":"YCS Paris 2026 - Day 2 - Top 8 - Vladis B. vs. Michael W.","duration":"33:18","date":"2026-09-21"},
     {"id":"P9GpC7R4MLY","channel":"eu","title":"YCS Paris 2026 - Day 2 - Top 4 - Timoti B. vs. Tom-Luca M.","duration":"22:26","date":"2026-09-21"},
