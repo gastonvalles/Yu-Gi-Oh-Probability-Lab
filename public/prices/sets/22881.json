@@ -62,7 +62,7 @@
 ["LOB-EN060","Common","Unlimited",0.1,476333,51482758,"Remove Trap"],
 ["LOB-EN061","Rare","Unlimited",0.5,476335,83887306,"Two-Pronged Attack"],
 ["LOB-EN062","Super Rare","Unlimited",6,476339,15025844,"Mystical Elf"],
-["LOB-EN063","Common","Unlimited",0.4,476341,72842870,"Tyhone"],
+["LOB-EN063","Common","Unlimited",null,476341,72842870,"Tyhone"],
 ["LOB-EN064","Common","Unlimited",0.22,476347,32452818,"Beaver Warrior"],
 ["LOB-EN065","Rare","Unlimited",0.25,476354,82542267,"Gravedigger Ghoul"],
 ["LOB-EN066","Super Rare","Unlimited",3.5,476368,28279543,"Curse of Dragon"],
@@ -124,5 +124,5 @@
 ["LOB-EN122","Ultra Rare","Unlimited",20.26,476448,70903634,"Right Arm of the Forbidden One"],
 ["LOB-EN123","Ultra Rare","Unlimited",12.49,476449,7902349,"Left Arm of the Forbidden One"],
 ["LOB-EN124","Ultra Rare","Unlimited",31.02,476450,33396948,"Exodia the Forbidden One"],
-["LOB-EN125","Secret Rare","Unlimited",13.25,476445,66889139,"Gaia the Dragon Champion"]
+["LOB-EN125","Secret Rare","Unlimited",12.93,476445,66889139,"Gaia the Dragon Champion"]
 ]

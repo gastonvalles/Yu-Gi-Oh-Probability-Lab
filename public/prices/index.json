@@ -1,4 +1,4 @@
-{"updated":"2026-12-04","shards":256,"groups":[
+{"updated":"2026-12-05","shards":256,"groups":[
 [126,"2003 Collectors Tin","2003-09-01",6,"BPT"],
 [127,"2004 Collectors Tin","2004-09-01",6,"CT1"],
 [128,"2005 Collectors Tin","2005-09-01",6,"CT2"],
@@ -93,7 +93,7 @@
 [245,"Legendary Collection 2","2017-12-01",545,"LCGX"],
 [246,"Light and Darkness Power Pack","",1,"LDPP"],
 [247,"Light of Destruction","2008-02-23",225,"LODT"],
-[248,"The Lost Millennium","2005-06-01",173,"TLM"],
+[248,"The Lost Millennium","2005-06-01",172,"TLM"],
 [249,"Magic Ruler","2002-09-16",253,"MRL"],
 [250,"Magician's Force","2003-10-10",217,"MFC"],
 [251,"Master Collection Volume 1","2005-03-17",6,"MC1"],
@@ -131,7 +131,7 @@
 [287,"Stairway to the Destined Duel","2003-04-15",6,"SDD"],
 [288,"Stardust Accelerator Promos","2009-05-19",3,"WC09"],
 [289,"Stardust Overdrive","2009-11-17",225,"SOVR"],
-[290,"Starstrike Blast","2010-11-16",159,"STBL"],
+[290,"Starstrike Blast","2010-11-16",157,"STBL"],
 [291,"Starter Deck 2006","2006-03-23",81,"YSD"],
 [292,"Starter Deck: Jaden Yuki","2007-07-25",82,"YSDJ"],
 [293,"Starter Deck: Joey","2003-03-30",100,"SDJ"],
@@ -596,7 +596,7 @@
 [24703,"Limited Pack World Championship 2026","2026-08-29",87,"26LP"],
 [24704,"Ultimate Tournament Pack 1","2026-07-08",49,"UP01"],
 [24707,"Magnificent Monsters","2026-09-04",219,"MAMO"],
-[24789,"Winner's Pack 2026-2027","2026-07-15",102,"WI26"],
+[24789,"Winner's Pack 2026-2027","2026-07-15",101,"WI26"],
 [24806,"Ultimate Tournament Pack 2","2026-11-04",49,"UP02"],
 [24808,"Magnificent Maestros","2026-11-13",261,"MAMS"],
 [24815,"Beyond the Brave","2026-10-09",130,"BETB"],

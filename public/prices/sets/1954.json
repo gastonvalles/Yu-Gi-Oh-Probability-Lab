@@ -1,12 +1,12 @@
 [
 ["YS17-EN001","Common","1st Edition",0.16,138007,36211150,"Bitron"],
 ["YS17-EN002","Common","1st Edition",0.24,138008,62706865,"Draconnet"],
-["YS17-EN003","Super Rare","1st Edition",0.1,138009,9190563,"RAM Clouder"],
+["YS17-EN003","Super Rare","1st Edition",0.09,138009,9190563,"RAM Clouder"],
 ["YS17-EN004","Ultra Rare","1st Edition",0.24,138010,35595518,"Linkslayer"],
 ["YS17-EN005","Common","1st Edition",0.28,138011,11066358,"Galaxy Serpent"],
 ["YS17-EN006","Common","1st Edition",0.33,138012,18108166,"Mystery Shell Dragon"],
-["YS17-EN007","Common","1st Edition",0.24,138013,78651105,"Beast King Barbaros"],
-["YS17-EN008","Common","1st Edition",0.25,138014,70095154,"Cyber Dragon"],
+["YS17-EN007","Common","1st Edition",0.25,138013,78651105,"Beast King Barbaros"],
+["YS17-EN008","Common","1st Edition",0.24,138014,70095154,"Cyber Dragon"],
 ["YS17-EN009","Common","1st Edition",0.18,138015,65367484,"Photon Thrasher"],
 ["YS17-EN010","Common","1st Edition",0.15,138016,63749102,"Exarion Universe"],
 ["YS17-EN011","Common","1st Edition",0.14,138068,8814959,"Evilswarm Mandragora"],
@@ -23,7 +23,7 @@
 ["YS17-EN022","Common","1st Edition",0.31,138040,74848038,"Monster Reincarnation"],
 ["YS17-EN023","Common","1st Edition",0.29,138041,53129443,"Dark Hole"],
 ["YS17-EN024","Common","1st Edition",0.31,138044,5318639,"Mystical Space Typhoon"],
-["YS17-EN025","Common","1st Edition",0.26,138045,14087893,"Book of Moon"],
+["YS17-EN025","Common","1st Edition",0.25,138045,14087893,"Book of Moon"],
 ["YS17-EN026","Common","1st Edition",0.23,138047,27243130,"Forbidden Lance"],
 ["YS17-EN027","Common","1st Edition",0.31,138048,56747793,"United We Stand"],
 ["YS17-EN028","Common","1st Edition",0.32,138049,98645731,"Pot of Duality"],
@@ -31,9 +31,9 @@
 ["YS17-EN030","Common","1st Edition",0.07,138051,17626381,"Supply Squad"],
 ["YS17-EN031","Common","1st Edition",0.23,138052,73628505,"Terraforming"],
 ["YS17-EN032","Common","1st Edition",0.35,138053,98954106,"Jar of Avarice"],
-["YS17-EN033","Common","1st Edition",0.19,138055,97077563,"Call of the Haunted"],
+["YS17-EN033","Common","1st Edition",0.2,138055,97077563,"Call of the Haunted"],
 ["YS17-EN034","Common","1st Edition",1.74,138056,44095762,"Mirror Force"],
-["YS17-EN035","Common","1st Edition",0.35,138058,53582587,"Torrential Tribute"],
+["YS17-EN035","Common","1st Edition",0.36,138058,53582587,"Torrential Tribute"],
 ["YS17-EN036","Common","1st Edition",2.05,138060,83555666,"Ring of Destruction"],
 ["YS17-EN037","Common","1st Edition",0.41,138061,29401950,"Bottomless Trap Hole"],
 ["YS17-EN038","Common","1st Edition",0.19,138062,94192409,"Compulsory Evacuation Device"],
@@ -41,5 +41,5 @@
 ["YS17-EN040","Common","1st Edition",0.93,138064,77538567,"Dark Bribe"],
 ["YS17-EN041","Ultra Rare","1st Edition",0.26,138065,1861629,"Decode Talker"],
 ["YS17-EN042","Super Rare","1st Edition",0.15,138066,34472920,"Honeybot"],
-["YS17-EN043","Super Rare","1st Edition",1.16,138067,98978921,"Link Spider"]
+["YS17-EN043","Super Rare","1st Edition",1.07,138067,98978921,"Link Spider"]
 ]
