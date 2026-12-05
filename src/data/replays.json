@@ -1,8 +1,17 @@
 {
-  "fetchedAt": "2026-12-04T15:24:17.942Z",
+  "fetchedAt": "2026-12-05T15:57:08.605Z",
   "windowDays": 75,
   "channels": {"eu":{"name":"Yu-Gi-Oh! TCG Europe","url":"https://www.youtube.com/@YuGiOhCardEU"},"tcg":{"name":"Yu-Gi-Oh! TCG","url":"https://www.youtube.com/@OfficialYuGiOhTCG"}},
   "videos": [
+    {"id":"DgFa7hk25EE","channel":"eu","title":"YCS Bologna 2026 - Round 4 - Dinh-Kha B. vs. Georgios T.","duration":"37:46","date":"2026-12-05"},
+    {"id":"kkMVzmx5ZE4","channel":"eu","title":"YCS Bologna 2026 - Round 3 - Dennis R. vs. Luca F.","duration":"42:27","date":"2026-12-05"},
+    {"id":"QV1E8TskfAk","channel":"eu","title":"YCS Bologna 2026 - Round 2 - Dean K. vs. Maurizio S.","duration":"32:00","date":"2026-12-05"},
+    {"id":"NqkO6skmJNs","channel":"eu","title":"YCS Bologna 2026 - Round 1 - Pierre B. vs. Gianluca B.","duration":"50:30","date":"2026-12-05"},
+    {"id":"FCwoeu2Oing","channel":"eu","title":"Genesys Championship Day 1 | Round 8 - Fabio P. vs. Giuseppe P. | YCS Bologna 2026","duration":"28:38","date":"2026-12-04"},
+    {"id":"CT1qCqrTtZU","channel":"eu","title":"Genesys Championship Day 1 | Round 7 - Božo B. vs. Laurens S. | YCS Bologna 2026","duration":"38:12","date":"2026-12-04"},
+    {"id":"zYr2QguS_2Q","channel":"eu","title":"Genesys Championship Day 1 | Round 6 - Tobias P. vs. Yunus Y. | YCS Bologna 2026","duration":"50:59","date":"2026-12-04"},
+    {"id":"tumDH6QmQKc","channel":"eu","title":"Genesys Championship Day 1 | Round 5 - Joshua S. vs. Matteo L. | YCS Bologna 2026","duration":"17:22","date":"2026-12-04"},
+    {"id":"Kbn5iwJuHu0","channel":"eu","title":"Genesys Championship Day 1 | Round 4 - Gabriel N. vs. Simon F. | YCS Bologna 2026","duration":"51:14","date":"2026-12-04"},
     {"id":"zuPT0d1J_9o","channel":"eu","title":"Genesys Championship Day 1 | Round 3 - Gabriele S. vs. Bob S. | YCS Bologna 2026","duration":"54:30","date":"2026-12-04"},
     {"id":"jGxR_GtqBOY","channel":"eu","title":"Genesys Championship Day 1 | Round 2 - Emre K. vs. Sasha T. | YCS Bologna 2026","duration":"32:24","date":"2026-12-04"},
     {"id":"B4wG026M_xM","channel":"eu","title":"Genesys Championship Day 1 | Round 1 - Silvan B. vs. Petar P. | YCS Bologna 2026","duration":"47:19","date":"2026-12-04"},
