@@ -7,7 +7,7 @@
 ["SDMA-EN003","Common","Unlimited",0.05,38455,56043447,"Viser Des"],
 ["SDMA-EN004","Common","1st Edition",0.49,38456,99747800,"Legendary Fiend"],
 ["SDMA-EN004","Common","Unlimited",0.1,38456,99747800,"Legendary Fiend"],
-["SDMA-EN005","Common","1st Edition",0.34,38457,90980792,"Dark Jeroid"],
+["SDMA-EN005","Common","1st Edition",0.31,38457,90980792,"Dark Jeroid"],
 ["SDMA-EN006","Common","1st Edition",0.39,38458,4335645,"Newdoria"],
 ["SDMA-EN006","Common","Unlimited",null,38458,4335645,"Newdoria"],
 ["SDMA-EN007","Common","1st Edition",0.77,38459,24317029,"Gravekeeper's Spy"],
@@ -33,8 +33,8 @@
 ["SDMA-EN019","Common","1st Edition",0.79,38471,30213599,"Gravekeeper's Descendant"],
 ["SDMA-EN019","Common","Unlimited",0.15,38471,30213599,"Gravekeeper's Descendant"],
 ["SDMA-EN020","Common","1st Edition",0.29,38472,5318639,"Mystical Space Typhoon"],
-["SDMA-EN020","Common","Unlimited",null,38472,5318639,"Mystical Space Typhoon"],
-["SDMA-EN021","Common","1st Edition",0.55,38473,58775978,"Nightmare's Steelcage"],
+["SDMA-EN020","Common","Unlimited",0.29,38472,5318639,"Mystical Space Typhoon"],
+["SDMA-EN021","Common","1st Edition",0.53,38473,58775978,"Nightmare's Steelcage"],
 ["SDMA-EN021","Common","Unlimited",null,38473,58775978,"Nightmare's Steelcage"],
 ["SDMA-EN022","Common","1st Edition",0.31,38474,31036355,"Creature Swap"],
 ["SDMA-EN022","Common","Unlimited",null,38474,31036355,"Creature Swap"],
@@ -57,7 +57,7 @@
 ["SDMA-EN031","Common","Unlimited",null,38483,98139712,"Skull Invitation"],
 ["SDMA-EN032","Common","1st Edition",0.53,38484,65830223,"Coffin Seller"],
 ["SDMA-EN032","Common","Unlimited",1,38484,65830223,"Coffin Seller"],
-["SDMA-EN033","Common","1st Edition",0.55,38485,54704216,"Nightmare Wheel"],
+["SDMA-EN033","Common","1st Edition",0.56,38485,54704216,"Nightmare Wheel"],
 ["SDMA-EN033","Common","Unlimited",null,38485,54704216,"Nightmare Wheel"],
 ["SDMA-EN034","Common","1st Edition",0.21,38486,26905245,"Metal Reflect Slime"],
 ["SDMA-EN035","Common","1st Edition",0.25,38487,1224927,"Malevolent Catastrophe"],
@@ -66,5 +66,5 @@
 ["SDMA-EN037","Ultra Rare","1st Edition",0.62,38489,89194033,"Mystical Beast of Serket"],
 ["SDMA-EN037","Ultra Rare","Unlimited",0.36,38489,89194033,"Mystical Beast of Serket"],
 ["SDMA-EN038","Ultra Rare","1st Edition",0.43,38490,29762407,"Temple of the Kings"],
-["SDMA-EN038","Ultra Rare","Unlimited",0.5,38490,29762407,"Temple of the Kings"]
+["SDMA-EN038","Ultra Rare","Unlimited",null,38490,29762407,"Temple of the Kings"]
 ]
