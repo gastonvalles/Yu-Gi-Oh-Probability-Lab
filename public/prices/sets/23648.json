@@ -1,12 +1,12 @@
 [
 ["SDBE-EN001","Ultra Rare","Unlimited",0.46,565300,89631139,"Blue-Eyes White Dragon"],
-["SDBE-EN002","Common","Unlimited",0.04,565301,95788410,"Rabidragon"],
+["SDBE-EN002","Common","Unlimited",0.03,565301,95788410,"Rabidragon"],
 ["SDBE-EN003","Common","Unlimited",0.12,565302,43096270,"Alexandrite Dragon"],
 ["SDBE-EN004","Common","Unlimited",0.12,565303,11091375,"Luster Dragon"],
-["SDBE-EN005","Common","Unlimited",0.14,565304,21615956,"Flamvell Guard"],
+["SDBE-EN005","Common","Unlimited",0.13,565304,21615956,"Flamvell Guard"],
 ["SDBE-EN006","Super Rare","Unlimited",0.16,565305,88241506,"Maiden with Eyes of Blue"],
 ["SDBE-EN007","Common","Unlimited",0.07,565306,14235211,"Rider of the Storm Winds"],
-["SDBE-EN008","Common","Unlimited",0.05,565307,57662975,"Darkstorm Dragon"],
+["SDBE-EN008","Common","Unlimited",0.04,565307,57662975,"Darkstorm Dragon"],
 ["SDBE-EN009","Common","Unlimited",0.1,565308,52824910,"Kaiser Glider"],
 ["SDBE-EN010","Common","Unlimited",0.07,565309,77901552,"Hieratic Dragon of Tefnuit"],
 ["SDBE-EN011","Common","Unlimited",0.12,565310,15960641,"Mirage Dragon"],
@@ -17,7 +17,7 @@
 ["SDBE-EN016","Common","Unlimited",0.11,565315,17444133,"Kaiser Sea Horse"],
 ["SDBE-EN017","Common","Unlimited",0.12,565316,37742478,"Honest"],
 ["SDBE-EN018","Common","Unlimited",0.12,565317,95956346,"Shining Angel"],
-["SDBE-EN019","Super Rare","Unlimited",0.2,565318,41620959,"Dragon Shrine"],
+["SDBE-EN019","Super Rare","Unlimited",0.19,565318,41620959,"Dragon Shrine"],
 ["SDBE-EN020","Common","Unlimited",0.14,565319,87025064,"Silver's Cry"],
 ["SDBE-EN021","Common","Unlimited",0.05,565320,17655904,"Burst Stream of Destruction"],
 ["SDBE-EN022","Common","Unlimited",0.07,565321,81385346,"Stamping Destruction"],
@@ -28,7 +28,7 @@
 ["SDBE-EN027","Common","Unlimited",0.14,565326,2295440,"One for One"],
 ["SDBE-EN028","Common","Unlimited",0.23,565327,83764719,"Monster Reborn"],
 ["SDBE-EN029","Common","Unlimited",0.04,565328,72549351,"Dragonic Tactics"],
-["SDBE-EN030","Common","Unlimited",0.13,565329,68005187,"Soul Exchange"],
+["SDBE-EN030","Common","Unlimited",0.17,565329,68005187,"Soul Exchange"],
 ["SDBE-EN031","Common","Unlimited",0.24,565330,72302403,"Swords of Revealing Light"],
 ["SDBE-EN032","Common","Unlimited",0.1,565331,98045062,"Enemy Controller"],
 ["SDBE-EN033","Common","Unlimited",0.1,565332,13513663,"Castle of Dragon Souls"],
@@ -38,5 +38,5 @@
 ["SDBE-EN037","Common","Unlimited",0.11,565336,97077563,"Call of the Haunted"],
 ["SDBE-EN038","Common","Unlimited",0.12,565337,94192409,"Compulsory Evacuation Device"],
 ["SDBE-EN039","Common","Unlimited",0.1,565338,82382815,"Champion's Vigilance"],
-["SDBE-EN040","Ultra Rare","Unlimited",0.31,565339,40908371,"Azure-Eyes Silver Dragon"]
+["SDBE-EN040","Ultra Rare","Unlimited",0.3,565339,40908371,"Azure-Eyes Silver Dragon"]
 ]

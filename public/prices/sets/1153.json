@@ -26,7 +26,7 @@
 ["SDBE-EN013","Common","1st Edition",0.31,71238,79814787,"The White Stone of Legend"],
 ["SDBE-EN013","Common","Unlimited",0.16,71238,79814787,"The White Stone of Legend"],
 ["SDBE-EN014","Common","1st Edition",0.24,71239,34627841,"Kaibaman"],
-["SDBE-EN014","Common","Unlimited",0.22,71239,34627841,"Kaibaman"],
+["SDBE-EN014","Common","Unlimited",0.21,71239,34627841,"Kaibaman"],
 ["SDBE-EN015","Common","1st Edition",0.18,71240,66337215,"Herald of Creation"],
 ["SDBE-EN015","Common","Unlimited",0.17,71240,66337215,"Herald of Creation"],
 ["SDBE-EN016","Common","1st Edition",0.13,71241,17444133,"Kaiser Sea Horse"],
@@ -54,7 +54,7 @@
 ["SDBE-EN027","Common","1st Edition",0.21,71252,2295440,"One for One"],
 ["SDBE-EN027","Common","Unlimited",0.32,71252,2295440,"One for One"],
 ["SDBE-EN028","Common","1st Edition",0.5,71253,83764719,"Monster Reborn"],
-["SDBE-EN028","Common","Unlimited",0.58,71253,83764719,"Monster Reborn"],
+["SDBE-EN028","Common","Unlimited",0.57,71253,83764719,"Monster Reborn"],
 ["SDBE-EN029","Common","1st Edition",0.36,71254,72549351,"Dragonic Tactics"],
 ["SDBE-EN029","Common","Unlimited",0.11,71254,72549351,"Dragonic Tactics"],
 ["SDBE-EN030","Common","1st Edition",0.27,71255,68005187,"Soul Exchange"],
@@ -62,7 +62,7 @@
 ["SDBE-EN031","Common","1st Edition",0.54,71256,72302403,"Swords of Revealing Light"],
 ["SDBE-EN031","Common","Unlimited",0.25,71256,72302403,"Swords of Revealing Light"],
 ["SDBE-EN032","Common","1st Edition",0.25,71257,98045062,"Enemy Controller"],
-["SDBE-EN032","Common","Unlimited",0.11,71257,98045062,"Enemy Controller"],
+["SDBE-EN032","Common","Unlimited",0.12,71257,98045062,"Enemy Controller"],
 ["SDBE-EN033","Common","1st Edition",0.45,71258,13513663,"Castle of Dragon Souls"],
 ["SDBE-EN033","Common","Unlimited",0.14,71258,13513663,"Castle of Dragon Souls"],
 ["SDBE-EN034","Common","1st Edition",0.46,71259,50078509,"Fiendish Chain"],
@@ -78,5 +78,5 @@
 ["SDBE-EN039","Common","1st Edition",0.68,71264,82382815,"Champion's Vigilance"],
 ["SDBE-EN039","Common","Unlimited",0.11,71264,82382815,"Champion's Vigilance"],
 ["SDBE-EN040","Ultra Rare","1st Edition",0.46,71265,40908371,"Azure-Eyes Silver Dragon"],
-["SDBE-EN040","Ultra Rare","Unlimited",0.25,71265,40908371,"Azure-Eyes Silver Dragon"]
+["SDBE-EN040","Ultra Rare","Unlimited",0.24,71265,40908371,"Azure-Eyes Silver Dragon"]
 ]
