@@ -7,7 +7,7 @@
 ["SDKS-EN003","Super Rare","Unlimited",0.55,123756,3405259,"C-Crush Wyvern"],
 ["SDKS-EN004","Common","1st Edition",0.14,123757,39890958,"Heavy Mech Support Armor"],
 ["SDKS-EN004","Common","Unlimited",0.16,123757,39890958,"Heavy Mech Support Armor"],
-["SDKS-EN005","Common","1st Edition",0.34,123758,62651957,"X-Head Cannon"],
+["SDKS-EN005","Common","1st Edition",0.36,123758,62651957,"X-Head Cannon"],
 ["SDKS-EN005","Common","Unlimited",0.23,123758,62651957,"X-Head Cannon"],
 ["SDKS-EN006","Common","1st Edition",0.28,123759,65622692,"Y-Dragon Head"],
 ["SDKS-EN006","Common","Unlimited",0.22,123759,65622692,"Y-Dragon Head"],
@@ -47,7 +47,7 @@
 ["SDKS-EN023","Common","Unlimited",0.25,123776,43973174,"The Flute of Summoning Dragon"],
 ["SDKS-EN024","Common","1st Edition",0.29,123777,42534368,"Silent Doom"],
 ["SDKS-EN024","Common","Unlimited",null,123777,42534368,"Silent Doom"],
-["SDKS-EN025","Common","1st Edition",0.3,123778,55713623,"Shrink"],
+["SDKS-EN025","Common","1st Edition",0.31,123778,55713623,"Shrink"],
 ["SDKS-EN025","Common","Unlimited",0.23,123778,55713623,"Shrink"],
 ["SDKS-EN026","Common","1st Edition",0.18,123779,98045062,"Enemy Controller"],
 ["SDKS-EN026","Common","Unlimited",0.1,123779,98045062,"Enemy Controller"],
@@ -61,7 +61,7 @@
 ["SDKS-EN030","Common","Unlimited",0.13,123783,39778366,"Union Scramble"],
 ["SDKS-EN031","Common","1st Edition",0.47,123784,57728570,"Crush Card Virus"],
 ["SDKS-EN031","Common","Unlimited",0.39,123784,57728570,"Crush Card Virus"],
-["SDKS-EN032","Common","1st Edition",0.42,123785,14315573,"Negate Attack"],
+["SDKS-EN032","Common","1st Edition",0.45,123785,14315573,"Negate Attack"],
 ["SDKS-EN032","Common","Unlimited",0.51,123785,14315573,"Negate Attack"],
 ["SDKS-EN033","Common","1st Edition",2.78,123786,83555666,"Ring of Destruction"],
 ["SDKS-EN033","Common","Unlimited",1.6,123786,83555666,"Ring of Destruction"],
@@ -84,7 +84,7 @@
 ["SDKS-EN042","Common","1st Edition",0.2,123795,91998119,"XYZ-Dragon Cannon"],
 ["SDKS-EN042","Common","Unlimited",0.49,123795,91998119,"XYZ-Dragon Cannon"],
 ["SDKS-EN043","Common","1st Edition",0.58,123796,2111707,"XY-Dragon Cannon"],
-["SDKS-EN043","Common","Unlimited",0.87,123796,2111707,"XY-Dragon Cannon"],
+["SDKS-EN043","Common","Unlimited",0.88,123796,2111707,"XY-Dragon Cannon"],
 ["SDKS-EN044","Common","1st Edition",0.58,123797,99724761,"XZ-Tank Cannon"],
-["SDKS-EN044","Common","Unlimited",0.56,123797,99724761,"XZ-Tank Cannon"]
+["SDKS-EN044","Common","Unlimited",0.53,123797,99724761,"XZ-Tank Cannon"]
 ]

@@ -1,6 +1,6 @@
 [
 ["SD2-EN001","Ultra Rare","1st Edition",1.01,23787,22056710,"Vampire Genesis"],
-["SD2-EN001","Ultra Rare","Unlimited",0.75,23787,22056710,"Vampire Genesis"],
+["SD2-EN001","Ultra Rare","Unlimited",0.76,23787,22056710,"Vampire Genesis"],
 ["SD2-EN002","Common","1st Edition",0.24,25285,24530661,"Master Kyonshee"],
 ["SD2-EN002","Common","Unlimited",0.17,25285,24530661,"Master Kyonshee"],
 ["SD2-EN003","Common","1st Edition",0.55,25286,53839837,"Vampire Lord"],
@@ -29,7 +29,7 @@
 ["SD2-EN014","Common","Unlimited",0.36,25297,5318639,"Mystical Space Typhoon"],
 ["SD2-EN015","Common","1st Edition",1.01,25298,42703248,"Giant Trunade"],
 ["SD2-EN015","Common","Unlimited",0.89,25298,42703248,"Giant Trunade"],
-["SD2-EN016","Common","1st Edition",1.15,25299,71044499,"Nobleman of Crossout"],
+["SD2-EN016","Common","1st Edition",1.14,25299,71044499,"Nobleman of Crossout"],
 ["SD2-EN016","Common","Unlimited",0.99,25299,71044499,"Nobleman of Crossout"],
 ["SD2-EN017","Common","1st Edition",6.82,25300,55144522,"Pot of Greed"],
 ["SD2-EN017","Common","Unlimited",5.03,25300,55144522,"Pot of Greed"],
@@ -54,5 +54,5 @@
 ["SD2-EN027","Common","1st Edition",0.22,25310,37576645,"Reckless Greed"],
 ["SD2-EN027","Common","Unlimited",0.36,25310,37576645,"Reckless Greed"],
 ["SD2-EN028","Common","1st Edition",0.22,25311,94192409,"Compulsory Evacuation Device"],
-["SD2-EN028","Common","Unlimited",0.15,25311,94192409,"Compulsory Evacuation Device"]
+["SD2-EN028","Common","Unlimited",0.17,25311,94192409,"Compulsory Evacuation Device"]
 ]
