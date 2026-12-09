@@ -33,10 +33,10 @@ export const ROLE_REFERENCE_MARK = 'size-2.5 shrink-0 rounded-full bg-(--role-co
 const OPTION_BASE =
   'w-full max-w-full [overflow-wrap:anywhere] transition-[background-color,opacity] duration-150 focus-visible:outline-none focus-visible:shadow-focus'
 
-/** Opción de origen (Engine / Non-Engine / Híbrida): normal, elegida o apagada. */
+/** Opción de origen (Engine / Non-Engine / Híbrida): normal, elegida o apagada. Apagada = superficie tenue y texto un escalón más bajo (`text-muted` / `text-soft`) y el punto sin color: nunca opacidad sobre el botón entero, que le saca el contraste al texto (AA, 4,5:1). */
 export function originOption(state: { active: boolean; muted: boolean }): string {
   if (state.muted) {
-    return cx(OPTION_BASE, 'bg-tint/4 opacity-60 grayscale')
+    return cx(OPTION_BASE, 'bg-tint/4')
   }
 
   return cx(

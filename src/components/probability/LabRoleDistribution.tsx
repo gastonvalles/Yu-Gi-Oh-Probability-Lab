@@ -2,6 +2,7 @@ import { createRoleGroupKey, getDeckGroupTheme } from '../../app/deck-groups'
 import { DISTRIBUTION_BUCKETS, type RoleDistribution, type RoleDistributionKey } from '../../app/role-distribution'
 import { formatInteger, formatShortPercent } from '../../app/utils'
 import { t } from '../../i18n'
+import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
 import { ProgressRing } from '../ui/ProgressRing'
 import { LabSection } from './LabSection'
@@ -35,7 +36,7 @@ export function LabRoleDistribution({ distributions, onOpenRole, className }: La
             <li key={distribution.key} className="min-w-0">
               <button
                 type="button"
-                className="grid min-h-16 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-control p-0.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:shadow-focus enabled:hover:bg-tint/6 disabled:opacity-50 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-3"
+                className="grid min-h-16 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-control p-0.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:shadow-focus enabled:hover:bg-tint/6 disabled:[&_svg]:opacity-50 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-3"
                 disabled={empty}
                 aria-label={t('lab.roles.chanceOpen', { label: distribution.label, percent: formatShortPercent(distribution.atLeastOne) })}
                 title={DISTRIBUTION_BUCKETS.map((bucket, bucketIndex) => t('lab.roles.bucket', { bucket, percent: formatShortPercent(distribution.buckets[bucketIndex] ?? 0) })).join(' · ')}
@@ -50,8 +51,8 @@ export function LabRoleDistribution({ distributions, onOpenRole, className }: La
                   label={t('lab.roles.chance', { label: distribution.label, percent: formatShortPercent(distribution.atLeastOne) })}
                 />
                 <span className="grid min-w-0">
-                  <strong className="text-body font-semibold text-foreground">{distribution.label}</strong>
-                  <span className="text-body text-muted">{t('lab.roles.copies', { count: distribution.copies, n: formatInteger(distribution.copies) })}</span>
+                  <strong className={cx('text-body font-semibold', empty ? 'text-muted' : 'text-foreground')}>{distribution.label}</strong>
+                  <span className={cx('text-body', empty ? 'text-soft' : 'text-muted')}>{t('lab.roles.copies', { count: distribution.copies, n: formatInteger(distribution.copies) })}</span>
                 </span>
                 {empty ? <span aria-hidden="true" className="max-md:hidden" /> : <Icon name="chevron-right" size={18} className="text-soft max-md:hidden" />}
               </button>

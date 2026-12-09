@@ -44,10 +44,10 @@ export function ClassificationFields({ origin, roles, onSetOrigin, onToggleRole,
                 onClick={() => onSetOrigin(definition.key.value)}
               >
                 <span className="flex min-w-0 items-center gap-2 min-[560px]:contents">
-                  <span className={cx(ROLE_REFERENCE_MARK, 'min-[560px]:col-start-1 min-[560px]:row-span-2 min-[560px]:self-center')} />
-                  <strong className="truncate text-body font-semibold leading-none text-foreground min-[560px]:col-start-2 min-[560px]:row-start-1">{definition.shortLabel ?? definition.label}</strong>
+                  <span className={cx(ROLE_REFERENCE_MARK, muted && 'opacity-60 grayscale', 'min-[560px]:col-start-1 min-[560px]:row-span-2 min-[560px]:self-center')} />
+                  <strong className={cx('truncate text-body font-semibold leading-none min-[560px]:col-start-2 min-[560px]:row-start-1', muted ? 'text-muted' : 'text-foreground')}>{definition.shortLabel ?? definition.label}</strong>
                 </span>
-                <span className="min-w-0 text-micro text-muted max-[560px]:text-right min-[560px]:col-start-2 min-[560px]:row-start-2">{ORIGIN_BLURB_TEXT[definition.key.value]}</span>
+                <span className={cx('min-w-0 text-micro max-[560px]:text-right min-[560px]:col-start-2 min-[560px]:row-start-2', muted ? 'text-soft' : 'text-muted')}>{ORIGIN_BLURB_TEXT[definition.key.value]}</span>
               </button>
             )
           })}
