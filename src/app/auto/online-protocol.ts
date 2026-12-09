@@ -19,7 +19,7 @@ export const MAX_PARTS = 16
 export const AUTO_RATE_PER_SECOND = 25
 export const AUTO_BURST = 40
 
-export interface AutoPlayerWire {
+interface AutoPlayerWire {
   lp: number
   hand: number
   draw: number
@@ -107,7 +107,7 @@ export const MAX_MISSING_NAME = 80
 
 /** Lo que el anfitrión le manda al invitado: lo que va numerado. */
 export type HostMessage = Extract<AutoMessage, Numbered>
-export type ManualStep = 'ask' | 'yes' | 'no' | 'cancel'
+type ManualStep = 'ask' | 'yes' | 'no' | 'cancel'
 export type ResumeStep = ManualStep | 'hello'
 /** Por qué no se puede seguir en automático ahora: no es tu turno o no es tu Main Phase 1 o 2, hay fichas, una carta bajo el control del otro, o la mesa que mandaste no es la que se ve de vos. */
 export type ResumeWhy = 'turn' | 'phase' | 'tokens' | 'control' | 'table'
@@ -341,7 +341,7 @@ export function chunkAutoText(input: string, id = 1): string[] {
 }
 
 /** Junta los `autoPart` de un mensaje grande; devuelve el texto entero cuando llegan todos. */
-export interface Reassembler {
+interface Reassembler {
   push(part: Extract<AutoMessage, { t: 'autoPart' }>): string | null
 }
 
@@ -378,7 +378,7 @@ export function createReassembler(now: () => number = Date.now): Reassembler {
 }
 
 /** El marcapasos de quien manda: una cola con `AUTO_RATE_PER_SECOND` por segundo, en orden y sin saltear nada. `clear` tira lo que todavía no salió (quien repone todo desde cero). */
-export interface Pacer {
+interface Pacer {
   push(text: string): void
   clear(): void
   destroy(): void

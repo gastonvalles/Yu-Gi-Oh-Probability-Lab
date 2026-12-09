@@ -49,7 +49,7 @@ const WINDOW_KEYS = 'ArrowUp ArrowDown ArrowLeft ArrowRight Alt+ArrowUp Alt+Arro
  * Los botones de la fila de abajo (B-01 a B-04): la principal y las que hacen algo llevan esto (en el celular se reparten el ancho; en la ventana, a su ancho y a la derecha). Lo que descarta
  * (`tertiary`) va sin esto, a su ancho y a la izquierda. Todos `size="md"` (44 px) y en un renglón (lo pone la fila).
  */
-export const PANEL_MAIN = 'flex-1 group-data-[auto-panel=floating]/panel:min-w-32 group-data-[auto-panel=floating]/panel:flex-none'
+const PANEL_MAIN = 'flex-1 group-data-[auto-panel=floating]/panel:min-w-32 group-data-[auto-panel=floating]/panel:flex-none'
 /**
  * El color de la principal de los menús del duelo (Gastón, 2026-11-12): lima (`info`) con letras oscuras (`info-foreground`: carbón; con Índigo, el ámbar con su violeta casi negro). Vive acá, en un solo
  * lugar, y no toca el `primary` del resto de la app (los `!` ganan al relleno de `Button`). Al apuntarlo se aclara (`info-soft`), apretado vuelve al lima, y apagado es el mismo botón sin relleno:
@@ -59,7 +59,7 @@ export const PANEL_LIME = 'border border-transparent bg-info! text-info-foregrou
 /** La principal de la fila de abajo: `PANEL_MAIN` (ancho y lugar) con el color de los menús (`PANEL_LIME`). */
 export const PANEL_PRIMARY = `${PANEL_MAIN} ${PANEL_LIME}`
 /** En la ventana de escritorio, la pestaña o el chip del lugar de una carta va sobre su arte, abajo a la izquierda (quien la lleva es `relative`): la carta no crece de alto por él. */
-export const ON_ART = 'group-data-[window]/panel:absolute group-data-[window]/panel:bottom-1 group-data-[window]/panel:left-0.5 group-data-[window]/panel:z-1'
+const ON_ART = 'group-data-[window]/panel:absolute group-data-[window]/panel:bottom-1 group-data-[window]/panel:left-0.5 group-data-[window]/panel:z-1'
 /** La pestaña neutra (sin relleno propio) sobre el arte: opaca, así se lee encima de la imagen. */
 export const ON_ART_TAG = `${ON_ART} group-data-[window]/panel:bg-background`
 /**

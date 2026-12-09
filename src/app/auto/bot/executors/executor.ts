@@ -173,12 +173,12 @@ export interface Attacker {
   atk: number
   direct: boolean
 }
-export type AttackKind = 'direct' | 'safe' | 'blind' | 'trade'
+type AttackKind = 'direct' | 'safe' | 'blind' | 'trade'
 /** A un monstruo boca abajo se lo ataca a ciegas desde este ATK: con menos, lo probable es comerse el rebote de su DEF. ponytail: umbral fijo; afinarlo si se mide el DEF típico. */
-export const BLIND_MIN = 1000
+const BLIND_MIN = 1000
 const EXTRA_TYPES = TYPE.FUSION | TYPE.SYNCHRO | TYPE.XYZ | TYPE.LINK
 /** Algún monstruo tuyo boca arriba tiene más ATK que eso (aunque esté en defensa: en tu turno lo podés cambiar). */
-export const outclassed = (s: Scene, atk: number) => monstersOf(s.view.them).some((card) => card.code !== 0 && card.pos !== 'set' && atkOf(s, card) > atk)
+const outclassed = (s: Scene, atk: number) => monstersOf(s.view.them).some((card) => card.code !== 0 && card.pos !== 'set' && atkOf(s, card) > atk)
 
 /**
  * El mejor ataque, en este orden:
@@ -274,7 +274,7 @@ export function lethalPlan(s: Pick<Scene, 'view'>, attackers: readonly Attacker[
 }
 
 /** Que la respuesta sea una que el núcleo acepta (índices en rango, cantidades entre `min` y `max`): si no, contesta el de reserva. */
-export function legal(ask: CoreAsk, answer: CoreAnswer): boolean {
+function legal(ask: CoreAsk, answer: CoreAnswer): boolean {
   if (answer.type !== ask.type) return false
   const inRange = (index: number, length: number) => Number.isInteger(index) && index >= 0 && index < length
 
@@ -325,7 +325,7 @@ export function legal(ask: CoreAsk, answer: CoreAnswer): boolean {
 type AskAnswer<K extends CoreAnswer['type']> = Extract<CoreAnswer, { type: K }>
 
 /** La casilla de lo que Invoca: la Zona de Monstruos Extra si está libre (deja vacía la Principal), si no, la primera suya. */
-export function placeOf(ask: AskOf<'select_place'>, view: BotView): CoreAnswer {
+function placeOf(ask: AskOf<'select_place'>, view: BotView): CoreAnswer {
   const free = freePlaces(ask)
   const mine = free.filter((place) => place.player === view.seat)
   const order = [...mine.filter((place) => place.location === LOC.MZONE && place.sequence >= 5), ...mine, ...free]

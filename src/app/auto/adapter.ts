@@ -87,7 +87,7 @@ export type TriggerCause = { kind: 'normal' | 'special' | 'flip'; codes: number[
 const LIMIT_ADD = 6
 const LIMIT_REMOVE = 7
 
-export interface AdapterOptions {
+interface AdapterOptions {
   /** El asiento que mira (0 = el que empieza). */
   seat: Seat
   /** Mis cartas, como las puso el anfitrión: el Main de arriba hacia abajo (`teamOrder` de `deck-map.ts`; con `bag`, por código) y el Extra en su orden. */

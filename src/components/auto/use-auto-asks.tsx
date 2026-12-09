@@ -112,7 +112,7 @@ export function useStrikeHold(actions: readonly MatAction[], cursor: number, lim
 /** Cuánto se queda el cartel del ataque del rival (el mismo que en el duelo manual). */
 const RIVAL_ATTACK_MS = 4000
 
-export interface RivalStrike {
+interface RivalStrike {
   /** El ataque que la mesa dibuja ahora (`PracticeMat`: la espada de su monstruo a tu carta o a tus vidas); otro objeto, otra espada. */
   shown: { key: number; attackerId: string; targetId?: string } | null
   /** Las vidas esperan: falta mostrar un ataque del rival que la mesa va a contar sola, o todavía no golpeó el que se muestra. */
@@ -242,7 +242,7 @@ const opensTurn = (actions: readonly MatAction[]) =>
 /** La mesa intentó jugar sola: en automático es un bug (cada gesto se contesta, nunca se despacha). Se anota y no se hace nada. */
 export const sentinel = (action: MatAction) => console.error('[auto] la mesa intentó despachar una jugada en modo automático', action)
 
-export interface AutoAsksInput {
+interface AutoAsksInput {
   session: AutoSession
   snap: AutoSnapshot
   /** Tus cartas, por id de copia (`card-123-2`), como en la práctica. */
@@ -277,7 +277,7 @@ export interface AutoAsksInput {
   rivalPhases?: boolean
 }
 
-export interface AutoAsks {
+interface AutoAsks {
   /** Tu mesa como se ve ahora (con el ritmo) y la sesión de la mesa que la reproduce. */
   state: MatState
   matSession: MatSession

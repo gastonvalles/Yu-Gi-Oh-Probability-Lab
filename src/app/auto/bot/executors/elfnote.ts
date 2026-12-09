@@ -489,7 +489,7 @@ function choose(ask: CoreAsk, s: Scene): DeckDecision | null {
   return null
 }
 
-export const ELFNOTE_EXECUTOR: DeckExecutor = { plays: PLAYS, chain, choose }
+const ELFNOTE_EXECUTOR: DeckExecutor = { plays: PLAYS, chain, choose }
 
 /** El bot de Elfnote: el ejecutor y, para lo que no decide, sus handtraps como el rival que juega su turno (`turnReactions`). */
 export function elfnoteBot(facts: (code: number) => CardFacts | undefined, aliasOf: (code: number) => number = () => 0, attributeOf?: (code: number) => number): Bot {

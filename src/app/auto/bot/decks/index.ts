@@ -6,7 +6,7 @@ import { skyStrikerBot } from '../executors/sky-striker'
 import type { CardFacts } from '../turn'
 
 /** Un mazo con ejecutor (el rival «Bot» de «Jugar solo automático»): su lista fija (`bot-deck-lists.ts`, de donde sale también `ready`) y su `Bot`. */
-export interface BotDeck {
+interface BotDeck {
   id: string
   name: string
   ready: boolean

@@ -37,7 +37,7 @@ export interface ResumeLink {
   destroy(): void
 }
 
-export interface ResumeLinkOptions {
+interface ResumeLinkOptions {
   host: boolean
   transport: OnlineTransport
   now?: () => number
