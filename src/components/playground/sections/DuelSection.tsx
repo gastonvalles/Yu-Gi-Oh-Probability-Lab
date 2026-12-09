@@ -204,7 +204,8 @@ function SeatsAndLineSample({ duel }: { duel: ReturnType<typeof sampleDuel> }) {
           Bajar vidas
         </Button>
       </div>
-      <div className="mat-square relative grid w-[24.375rem] max-w-full gap-2 bg-background p-1 [--cell:3.57rem]">
+      {/* En un celular de 360 px o menos la mesa se sale del relleno de la muestra y va de borde a borde, como en la app: con el relleno no entraban tu chapa y tus tres botones (257 px en 242). */}
+      <div className="mat-square relative grid w-[24.375rem] max-w-full grid-cols-[minmax(0,1fr)] gap-2 bg-background p-1 [--cell:3.57rem] max-[360px]:-mx-4 max-[360px]:w-auto max-[360px]:max-w-none">
         <div className="relative flex h-11 items-center justify-end">
           <span className={BAR_SEAT}>{rival}</span>
           {lane ? <div className="pointer-events-none absolute inset-x-0.5 top-full z-20 mt-1 h-11">{content}</div> : null}
@@ -220,7 +221,8 @@ function SeatsAndLineSample({ duel }: { duel: ReturnType<typeof sampleDuel> }) {
           {buttons}
         </div>
       </div>
-      <div className="max-w-full overflow-x-auto">
+      {/* La de 1440 px, sólo en una pantalla ancha: en el celular era una franja vacía de 90 rem que había que deslizar para encontrar la mesa. */}
+      <div className="hidden max-w-full overflow-x-auto min-[1101px]:block">
         <div className="mat-square grid w-[90rem] grid-cols-[1fr_auto_1fr] items-end gap-6 bg-background p-4">
           <div className="justify-self-end">{mine}</div>
           <div className="grid w-[40rem] gap-2 [--cell:4.625rem]">

@@ -8,13 +8,15 @@ import { IconButton } from './IconButton'
 interface ScrollRowProps {
   children: ReactNode
   className?: string
+  /** Sin el aire del final: para un solo hijo que ya deja lugar a su aro de foco (la pista de un `Segmented` que no entra). Mientras entra, la fila mide lo mismo que el hijo. */
+  snug?: boolean
 }
 
 /**
  * Una fila que scrollea de costado sin barra (los chips de categorías de YouTube): lo que no entra se corta con un degradé y una flecha que lo trae; la flecha de cada lado
  * sólo está mientras hay algo de ese lado. Con el dedo o la rueda del mouse se desliza igual.
  */
-export function ScrollRow({ children, className }: ScrollRowProps) {
+export function ScrollRow({ children, className, snug = false }: ScrollRowProps) {
   const track = useRef<HTMLDivElement | null>(null)
   const [edges, setEdges] = useState({ start: false, end: false })
 
@@ -51,7 +53,7 @@ export function ScrollRow({ children, className }: ScrollRowProps) {
     <div className={cx('relative min-w-0', className)}>
       {/* El aro de foco (4 px por fuera del chip) cabe en el relleno de 4 px; el margen negativo lo compensa: la fila no cambia de alto ni de lugar. Los hijos no se encogen (si no, un grupo se achica
           al ancho del carril y el relleno final queda a mitad de la fila) y el relleno final no cuenta para el desplazamiento: el `after:` (4 px) deja entrar el aro del último chip al llegar al final. */}
-      <div ref={track} className="-m-1 flex gap-2 overflow-x-auto overscroll-x-contain p-1 [&>*]:shrink-0 after:w-1 after:shrink-0 after:content-[''] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={track} className={cx('-m-1 flex gap-2 overflow-x-auto overscroll-x-contain p-1 [&>*]:shrink-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', !snug && "after:w-1 after:shrink-0 after:content-['']")}>
         {children}
       </div>
       {/* Los degradés cubren también los 4 px del aro de foco (`-m-1 p-1`): si no, en el borde asomaba una tira del chip que se corta. */}

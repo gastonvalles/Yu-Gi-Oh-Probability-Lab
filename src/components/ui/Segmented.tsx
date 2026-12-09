@@ -1,6 +1,7 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 
 import { cx } from './cx'
+import { ScrollRow } from './ScrollRow'
 
 export interface SegmentedOption<T extends string> {
   value: T
@@ -103,14 +104,44 @@ const ITEM: Record<SegmentedVariant, { base: string; on: string; off: string }> 
   },
 }
 
+/**
+ * ¿La pista no entra en su lugar? Mientras entra, el grupo va solo (el DOM y el aspecto de siempre); si se pasa (cuatro opciones a 320 px), va dentro de un `ScrollRow` y se desliza
+ * con su degradé y sus flechas, y vuelve a ir solo cuando le sobra lugar. `group` es el grupo; cuando se desliza, quien mide es la fila (su padre). Sin `ResizeObserver` (jsdom), nunca.
+ */
+function useOverflow(group: RefObject<HTMLDivElement | null>, enabled: boolean) {
+  const [overflows, setOverflows] = useState(false)
+
+  useLayoutEffect(() => {
+    const element = group.current
+    const box = overflows ? element?.parentElement : element
+
+    if (!enabled || !element || !box || typeof ResizeObserver === 'undefined') return
+
+    const update = () => setOverflows(box.scrollWidth > box.clientWidth + 1)
+    const observer = new ResizeObserver(update)
+
+    observer.observe(box)
+    if (box !== element) observer.observe(element)
+    update()
+
+    return () => observer.disconnect()
+  }, [group, enabled, overflows])
+
+  return enabled && overflows
+}
+
 /** Selector de una opción entre pocas (turno, tipo de regla, filtro): mismo control en toda la app. */
 export function Segmented<T extends string>({ value, onChange, options, label, variant = 'track', size = 'md', fullWidth = false, dense = false, className }: SegmentedProps<T>) {
   const look = ITEM[variant]
   const list = variant === 'list'
   const id = useId()
+  const groupRef = useRef<HTMLDivElement | null>(null)
+  // Sólo el que mide lo que su texto (`w-fit`): `scroll` ya va en un `ScrollRow` de quien lo usa y `fullWidth` reparte el ancho que le dan.
+  const slides = useOverflow(groupRef, variant !== 'scroll' && !fullWidth)
 
-  return (
-    <div role="radiogroup" aria-label={label} className={cx(GROUP[variant], variant === 'scroll' ? 'w-max' : fullWidth ? 'w-full' : 'w-fit max-w-full', className)}>
+  const group = (
+    // Deslizándose, mide lo que su texto pero sin tope (`w-fit` sin `max-w-full`): primero parte las etiquetas como siempre y, si ni así entra, se pasa de la fila y se desliza.
+    <div ref={groupRef} role="radiogroup" aria-label={label} className={cx(GROUP[variant], variant === 'scroll' ? 'w-max' : fullWidth ? 'w-full' : slides ? 'w-fit' : 'w-fit max-w-full', className)}>
       {options.map((option) => {
         const active = option.value === value
 
@@ -154,4 +185,6 @@ export function Segmented<T extends string>({ value, onChange, options, label, v
       })}
     </div>
   )
+
+  return slides ? <ScrollRow snug>{group}</ScrollRow> : group
 }
