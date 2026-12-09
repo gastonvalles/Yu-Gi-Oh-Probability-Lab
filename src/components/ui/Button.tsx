@@ -115,3 +115,33 @@ export function Button({
     </button>
   )
 }
+
+/**
+ * Lo que se aprieta en la calculadora de vidas: sin retardo táctil, sin el resaltado gris del celular y con respuesta inmediata (se hunde al 96 % mientras se aprieta; no rebota como
+ * `Button`). Sin radio ni color: lo ponen la tecla (`KeyButton`) o la pieza de la calculadora que lo usa (el panel de cada duelista, el dado y la moneda).
+ */
+export const PRESSABLE =
+  'touch-manipulation select-none font-semibold transition-[background-color,transform,color] duration-100 focus-visible:outline-none focus-visible:shadow-focus active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-35 [-webkit-tap-highlight-color:transparent]'
+
+/**
+ * lavender: la tecla de siempre (los dígitos, Borrar, volver, Registro) · primary: la que aplica, en violeta («=», Calcular) · danger y success: el «−» y el «+» llenos de los contadores ·
+ * quiet: sin relleno y en lila, se sombrea al apretarla (Reiniciar y Deshacer, entre las dos vidas).
+ */
+export type KeyFill = 'lavender' | 'primary' | 'danger' | 'success' | 'quiet'
+
+const KEY_FILL: Record<KeyFill, string> = {
+  lavender: 'bg-lavender text-foreground active:bg-lavender-hover',
+  primary: 'bg-primary text-primary-foreground active:bg-primary-hover',
+  danger: 'bg-danger text-foreground active:bg-danger/80',
+  success: 'bg-success-solid text-foreground active:bg-success-solid/80',
+  quiet: 'text-muted active:bg-tint/12',
+}
+
+/**
+ * La tecla de la calculadora de vidas, como el teclado de Neuron: recta (`rounded-none`), grande y llena (`PRESSABLE`). Toma el tamaño de su celda (la grilla del teclado, la fila de abajo del
+ * marcador): no tiene `size`; el alto mínimo (44 px: `min-h-11`), el tamaño de la letra y el acomodo del contenido los pone quien la usa. No es un `Button`: ése es la acción de un formulario o un
+ * diálogo, con radio, aire propio y el rebote de `feel-press`. Muestra: «KeyButton · la calculadora de vidas» del catálogo.
+ */
+export function KeyButton({ fill = 'lavender', className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { fill?: KeyFill }) {
+  return <button type={type} className={cx(PRESSABLE, 'rounded-none', KEY_FILL[fill], className)} {...props} />
+}

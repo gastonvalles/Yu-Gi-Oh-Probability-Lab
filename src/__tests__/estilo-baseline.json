@@ -104,8 +104,8 @@
       "textSize": 1
     },
     "components/life/LifeCalculatorScreen.tsx": {
-      "button": 10,
-      "textSize": 3
+      "button": 3,
+      "textSize": 2
     },
     "components/mascot/Mascot.tsx": {
       "button": 2

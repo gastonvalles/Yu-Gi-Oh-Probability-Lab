@@ -4,7 +4,7 @@ import { prefersLightText } from '../../../app/tierlist-maker'
 import { labelInk } from '../../meta/TierStrip'
 import { CARD_BACK, FX_RGB, type FxTone } from '../../probability/practice-styles'
 import { Badge } from '../../ui/Badge'
-import { Button, type ButtonVariant } from '../../ui/Button'
+import { Button, KeyButton, type ButtonVariant } from '../../ui/Button'
 import { Card } from '../../ui/Card'
 import { CopiesBadge } from '../../ui/CopiesBadge'
 import { cx } from '../../ui/cx'
@@ -261,6 +261,44 @@ export function ButtonsSection() {
             <IconButton tone="tile" size="sm" disabled aria-label="Deshacer (nada que deshacer)">
               <Icon name="undo" />
             </IconButton>
+          </div>
+        </Specimen>
+
+        {/* Las teclas de la calculadora de vidas: rectas y llenas, como el teclado de Neuron; el «−» y el «+» de los contadores, llenos de rojo y verde; Reiniciar y Deshacer, sin relleno. */}
+        <Specimen
+          title="KeyButton · la calculadora de vidas"
+          note={<>La tecla de la calculadora (<Tag>KeyButton</Tag>): <b>recta</b>, llena y se hunde al apretarla, sin el rebote de <Tag>Button</Tag>. Toma el tamaño de su celda; el alto (44 px), la letra y el acomodo los pone quien la usa. <Tag>fill</Tag>: <Tag>lavender</Tag> (los dígitos), <Tag>primary</Tag> (la que aplica: «=», Calcular), <Tag>danger</Tag> y <Tag>success</Tag> (los contadores) y <Tag>quiet</Tag> (Reiniciar y Deshacer, entre las vidas). Archivo: <Tag>ui/Button.tsx</Tag></>}
+          layout="column"
+        >
+          <div className="grid w-full max-w-xs grid-cols-4 gap-2">
+            <KeyButton className="min-h-11 text-lead">Borrar</KeyButton>
+            {['7', '8', '9'].map((digit) => (
+              <KeyButton key={digit} className="min-h-11 text-title">
+                {digit}
+              </KeyButton>
+            ))}
+            <KeyButton fill="primary" className="col-span-4 min-h-11 text-stat" aria-label="Aplicar">
+              =
+            </KeyButton>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <KeyButton fill="danger" className="grid min-h-11 min-w-11 place-items-center" aria-label="Contador: menos">
+              <Icon name="minus" size={22} strokeWidth={2.4} />
+            </KeyButton>
+            <KeyButton fill="success" className="grid min-h-11 min-w-11 place-items-center" aria-label="Contador: más">
+              <Icon name="plus" size={22} strokeWidth={2.4} />
+            </KeyButton>
+            <KeyButton fill="danger" disabled className="grid min-h-11 min-w-11 place-items-center" aria-label="Contador: menos (en 0)">
+              <Icon name="minus" size={22} strokeWidth={2.4} />
+            </KeyButton>
+            <KeyButton fill="quiet" className="grid min-h-11 justify-items-center gap-0.5 px-1 py-1 text-tag" aria-label="Reiniciar">
+              <Icon name="refresh" size={20} />
+              Reiniciar
+            </KeyButton>
+            <KeyButton fill="quiet" disabled className="grid min-h-11 justify-items-center gap-0.5 px-1 py-1 text-tag" aria-label="Deshacer">
+              <Icon name="undo" size={20} />
+              Deshacer
+            </KeyButton>
           </div>
         </Specimen>
 
