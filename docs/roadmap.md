@@ -5,14 +5,14 @@ lo que se descarta pasa a «En pausa» con su porqué. Tamaño: S (horas), M (un
 
 ## En curso
 
-**Bot para jugar en contra** (L, por etapas). Hecho: la interfaz `Bot` (`app/auto/bot/`) con su vista limitada a su asiento, el
-motivo de cada decisión, la hoja «Qué hizo el bot y por qué», la prueba de privacidad con el núcleo real y las reglas de reacción
-(Skull Meister, Kuriboh!, Bystial, Shifter, Fleurdelis, Godos, Herald) y un turno propio mínimo (interruptor «El rival juega su
-turno»: invoca, barre, ataca seguro, Lava Golem, Sphere Mode, Gallant Bandit, Evenly Matched, Lightning Storm, Book of Moon,
-Called by the Grave), tres ejecutores, Sky Striker, Angelechy (puro, en lugar de Despia Branded) y Elfnote (`botDeck`; sus listas en `app/bot-deck-lists.ts`), y la
-pantalla Solo para elegirlos (un bot por mazo, con «Ver mazo»; `BOT_DECK_MENU` sale de ese archivo). Sigue: castigos que no son
-de vidas, dificultad y más ejecutores (Ryzeal), cada uno con su goldfish y su fuzz. Sin regla: Contact «C» (con ella en juego y un mazo de Sincronía el núcleo tarda ~23 s por jugada),
-Shiina, Token Collector y Gnomaterial; Sphere Mode no juega con 3 monstruos propios.
+**Bot para jugar en contra: más inteligente, no más bots** (L, por etapas). Gastón (2026-12-09): no se suman bots ni ejecutores nuevos;
+se mejoran los que hay. Hecho: la interfaz `Bot` (`app/auto/bot/`) con su vista limitada a su asiento, el motivo de cada decisión,
+la hoja «Qué hizo el bot y por qué», la prueba de privacidad con el núcleo real, las reglas de reacción (Skull Meister, Kuriboh!,
+Bystial, Shifter, Fleurdelis, Godos, Herald), un turno propio mínimo (interruptor «El rival juega su turno») y los ejecutores Sky
+Striker, Angelechy y Elfnote (`botDeck`; listas en `app/bot-deck-lists.ts`), elegibles en la pantalla Solo (`BOT_DECK_MENU`). Sigue:
+decisiones más finas en lo que ya juega, castigos que no son de vidas y dificultad, cada cambio con su goldfish y su fuzz. Sin
+regla: Contact «C» (con ella en juego y un mazo de Sincronía el núcleo tarda ~23 s por jugada), Shiina, Token Collector y
+Gnomaterial; Sphere Mode no juega con 3 monstruos propios.
 
 ## Próximo
 
