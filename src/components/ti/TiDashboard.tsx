@@ -13,11 +13,11 @@ import { TONE, type Tone } from '../ui/tone'
 import { supportText } from '../ui/typography'
 
 /**
- * `/ti`: el tablero del departamento de TI en tiempo real (sólo en `npm run dev`, `App.tsx`). Sólo lectura: pide `/api/ti/state` cada
- * segundo (`tools/ti/state.mjs` reduce las cards, el sprint y `events.jsonl`). Herramienta interna, en español y sin traducir.
+ * `/ti`: el monitor del departamento de TI en tiempo real: los agentes, la cola del gate y el último QA (sólo en `npm run dev`, `App.tsx`).
+ * Sólo lectura: pide `/api/ti/state` cada segundo (`tools/ti/state.mjs` reduce `events.jsonl`). El tablero de cards es Trello, no esto.
+ * Herramienta interna, en español y sin traducir.
  */
 
-type CardFm = Record<string, string | string[] | undefined> & { id: string }
 type Status = 'working' | 'idle' | 'done'
 interface Agent {
   id: string
@@ -39,34 +39,24 @@ interface Run {
   failed?: string[]
 }
 interface TiState {
-  sprint: Record<string, string | undefined>
-  cards: CardFm[]
   agents: Agent[]
   jefe: Agent | null
   gate: { queue: string[]; running: { branch: string; step: string | null }[]; last: Run | null }
   qa: Run | null
 }
 
-const COLUMNS = ['entrada', 'refinada', 'lista', 'en-curso', 'revision', 'gate', 'mergeada', 'qa-prod', 'hecha'] as const
-
 // i18n-ignore: herramienta interna, sólo en desarrollo (todo el bloque de textos)
 const COPY = {
-  title: 'Departamento de TI', devTool: 'herramienta de desarrollo', sprint: 'Sprint', noGoal: 'Sin meta de sprint', // i18n-ignore: herramienta interna, sólo en desarrollo
-  cards: 'Cards', inProgress: 'En curso', done: 'Hechas', working: 'Trabajando', pending: 'Pendiente de Gastón', // i18n-ignore: herramienta interna, sólo en desarrollo
-  nothingPending: 'Nada espera tu decisión.', gate: 'Cola del gate', gateEmpty: 'La cola está vacía.', queued: 'En cola', running: 'Corriendo', // i18n-ignore: herramienta interna, sólo en desarrollo
+  title: 'Departamento de TI', devTool: 'herramienta de desarrollo', // i18n-ignore: herramienta interna, sólo en desarrollo
+  working: 'Trabajando', idle: 'Inactivos', done: 'Terminaron', gate: 'Cola del gate', gateEmpty: 'La cola está vacía.', queued: 'En cola', running: 'Corriendo', // i18n-ignore: herramienta interna, sólo en desarrollo
   lastGate: 'Último gate', qa: 'Último QA en producción', qaEmpty: 'Todavía no corrió.', failedTests: 'Fallaron', // i18n-ignore: herramienta interna, sólo en desarrollo
-  team: 'Equipo', teamEmpty: 'Ningún agente mandó eventos todavía.', board: 'Tablero', jefe: 'Jefe', noTool: 'Sin herramientas todavía', // i18n-ignore: herramienta interna, sólo en desarrollo
-  expedite: 'Expedite', blocked: 'Bloqueada', waitsGaston: 'espera a Gastón', // i18n-ignore: herramienta interna, sólo en desarrollo
-  emptyTitle: 'Todavía no hay nada en el tablero', // i18n-ignore: herramienta interna, sólo en desarrollo
-  emptyBody: 'Las cards van en .claude/ti/cards y los eventos llegan por los hooks (docs/departamento-ti.md).', // i18n-ignore: herramienta interna, sólo en desarrollo
+  team: 'Equipo', teamEmpty: 'Ningún agente mandó eventos todavía.', jefe: 'Jefe', noTool: 'Sin herramientas todavía', // i18n-ignore: herramienta interna, sólo en desarrollo
+  emptyTitle: 'Todavía no hay actividad', // i18n-ignore: herramienta interna, sólo en desarrollo
+  emptyBody: 'Los eventos llegan por los hooks (docs/departamento-ti.md); el tablero de cards está en Trello.', // i18n-ignore: herramienta interna, sólo en desarrollo
   offline: 'No se pudo leer /api/ti/state', offlineBody: 'Fijate que npm run dev siga corriendo; se reintenta solo cada segundo.', // i18n-ignore: herramienta interna, sólo en desarrollo
   status: { working: 'trabajando', idle: 'inactivo', done: 'terminó' } satisfies Record<Status, string>, // i18n-ignore: herramienta interna, sólo en desarrollo
   pass: 'pasó', fail: 'falló', // i18n-ignore: herramienta interna, sólo en desarrollo
   ago: (s: number | null) => (s === null ? '' : s < 60 ? `hace ${s} s` : s < 3600 ? `hace ${Math.floor(s / 60)} min` : `hace ${Math.floor(s / 3600)} h`), // i18n-ignore: herramienta interna, sólo en desarrollo
-  column: {
-    entrada: 'Entrada', refinada: 'Refinada', lista: 'Lista', 'en-curso': 'En curso', revision: 'Revisión', // i18n-ignore: herramienta interna, sólo en desarrollo
-    gate: 'Gate', mergeada: 'Mergeada', 'qa-prod': 'QA producción', hecha: 'Hecha', // i18n-ignore: herramienta interna, sólo en desarrollo
-  } satisfies Record<(typeof COLUMNS)[number], string>,
 }
 
 const STATUS_TONE: Record<Status, Tone> = { working: 'success', idle: 'warning', done: 'neutral' }
@@ -115,7 +105,7 @@ export default function TiDashboard() {
     }
   }, [])
 
-  const empty = state && !state.cards.length && !state.agents.length && !state.jefe
+  const empty = state && !state.agents.length && !state.jefe && !state.qa && !state.gate.last && !state.gate.running.length && !state.gate.queue.length
 
   return (
     <div className="min-h-dvh w-full min-w-0 bg-transparent text-foreground">
@@ -157,45 +147,20 @@ export default function TiDashboard() {
 }
 
 function Board({ state }: { state: TiState }) {
-  const wip = Number(state.sprint['wip-en-curso']) || 6
-  const byEstado = (estado: string) => state.cards.filter((card) => card.estado === estado)
-  const pending = state.cards.filter((card) => card.espera === 'gaston')
   const team = [...(state.jefe ? [state.jefe] : []), ...state.agents]
-  const inProgress = byEstado('en-curso').length
+  const count = (status: Status) => team.filter((agent) => agent.status === status).length
 
   return (
     <>
-      <Card as="section" aria-label={COPY.sprint} className="grid gap-4">
-        <div className="grid gap-1">
-          <Heading level="kicker">
-            {COPY.sprint} {state.sprint.sprint ?? '—'} · {state.sprint.inicio ?? '?'} → {state.sprint.fin ?? '?'}
-          </Heading>
-          <p className="m-0 text-lead font-semibold text-foreground">{state.sprint.meta || COPY.noGoal}</p>
-        </div>
-        <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border-subtle pt-4 sm:grid-cols-5">
-          <Stat label={COPY.cards} value={state.cards.length} />
-          <Stat label={COPY.inProgress} value={`${inProgress}/${wip}`} tone={inProgress > wip ? 'danger' : undefined} />
-          <Stat label={COPY.done} value={byEstado('hecha').length} />
-          <Stat label={COPY.working} value={team.filter((agent) => agent.status === 'working').length} />
-          <Stat label={COPY.pending} value={pending.length} tone={pending.length ? 'warning' : undefined} />
+      <Card as="section" aria-label={COPY.team} className="grid gap-4">
+        <dl className="m-0 grid grid-cols-3 gap-x-4 gap-y-3">
+          <Stat label={COPY.working} value={count('working')} tone={count('working') ? 'success' : undefined} />
+          <Stat label={COPY.idle} value={count('idle')} tone={count('idle') ? 'warning' : undefined} />
+          <Stat label={COPY.done} value={count('done')} />
         </dl>
       </Card>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[1101px]:grid-cols-3">
-        <Card as="section" className="grid content-start gap-3">
-          <SectionHeader as="h2" icon="flag" title={COPY.pending} />
-          {pending.length ? (
-            <ul className="m-0 grid list-none gap-2 p-0">
-              {pending.map((card) => (
-                <li key={card.id} className="text-body">
-                  <span className="font-semibold tabular-nums text-info-soft">{card.id}</span> {String(card.titulo ?? '')}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={supportText}>{COPY.nothingPending}</p>
-          )}
-        </Card>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[1101px]:grid-cols-2">
         <GatePanel gate={state.gate} />
         <Card as="section" className="grid content-start gap-3">
           <SectionHeader as="h2" icon="compass" title={COPY.qa} />
@@ -219,34 +184,6 @@ function Board({ state }: { state: TiState }) {
         ) : (
           <p className={supportText}>{COPY.teamEmpty}</p>
         )}
-      </section>
-
-      <section className="grid gap-4" aria-labelledby="ti-board">
-        <SectionHeader as="h2" icon="columns" title={<span id="ti-board">{COPY.board}</span>} />
-        <Lane title={COPY.expedite} tone="danger" cards={byEstado('expedite')} />
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 min-[1101px]:grid-cols-9 min-[1101px]:gap-3">
-          {COLUMNS.map((column) => {
-            const cards = byEstado(column)
-            const isWip = column === 'en-curso'
-
-            return (
-              <section key={column} aria-label={COPY.column[column]} className="grid min-w-0 content-start gap-2">
-                <div className="flex items-center justify-between gap-2 border-b border-border-subtle pb-1">
-                  <Heading level="kicker" as="h3" className="[overflow-wrap:anywhere]">
-                    {COPY.column[column]}
-                  </Heading>
-                  <Badge size="sm" tone={isWip && cards.length > wip ? 'danger' : isWip && cards.length === wip ? 'warning' : 'neutral'} className="tabular-nums">
-                    {isWip ? `${cards.length}/${wip}` : cards.length}
-                  </Badge>
-                </div>
-                {cards.map((card) => (
-                  <BoardCard key={card.id} card={card} />
-                ))}
-              </section>
-            )
-          })}
-        </div>
-        <Lane title={COPY.blocked} tone="warning" cards={byEstado('bloqueada')} />
       </section>
     </>
   )
@@ -334,49 +271,5 @@ function AgentCard({ agent }: { agent: Agent }) {
       <p className="m-0 font-mono text-micro text-soft [overflow-wrap:anywhere]">{agent.tool ? `${agent.tool} · ${agent.target ?? ''}` : COPY.noTool}</p>
       <p className="m-0 text-micro tabular-nums text-muted">{COPY.ago(agent.seconds)}</p>
     </Card>
-  )
-}
-
-function BoardCard({ card }: { card: CardFm }) {
-  return (
-    <Card as="article" padding="sm" className="grid gap-1">
-      <div className="flex items-center justify-between gap-1">
-        <span className="text-micro font-semibold tabular-nums text-info-soft">{card.id}</span>
-        {card.tamano ? (
-          <Badge size="sm" shape="tag">
-            {String(card.tamano)}
-          </Badge>
-        ) : null}
-      </div>
-      <p className="m-0 text-micro font-semibold text-foreground">{String(card.titulo ?? '')}</p>
-      <p className="m-0 text-micro text-muted">{String(card.rol ?? '')}</p>
-      {card.espera === 'gaston' ? (
-        <Badge size="sm" tone="warning" className="justify-self-start">
-          {COPY.waitsGaston}
-        </Badge>
-      ) : null}
-    </Card>
-  )
-}
-
-function Lane({ title, tone, cards }: { title: string; tone: Tone; cards: CardFm[] }) {
-  return (
-    <section aria-label={title} className="grid gap-2">
-      <div className="flex items-center gap-2">
-        <Heading level="kicker" as="h3">
-          {title}
-        </Heading>
-        <Badge size="sm" tone={cards.length ? tone : 'neutral'} className="tabular-nums">
-          {cards.length}
-        </Badge>
-      </div>
-      {cards.length ? (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[1101px]:grid-cols-4">
-          {cards.map((card) => (
-            <BoardCard key={card.id} card={card} />
-          ))}
-        </div>
-      ) : null}
-    </section>
   )
 }
