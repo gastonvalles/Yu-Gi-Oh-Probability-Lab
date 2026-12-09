@@ -5,14 +5,13 @@ lo que se descarta pasa a «En pausa» con su porqué. Tamaño: S (horas), M (un
 
 ## En curso
 
-**Bot para jugar en contra: más inteligente, no más bots** (L, por etapas). Gastón (2026-12-09): no se suman bots ni ejecutores nuevos;
-se mejoran los que hay. Hecho: la interfaz `Bot` (`app/auto/bot/`) con su vista limitada a su asiento, el motivo de cada decisión,
-la hoja «Qué hizo el bot y por qué», la prueba de privacidad con el núcleo real, las reglas de reacción (Skull Meister, Kuriboh!,
-Bystial, Shifter, Fleurdelis, Godos, Herald), un turno propio mínimo (interruptor «El rival juega su turno») y los ejecutores Sky
-Striker, Angelechy y Elfnote (`botDeck`; listas en `app/bot-deck-lists.ts`), elegibles en la pantalla Solo (`BOT_DECK_MENU`). Sigue:
-decisiones más finas en lo que ya juega, castigos que no son de vidas y dificultad, cada cambio con su goldfish y su fuzz. Sin
-regla: Contact «C» (con ella en juego y un mazo de Sincronía el núcleo tarda ~23 s por jugada), Shiina, Token Collector y
-Gnomaterial; Sphere Mode no juega con 3 monstruos propios.
+**Bot para jugar en contra: más inteligente, no más bots** (L, por etapas). Gastón (2026-12-09): no se suman bots ni ejecutores
+nuevos; se mejoran los que hay. Hecho: la interfaz `Bot` (`app/auto/bot/`) con su vista limitada a su asiento y el motivo de cada
+decisión (hoja «Qué hizo el bot y por qué»), las reglas de reacción, un turno propio (interruptor «El rival juega su turno»; ahora
+elige el Extra Deck que más sube la nota y no ataca ni queda en ataque si el contraataque le llega a las vidas) y los ejecutores
+Sky Striker, Angelechy y Elfnote (`botDeck`; `BOT_DECK_MENU` en Solo). Sigue: decisiones más finas
+(`threatOf`, `mayInterrupt`, mano y cementerio del rival), castigos que no son de vidas y dificultad, cada una con su
+goldfish y su fuzz. Sin regla: Contact «C» (~23 s por jugada), Shiina, Token Collector y Gnomaterial.
 
 ## Próximo
 
@@ -20,10 +19,11 @@ En orden de valor sobre costo.
 
 1. **Campo del celular en vertical** (L, idea abierta): acercar, desplazar o girar el campo para cartas más grandes; el techo hoy
    es `compact-field.ts` (a 320×568 las pilas miden unos 28 px de ancho y a 360×640, unos 41). Se propone antes de construir.
-2. **Detalles de responsive** (S cada uno): las barras de arriba y abajo comen 120 de 360 px con el celular acostado; `ReplayBar`
-   y las muestras del duelo de `/playground` a 320 px; bajo 44 px, «Ver todos» y «Actualizar» de Listas (38) y
-   «Cerrar» y «Minimizar» del duelo automático (40). **La práctica no sobrevive a recargar** (M; en el celular pasa solo al
-   volver de otra app): pide versión y migración de lo guardado.
+2. **Detalles de responsive** (S cada uno): **el duelo con el celular acostado** (M; bajo ~560 px de alto el campo y la mano del
+   rival quedan fuera: `compact-field.ts`, 126 px de barras; layout propio o «Girá el celular», decide Gastón); en la sala, el dado
+   que tapa «Listo» y el scroll a 320×568 (se ve con el relay local); Vida a 320×568 scrollea (teclas de 44 px); «Ver todos»,
+   «Actualizar», «Cerrar» y «Minimizar» miden 44 con el dedo y 38–40 con el mouse (`Button` e `IconButton`, globales).
+   **La práctica no sobrevive a recargar** (M; en el celular pasa solo al volver de otra app): pide versión y migración.
 3. **Rarezas** (M): el nombre de la lámina con la forma de las letras y el brillo de los marcos de otros tipos (Xyz, Link…).
 4. **Video de replays** (S): con 30 cuadros constantes, armar un duelo largo tarda ~3,5 veces más; palanca: 15 cuadros por segundo
    sólo pasados 3 minutos, si en el celular pesa.
@@ -37,9 +37,9 @@ En orden de valor sobre costo.
 8. **Arranque de «Inicio»** (M): la visita nueva en `/` baja ~349 KB gz de JS (la app entera; lo mide y le pone tope `scripts/check-weight.mjs`). Los textos en español viajan todos
    en el archivo principal (56 KB gz de sus 143): separarlos por área toca `i18n/index.ts`. Además `MainApp` pide reglas de
    cartas y tablas de Edison/Genesys también en `#inicio`: que esperen a que el paso no sea `inicio`.
-9. **La sección «Duelo por enlace» de `/playground` tarda ~14 s de layout a 390 px** (sin freno; en escritorio, 1 s): falta hallar la muestra (S).
+9. **La sección «Duelo por enlace» de `/playground` tarda ~14 s de layout a 390 px** (en escritorio, 1 s): falta hallar la muestra (S).
    **Textos apagados con opacidad** bajo 4,5:1: insignia «Atacar» (4,33), inicial de una carta sin imagen
-   (4,24), «Interacción y soporte externo» (3,81) y «Sin objetivo» del catálogo (S). `Segmented` sin flechas (S).
+   (4,24) y «Sin objetivo» del catálogo (S; sin ubicar).
 
 ## Espera a Gastón
 
@@ -86,7 +86,7 @@ No se vuelve a proponer sin un motivo nuevo.
 Lo que queda después de auditar el repo entero.
 
 - **Sin uso:** ni archivos, ni tests huérfanos, ni dependencias. `scripts/barrido-alineacion.js` es a propósito.
-- **`export` de más:** ~250 símbolos que sólo usa su archivo y ~30 funciones que sólo usa su test (costuras y referencias).
+- **`export` de más:** quedan los de `src/components/*` (~50) y ~350 que un test necesita aunque producción los usa dentro del archivo; ~20 funciones sólo de test (`matchesEffect`, `FOIL_KINDS`, `moveCopy`…: borrarlas pide reescribir su test).
 - **Sólo en `/playground`** (decide Gastón): el kit `feel-*` de `index.css`.
 - **Enlace viejo** (decide Gastón: sacarlo rompe lo ya compartido): la rama `j` sin comprimir del enlace de un combo.
 - **Duplicado:** la búsqueda de cartas de escritorio y de celular (`DesktopSearchPanel`, `MobileCardSearch`).
