@@ -1,7 +1,7 @@
 import { freePlaces, passiveAnswer, ruleOf, turnRuleOf } from '../../policies'
 import type { AskOf, CardLoc, CoreAnswer, CoreAsk } from '../../protocol'
 import type { Bot, BotCard, BotDecision, BotReason, BotView } from '../bot'
-import { activationClass, createPunishments, type ActionClass } from '../punish'
+import { activationClass, counter, createPunishments, type ActionClass } from '../punish'
 import { MAX_IDLE, pendulumAnswer, pendulumIndex, type CardFacts } from '../turn'
 
 /**
@@ -14,7 +14,9 @@ import { MAX_IDLE, pendulumAnswer, pendulumIndex, type CardFacts } from '../turn
  *   se resuelve o, al activarlo, la jugada que acaba de elegir). Las casillas de lo que sale del Extra Deck van a la Zona de Monstruos Extra.
  * - **Cadenas** (`select_chain`): `chain` del mazo; en tu End Phase, la regla general con lo que colocó (`spareChain`); lo que no decide, el de reserva (`fallback`: las handtraps
  *   y Called by the Grave de `turnReactions`). El rival genérico (`turnBot`, cualquier mazo sin ejecutor) es un ejecutor más: sin `plays`, con su línea calculada (`idle`).
- * - **Battle Phase**: los ataques de `attackPlan` (directo, seguro, a ciegas contra lo boca abajo, el empate que conviene); después, a la Main Phase 2 (ahí coloca sus Mágicas Rápidas).
+ * - **Battle Phase**: los ataques de `attackPlan` (directo, seguro, a ciegas contra lo boca abajo, el empate que conviene) que no lo dejan al alcance de tu contraataque
+ *   (`exposes`, con `counter`: lo que ve de tu campo y sus posiciones); después, a la Main Phase 2 (ahí coloca sus Mágicas Rápidas). Con tu contraataque llegándole a las vidas,
+ *   a defensa lo que más lo baja (`guardIndex`).
  * - **Letal** (`lethalPlan`): si lo que ataca alcanza tus vidas, va a la batalla y ordena los ataques (primero lo que limpia, después lo directo); con un precio aprendido, antes de
  *   su línea y sin pagar, y paga por encima del tope la jugada que le da el letal (`closesLethal`) mientras no lo deje en 0.
  * Invariantes: un tope de `MAX_IDLE` jugadas por turno; una jugada que se repite con la mesa igual queda afuera ese turno (sin bucles); toda respuesta pasa por `legal` y, si no
@@ -47,6 +49,11 @@ const REMOVES = 0x1 | 0x2 | 0x20 | 0x40 | 0x80 | 0x10000 | 0x20000 | 0x40000000
  */
 const RESPONSE = 500
 const ARRIVES = 500
+/**
+ * Lo que tiene que ganar de más una Invocación del Extra Deck para pasarle adelante a una que el núcleo ofrece antes (`extraSummon`): la nota no distingue menos que un efecto.
+ * Con la vara (el genérico, semilla 3): por 100 de ATK cambiaba un Xyz que Invoca del Deck por otro que no, y le quedaba un monstruo menos.
+ */
+const MARGIN = ARRIVES
 const IDLE_LISTS = ['summons', 'special_summons', 'pos_changes', 'monster_sets', 'spell_sets', 'activates'] as const
 const nOf = (description: string) => Number(BigInt(description) & 0xfffffn)
 
@@ -172,8 +179,11 @@ export interface Attacker {
   code?: number
   atk: number
   direct: boolean
+  /** Su casilla (para medir cómo queda su campo si ataca, `exposes`); sin esto, el primero en ataque con su código. */
+  sequence?: number
 }
 export type AttackKind = 'direct' | 'safe' | 'blind' | 'trade'
+type AttackPlan = { i: number; target: number | null; kind: AttackKind }
 /** A un monstruo boca abajo se lo ataca a ciegas desde este ATK: con menos, lo probable es comerse el rebote de su DEF. ponytail: umbral fijo; afinarlo si se mide el DEF típico. */
 export const BLIND_MIN = 1000
 const EXTRA_TYPES = TYPE.FUSION | TYPE.SYNCHRO | TYPE.XYZ | TYPE.LINK
@@ -181,31 +191,53 @@ const EXTRA_TYPES = TYPE.FUSION | TYPE.SYNCHRO | TYPE.XYZ | TYPE.LINK
 export const outclassed = (s: Scene, atk: number) => monstersOf(s.view.them).some((card) => card.code !== 0 && card.pos !== 'set' && atkOf(s, card) > atk)
 
 /**
- * El mejor ataque, en este orden:
+ * Si este ataque lo deja al alcance de tu contraataque (`counter`) sin necesidad: después de atacar, lo que ve de tu campo le llega a sus vidas, y sin atacar no. Después de
+ * atacar, el suyo queda en ataque (no cambia de posición) y lo que destruye se va (el empate, los dos); sin atacar, pasaría a defensa si tenés uno más fuerte (`outclassed`).
+ */
+export function exposes(s: Scene, attacker: Attacker, plan: Pick<AttackPlan, 'target' | 'kind'>): boolean {
+  const { view } = s
+  const at = attacker.sequence ?? view.me.monsters.findIndex((card) => card !== null && card.pos === 'atk' && card.code === attacker.code)
+  const own = view.me.monsters[at]
+
+  if (!own) return false
+  const as = (pos: BotCard['pos'], gone: boolean, target: number | null) => {
+    const me = { ...view.me, monsters: view.me.monsters.map((card, sequence) => (sequence !== at ? card : gone ? null : { ...card!, pos })) }
+    const them = { ...view.them, monsters: view.them.monsters.map((card, sequence) => (sequence === target ? null : card)) }
+
+    return counter({ ...view, me, them })
+  }
+  const destroys = plan.kind === 'safe' || plan.kind === 'trade' ? plan.target : null
+  const after = as('atk', plan.kind === 'trade', destroys)
+
+  return after >= view.lp.me && as(own.pos === 'atk' && outclassed(s, attacker.atk) ? 'def' : own.pos, false, null) < view.lp.me
+}
+
+/**
+ * Los ataques que conviene hacer, en este orden (gana el primero):
  * - **Directo** (sin monstruos tuyos, o con uno que puede atacar directo): el más fuerte.
  * - **Seguro**: tu monstruo boca arriba de más ATK que destruye sin perder el suyo, con el más débil que alcanza (los fuertes quedan para lo que sigue: si te vacía el campo, atacan directo).
  * - **A ciegas**: tu monstruo boca abajo, con el más fuerte (desde `BLIND_MIN`): en defensa no destruye al suyo y, si sobrevive, queda boca arriba y se sabe qué es.
  * - **Empate** de ATK (se destruyen los dos): si tu monstruo vale más (salió del Extra Deck y el suyo no) o si es el último que tenés y los demás suman tus vidas (letal).
  */
-export function attackPlan(s: Scene, attackers: readonly Attacker[]): { i: number; target: number | null; kind: AttackKind } | null {
+function* attackOptions(s: Scene, attackers: readonly Attacker[]): Generator<AttackPlan & { lethal?: boolean }> {
   const yours = monstersOf(s.view.them)
   const strongest = ranked(attackers, (attacker) => attacker.atk)
   const weakest = [...strongest].reverse()
   const direct = strongest.find((i) => yours.length === 0 || attackers[i]!.direct)
 
-  if (direct !== undefined) return { i: direct, target: null, kind: 'direct' }
+  if (direct !== undefined) yield { i: direct, target: null, kind: 'direct' }
   const seen = s.view.them.monsters.flatMap((card, sequence) => (card && card.code !== 0 && card.pos !== 'set' && card.stats ? [{ card, stats: card.stats, sequence }] : []))
 
   for (const { card, stats, sequence } of [...seen].sort((a, b) => b.stats.attack - a.stats.attack)) {
     const guard = card.pos === 'atk' ? stats.attack : stats.defense
     const i = weakest.find((index) => attackers[index]!.atk > guard)
 
-    if (i !== undefined) return { i, target: sequence, kind: 'safe' }
+    if (i !== undefined) yield { i, target: sequence, kind: 'safe' }
   }
   const hidden = s.view.them.monsters.findIndex((card) => card !== null && (card.code === 0 || card.pos === 'set'))
   const top = strongest[0]
 
-  if (hidden >= 0 && top !== undefined && attackers[top]!.atk >= BLIND_MIN) return { i: top, target: hidden, kind: 'blind' }
+  if (hidden >= 0 && top !== undefined && attackers[top]!.atk >= BLIND_MIN) yield { i: top, target: hidden, kind: 'blind' }
   for (const { card, stats, sequence } of seen) {
     const i = card.pos === 'atk' && stats.attack > 0 ? weakest.find((index) => attackers[index]!.atk === stats.attack) : undefined
 
@@ -214,11 +246,24 @@ export function attackPlan(s: Scene, attackers: readonly Attacker[]): { i: numbe
     const lethal = yours.length === 1 && rest >= s.view.lp.them
     const worthMore = isType(s, card.code, EXTRA_TYPES) && !isType(s, attackers[i]!.code ?? 0, EXTRA_TYPES)
 
-    if (lethal || worthMore) return { i, target: sequence, kind: 'trade' }
+    if (lethal || worthMore) yield { i, target: sequence, kind: 'trade', lethal }
   }
-
-  return null
 }
+
+/**
+ * El mejor ataque (`attackOptions`) que no lo deja expuesto (`exposes`; el empate que da el letal, sí). `held`: el primero que dejó por eso, si no hubo otro (el motivo de no atacar).
+ */
+function attackChoice(s: Scene, attackers: readonly Attacker[]): { plan: AttackPlan | null; held: AttackPlan | null } {
+  let held: AttackPlan | null = null
+
+  for (const { lethal, ...plan } of attackOptions(s, attackers)) {
+    if (!lethal && exposes(s, attackers[plan.i]!, plan)) held ??= plan
+    else return { plan, held: null }
+  }
+  return { plan: null, held }
+}
+
+export const attackPlan = (s: Scene, attackers: readonly Attacker[]): AttackPlan | null => attackChoice(s, attackers).plan
 
 /**
  * Letal (la excepción de cualquier jugador): si lo que ataca este turno alcanza tus vidas con lo que se ve, el próximo ataque de esa línea; si no, `null`. Primero lo que limpia
@@ -369,8 +414,13 @@ export function executorBot(deck: DeckExecutor, facts: (code: number) => CardFac
     return false
   }
   /** Lo suyo boca arriba en ataque, como atacantes (`direct`: sin monstruos tuyos, o uno de los que el mazo dice que atacan directo igual). */
-  const attackerOf = (view: BotView, card: Pick<BotCard, 'code' | 'stats'>): Attacker => ({ code: card.code, atk: atkOf({ facts }, card), direct: monstersOf(view.them).length === 0 || (deck.direct?.includes(card.code) ?? false) })
-  const attackersOf = (view: BotView) => monstersOf(view.me).filter((card) => card.pos === 'atk').map((card) => attackerOf(view, card))
+  const attackerOf = (view: BotView, card: Pick<BotCard, 'code' | 'stats'>, sequence?: number): Attacker => ({
+    code: card.code,
+    atk: atkOf({ facts }, card),
+    direct: monstersOf(view.them).length === 0 || (deck.direct?.includes(card.code) ?? false),
+    ...(sequence === undefined ? {} : { sequence }),
+  })
+  const attackersOf = (view: BotView) => view.me.monsters.flatMap((card, sequence) => (card && card.pos === 'atk' ? [attackerOf(view, card, sequence)] : []))
   /**
    * Si esta jugada lo deja con letal (`lethalPlan`) antes de la Battle Phase: Invocar un monstruo de la mano o el cementerio (de modo Normal, de Nivel 4 o menos, sin Tributar) o
    * activar su efecto de Invocarse (`SUMMONS`) suma su ATK impreso a lo que ataca. ponytail: no cuenta lo que trae otra carta ni lo que sale del Extra Deck (gasta materiales).
@@ -418,14 +468,15 @@ export function executorBot(deck: DeckExecutor, facts: (code: number) => CardFac
   let extraPosition = false
 
   /**
-   * La regla general del Extra Deck, al terminar su línea (ninguna jugada del mazo le sirve ya): una Invocación del Extra que ofrece el núcleo, si la nota del campo sube (mirada
-   * de un paso: lo que sale, con `ARRIVES` si llega haciendo algo, contra los materiales de menor nota: la clasificación de Enlace o 2) o si con eso llega a tu 0 (`lethalPlan`). Con
-   * precio aprendido, respeta el tope salvo letal. Los materiales los elige después con los de verdad (`extraMaterials`).
+   * La regla general del Extra Deck, al terminar su línea (ninguna jugada del mazo le sirve ya): la Invocación del Extra que ofrece el núcleo que más sube la nota del campo (mirada
+   * de un paso: lo que sale, con `ARRIVES` si llega haciendo algo, contra los materiales de menor nota: la clasificación de Enlace o 2; a igual ganancia, la que se ofrece primero) o, antes
+   * que eso, la que lo deja con tu 0 (`lethalPlan`). Con precio aprendido, respeta el tope salvo letal. Los materiales los elige después con los de verdad (`extraMaterials`).
    */
   function extraSummon(ask: IdleAsk, s: Scene, fresh: (id: string) => boolean, lethalOnly: boolean): DeckDecision | null {
     const used = usedThisTurn(s.view)
     // Con letal en la mesa, nada que le gaste atacantes sin dejarle el letal.
     const lethalNow = ask.to_bp && lethalPlan(s, attackersOf(s.view)) !== null
+    const options: { index: number; card: CardLoc; budget: number; gain: number; lethal: boolean; plan: number[] }[] = []
 
     for (const [index, card] of ask.special_summons.entries()) {
       const printed = facts(card.code)
@@ -448,10 +499,22 @@ export function executorBot(deck: DeckExecutor, facts: (code: number) => CardFac
       }
       const lethal = ask.to_bp && lethalPlan(s, [...left, attackerOf(s.view, { code: card.code })]) !== null
 
-      if (((gain <= 0 || lethalOnly) && !lethal) || (lethalNow && !lethal) || !affordable(s.view, 'special', card.code, () => lethal) || !fresh(`extra.${card.code}`)) continue
+      if (((gain <= 0 || lethalOnly) && !lethal) || (lethalNow && !lethal)) continue
+      options.push({ index, card, budget, gain, lethal, plan: spent.map((item) => item.card.code) })
+    }
+    // La que da el letal y, si no, la de más ganancia, no la primera que sube la nota; pero una que se ofrece después le gana a una anterior sólo por `MARGIN` o más.
+    const beats = (later: (typeof options)[number], first: (typeof options)[number]) => (later.lethal !== first.lethal ? later.lethal : later.gain >= first.gain + MARGIN)
+    const best: typeof options = []
+
+    for (const left = [...options]; left.length > 0; ) best.push(...left.splice(left.reduce((top, option, k) => (beats(option, left[top]!) ? k : top), 0), 1))
+
+    for (const { index, card, budget, gain, lethal, plan } of best) {
+      if (!affordable(s.view, 'special', card.code, () => lethal) || !fresh(`extra.${card.code}`)) continue
       intent = { id: `extra.${card.code}`, code: card.code }
-      extraStep = { budget, spent: 0, lethal, plan: spent.map((item) => item.card.code) }
-      const reason: BotReason = lethalPaid ?? { key: lethal ? 'auto.bot.reason.play.fromExtraLethal' : 'auto.bot.reason.play.fromExtra', cards: [card.code] }
+      extraStep = { budget, spent: 0, lethal, plan }
+      // Si dejó atrás otra que también subía la nota, la nombra.
+      const beaten = lethal ? undefined : best.find((other) => !other.lethal && other.gain < gain)
+      const reason: BotReason = lethalPaid ?? (lethal ? { key: 'auto.bot.reason.play.fromExtraLethal', cards: [card.code] } : beaten ? { key: 'auto.bot.reason.play.fromExtraBest', cards: [card.code, beaten.card.code] } : { key: 'auto.bot.reason.play.fromExtra', cards: [card.code] })
 
       return { answer: { type: ask.type, action: 1, index }, reason, rule: 'executor.extra' }
     }
@@ -583,18 +646,22 @@ export function executorBot(deck: DeckExecutor, facts: (code: number) => CardFac
         return card !== null && card.code !== 0 && test(card)
       })
     // A ciegas no cuenta: ataca sólo el más fuerte y este quedaría en ataque sin atacar.
-    const up = ask.to_bp ? reposition((card) => card.pos === 'def' && !outclassed(s, atkOf(s, card)) && (attackPlan(s, [attackerOf(s.view, card)])?.kind ?? 'blind') !== 'blind') : -1
+    const up = ask.to_bp ? reposition((card) => card.pos === 'def' && !outclassed(s, atkOf(s, card)) && (attackPlan(s, [attackerOf(s.view, card, s.view.me.monsters.indexOf(card))])?.kind ?? 'blind') !== 'blind') : -1
 
     if (up >= 0) return { answer: { type: ask.type, action: 2, index: up }, reason: { key: 'auto.bot.reason.position.attack', cards: [atPlace(s.view, ask.pos_changes[up]!)?.code ?? 0] }, rule: 'executor.position.attack' }
     const lethal = ask.to_bp ? lethalPlan(s, attackersOf(s.view)) : null
 
     if (lethal) return { answer: { type: ask.type, action: 6, index: null }, reason: { key: 'auto.bot.reason.battle.lethal' }, rule: 'executor.lethal' }
-    const plan = ask.to_bp ? attackPlan(s, attackersOf(s.view)) : null
+    const attackers = attackersOf(s.view)
+    const { plan, held } = ask.to_bp ? attackChoice(s, attackers) : { plan: null, held: null }
 
     if (plan) return { answer: { type: ask.type, action: 6, index: null }, rule: 'executor.battle' }
     const down = reposition((card) => card.pos === 'atk' && outclassed(s, atkOf(s, card)))
 
     if (down >= 0) return { answer: { type: ask.type, action: 2, index: down }, reason: { key: 'auto.bot.reason.position.defense', cards: [atPlace(s.view, ask.pos_changes[down]!)?.code ?? 0] }, rule: 'executor.position.defense' }
+    const guard = guardIndex(ask, s.view)
+
+    if (guard >= 0) return { answer: { type: ask.type, action: 2, index: guard }, reason: { key: 'auto.bot.reason.position.guard', cards: [atPlace(s.view, ask.pos_changes[guard]!)?.code ?? 0] }, rule: 'executor.position.guard' }
 
     // `affordable` lo anota desde una función: TypeScript no lo ve.
     const skipped = priced as { code: number; lp: number } | null
@@ -602,7 +669,29 @@ export function executorBot(deck: DeckExecutor, facts: (code: number) => CardFac
     const fromExtra = extraSummon(ask, s, fresh, false)
 
     if (fromExtra) return fromExtra
-    return skipped ? end({ key: 'auto.bot.reason.end.price', cards: [skipped.code], params: { lp: skipped.lp } }, 'executor.end.price') : end(endReason(s), 'executor.end')
+    if (skipped) return end({ key: 'auto.bot.reason.end.price', cards: [skipped.code], params: { lp: skipped.lp } }, 'executor.end.price')
+    return held ? end({ key: 'auto.bot.reason.end.exposed', cards: [attackers[held.i]!.code ?? 0] }, 'executor.end.exposed') : end(endReason(s), 'executor.end')
+  }
+
+  /**
+   * Con tu contraataque a la vista que le llega a sus vidas (`counter`): de lo suyo en ataque que puede cambiar de posición, a defensa el que más lo baja (uno en defensa no le
+   * cobra daño y, si su DEF es mayor, frena más). Si ninguno lo baja, ninguno: sin riesgo, nada cambia.
+   */
+  function guardIndex(ask: IdleAsk, view: BotView): number {
+    const now = counter(view)
+
+    if (now < view.lp.me) return -1
+    const options = ask.pos_changes.flatMap((loc, index) => {
+      const card = atPlace(view, loc)
+
+      if (!card || card.pos !== 'atk' || loc.location !== LOC.MZONE) return []
+      const me = { ...view.me, monsters: view.me.monsters.map((other, sequence) => (sequence === loc.sequence ? { ...other!, pos: 'def' as const } : other)) }
+
+      return [{ index, after: counter({ ...view, me }) }]
+    })
+    const best = options.reduce<{ index: number; after: number } | null>((top, option) => (option.after < (top?.after ?? now) ? option : top), null)
+
+    return best?.index ?? -1
   }
 
   /**
@@ -678,9 +767,10 @@ export function executorBot(deck: DeckExecutor, facts: (code: number) => CardFac
 
   function battle(ask: AskOf<'select_battlecmd'>, s: Scene): DeckDecision {
     intent = null
-    const attackers = ask.attacks.map((card) => ({ code: card.code, atk: atkOf(s, atPlace(s.view, card)), direct: card.can_direct }))
-    // Con letal, su orden (primero lo que limpia, después lo directo); si no, el mejor ataque de siempre.
-    const plan = lethalPlan(s, attackers) ?? attackPlan(s, attackers)
+    const attackers = ask.attacks.map((card) => ({ code: card.code, atk: atkOf(s, atPlace(s.view, card)), direct: card.can_direct, sequence: card.sequence }))
+    // Con letal, su orden (primero lo que limpia, después lo directo); si no, el mejor ataque de siempre que no lo deja expuesto.
+    const choice = attackChoice(s, attackers)
+    const plan = lethalPlan(s, attackers) ?? choice.plan
 
     if (plan) {
       const attacker = ask.attacks[plan.i]!
@@ -694,7 +784,9 @@ export function executorBot(deck: DeckExecutor, facts: (code: number) => CardFac
       return { answer: { type: ask.type, action: 1, index: plan.i }, rule: 'executor.attack' }
     }
 
-    return { answer: { type: ask.type, action: ask.to_m2 ? 2 : ask.to_ep ? 3 : 2, index: null }, rule: 'executor.battle.end' }
+    const held = choice.held ? ask.attacks[choice.held.i] : undefined
+
+    return { answer: { type: ask.type, action: ask.to_m2 ? 2 : ask.to_ep ? 3 : 2, index: null }, ...(held ? { reason: { key: 'auto.bot.reason.battle.exposed', cards: [held.code] } } : {}), rule: 'executor.battle.end' }
   }
 
   /** El objetivo del ataque que eligió: tu monstruo en esa casilla. */

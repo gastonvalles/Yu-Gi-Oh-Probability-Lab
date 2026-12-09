@@ -75,6 +75,7 @@ export const auto = {
   'auto.bot.reason.battle.lethal': 'Fui a la batalla: lo que tengo para atacar alcanza tus vidas.',
   'auto.bot.reason.play.fromExtra': 'Invoqué {card} del Extra Deck: mi campo queda más fuerte.',
   'auto.bot.reason.play.fromExtraLethal': 'Invoqué {card} del Extra Deck: con eso llego a tus vidas este turno.',
+  'auto.bot.reason.play.fromExtraBest': 'Invoqué {card} del Extra Deck y no {to}: de lo que podía sacar, es lo que deja mi campo más fuerte.',
   'auto.bot.reason.play.lethalPrice': 'Usé {card} aunque me costaba {lp} vidas: con eso llego a tus vidas este turno.',
   // «El rival juega su turno» (beta): lo que hace en su Main Phase y su Battle Phase.
   'auto.bot.reason.play.ra': 'Tributé {card} para Invocar a {to} con 4000 de ATK y DEF.',
@@ -97,6 +98,9 @@ export const auto = {
   'auto.bot.reason.position.defense': 'Pasé {card} a defensa: tenés un monstruo más fuerte y así no me hacés daño de combate.',
   'auto.bot.reason.end.faceDown': 'Terminé el turno sin atacar con {card}: tus monstruos están boca abajo y no vale el riesgo.',
   'auto.bot.reason.end.noSafeAttack': 'Terminé el turno sin atacar: {card} no gana el combate contra tu {to}.',
+  'auto.bot.reason.end.exposed': 'Terminé el turno sin atacar con {card}: después de ese ataque, con lo que tenés a la vista me llegabas a las vidas en tu turno.',
+  'auto.bot.reason.battle.exposed': 'No ataqué con {card}: después de ese ataque, con lo que tenés a la vista me llegabas a las vidas en tu turno.',
+  'auto.bot.reason.position.guard': 'Pasé {card} a defensa: con lo que tenés a la vista me llegabas a las vidas en tu turno, y así te frena más.',
   'auto.bot.reason.handtrap.evenly': 'Activé {card} al final de la Battle Phase: tenés {count} cartas más que yo en el campo y las desterrás boca abajo (elegís vos cuáles).',
   'auto.bot.reason.hold.evenly': 'No activé {card}: tenés una sola carta más que yo y elegirías la que menos te importa.',
   'auto.bot.reason.play.setEvenly': 'Coloqué {card}: la activo al final de tu Battle Phase si tenés más cartas que yo.',
