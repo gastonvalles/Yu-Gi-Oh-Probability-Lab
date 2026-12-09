@@ -144,7 +144,7 @@ function autoDataDev(): Plugin {
 }
 
 /**
- * `/api/ti/state`: la foto del departamento de TI (cards, sprint y la cola de `events.jsonl` reducida) que el dashboard `/ti` pide cada
+ * `/api/ti/state`: la foto del departamento de TI (la cola de `events.jsonl` reducida: agentes, gate y QA) que el dashboard `/ti` pide cada
  * segundo. Sólo en `npm run dev`; `TI_DIR` apunta a otra carpeta para simular eventos sin tocar los reales (`tools/ti/state.mjs`).
  */
 function tiDev(): Plugin {

@@ -1,7 +1,7 @@
 // El estado del departamento de TI que lee el dashboard `/ti` (sólo en desarrollo: lo sirve `/api/ti/state` de `vite.config.ts`).
-// Lee la carpeta del tablero (`.claude/ti/` del checkout principal, `TI_DIR` la reemplaza) y reduce la cola de `events.jsonl`
-// (el contrato está en `.claude/ti/contrato-eventos.md`) a una foto: agentes, gate, último QA, cards y sprint.
-import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs'
+// Lee la carpeta de monitoreo (`.claude/ti/` del checkout principal, `TI_DIR` la reemplaza) y reduce la cola de `events.jsonl`
+// (el contrato está en `.claude/ti/contrato-eventos.md`) a una foto: agentes, gate y último QA. Las cards no están acá: el tablero es Trello.
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, readSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Buffer } from 'node:buffer'
 import process from 'node:process'
@@ -21,24 +21,6 @@ export function tiDir() {
   const main = existsSync(git) && statSync(git).isFile() ? resolve(readFileSync(git, 'utf8').replace(/^gitdir:\s*/, '').trim(), '../../..') : root
 
   return join(main, '.claude', 'ti')
-}
-
-/** El frontmatter `clave: valor` de una card o del sprint; las listas van entre corchetes y un `  # comentario` se descarta. */
-function parseFrontmatter(text) {
-  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
-  if (!block) return {}
-
-  return Object.fromEntries(
-    block[1]
-      .split(/\r?\n/)
-      .map((line) => /^([\w-]+):\s*(.*)$/.exec(line))
-      .filter(Boolean)
-      .map(([, key, raw]) => {
-        const value = raw.replace(/\s{2,}#.*$/, '').trim()
-
-        return [key, value.startsWith('[') ? value.slice(1, -1).split(',').map((item) => item.trim()).filter(Boolean) : value]
-      }),
-  )
 }
 
 /** Las últimas `n` líneas de un archivo que sólo crece, sin leerlo entero. */
@@ -64,7 +46,7 @@ function tailLines(file, n) {
 }
 
 /** Reduce los eventos a la foto que pinta el dashboard. Pura: `now` en milisegundos. */
-function reduceEvents(events, cards, now) {
+function reduceEvents(events, now) {
   const agents = new Map()
   let jefe = null
   const gates = new Map()
@@ -104,7 +86,6 @@ function reduceEvents(events, cards, now) {
     }
   }
 
-  const roleOf = (id) => cards.find((card) => card.id === id)?.rol ?? null
   const view = (a) => {
     const age = a.t ? now - Date.parse(a.t) : Infinity
     const status = a.stopped ? 'done' : a.phase === 'pre' || age < ACTIVE_MS ? 'working' : 'idle'
@@ -112,7 +93,7 @@ function reduceEvents(events, cards, now) {
     return {
       id: a.id,
       type: a.type,
-      role: a.id === 'jefe' ? 'jefe' : (roleOf(a.card) ?? a.type),
+      role: a.id === 'jefe' ? 'jefe' : a.type,
       card: a.card,
       description: a.description,
       status,
@@ -138,15 +119,6 @@ function reduceEvents(events, cards, now) {
 
 /** La foto completa que devuelve `/api/ti/state`. */
 export function readTiState(dir = tiDir(), now = Date.now()) {
-  const cardsDir = join(dir, 'cards')
-  const read = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : '')
-  const cards = existsSync(cardsDir)
-    ? readdirSync(cardsDir)
-        .filter((name) => name.endsWith('.md'))
-        .sort()
-        .map((name) => parseFrontmatter(read(join(cardsDir, name))))
-        .filter((card) => card.id)
-    : []
   const events = tailLines(join(dir, 'events.jsonl'), TAIL_LINES).flatMap((line) => {
     try {
       return [JSON.parse(line)]
@@ -155,5 +127,5 @@ export function readTiState(dir = tiDir(), now = Date.now()) {
     }
   })
 
-  return { now: new Date(now).toISOString(), sprint: parseFrontmatter(read(join(dir, 'sprint.md'))), cards, ...reduceEvents(events, cards, now) }
+  return { now: new Date(now).toISOString(), ...reduceEvents(events, now) }
 }

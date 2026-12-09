@@ -75,10 +75,11 @@ describe('tools/ti/log-event.mjs', () => {
 })
 
 describe('tools/ti/state.mjs', () => {
-  it('reduce cards, sprint y eventos a la foto del dashboard', () => {
+  it('reduce los eventos a la foto del dashboard (agentes, gate y QA; las cards son de Trello)', () => {
+    // Una carpeta vieja de cards o un sprint.md locales ya no se leen.
     mkdirSync(join(dir, 'cards'))
-    writeFileSync(join(dir, 'sprint.md'), '---\nsprint: 0\nmeta: Una card recorre el circuito\nwip-en-curso: 6\n---\n')
-    writeFileSync(join(dir, 'cards', 'TI-005.md'), '---\nid: TI-005\ntitulo: Dashboard\nrol: ti-frontend\nestado: en-curso   # comentario\ntoca: [a, b]\nespera: gaston\n---\nCuerpo')
+    writeFileSync(join(dir, 'sprint.md'), '---\nsprint: 0\nmeta: Una meta vieja\n---\n')
+    writeFileSync(join(dir, 'cards', 'TI-005.md'), '---\nid: TI-005\ntitulo: Dashboard\nrol: ti-frontend\nestado: en-curso\n---\nCuerpo')
     const now = Date.parse('2026-11-08T12:00:00Z')
     const at = (seconds: number) => new Date(now - seconds * 1000).toISOString()
     const lines = [
@@ -97,10 +98,10 @@ describe('tools/ti/state.mjs', () => {
 
     const state = readTiState(dir, now)
 
-    expect(state.sprint).toMatchObject({ sprint: '0', 'wip-en-curso': '6' })
-    expect(state.cards).toEqual([expect.objectContaining({ id: 'TI-005', estado: 'en-curso', toca: ['a', 'b'], espera: 'gaston' })])
+    expect(state).not.toHaveProperty('cards')
+    expect(state).not.toHaveProperty('sprint')
     expect(state.agents.map((agent) => [agent.id, agent.status, agent.role, agent.card])).toEqual([
-      ['a1', 'working', 'ti-frontend', 'TI-005'],
+      ['a1', 'working', 'general-purpose', 'TI-005'],
       ['a2', 'done', 'Explore', null],
     ])
     expect(state.agents[0]).toMatchObject({ tool: 'Edit', target: 'src/App.tsx', seconds: 5 })
