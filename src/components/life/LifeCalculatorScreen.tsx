@@ -45,8 +45,8 @@ const BADGE: Record<Duelist, string> = { 0: 'bg-primary/25 text-primary-soft', 1
 /** Teclas y acciones: grandes, sin retardo táctil y con respuesta inmediata al apretar. Van con las esquinas rectas (el radio lo pone cada pieza: las teclas, ninguno). */
 export const PRESSABLE =
   'touch-manipulation select-none font-semibold text-foreground transition-[background-color,transform,color] duration-100 focus-visible:outline-none focus-visible:shadow-focus active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-35 [-webkit-tap-highlight-color:transparent]'
-/** Las teclas se reparten el alto que deja la pantalla (46 px en el celular más bajo, 360 × 640; ~85 px en uno de 844): 40 px es el piso para que entre todo sin scroll. */
-export const KEY = cx(PRESSABLE, 'min-h-10 rounded-none bg-lavender active:bg-lavender-hover')
+/** Las teclas se reparten el alto que deja la pantalla (44 px o más desde 360 × 640; ~85 px en uno de 844): 44 px es el piso táctil, y en 320 × 568 el resto de la pantalla scrollea antes que achicar una tecla. */
+export const KEY = cx(PRESSABLE, 'min-h-11 rounded-none bg-lavender active:bg-lavender-hover')
 
 /** A quién iba la última operación: al cerrar y volver a abrir la calculadora sigue elegido. */
 let lastSelected: Duelist = 0
@@ -287,7 +287,7 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
 
   // Acostado el teclado es la grilla de afuera (`grid-*-subgrid`): «volver» queda encima de la columna de Borrar y las operaciones, y el «=» al lado de las cuatro filas.
   const keypad = (
-    <div className={cx('grid [grid-area:pad]', landscape ? 'grid-cols-subgrid grid-rows-subgrid' : 'grid-cols-4 grid-rows-[repeat(4,minmax(2.5rem,1fr))] gap-2')} role="group" aria-label={t('shell.life.keypad')}>
+    <div className={cx('grid [grid-area:pad]', landscape ? 'grid-cols-subgrid grid-rows-subgrid' : 'grid-cols-4 grid-rows-[repeat(4,minmax(2.75rem,1fr))] gap-2')} role="group" aria-label={t('shell.life.keypad')}>
       {KEYS.map((key) => {
         const isOperator = key === '+' || key === '-'
         const active = isOperator && operator === key
@@ -330,7 +330,7 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
         landscape
           ? // El marcador: el reloj arriba, las vidas en todo lo que queda y la fila de botones abajo; sin barra de abajo de la app, deja él el margen seguro de abajo y de los costados (la muesca).
             "grid h-full min-h-0 gap-2 overflow-hidden bg-background pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] [grid-template-areas:'head'_'lp'_'bar'] [grid-template-rows:auto_minmax(0,1fr)_auto]"
-          : // Entra entera en el alto que le da el armazón, sin scroll: el teclado y el «=» (una fila más de teclas) se reparten lo que dejan el reloj, las vidas y el número que se escribe. Si ni con teclas de 40 px entra (320 × 568), scrollea en vez de pisarse.
+          : // Entra entera en el alto que le da el armazón, sin scroll: el teclado y el «=» (una fila más de teclas) se reparten lo que dejan el reloj, las vidas y el número que se escribe. Si ni con teclas de 44 px entra (320 × 568), scrollea en vez de pisarse.
             "@container grid h-full min-h-0 gap-2 overflow-y-auto overflow-x-hidden bg-background px-3 [grid-template-areas:'head'_'lp'_'disp'_'pad'_'eq'] [grid-template-rows:auto_minmax(auto,1.2fr)_auto_minmax(auto,4fr)_minmax(3rem,1fr)] @xl:[grid-template-areas:'head_head'_'lp_pad'_'disp_pad'_'._pad'_'._eq'] @xl:[grid-template-columns:minmax(0,1fr)_minmax(0,1.1fr)] @xl:[grid-template-rows:auto_minmax(0,1fr)_auto_auto_auto] @xl:gap-x-4",
         // Como vista de la app, las barras del armazón ya dejan los márgenes seguros; a pantalla completa (la del duelo), los pone ella.
         landscape ? (onClose ? 'pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'pt-2') : onClose ? 'pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'py-2',
