@@ -62,11 +62,20 @@ const SEARCH_ROWS = [
   { name: 'Nibiru, the Primal Being', note: 'Recién agregada: verde', state: 'added' },
 ] as const
 
+/** Cuatro opciones que a 244 px no entran: la pista se desliza. */
+const FLOATING = [
+  { value: 'none', label: 'Nada' },
+  { value: 'notice', label: 'Aviso' },
+  { value: 'chain', label: 'Cadena' },
+  { value: 'moment', label: 'Momento' },
+]
+
 /** Los botones de la app y los controles que se tocan: todos salen de `src/components/ui/` (Button, IconButton, Segmented, SelectChip, FilterChips, Switch, Stepper, Badge, surfaces.ts). */
 export function ButtonsSection() {
   const [track, setTrack] = useState('b')
   const [chips, setChips] = useState('b')
   const [cards, setCards] = useState('b')
+  const [floating, setFloating] = useState('none')
   const [on, setOn] = useState(true)
   const [copies, setCopies] = useState(3)
   const [chosen, setChosen] = useState(['a'])
@@ -273,6 +282,17 @@ export function ButtonsSection() {
           <div className="w-full max-w-sm">
             <Segmented label="Lista" variant="list" value={cards} onChange={setCards} options={options.map((option, at) => ({ ...option, detail: ['Invocación Normal: Ash Blossom', 'Invocación Especial: S:P Little Knight', 'Battle Phase'][at] }))} />
           </div>
+        </Specimen>
+
+        <Specimen
+          title="Segmented que no entra"
+          note={<>Si las opciones no entran ni partiendo las etiquetas (cuatro en un celular de 320 px), la pista se desliza de costado con el degradé y las flechas de <Tag>ScrollRow</Tag>; mientras entra, es la de siempre. No hace falta pedirlo: lo mide el componente. Acá, en 244 px y a todo el ancho. Archivos: <Tag>ui/Segmented.tsx</Tag> <Tag>ui/ScrollRow.tsx</Tag></>}
+          layout="column"
+        >
+          <div className="w-61 max-w-full">
+            <Segmented label="Qué flota (244 px)" variant="track" value={floating} onChange={setFloating} options={FLOATING} />
+          </div>
+          <Segmented label="Qué flota" variant="track" value={floating} onChange={setFloating} options={FLOATING} />
         </Specimen>
 
         <Specimen
