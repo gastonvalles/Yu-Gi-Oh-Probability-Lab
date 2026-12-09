@@ -5,14 +5,16 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # Van atadas por peerDependencies (jest-dom 8 pide vitest 5): una sola PR, aunque sea un salto mayor. Va antes que minor-and-patch, que toma lo que queda.
+      test-stack:
+        patterns: ['vitest', '@vitest/*', '@testing-library/*', 'jsdom']
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
       # typescript-eslint todavía no soporta TypeScript 7: hasta que lo haga, no proponer ese salto.
       - dependency-name: typescript
-        update-types: ['version-update:semver-major']
-      # jest-dom todavía no registra sus matchers contra vitest 5 (los tests pasan, los tipos no).
-      - dependency-name: vitest
         update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
