@@ -66,7 +66,7 @@ docs/               la documentación
 
 - `CLAUDE.md`: cómo se trabaja en el repo.
 - `PRODUCT.md`: para quién es la app y sus principios.
-- `docs/roadmap.md`: qué falta y en qué orden.
+- `docs/roadmap.md`: el largo plazo y lo descartado; lo pendiente está en Trello (`docs/tablero.md`).
 - `docs/retomar.md`: cómo arrancar sin contexto, dónde vive cada cosa, las decisiones en pie y la forma de trabajo.
 - `docs/design-system.md`: las reglas visuales, los tokens y lo que no se ve en el código (cada componente se cuenta en su comentario y en `/playground`).
 - `docs/movimiento.md`: las curvas, qué se anima y cómo no trabar la mesa.

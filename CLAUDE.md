@@ -16,7 +16,7 @@ El repo es público y la licencia es la AGPL-3.0-or-later (`LICENSE`, `NOTICE.md
 
 ## Retomar el trabajo
 
-Sin contexto previo (otra PC, sin la memoria de Claude), leé `docs/retomar.md` (cómo arrancar, las decisiones en pie y la forma de trabajo) y `docs/roadmap.md` (lo pendiente).
+Sin contexto previo (otra PC, sin la memoria de Claude), leé `docs/retomar.md` (cómo arrancar, las decisiones en pie y la forma de trabajo) y el tablero de Trello (`docs/tablero.md`) para lo pendiente; `docs/roadmap.md` guarda sólo el largo plazo y lo descartado.
 
 ## Documentación
 

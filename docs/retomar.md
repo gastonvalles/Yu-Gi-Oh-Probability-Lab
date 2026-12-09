@@ -1,7 +1,7 @@
 # Retomar el trabajo desde otra PC
 
 Para arrancar sin el chat ni la memoria de Claude: dónde vive cada cosa, cómo se arranca, qué se decidió y cómo se trabaja. Lo
-que falta, en `docs/roadmap.md`; lo que cambió, en `git log` y en el cuerpo de cada PR.
+que falta, en el tablero de Trello (`docs/tablero.md`); el largo plazo y lo descartado, en `docs/roadmap.md`; lo que cambió, en `git log` y en el cuerpo de cada PR.
 
 ## 1. Mapa
 
@@ -129,6 +129,6 @@ Lo que ya dice `CLAUDE.md` (subagentes, cuántas PR, tests livianos, reintentos,
   panel del navegador). Sin eso se trabaja igual. `.mcp.json` sí está: declara el servidor MCP gratuito de Motion.
 - **graphify:** la herramienta, su grafo y los hooks de git del checkout principal (viven en `.git/hooks`); se instalan como dice
   `CLAUDE.md`.
-- **La memoria de Claude** de la PC anterior: lo importante está acá y en el roadmap.
+- **La memoria de Claude** de la PC anterior: lo importante está acá, en el roadmap y en Trello.
 - **`.env.local`** (sección 2) y las sesiones: `gh auth login` (GitHub) y `npx wrangler@4 login` (Cloudflare, sólo para publicar
   el relay).
