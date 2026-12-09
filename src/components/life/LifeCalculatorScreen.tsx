@@ -22,7 +22,7 @@ import { PHONE_LANDSCAPE_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-
 import { useToastMessage } from '../../app/use-toast-message'
 import { t } from '../../i18n'
 import { ConfirmDialog } from '../probability/ConfirmDialog'
-import { Button } from '../ui/Button'
+import { Button, KeyButton, PRESSABLE } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Icon, type IconName } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
@@ -42,11 +42,6 @@ const ROUND_WARNING_MS = 5 * 60 * 1000
 /** Un color por duelista: el violeta de la app y el azul de las hand traps. */
 const ACCENT: Record<Duelist, string> = { 0: 'text-primary-soft', 1: 'text-(--info-soft)' }
 const BADGE: Record<Duelist, string> = { 0: 'bg-primary/25 text-primary-soft', 1: 'bg-[rgb(var(--info-rgb)/0.25)] text-(--info-soft)' }
-/** Teclas y acciones: grandes, sin retardo táctil y con respuesta inmediata al apretar. Van con las esquinas rectas (el radio lo pone cada pieza: las teclas, ninguno). */
-export const PRESSABLE =
-  'touch-manipulation select-none font-semibold text-foreground transition-[background-color,transform,color] duration-100 focus-visible:outline-none focus-visible:shadow-focus active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-35 [-webkit-tap-highlight-color:transparent]'
-/** Las teclas se reparten el alto que deja la pantalla (44 px o más desde 360 × 640; ~85 px en uno de 844): 44 px es el piso táctil, y en 320 × 568 el resto de la pantalla scrollea antes que achicar una tecla. */
-export const KEY = cx(PRESSABLE, 'min-h-11 rounded-none bg-lavender active:bg-lavender-hover')
 
 /** A quién iba la última operación: al cerrar y volver a abrir la calculadora sigue elegido. */
 let lastSelected: Duelist = 0
@@ -286,6 +281,7 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
   )
 
   // Acostado el teclado es la grilla de afuera (`grid-*-subgrid`): «volver» queda encima de la columna de Borrar y las operaciones, y el «=» al lado de las cuatro filas.
+  // Las teclas se reparten el alto que deja la pantalla (44 px o más desde 360 × 640; ~85 px en uno de 844): 44 px (`min-h-11`) es el piso táctil, y en 320 × 568 el resto de la pantalla scrollea antes que achicar una tecla.
   const keypad = (
     <div className={cx('grid [grid-area:pad]', landscape ? 'grid-cols-subgrid grid-rows-subgrid' : 'grid-cols-4 grid-rows-[repeat(4,minmax(2.75rem,1fr))] gap-2')} role="group" aria-label={t('shell.life.keypad')}>
       {KEYS.map((key) => {
@@ -293,11 +289,10 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
         const active = isOperator && operator === key
 
         return (
-          <button
+          <KeyButton
             key={key}
-            type="button"
             className={cx(
-              KEY,
+              'min-h-11',
               key === 'clear' ? 'text-lead' : 'text-[1.75rem]',
               active && (key === '-' ? 'bg-danger/25 text-danger-soft active:bg-danger/35' : 'bg-success/20 text-success-soft active:bg-success/30'),
             )}
@@ -306,22 +301,22 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
             onClick={() => press(key)}
           >
             {key === '-' ? '−' : key === 'clear' ? t('shell.life.key.clear') : key}
-          </button>
+          </KeyButton>
         )
       })}
     </div>
   )
 
   const equals = (
-    <button
-      type="button"
-      className={cx(PRESSABLE, 'rounded-none bg-primary text-primary-foreground active:bg-primary-hover [grid-area:eq] @xl:min-h-14', landscape ? 'text-display' : 'text-stat')}
+    <KeyButton
+      fill="primary"
+      className={cx('[grid-area:eq] @xl:min-h-14', landscape ? 'text-display' : 'text-stat')}
       disabled={amount === 0}
       aria-label={t(operator === '-' ? 'shell.life.apply.subtract' : 'shell.life.apply.add', { amount, name })}
       onClick={() => applyDelta(operator === '-' ? -amount : amount)}
     >
       =
-    </button>
+    </KeyButton>
   )
 
   return (
@@ -382,9 +377,9 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
       */}
       <Modal isOpen={landscape && padOpen} onClose={() => setPadOpen(false)} size="screen" bare flush hideCloseButton ariaLabel={t('shell.life.calc.title', { name })}>
         <div className="grid h-full min-h-0 grid-cols-5 gap-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] [grid-template-areas:'back_disp_disp_disp_disp'_'pad_pad_pad_pad_eq'_'pad_pad_pad_pad_eq'_'pad_pad_pad_pad_eq'_'pad_pad_pad_pad_eq'] [grid-template-rows:auto_repeat(4,minmax(0,1fr))]">
-          <button type="button" className={cx(KEY, 'grid place-items-center [grid-area:back]')} aria-label={t('shell.life.calc.back')} onClick={() => setPadOpen(false)}>
+          <KeyButton className="grid min-h-11 place-items-center [grid-area:back]" aria-label={t('shell.life.calc.back')} onClick={() => setPadOpen(false)}>
             <Icon name="arrow-left" size={28} />
-          </button>
+          </KeyButton>
           <div className="grid min-w-0 content-center gap-1 px-2 [grid-area:disp]">
             <div className="flex min-w-0 items-center gap-2">
               <span className="shrink-0 rounded-tag bg-tint/12 px-1.5 text-micro font-bold text-muted">LP</span>
@@ -469,7 +464,7 @@ function DuelistPanel({ position, big = false, name, lp, selected, disabled = fa
       data-player={position}
       className={cx(
         PRESSABLE,
-        'grid min-w-0 content-center justify-items-center gap-1 rounded-card px-1',
+        'grid min-w-0 content-center justify-items-center gap-1 rounded-card px-1 text-foreground',
         // Acostado, el panel es contenedor también a lo alto: el número no pasa del alto que le deja el nombre (`--score-max`).
         big ? 'py-1 [--score-max:calc(100cqh-2.75rem)] [container-type:size]' : '@container py-3 @xl:py-1 @xl/life:[--score-max:11rem]',
         selected ? 'bg-card-background/70' : 'bg-transparent',
@@ -501,30 +496,20 @@ function DuelistPanel({ position, big = false, name, lp, selected, disabled = fa
 /** ig: en el marcador hay lugar para que mida al menos 44 × 56 px (con «Undo» quedaba de 35 de ancho). */
 function MiddleAction({ icon, big = false, label, disabled, onClick }: { icon: IconName; big?: boolean; label: string; disabled?: boolean; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      className={cx(PRESSABLE, 'grid justify-items-center gap-0.5 rounded-none px-1 py-1 text-[0.625rem] font-semibold text-muted active:bg-tint/12', big ? 'min-h-11 min-w-14' : 'pointer-coarse:min-w-11')}
-      disabled={disabled}
-      aria-label={label}
-      onClick={onClick}
-    >
+    <KeyButton fill="quiet" className={cx('grid justify-items-center gap-0.5 px-1 py-1 text-tag', big ? 'min-h-11 min-w-14' : 'pointer-coarse:min-w-11')} disabled={disabled} aria-label={label} onClick={onClick}>
       <Icon name={icon} size={20} />
       {label}
-    </button>
+    </KeyButton>
   )
 }
 
 /** Un botón de la fila de abajo del marcador: ícono y rótulo, recto como las teclas; `primary`, el violeta (Calcular: el que más se usa). */
 function BarAction({ icon, label, primary = false, onClick }: { icon: IconName; label: string; primary?: boolean; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      className={cx(PRESSABLE, 'flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-none px-2 text-body', primary ? 'bg-primary text-primary-foreground active:bg-primary-hover' : 'bg-lavender active:bg-lavender-hover')}
-      onClick={onClick}
-    >
+    <KeyButton fill={primary ? 'primary' : 'lavender'} className="flex min-h-11 min-w-0 items-center justify-center gap-2 px-2 text-body" onClick={onClick}>
       <Icon name={icon} size={20} />
       <span className="truncate">{label}</span>
-    </button>
+    </KeyButton>
   )
 }
 
@@ -614,7 +599,7 @@ function TossPanel({ hint }: { hint: boolean }) {
 function TossSlot({ label, onThrow, result, resultKey, children }: { label: string; onThrow: () => void; result: ReactNode; resultKey: number | undefined; children: ReactNode }) {
   return (
     <div className="grid min-w-0 justify-items-center gap-2">
-      <button type="button" aria-label={label} title={label} className={cx(PRESSABLE, 'grid min-h-11 min-w-11 place-items-center rounded-card p-1 [perspective:40rem] active:bg-tint/8')} onClick={onThrow}>
+      <button type="button" aria-label={label} title={label} className={cx(PRESSABLE, 'grid min-h-11 min-w-11 place-items-center rounded-card p-1 text-foreground [perspective:40rem] active:bg-tint/8')} onClick={onThrow}>
         {children}
       </button>
       <output aria-live="polite" className="grid min-h-10 w-full max-w-28 place-items-center rounded-control bg-input px-2 text-title font-bold tabular-nums text-foreground">
@@ -645,15 +630,15 @@ function CountersPanel({ counters, columns }: { counters: Counters; columns: 1 |
 
         return (
           <li key={index} className="grid grid-cols-[minmax(2.75rem,1fr)_minmax(3.5rem,auto)_minmax(2.75rem,1fr)] items-center gap-2">
-            <button type="button" className={cx(PRESSABLE, 'grid min-h-11 place-items-center rounded-none bg-danger active:bg-danger/80')} aria-label={t('shell.life.counter.minus', { n })} disabled={value === 0} onClick={() => bump(-1)}>
+            <KeyButton fill="danger" className="grid min-h-11 place-items-center" aria-label={t('shell.life.counter.minus', { n })} disabled={value === 0} onClick={() => bump(-1)}>
               <Icon name="minus" size={22} strokeWidth={2.4} />
-            </button>
+            </KeyButton>
             <output aria-label={t('shell.life.counter.name', { n })} className="text-center text-title font-bold tabular-nums text-foreground">
               {value}
             </output>
-            <button type="button" className={cx(PRESSABLE, 'grid min-h-11 place-items-center rounded-none bg-success-solid active:bg-success-solid/80')} aria-label={t('shell.life.counter.plus', { n })} onClick={() => bump(1)}>
+            <KeyButton fill="success" className="grid min-h-11 place-items-center" aria-label={t('shell.life.counter.plus', { n })} onClick={() => bump(1)}>
               <Icon name="plus" size={22} strokeWidth={2.4} />
-            </button>
+            </KeyButton>
           </li>
         )
       })}
