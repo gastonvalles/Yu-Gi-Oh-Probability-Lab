@@ -88,7 +88,7 @@ export function duelResult(lp: readonly number[], conceded: Duelist | null): Due
 }
 
 /** Cuántos duelos tiene que ganar alguien para ganar un Match (mejor de 3). */
-export const MATCH_TARGET = 2
+const MATCH_TARGET = 2
 
 /** Cómo va un Match: cuántos duelos se jugaron y cuántos ganó cada uno (0 = anfitrión, 1 = invitado); sin contar el duelo que está en juego. */
 export interface Series {

@@ -7,7 +7,7 @@ import { playMascotSocial, type MascotId } from './mascot'
  * - Si una que se arrastra toca a otra (la empuja, ver `use-draggable-position`), a la empujada no le gusta.
  * Todo se muestra con las animaciones que ya tienen (saludar, frustrarse): sólo si están en reposo (ver `playMascotSocial`).
  */
-export interface MascotBody {
+interface MascotBody {
   x: number
   y: number
   /** El lado del cuadro (es cuadrado, como en `fab-position`). */

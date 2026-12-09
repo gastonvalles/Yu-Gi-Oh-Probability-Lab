@@ -5,7 +5,7 @@ import { computeDeckPrice, deckCardCopies, type DeckPrice } from './deck-price'
 import type { DeckBuilderState } from './model'
 import { loadCardPrices } from './use-card-prices'
 
-export type DeckPriceState = { status: 'idle' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; price: DeckPrice; updated: string }
+type DeckPriceState = { status: 'idle' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; price: DeckPrice; updated: string }
 
 /**
  * El precio total del deck. Sólo pide los precios mientras `enabled` (cuando se abre el detalle): son los archivos del sync diario, uno por tanda de cartas,

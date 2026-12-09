@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState, type RefObject } from 'react'
 
 /** Ancho y alto actuales de un elemento (se miden antes de pintar y se actualizan al redimensionar). */
-export function useElementSize(ref: RefObject<HTMLElement | null>): { width: number; height: number } {
+function useElementSize(ref: RefObject<HTMLElement | null>): { width: number; height: number } {
   const [size, setSize] = useState({ width: 0, height: 0 })
 
   useLayoutEffect(() => {

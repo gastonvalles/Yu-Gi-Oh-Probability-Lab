@@ -175,7 +175,7 @@ export function uniqueComboName(name: string, combos: readonly SavedCombo[]): st
  * El grupo de un combo en la lista (como «Core» y «Through hand traps» de otros sitios): no se guarda, se deduce. «Con handtrap» si el rival simulado de «Jugar solo» usó una
  * handtrap (`rivalUse`, también dentro de un lote) y el combo sigue desde ahí; lo demás es la línea base.
  */
-export type ComboGroup = 'base' | 'handtrap'
+type ComboGroup = 'base' | 'handtrap'
 
 const usesHandtrap = (actions: readonly MatAction[]): boolean => actions.some((action) => action.type === 'rivalUse' || (action.type === 'batch' && usesHandtrap(action.actions)))
 

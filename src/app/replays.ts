@@ -17,7 +17,7 @@ export interface ReplayVideo {
   date: string
 }
 
-export interface ReplaysData {
+interface ReplaysData {
   /** Instante del snapshot (ISO, en UTC). */
   fetchedAt: string
   windowDays: number
@@ -35,7 +35,7 @@ export interface ReplayStage {
   rank: number
 }
 
-export interface ParsedReplayTitle {
+interface ParsedReplayTitle {
   /** "YCS Paris 2026" (vacío si el título no nombra un torneo). */
   event: string
   stage: ReplayStage | null

@@ -62,7 +62,7 @@ const CHANNEL_KEYS: readonly string[] = LIVE_CHANNELS.map((channel) => channel.k
 const UNITS: Record<string, number> = { k: 1e3, m: 1e6 }
 
 /** Un video de la página de un canal, esté o no al aire. */
-export interface ScannedVideo {
+interface ScannedVideo {
   id: string
   title: string
   live: boolean
@@ -255,7 +255,7 @@ export function readPastStreams(root: unknown, channel: ReplayChannel): PastStre
     .map((video) => ({ id: video.id, channel, title: video.title.trim().slice(0, MAX_TITLE_LENGTH), duration: video.duration, published: video.published }))
 }
 
-export type AgoUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
+type AgoUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
 
 /** Cómo escribe YouTube cada unidad: completa («2 days ago») o abreviada («2d ago», la forma que usa la lista de transmisiones de un canal). */
 const AGO_UNITS: Readonly<Record<string, AgoUnit>> = { s: 'second', sec: 'second', second: 'second', m: 'minute', min: 'minute', minute: 'minute', h: 'hour', hr: 'hour', hour: 'hour', d: 'day', day: 'day', w: 'week', wk: 'week', week: 'week', mo: 'month', month: 'month', y: 'year', yr: 'year', year: 'year' }

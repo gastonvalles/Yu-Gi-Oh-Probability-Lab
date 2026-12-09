@@ -33,10 +33,10 @@ export const FADE_FRAMES: Keyframe[] = [{ opacity: 0 }, { opacity: 1, offset: 0.
 export const CRITICAL_FRAMES: Keyframe[] = [{ opacity: 0.25 }, { opacity: 0.9, offset: 0.15 }, { opacity: 0.4, offset: 0.3 }, { opacity: 0.8, offset: 0.45 }, { opacity: 0.25 }]
 
 /** Lo que dura el «−N» del golpe y el «+N» de una subida (lo mismo que se quedaba antes, `DELTA_MS`). */
-export const RISE_MS = 1200
-export const FADE_MS = 1600
+const RISE_MS = 1200
+const FADE_MS = 1600
 
-export interface LifeHitParts {
+interface LifeHitParts {
   /** Lo que se infla (envuelve al número). */
   punch: HTMLElement
   /** La capa del fogonazo. */

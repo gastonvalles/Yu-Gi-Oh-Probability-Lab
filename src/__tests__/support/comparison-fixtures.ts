@@ -1,10 +1,10 @@
 import type { CardEntry, CardRole } from '../../types'
 
-export function card(id: string, copies: number, roles: CardRole[]): CardEntry {
+function card(id: string, copies: number, roles: CardRole[]): CardEntry {
   return { id, name: `Card ${id}`, copies, source: 'manual', apiCard: null, origin: 'engine', roles, needsReview: false }
 }
 
-export const filler = (count: number) => Array.from({ length: count }, (_, index) => card(`f${index}`, 1, ['enabler']))
+const filler = (count: number) => Array.from({ length: count }, (_, index) => card(`f${index}`, 1, ['enabler']))
 
 // A: 40 cartas con 6 starters, 3 bricks y 3 handtraps. B: 42 cartas, con un starter más y sin bricks: tiene más cartas, así que tiene más manos posibles.
 // Las handtraps importan: sin ellas, yendo 2º no hay una sola mano limpia y las cuentas dan 0.

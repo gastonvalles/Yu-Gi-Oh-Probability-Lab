@@ -99,10 +99,6 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-export function normalizeName(value: string): string {
-  return value.trim().toLowerCase()
-}
-
 const NON_ASCII = /[\u0080-\uffff]/
 // Lo único que el colapso de espacios deja intacto es un espacio suelto en el medio.
 const NEEDS_SPACE_FIX = /\s\s|[^\S ]|^ | $/

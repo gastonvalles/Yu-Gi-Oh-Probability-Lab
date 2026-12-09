@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { fetchCardPrices, type CardPrices } from './card-prices'
 
-export type CardPricesState = { status: 'idle' } | { status: 'loading' } | { status: 'error' } | ({ status: 'ready' } & CardPrices)
+type CardPricesState = { status: 'idle' } | { status: 'loading' } | { status: 'error' } | ({ status: 'ready' } & CardPrices)
 
 /** Lo ya consultado en esta sesión: abrir de nuevo la misma carta no vuelve a pedir nada. */
 const cache = new Map<number, CardPrices>()

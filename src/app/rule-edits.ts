@@ -19,7 +19,7 @@ export const RULE_EXAMPLES: ReadonlyArray<{ id: RuleExampleId; kind: PatternKind
   { id: 'no-interaction', kind: 'problem' },
 ]
 
-export interface RuleExample {
+interface RuleExample {
   pattern: HandPattern
   /** La condición que falta completar (el editor abre su selector en «Cartas»), o null si la regla ya se puede guardar. */
   pendingConditionId: string | null

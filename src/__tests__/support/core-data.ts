@@ -18,7 +18,7 @@ import type { AutoEvent, CoreAnswer } from '../../app/auto/protocol'
  */
 
 export const CORE_DATA_DIR = process.env.CORE_DATA_DIR ?? path.join(os.tmpdir(), 'ygo-lab-core-data')
-export const CARD_SCRIPTS_DIR = process.env.CARD_SCRIPTS_DIR ?? path.join(os.tmpdir(), 'ygo-lab-card-scripts')
+const CARD_SCRIPTS_DIR = process.env.CARD_SCRIPTS_DIR ?? path.join(os.tmpdir(), 'ygo-lab-card-scripts')
 export const hasCoreData = existsSync(path.join(CORE_DATA_DIR, 'cards.cdb')) && existsSync(path.join(CARD_SCRIPTS_DIR, 'constant.lua'))
 
 /** El wasm del núcleo (build sync), para pasárselo al anfitrión como `wasmBinary`. */

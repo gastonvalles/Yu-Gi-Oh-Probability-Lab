@@ -25,7 +25,7 @@ export interface DropZone {
 }
 
 /** Dónde caería la carta: la fila (`key`), el lugar entre sus cartas (0 es antes de la primera) y la línea que lo marca (en una fila vacía no hay: ahí lo dice el aro de la fila). */
-export interface CardDrop {
+interface CardDrop {
   key: string
   index: number
   line: { x: number; top: number; height: number } | null
@@ -85,7 +85,7 @@ function measureZones(board: HTMLElement): DropZone[] {
 }
 
 /** La carta que se arrastra, para dibujar su fantasma (del tamaño de la carta). */
-export interface TierCardGhost {
+interface TierCardGhost {
   card: MakerCard
   width: number
   height: number

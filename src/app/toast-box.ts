@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore, type RefObject } from 'react'
 
 /** El recuadro de la pantalla (px) donde se apoyan los avisos, en lugar de abajo al centro. */
-export interface ToastBox {
+interface ToastBox {
   left: number
   top: number
   width: number

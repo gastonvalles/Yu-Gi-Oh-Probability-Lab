@@ -32,7 +32,7 @@ export interface ComparisonSources {
   savedBuilds: readonly SavedBuild[]
 }
 
-export function zonesOfSource(source: BuildSource | null, sources: ComparisonSources): BuildZones | null {
+function zonesOfSource(source: BuildSource | null, sources: ComparisonSources): BuildZones | null {
   if (source === CURRENT_SOURCE) return sources.current
   if (source === DECK_BEFORE_SOURCE) return sources.deckBefore
 
@@ -83,7 +83,7 @@ export function resolveComparisonSelection(stored: StoredComparisonSelection, so
   return { a, b: stored.b !== null && zonesOfSource(stored.b, sources) ? stored.b : defaultComparisonB(sources, a) }
 }
 
-export function parseComparisonSelection(value: unknown): StoredComparisonSelection {
+function parseComparisonSelection(value: unknown): StoredComparisonSelection {
   const record = isRecord(value) ? value : {}
 
   return {

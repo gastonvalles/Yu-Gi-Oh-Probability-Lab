@@ -1,7 +1,7 @@
 import type { DeckCardInstance } from './model'
 
 /** Los vecinos de un elemento dentro de una lista ordenada: `null` donde no hay (en las puntas no se da la vuelta). */
-export interface Neighbors<T> {
+interface Neighbors<T> {
   previous: T | null
   next: T | null
 }

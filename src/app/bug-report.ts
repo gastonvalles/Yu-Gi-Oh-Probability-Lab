@@ -19,7 +19,7 @@ const AREA_LABELS: Record<BugArea, string> = {
   Datos: 'area:datos',
   Otro: 'area:otro',
 }
-export const BUG_LABEL = 'bug-reportado'
+const BUG_LABEL = 'bug-reportado'
 
 /** Familias, no versiones: lo que se publica no tiene que servir para reconocer a nadie. */
 export const BROWSER_FAMILIES = ['Chrome', 'Edge', 'Firefox', 'Safari', 'Samsung Internet', 'Opera', 'Otro'] as const
@@ -47,7 +47,7 @@ export interface BugReport {
   entorno?: BugEnv
 }
 
-export type BugParse = { ok: true; report: BugReport; honeypot: false } | { ok: true; honeypot: true } | { ok: false; field: string }
+type BugParse = { ok: true; report: BugReport; honeypot: false } | { ok: true; honeypot: true } | { ok: false; field: string }
 
 /**
  * Lo que no se ve o da vuelta el texto: controles (salvo salto y tabulación), DEL y C1, marcas de dirección (Trojan Source),

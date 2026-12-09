@@ -5,7 +5,7 @@
 
 /** Un bit por cada formato que la app ofrece como «pool de cartas». */
 export const POOL_BITS = { tcg: 1, ocg: 2, 'master-duel': 4, 'duel-links': 8, 'speed-duel': 16 } as const
-export type PoolFormat = keyof typeof POOL_BITS
+type PoolFormat = keyof typeof POOL_BITS
 
 // Los nombres con los que la API cuenta los formatos. Los que no están acá (Edison, GOAT, Common Charity…) no son un pool de cartas: son listas de prohibidas.
 const FORMAT_BY_API_NAME: Record<string, PoolFormat> = {
@@ -16,7 +16,7 @@ const FORMAT_BY_API_NAME: Record<string, PoolFormat> = {
   'Speed Duel': 'speed-duel',
 }
 
-export interface CardRelease {
+interface CardRelease {
   /** El año en que la carta salió por primera vez, en el TCG o en el OCG; null si la API no trae ninguna fecha (las Fichas, por ejemplo). */
   year: number | null
   /** En qué formatos está, como máscara de bits (`POOL_BITS`). */

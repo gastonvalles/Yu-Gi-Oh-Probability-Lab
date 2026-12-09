@@ -14,7 +14,7 @@
 
 export type TextTone = 'plain' | 'condition' | 'speed' | 'cost' | 'target' | 'limit'
 
-export interface TextSegment {
+interface TextSegment {
   text: string
   tone: TextTone
 }

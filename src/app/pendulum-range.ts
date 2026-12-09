@@ -6,7 +6,7 @@ import { activeScales, isForeignId, isToken, type MatCardKind, type MatState } f
  * queda vacío (`low > high`). Sin las dos escalas, o con una sin dato (un deck guardado antes de que se guardara `scale`), no hay rango: nunca un número inventado. La escala 0 vale.
  * La mesa no frena por esto (un efecto puede cambiar el rango): lo dice.
  */
-export interface PendulumRange {
+interface PendulumRange {
   low: number
   high: number
 }

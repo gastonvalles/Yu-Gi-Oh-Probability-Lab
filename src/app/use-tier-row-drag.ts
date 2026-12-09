@@ -8,11 +8,11 @@ import type { Point } from './use-tier-flights'
 /** Cuánto hay que mover el puntero para que el agarre levante la fila: un clic o un toque sin moverse no la mueven. */
 const LIFT_THRESHOLD_PX = 4
 /** Lo que tardan las demás filas en correrse para dejarle el hueco a la que se arrastra (con la curva de lo que viaja). */
-export const ROW_SHIFT_MS = 200
+const ROW_SHIFT_MS = 200
 const SHIFT_TRANSITION = `transform ${ROW_SHIFT_MS}ms var(--ease-in-out)`
 
 /** Una fila del tablero: dónde arranca (desde arriba del tablero) y cuánto mide. */
-export interface RowBox {
+interface RowBox {
   top: number
   height: number
 }

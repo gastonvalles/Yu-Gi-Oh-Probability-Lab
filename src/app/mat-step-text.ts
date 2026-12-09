@@ -47,7 +47,7 @@ export const ORIGIN_KEY = {
   field: 'practice.origin.field',
 } as const satisfies Record<StepOrigin, string>
 
-export const PLACE_KEY = {
+const PLACE_KEY = {
   deck: 'practice.place.deck',
   extra: 'practice.place.extra',
   hand: 'practice.place.hand',
@@ -55,10 +55,10 @@ export const PLACE_KEY = {
   banished: 'practice.place.banished',
 } as const satisfies Record<MatPile, string>
 
-export const ZONE_KEY = { mz: 'practice.zone.mz', emz: 'practice.zone.emz', st: 'practice.zone.st' } as const
+const ZONE_KEY = { mz: 'practice.zone.mz', emz: 'practice.zone.emz', st: 'practice.zone.st' } as const
 
 /** Un lugar de la mesa dicho con palabras: «Mano», «Zona de monstruo 3», «Debajo de Zeus». */
-export function placeName(place: StepPlace, nameOf: (id: string) => string): string {
+function placeName(place: StepPlace, nameOf: (id: string) => string): string {
   if (place.kind === 'pile') return t(PLACE_KEY[place.pile])
   if (place.kind === 'material') return t('practice.place.material', { name: nameOf(place.of) })
 

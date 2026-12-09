@@ -9,7 +9,7 @@ export const COINS = {
     tails: '/cosmetics/coin/king-of-games/tails.png',
   },
 } as const
-export type CoinId = keyof typeof COINS
+type CoinId = keyof typeof COINS
 
 export function currentCoin(): (typeof COINS)[CoinId] {
   return COINS['king-of-games']

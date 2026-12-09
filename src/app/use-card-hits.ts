@@ -12,7 +12,7 @@ const MAX_CARD_HITS = 8
 /** "LAVD-EN001", "lob en001": un código no se busca por nombre (la API contestaría que no hay ninguna). */
 const LOOKS_LIKE_CODE = /^[a-z0-9]{2,6}[- ]?[a-z]{0,3}\d{1,4}$/i
 
-export interface CardHitsState {
+interface CardHitsState {
   /** loading: se está buscando lo escrito (las cartas de antes siguen a la vista hasta que lleguen las nuevas). */
   status: 'idle' | 'loading' | 'ready'
   hits: CardHit[]

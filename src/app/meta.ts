@@ -133,7 +133,7 @@ export interface MetaCardStat {
   archetypes: MetaArchetypeUsage[]
 }
 
-export interface MetaReport {
+interface MetaReport {
   /** Decks dentro de la ventana elegida. */
   deckCount: number
   cards: MetaCardStat[]

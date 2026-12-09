@@ -37,7 +37,7 @@ export interface DeckBefore extends BuildZones {
   counts: { main: number; extra: number; side: number }
 }
 
-export interface ChangeSession {
+interface ChangeSession {
   v: 1
   /** Última edición de la sesión (ms). */
   lastChangeAt: number
@@ -46,14 +46,14 @@ export interface ChangeSession {
 /** Lo que guarda la copia: el nombre y las cartas del builder. */
 type DeckCards = Pick<DeckBuilderState, 'deckName' | 'main' | 'extra' | 'side'>
 
-export interface DeckBeforePlan {
+interface DeckBeforePlan {
   /** La copia nueva (`null`: no queda «deck de antes», el deck estaba vacío). Sin la propiedad, la copia no se toca. */
   copy?: DeckCards | null
   /** La sesión que queda (`null`: cerrada). Sin la propiedad, no se toca. */
   session?: ChangeSession | null
 }
 
-export function isSessionActive(session: ChangeSession | null, now: number): boolean {
+function isSessionActive(session: ChangeSession | null, now: number): boolean {
   return session !== null && now - session.lastChangeAt < CHANGE_SESSION_IDLE_MS
 }
 
@@ -147,7 +147,7 @@ function toRecord(deck: DeckCards, now: number): DeckBefore {
 }
 
 /** Lleva la copia y la sesión ante un cambio del deck. Lo llama el middleware; las pruebas lo pueden llamar directo. */
-export function recordDeckChange(previous: DeckCards, next: DeckCards, kind: DeckCardsChange, now = Date.now()): void {
+function recordDeckChange(previous: DeckCards, next: DeckCards, kind: DeckCardsChange, now = Date.now()): void {
   // Lo común (clasificar, ordenar, escribir el nombre) no cambia cantidades: ni siquiera se lee la sesión.
   if (kind === 'restore' || sameDeckCards(previous, next)) {
     return

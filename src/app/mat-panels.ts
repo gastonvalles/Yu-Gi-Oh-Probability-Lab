@@ -29,16 +29,16 @@ export const MAT_PANELS_KEY = 'ygo-lab:mat-panels:v2'
 /** La de antes: se lee si todavía no hay la nueva. La clave nueva (`v2`) sigue y su `column`, que ya no existe, se ignora. */
 export const MAT_PANELS_KEY_V1 = 'ygo-lab:mat-panels:v1'
 
-export type PanelSide = 'left' | 'right'
+type PanelSide = 'left' | 'right'
 
 /** Lo elegido para cada panel, en px; `null` es el ancho de siempre. */
-export interface MatPanels {
+interface MatPanels {
   left: number | null
   right: number | null
 }
 
 /** Qué paneles hay ahora (el detalle sólo desde 1440 px; el de la derecha, en un duelo sólo con el chat). */
-export type PanelsShown = Record<PanelSide, boolean>
+type PanelsShown = Record<PanelSide, boolean>
 
 /** El ancho de cada panel en la grilla de la mesa (`--mat-left` / `--mat-right`, con 20 rem si no se eligió otro). */
 const PANEL_VAR = { left: '--mat-left', right: '--mat-right' } as const satisfies Record<PanelSide, string>
@@ -115,7 +115,7 @@ export function writeStepsOpen(open: boolean, storage: () => Storage = () => loc
 }
 
 /** Lo que necesita el agarre del borde de un panel (`ResizeHandle`): su ancho, sus topes y qué hacer al arrastrarlo, al soltarlo y con el doble clic. */
-export interface PanelHandle {
+interface PanelHandle {
   value: number
   min: number
   max: number

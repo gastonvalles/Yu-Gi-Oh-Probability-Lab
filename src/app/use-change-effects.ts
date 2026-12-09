@@ -15,7 +15,7 @@ import type { MainChange } from './change-pairs'
 import { requestLabOdds } from './lab-odds-client'
 import type { DeckCardInstance } from './model'
 
-export interface ChangeEffectsState {
+interface ChangeEffectsState {
   /** Por `MainChange.key`. */
   results: Record<string, ChangeEffectResult>
   /** Las medidas de A sin cambios (lo que se resta). */

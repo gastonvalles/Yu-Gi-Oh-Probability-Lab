@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
  * Cómo salen las preguntas y los menús del duelo automático: `docked` (de fábrica) las apoya sobre tu mano como una hoja y `floating` las vuelve una ventana con barra para arrastrar y esquina
  * para estirar, también en el celular («Menús flotantes» de Opciones, en medio del duelo). Se recuerda en el navegador. Cada ventana guarda su lugar aparte en el celular y en escritorio (`autoWindowKey`).
  */
-export type MatMenus = 'docked' | 'floating'
+type MatMenus = 'docked' | 'floating'
 
 export const MAT_MENUS_KEY = 'ygo-lab:mat-menus'
 

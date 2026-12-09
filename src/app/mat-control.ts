@@ -39,7 +39,7 @@ function freeIndexes(state: MatState, zone: MatTakeZone): number[] {
 }
 
 /** La primera zona libre de ese tipo, o null si no queda ninguna. */
-export function firstFreeZone(state: MatState, zone: MatTakeZone): number | null {
+function firstFreeZone(state: MatState, zone: MatTakeZone): number | null {
   return freeIndexes(state, zone)[0] ?? null
 }
 
@@ -70,7 +70,7 @@ function isTakeable(state: MatState, id: string): boolean {
 export type TakenKind = 'monster' | 'spellTrap'
 
 /** Dónde quedaría una carta del rival que yo tomo: la zona, el lugar libre y la posición. */
-export interface TakeOffer {
+interface TakeOffer {
   zone: MatTakeZone
   index: number
   pos: MatPos

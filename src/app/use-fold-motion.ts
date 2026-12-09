@@ -10,7 +10,7 @@ import { EASE_SNAP, cancelWhenDone, prefersReducedMotion } from './motion'
  */
 
 /** Lo que tarda en plegarse, volver o abrirse: lo que suelta un gesto (`use-sheet-drag`). */
-export const FOLD_MS = 200
+const FOLD_MS = 200
 
 const canAnimate = (panel: HTMLElement | null): panel is HTMLElement => panel !== null && typeof panel.animate === 'function' && !prefersReducedMotion()
 

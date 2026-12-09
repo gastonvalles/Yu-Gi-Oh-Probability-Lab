@@ -13,14 +13,14 @@ import { createId, isRecord } from './utils'
  * sale del passcode por el proxy de siempre). Nada lanza: todo error es un `ShareError`.
  */
 
-export const COMBO_SHARE_VERSION = 1
+const COMBO_SHARE_VERSION = 1
 const APP = 'ygoultralab'
-export const COMBO_HASH = 'combo'
+const COMBO_HASH = 'combo'
 /** Tope de un enlace para ofrecerlo: WhatsApp, Discord y Telegram pasan ~8 mil caracteres sin cortarlos. Más largo, se ofrece el video. */
 export const MAX_LINK_LENGTH = 7500
 /** Tope de lo que se acepta decodificar (un enlace pegado o abierto) y del JSON ya descomprimido (anti-bomba). */
 export const MAX_PAYLOAD_CHARS = 200_000
-export const MAX_JSON_BYTES = 256 * 1024
+const MAX_JSON_BYTES = 256 * 1024
 
 export type SharedCombo = Omit<SavedCombo, 'id'>
 /** `duel`: es el replay de un duelo (`duel-replay.ts`), que se abre en Replays. */
@@ -314,8 +314,8 @@ const reveal = (value: unknown, max = MAX_REVEAL, key: (id: unknown) => string =
   return all.length <= max ? Object.fromEntries(all.map(([opaque, realId]) => [key(opaque), real(realId)])) : fail()
 }
 
-export const CHAIN_KINDS = ['chain', 'solving', 'solved', 'negated', 'disabled', 'end'] as const
-export const OUTCOME_KINDS = ['add', 'draw', 'summon', 'grave', 'banish'] as const
+const CHAIN_KINDS = ['chain', 'solving', 'solved', 'negated', 'disabled', 'end'] as const
+const OUTCOME_KINDS = ['add', 'draw', 'summon', 'grave', 'banish'] as const
 const side = (value: unknown): 0 | 1 => (value === 0 || value === 1 ? value : fail())
 const spot = (value: unknown) => int(value, 0, 0xffff)
 
