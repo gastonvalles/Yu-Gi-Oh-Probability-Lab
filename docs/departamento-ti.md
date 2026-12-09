@@ -45,9 +45,9 @@ de revertir, revisión de seguridad) se le propone a Gastón con la razón en un
   dashboard, sin ritual. Review: capturas y notas del parche. Retro: el Jefe ajusta reglas y memoria en 5 líneas.
 - **Columnas:** Entrada → Refinada → Lista → En curso → Revisión (código y diseño) → Gate → Mergeada → QA producción → Hecha;
   carriles **Expedite** (lo roto en producción) y **Bloqueada**. Hecha = mergeada **y** verificada en producción.
-- **Card:** `.claude/ti/cards/TI-NNN.md`, local y sin subir (no es un diario). Lleva tipo, título, historia, criterios de
-  aceptación que QA pueda convertir en E2E, tamaño S/M/L (la escala del roadmap), rol, archivos que toca, depende de, PR,
-  resultado de QA y nota del parche. **Sólo el Jefe mueve cards:** los agentes no las escriben, así no hay carreras.
+- **Card:** una card del tablero de Trello «YGO UltraLab» (listas Lista de tareas, En proceso, Hecho; Gastón, 2026-12-09): cada
+  tarea y cada bug, no un archivo. Lleva el tipo en el título, la historia, criterios de aceptación que QA pueda convertir en
+  E2E, tamaño S/M/L, archivos que toca (candados) y PR. **Sólo el Jefe mueve cards:** los agentes no las escriben.
 - **Lo durable** (épicas y «Próximo») sigue en `docs/roadmap.md`, que el Jefe sincroniza al cerrar cada sprint. La verdad está
   en el tablero y no en el chat, que se compacta.
 - **El reporte a Gastón** dice hecho, en curso y bloqueado, con a lo sumo 3 decisiones pendientes.
