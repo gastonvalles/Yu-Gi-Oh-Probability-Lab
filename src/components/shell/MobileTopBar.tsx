@@ -29,10 +29,12 @@ interface MobileTopBarProps {
  * La barra de arriba del celular: el botón de hamburguesa que abre el cajón de ajustes y el nombre de la pantalla (o la marca, que vive en el cajón). El buscador de la app no va
  * acá sino en la barra de abajo, al alcance del pulgar (`MobileTabBar`). En escritorio no existe (lo reemplaza el menú lateral). El título se dice una sola vez: con él acá, el
  * encabezado de la pantalla lo guarda para el lector de pantalla (su `h1`) y pasa sus botones chicos a la derecha de esta barra.
+ *
+ * Mide 3,5 rem; con el celular acostado (la variante `[@media(…)]` es `PHONE_LANDSCAPE_MEDIA_QUERY`), 2,75 rem: lo justo para los botones de 44 px, porque ahí el alto es lo que falta.
  */
 export function MobileTopBar({ menuOpen, onMenu, title, onHome, toolsRef, className }: MobileTopBarProps) {
   return (
-    <header className={cx('sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 border-b border-border-subtle bg-background pl-[calc(env(safe-area-inset-left,0px)+0.75rem)] pr-3 pt-[env(safe-area-inset-top,0px)]', className)}>
+    <header className={cx('sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 border-b border-border-subtle bg-background pl-[calc(env(safe-area-inset-left,0px)+0.75rem)] pr-[calc(env(safe-area-inset-right,0px)+0.75rem)] pt-[env(safe-area-inset-top,0px)] [@media(width<1101px)_and_(orientation:landscape)_and_(height<=500px)]:h-11', className)}>
       <IconButton aria-label={t('shell.nav.open')} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={onMenu}>
         <Icon name="menu" size={22} />
       </IconButton>

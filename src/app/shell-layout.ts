@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
+import { PHONE_LANDSCAPE_MEDIA_QUERY } from './use-media-query'
+
 /** El menú lateral abierto es de 15 rem (240 px); contraído, una columna de íconos de 4.75 rem (76 px). */
 export const SIDEBAR_PX = { expanded: 240, collapsed: 76 } as const
 
@@ -13,14 +15,22 @@ const COMPACT_BELOW_PX = 1400
  */
 export const TAB_BAR_PX = 76
 const TAB_BAR_REM = 4.75
+/**
+ * Con el celular acostado (`PHONE_LANDSCAPE_MEDIA_QUERY`) la barra de abajo es de 2,75 rem, sólo íconos y con el círculo adentro: con 320 px de alto, las dos barras de siempre se
+ * comían 120 (el 37 %); así, con la de arriba también de 2,75 rem, son 88. `AppShell` reserva eso con la misma consulta.
+ */
+export const TAB_BAR_LANDSCAPE_PX = 44
+const TAB_BAR_LANDSCAPE_REM = 2.75
 
-/** Lo que ocupa la barra de abajo ahora: 4,75 rem, así que crece con la letra del navegador agrandada (sin ventana, o sin un tamaño legible, vale `TAB_BAR_PX`). */
-export function tabBarPx(): number {
-  if (typeof window === 'undefined') return TAB_BAR_PX
+/** Lo que ocupa la barra de abajo ahora: en rem, así que crece con la letra del navegador agrandada (sin ventana, o sin un tamaño legible, vale `TAB_BAR_PX` o `TAB_BAR_LANDSCAPE_PX`). */
+export function tabBarPx(landscape = false): number {
+  const fallback = landscape ? TAB_BAR_LANDSCAPE_PX : TAB_BAR_PX
+
+  if (typeof window === 'undefined') return fallback
 
   const rem = Number.parseFloat(window.getComputedStyle(document.documentElement).fontSize)
 
-  return Number.isFinite(rem) && rem > 0 ? Math.round(TAB_BAR_REM * rem) : TAB_BAR_PX
+  return Number.isFinite(rem) && rem > 0 ? Math.round((landscape ? TAB_BAR_LANDSCAPE_REM : TAB_BAR_REM) * rem) : fallback
 }
 const SIDEBAR_KEY = 'ygo-lab:sidebar-collapsed'
 
@@ -52,16 +62,21 @@ interface ShellInsets {
 
 export const NO_SHELL_INSETS: ShellInsets = { left: 0, bottom: 0 }
 
-/** En escritorio sólo está el menú lateral (no hay pie); en el celular no hay menú fijo: sólo queda reservada la barra de abajo (que la mesa a pantalla completa esconde). */
-export function shellInsetsFor(collapsed: boolean, desktop: boolean, tabBar = true): ShellInsets {
+/**
+ * En escritorio sólo está el menú lateral (no hay pie); en el celular no hay menú fijo: sólo queda reservada la barra de abajo (que la mesa a pantalla completa esconde), más baja
+ * con el celular acostado (`landscape`).
+ */
+export function shellInsetsFor(collapsed: boolean, desktop: boolean, tabBar = true, landscape = false): ShellInsets {
   if (desktop) return { left: collapsed ? SIDEBAR_PX.collapsed : SIDEBAR_PX.expanded, bottom: 0 }
 
-  return tabBar ? { left: 0, bottom: tabBarPx() } : NO_SHELL_INSETS
+  return tabBar ? { left: 0, bottom: tabBarPx(landscape) } : NO_SHELL_INSETS
 }
+
+const phoneLandscapeNow = () => typeof window.matchMedia === 'function' && window.matchMedia(PHONE_LANDSCAPE_MEDIA_QUERY).matches
 
 // Arranca ya con lo que va a ocupar al dibujarse (no hay que esperar a que el armazón avise): así los botones flotantes y la mascota
 // nacen en su lugar y no saltan en el primer cuadro.
-let insets = typeof window === 'undefined' ? NO_SHELL_INSETS : shellInsetsFor(readSidebarCollapsed(), window.innerWidth >= DESKTOP_MIN_PX)
+let insets = typeof window === 'undefined' ? NO_SHELL_INSETS : shellInsetsFor(readSidebarCollapsed(), window.innerWidth >= DESKTOP_MIN_PX, true, phoneLandscapeNow())
 const listeners = new Set<() => void>()
 
 /** El armazón avisa cuánto ocupa: los botones flotantes se llevan sólo por el espacio que queda libre, y las mascotas arrancan ahí (después se las puede dejar en cualquier lugar). */
