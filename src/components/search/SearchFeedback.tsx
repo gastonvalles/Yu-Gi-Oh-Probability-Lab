@@ -2,9 +2,9 @@ import { SEARCH_MIN_QUERY_LENGTH } from '../../app/model'
 import { formatInteger } from '../../app/utils'
 import { t } from '../../i18n'
 import { tRich } from '../../i18n/rich'
+import { ChipButton } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
-import { choiceChip } from '../ui/surfaces'
 import { SEARCH_SORT_OPTIONS, type SearchSortOrder } from './search-options'
 
 type FeedbackLayout = 'desktop' | 'mobile'
@@ -22,7 +22,7 @@ const RECENT_CHIP: Record<FeedbackLayout, string> = {
   desktop: 'min-h-8 text-body',
   mobile: 'min-h-11 text-body',
 }
-const EMPTY_ACTION_BASE = `${choiceChip} px-4 text-foreground`
+const EMPTY_ACTION_BASE = 'px-4 text-foreground'
 // Una columna `minmax(0,1fr)`: con la de siempre (`auto`), una búsqueda reciente larga la estiraba más allá de la pantalla y se cortaban los textos.
 const EMPTY_BOX = 'grid grid-cols-[minmax(0,1fr)] content-start justify-items-center px-4 py-8 text-center'
 
@@ -111,18 +111,14 @@ export function SearchEmptyState({
       {/* Las dos salidas pesan lo mismo (pastillas lavanda): el texto de arriba ya dice cuál conviene. */}
       <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
         {activeFilterCount > 0 ? (
-          <button
-            type="button"
-            className={cx(EMPTY_ACTION_BASE, EMPTY_ACTION[layout])}
-            onClick={onClearFilters}
-          >
+          <ChipButton className={cx(EMPTY_ACTION_BASE, EMPTY_ACTION[layout])} onClick={onClearFilters}>
             {t('search.empty.clearFilters', { count: formatInteger(activeFilterCount) })}
-          </button>
+          </ChipButton>
         ) : null}
         {hasQuery ? (
-          <button type="button" className={cx(EMPTY_ACTION_BASE, EMPTY_ACTION[layout])} onClick={onClearQuery}>
+          <ChipButton className={cx(EMPTY_ACTION_BASE, EMPTY_ACTION[layout])} onClick={onClearQuery}>
             {t('search.clearText')}
-          </button>
+          </ChipButton>
         ) : null}
       </div>
     </div>
@@ -166,13 +162,9 @@ export function SearchStart({
           </div>
           <div className="flex flex-wrap justify-center gap-[0.4rem]">
             {recent.map((query) => (
-              <button
-                key={query}
-                type="button"
-                className={cx(choiceChip, 'max-w-full truncate px-3.5 text-foreground', RECENT_CHIP[layout])}
-                onClick={() => onPickRecent(query)}>
+              <ChipButton key={query} className={cx('max-w-full truncate px-3.5 text-foreground', RECENT_CHIP[layout])} onClick={() => onPickRecent(query)}>
                 {query}
-              </button>
+              </ChipButton>
             ))}
           </div>
         </section>

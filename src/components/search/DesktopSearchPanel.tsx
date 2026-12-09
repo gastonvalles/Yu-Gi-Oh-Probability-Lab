@@ -6,6 +6,7 @@ import { useInfiniteScroll } from '../../app/use-infinite-scroll'
 import { t } from '../../i18n'
 import type { ApiCardSearchResult } from '../../ygoprodeck'
 import { CardArt } from '../CardArt'
+import { ChipButton } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { CloseButton, CloseIcon } from '../ui/IconButton'
 import { Icon } from '../ui/Icon'
@@ -20,7 +21,7 @@ import type { CardSearchActions, CardSearchViewState } from './search-types'
 import { useSearchFilterContext } from './use-search-filter-context'
 import { Callout } from '../ui/Callout'
 import { CopiesBadge } from '../ui/CopiesBadge'
-import { field, filterChip, listItemSelected, rowAddButton } from '../ui/surfaces'
+import { field, listItemSelected, rowAddButton } from '../ui/surfaces'
 
 interface DesktopSearchPanelProps {
   search: CardSearchViewState
@@ -164,10 +165,9 @@ export function DesktopSearchPanel({
         {filterContext.activeFilterChips.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {filterContext.activeFilterChips.map((chip) => (
-              <button
+              <ChipButton
                 key={chip.key}
-                type="button"
-                className={filterChip}
+                kind="filter"
                 onClick={() => actions.onFilterChange(chip.updates)}
                 title={t('search.chip.removeTitle', { label: chip.label.toLowerCase() })}
               >
@@ -176,7 +176,7 @@ export function DesktopSearchPanel({
                   {chip.label}: {chip.value}
                 </span>
                 <CloseIcon className="h-3 w-3 shrink-0" />
-              </button>
+              </ChipButton>
             ))}
           </div>
         ) : null}

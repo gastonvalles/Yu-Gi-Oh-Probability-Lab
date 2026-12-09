@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes } from 'react'
 
 import { cx, variants } from './cx'
 import { Icon, type IconName } from './Icon'
+import { choiceChip, filterChip } from './surfaces'
 
 /**
  * primary: la acción principal del grupo (una sola, y al final del pie) · secondary: una alternativa que hace algo, o acciones de igual peso (lavanda) ·
@@ -144,4 +145,18 @@ const KEY_FILL: Record<KeyFill, string> = {
  */
 export function KeyButton({ fill = 'lavender', className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { fill?: KeyFill }) {
   return <button type={type} className={cx(PRESSABLE, 'rounded-none', KEY_FILL[fill], className)} {...props} />
+}
+
+/** choice: lavanda; la elegida (`aria-pressed`), violeta · filter: un filtro puesto, violeta con su X; se toca para quitarlo. */
+export type ChipKind = 'choice' | 'filter'
+
+const CHIP: Record<ChipKind, string> = { choice: choiceChip, filter: filterChip }
+
+/**
+ * La pastilla que se toca, con las clases de `ui/surfaces.ts` (`choiceChip`, `filterChip`). No es un `Button`: no rebota (`feel-press`), y su forma la dice lo que es (el radio de los
+ * controles para elegir, la píldora para un filtro puesto). `choice` no tiene alto, aire ni letra: los pone quien la usa (las salidas de «No encontramos cartas», las búsquedas recientes);
+ * `filter` trae los suyos (44 px con el dedo). Varias opciones de un mismo filtro van en `FilterChips`, no sueltas. Muestra: «Pastillas de selección» del catálogo.
+ */
+export function ChipButton({ kind = 'choice', className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: ChipKind }) {
+  return <button type={type} className={cx(CHIP[kind], className)} {...props} />
 }
