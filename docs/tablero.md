@@ -34,7 +34,7 @@ lo que el sistema de diseño ya dice**. El Tech Lead lo marca en la card (`Visua
 | Rojo `[Bug]` | no, si lo arregla hacia la regla ya escrita (ej. «el campo se mueve»); sí, si hay que decidir cómo se ve |
 | Violeta `[Bots]`, amarillo `[Datos]`, naranja `[Proceso]` | no |
 | Azul `[Responsive]` | no, si sólo cumple una regla medida (sin scroll horizontal, 44 px); sí, si inventa un layout (ej. el duelo acostado) |
-| Verde `[Mejora]`, rosa `[UI]` | sí, si cambia lo que se ve |
+| Verde `[Mejora]` y `[UI]` (comparten color: el tablero tiene seis; lo que manda es `Visual:` en la card) | sí, si cambia lo que se ve |
 
 ## Plantilla de card
 
