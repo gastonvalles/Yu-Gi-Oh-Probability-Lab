@@ -28,6 +28,8 @@ export default defineConfig({
     serviceWorkers: 'block',
     locale: 'es-AR',
     actionTimeout: 15_000,
+    // Con otro Chromium que el que pide esta versión (en la nube: `E2E_CHROMIUM=/opt/pw-browsers/chromium`).
+    ...(process.env.E2E_CHROMIUM ? { launchOptions: { executablePath: process.env.E2E_CHROMIUM } } : {}),
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

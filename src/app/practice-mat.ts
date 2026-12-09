@@ -100,10 +100,16 @@ export type MatAction =
    * por Sacrificio. `more`, con `how: 'pendulum'`: vienen más de la misma Invocación por Péndulo.
    */
   | { type: 'place'; id: string; zone: MatSpot; index: number; pos: MatPos; how?: MatSummon; shuffle?: number; tribute?: true; more?: true }
-  /** Invocación Normal (o Colocar) de un monstruo de Nivel 5+: los sacrificios van al cementerio y la carta sale a la zona. */
-  | { type: 'tribute'; id: string; tributes: string[]; zone: MatZone; index: number; pos: MatPos }
-  /** Invocación desde el Extra Deck, con materiales del campo o sin ninguno: Fusión, Sincronía y Enlace los mandan al cementerio; Xyz los pone debajo. Sin materiales sale igual (como cualquier Invocación Especial). */
-  | { type: 'summon'; id: string; how: ExtraSummon; materials: string[]; zone: MatZone; index: number; pos: MatPos }
+  /**
+   * Invocación Normal (o Colocar) de un monstruo de Nivel 5+: los sacrificios van al cementerio y la carta sale a la zona. `up`: los Sacrificios que son Monstruos de Péndulo propios, que van al Extra Deck
+   * boca arriba (lo decide quien arma la jugada, `withPendulumUp`; sin `up`, todos al cementerio, como en una versión de antes).
+   */
+  | { type: 'tribute'; id: string; tributes: string[]; zone: MatZone; index: number; pos: MatPos; up?: string[] }
+  /**
+   * Invocación desde el Extra Deck, con materiales del campo o sin ninguno: Fusión, Sincronía y Enlace los mandan al cementerio (los de `up`, Monstruos de Péndulo, al Extra Deck boca arriba); Xyz los pone
+   * debajo (y no lee `up`). Sin materiales sale igual (como cualquier Invocación Especial).
+   */
+  | { type: 'summon'; id: string; how: ExtraSummon; materials: string[]; zone: MatZone; index: number; pos: MatPos; up?: string[] }
   /**
    * Pone la carta como material Xyz debajo de otra que está en el campo. `held` (sólo el automático: la Invocación Xyz del núcleo junta los materiales antes de preguntar dónde
    * va la carta): debajo de una que sigue en el Extra Deck (`MatState.held`). Sin `held`, una carta del Extra no recibe materiales, como siempre en la mesa manual y el enlace.
@@ -371,6 +377,11 @@ function reshuffled(state: MatState, seed: number | undefined): MatState {
   return seed === undefined ? state : { ...state, deck: shuffleWithSeed(state.deck, seed) }
 }
 
+/** Un Sacrificio o un material que deja el campo: al cementerio o, si está en `up` (un Monstruo de Péndulo), al Extra Deck boca arriba. */
+function leaveField(id: string, up: readonly string[] | undefined): MatAction {
+  return up?.includes(id) ? { type: 'move', id, to: 'extra', faceUp: true } : { type: 'move', id, to: 'gy' }
+}
+
 export function matReducer(state: MatState, action: MatAction): MatState {
   switch (action.type) {
     case 'draw': {
@@ -496,7 +507,7 @@ export function matReducer(state: MatState, action: MatAction): MatState {
           return state
         }
 
-        next = matReducer(next, { type: 'move', id: tribute, to: 'gy' })
+        next = matReducer(next, leaveField(tribute, action.up))
       }
 
       const placed = matReducer(next, { type: 'place', id: action.id, zone: action.zone, index: action.index, pos: action.pos })
@@ -527,7 +538,7 @@ export function matReducer(state: MatState, action: MatAction): MatState {
           return state
         }
 
-        next = matReducer(next, { type: 'move', id: material, to: 'gy' })
+        next = matReducer(next, leaveField(material, action.how === 'xyz' ? undefined : action.up))
       }
 
       const placed = matReducer(next, { type: 'place', id: action.id, zone: action.zone, index: action.index, pos: action.pos, how: 'special' })
@@ -1086,6 +1097,26 @@ export function pileAction(state: MatState, id: string, to: MatPile, kindOf: (id
   if (to === 'extra') return extraToward(id, kindOf)
 
   return { type: 'move', id, to }
+}
+
+/**
+ * La Invocación por Sacrificio o desde el Extra con su `up`: los Sacrificios (o los materiales de Fusión, Sincronía y Enlace) que son Monstruos de Péndulo propios en el campo van, por regla, al Extra Deck boca
+ * arriba (la misma regla que `pileAction`). Un material Xyz no deja el campo (queda debajo): no entra. Sin ninguno, la jugada va sin `up`.
+ */
+export function withPendulumUp(state: MatState, action: Extract<MatAction, { type: 'tribute' | 'summon' }>, kindOf: (id: string) => MatCardKind): Extract<MatAction, { type: 'tribute' | 'summon' }> {
+  const { up: _, ...bare } = action
+  const leaving = action.type === 'tribute' ? action.tributes : action.how === 'xyz' ? [] : action.materials
+  const up = leaving.filter((id) => pendulumOnField(state, id, kindOf))
+
+  return up.length > 0 ? { ...bare, up } : bare
+}
+
+/** La jugada sin `up` (para un rival de antes, que no lo sabe leer: sus Péndulos van al cementerio en las dos mesas, como siempre). */
+export function withoutPendulumUp(action: MatAction): MatAction {
+  if ((action.type !== 'tribute' && action.type !== 'summon') || action.up === undefined) return action
+
+  const { up: _, ...bare } = action
+  return bare
 }
 
 /** Mandar una carta al Extra Deck: un Monstruo de Péndulo propio, boca arriba (siempre: es de donde sale la Invocación de Péndulo); lo demás (y una carta del rival), boca abajo. */

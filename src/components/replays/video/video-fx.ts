@@ -2,6 +2,7 @@ import { ACTIVATE_GLOW, ARRIVAL, CHARGE_SIZE, LEAVE, PILE_POP, DUST_ANGLES, DUST
 import type { LandingTone, ShowcaseKind, SpotlightKind } from '../../../app/mat-effects'
 import { EASE_IN_OUT, EASE_OUT, EASE_SNAP, UI_ANIMATION_MS, bezierEase, easeInOut } from '../../../app/motion'
 import { PHASES } from '../../../app/practice-mat'
+import { DECK_RIFFLE, HAND_RIFFLE, riffleSteps, type RiffleCard } from '../../../app/shuffle-fx'
 import { ENTRANCE, PENDULUM_HOLD_MS, UNKNOWN_SUMMON, entranceOf, landingToneOf, pendulumHit, surePendulum } from '../../../app/summon-entrance'
 import { entranceOverlay, pendulumOverlay } from './video-entrance'
 import { t } from '../../../i18n'
@@ -36,7 +37,7 @@ export const MESA = {
   handFlash: 900,
   flip: 380,
   shuffle: 620,
-  handShuffle: 900,
+  handShuffle: 1000,
   firstDeal: 760,
   nextDeal: 100,
   deal: 380,
@@ -498,55 +499,21 @@ function bannerOverlay(name: string, side: 0 | 1, field: Rect, theme: VideoAsset
   return resumed ? overlay : { ...overlay, carry: bannerOverlay(name, side, field, theme, k, start, speed, true, turn) }
 }
 
-/**
- * Los planes del barajado de la mesa (`DECK` y `HAND` de `shuffle-fx.ts`, en ms y en tamaños de carta; el test los vigila): el riffle en dos paquetes que caen alternando al
- * centro y se golpean contra la mesa; la mano, antes, se junta en una pila y, después, se abre salteada a sus lugares.
- */
-export const RIFFLE = {
-  deck: { gather: 0, split: 160, dropFrom: 170, dropSpan: 220, drop: 90, knock: 560, openFrom: 560, openSpan: 0, open: 60, spread: 0.38, lift: 0.32, shift: 0.38 },
-  hand: { gather: 170, split: 280, dropFrom: 290, dropSpan: 180, drop: 90, knock: 580, openFrom: 600, openSpan: 110, open: 190, spread: 0.42, lift: 0.32, shift: 0 },
-} as const
-type Plan = (typeof RIFFLE)[keyof typeof RIFFLE]
+/** Los planes del barajado de la mesa (`shuffle-fx.ts`, en ms y en tamaños de carta): el video los dibuja con los mismos pasos (`riffleSteps`). */
+export const RIFFLE = { deck: DECK_RIFFLE, hand: HAND_RIFFLE } as const
 /** Las capas del deck de la mesa (`DECK_LAYERS` y la de arriba), en px de una carta de 56 px de ancho. */
 const DECK_LAYERS = [...Array<number>(6).fill(3), 1.5, 0]
-const NOISE = [0.6, -0.9, 0.3, -0.4, 1, -0.7, 0.8, -0.2, 0.5, -1, 0.1, 0.9]
-const noise = (index: number) => NOISE[index % NOISE.length]!
 const easeOf = { out: easeOut, inOut: easeInOut, snap: easeSnap, linear: (x: number) => x }
 
-/** Una carta del barajado en `ms`: cuánto se corre (en el plano de su pila o de la mano) y cuánto gira de más, en grados; como los cuadros de `shuffle()` de la mesa. */
-function riffleAt(plan: Plan, index: number, count: number, gather: { dx: number; dy: number; straight: number } | null, size: { w: number; h: number }, k: number, ms: number) {
-  const dx = gather ? gather.dx : -plan.shift * size.w
-  const dy = gather ? gather.dy : 0
-  const straight = gather ? gather.straight : 0
-  const side = index % 2 === 0 ? -1 : 1
-  const inPacket = index >> 1
-  const pose = (x: number, y: number, r: number) => [dx + x * k, dy + y * k, straight + r] as const
-  const home = [0, 0, 0] as const
-  const pile = pose(noise(index) * 1.5, -index * 0.6, noise(index + 4) * 2)
-  const packet = [dx + side * (plan.spread * size.w + inPacket * 3 * k) + noise(index) * 2 * k, dy - plan.lift * size.h - inPacket * 3 * k + noise(index + 3) * 1.5 * k, straight + side * (7 + noise(index + 5) * 2)] as const
-  const landed = [dx - side * 0.12 * size.w, dy - index * 0.6 * k, straight - side * 2] as const
-  const knocked = gather ? pose(0, 2, 0) : ([0, 2 * k, 0] as const)
-  const dropAt = plan.dropFrom + (count > 1 ? (index * plan.dropSpan) / (count - 1) : 0)
-  const order = Array.from({ length: count }, (_, i) => i).sort((x, y) => ((x * 37 + 11) % 101) - ((y * 37 + 11) % 101))
-  const openAt = plan.openFrom + (count > 1 ? (order.indexOf(index) * plan.openSpan) / (count - 1) : 0)
-  const total = plan.openFrom + plan.openSpan + plan.open
-  const steps: [number, readonly [number, number, number], keyof typeof easeOf][] = [
-    [0, home, gather ? 'inOut' : 'out'],
-    ...(gather ? [[plan.gather, pile, 'out'] as [number, readonly [number, number, number], keyof typeof easeOf]] : []),
-    [plan.split, packet, 'linear'],
-    [dropAt, packet, 'inOut'],
-    [dropAt + plan.drop, landed, 'snap'],
-    [plan.knock, knocked, 'linear'],
-    [openAt, knocked, 'inOut'],
-    [openAt + plan.open, home, 'linear'],
-    [total, home, 'linear'],
-  ]
+/** Una carta del barajado en `ms`: cuánto se corre (en el plano de su pila o de la mano) y cuánto gira de más, en radianes; los pasos de la mesa (`riffleSteps`), tramo a tramo. */
+function riffleAt(kind: 'deck' | 'hand', card: RiffleCard, ms: number) {
+  const steps = riffleSteps(kind, card)
   for (let i = 1; i < steps.length; i += 1) {
-    const [to, value] = steps[i]!
-    const [from, start, ease] = steps[i - 1]!
-    if (ms < to) {
-      const e = easeOf[ease](to === from ? 1 : clamp((ms - from) / (to - from)))
-      return { x: mix(start[0], value[0], e), y: mix(start[1], value[1], e), r: (mix(start[2], value[2], e) * Math.PI) / 180 }
+    const to = steps[i]!
+    const from = steps[i - 1]!
+    if (ms < to.at) {
+      const e = easeOf[from.ease ?? 'linear'](to.at === from.at ? 1 : clamp((ms - from.at) / (to.at - from.at)))
+      return { x: mix(from.x, to.x, e), y: mix(from.y, to.y, e), r: (mix(from.r, to.r, e) * Math.PI) / 180 }
     }
   }
   return { x: 0, y: 0, r: 0 }
@@ -569,7 +536,7 @@ function shuffleOverlay(deck: SceneSlot, side: number, assets: VideoAssets, s: n
       ctx.translate(card.x, card.y)
       ctx.rotate(card.angle)
       DECK_LAYERS.forEach((offset, index) => {
-        const at = riffleAt(RIFFLE.deck, index, DECK_LAYERS.length, null, card, k, ms)
+        const at = riffleAt('deck', { index, count: DECK_LAYERS.length, width: card.w, height: card.h, unit: k }, ms)
         ctx.save()
         ctx.translate(at.x - offset * k, at.y + offset * k)
         ctx.rotate(at.r)
@@ -581,10 +548,12 @@ function shuffleOverlay(deck: SceneSlot, side: number, assets: VideoAssets, s: n
   }
 }
 
-/** La mano se baraja a la vista (`shuffleHand`): se junta en una pila, el riffle y se abre salteada a su lugar en el abanico. */
+/** La mano se baraja a la vista (`shuffleHand`): dos paquetes que se cruzan, el riffle y se abre salteada a su lugar en el abanico. */
 function handShuffleOverlay(hand: readonly SceneSlot[], side: number, assets: VideoAssets, s: number, start: number, speed: VideoSpeed): Overlay {
   const poses = hand.map((slot) => poseOf(slot.rect, slot.card!))
-  const center = { x: poses.reduce((sum, pose) => sum + pose.x, 0) / poses.length, y: poses.reduce((sum, pose) => sum + pose.y, 0) / poses.length - 12 * s }
+  // Como en la mesa: la mano del rival (arriba) se levanta hacia el campo.
+  const rise = side === 1 ? 1 : -1
+  const center = { x: poses.reduce((sum, pose) => sum + pose.x, 0) / poses.length, y: poses.reduce((sum, pose) => sum + pose.y, 0) / poses.length + rise * 12 * s }
   const k = poses[0]!.w / 64
   return {
     kind: 'handShuffle',
@@ -595,7 +564,7 @@ function handShuffleOverlay(hand: readonly SceneSlot[], side: number, assets: Vi
       const ms = p * MESA.handShuffle
       hand.forEach((slot, index) => {
         const pose = poses[index]!
-        const at = riffleAt(RIFFLE.hand, index, hand.length, { dx: center.x - pose.x, dy: center.y - pose.y, straight: (-pose.angle * 180) / Math.PI }, pose, k, ms)
+        const at = riffleAt('hand', { index, count: hand.length, width: pose.w, height: pose.h, unit: k, rise, gather: { dx: center.x - pose.x, dy: center.y - pose.y, straight: (-pose.angle * 180) / Math.PI } }, ms)
         drawCard(ctx, { ...pose, x: pose.x + at.x, y: pose.y + at.y, angle: pose.angle + at.r }, slot.card!, assets, s, 0.5)
       })
     },

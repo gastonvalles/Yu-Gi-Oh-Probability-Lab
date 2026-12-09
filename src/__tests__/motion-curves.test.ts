@@ -61,7 +61,7 @@ describe('las curvas de movimiento', () => {
 
     expect(shuffle).toMatch(/export const shuffleDeck = [^\n]*shuffle\(/)
     expect(shuffle).toMatch(/export const shuffleHand = [^\n]*shuffle\(/)
-    expect(shuffle).toContain('EASE_IN_OUT]')
+    expect(shuffle).toContain('inOut: EASE_IN_OUT')
   })
 
   it('dar vuelta una carta en la mesa va con una sola curva de punta a punta: no se frena de canto', () => {

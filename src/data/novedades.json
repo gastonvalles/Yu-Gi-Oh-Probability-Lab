@@ -1,6 +1,85 @@
 {
   "entries": [
     {
+      "id": "2026-12-09-6-baraja-del-rival",
+      "date": "2026-12-09",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "La mano del rival se baraja de verdad",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Cuando el rival baraja su mano, las cartas se separan en dos paquetes, se cruzan y caen de a una, en vez de juntarse a un lado."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "The opponent's hand really shuffles",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "When the opponent shuffles their hand, the cards split into two packs, cross over and drop one by one, instead of bunching up on one side."
+        ],
+        "ojo": []
+      }
+    },
+    {
+      "id": "2026-12-09-5-pendulos-al-extra",
+      "date": "2026-12-09",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "Los Péndulo sacrificados vuelven al Extra Deck",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Si sacrificás un Monstruo de Péndulo para una Invocación Normal, o lo usás como material de Fusión, Sincronía o Enlace, va al Extra Deck boca arriba y no al cementerio."
+        ],
+        "ojo": [
+          "Contra alguien con una versión vieja de la app, esas cartas siguen yendo al cementerio."
+        ]
+      },
+      "en": {
+        "title": "Tributed Pendulum monsters go back to the Extra Deck",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "If you tribute a Pendulum Monster for a Normal Summon, or use it as Fusion, Synchro or Link material, it goes face-up to the Extra Deck instead of the graveyard."
+        ],
+        "ojo": [
+          "Against someone on an older version of the app, those cards still go to the graveyard."
+        ]
+      }
+    },
+    {
+      "id": "2026-12-09-4-campo-quieto",
+      "date": "2026-12-09",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "El campo ya no se corre en el duelo de escritorio",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "El aviso de «Deshacer» ya no hace que el campo y la mano se muevan unos píxeles al activar una carta."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "The field no longer shifts in desktop duels",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "The «Undo» notice no longer makes the field and hand jump a few pixels when you activate a card."
+        ],
+        "ojo": []
+      }
+    },
+    {
       "id": "2026-12-09-3-bots-mas-listos",
       "date": "2026-12-09",
       "tags": [

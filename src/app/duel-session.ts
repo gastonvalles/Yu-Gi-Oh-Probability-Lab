@@ -8,7 +8,7 @@ import { createLifeState, lifeReducer, timerElapsed, type Duelist, type LifeStat
 import { isEmojiSignal } from './duel-signals'
 import { carryMaterials, controlReactions, isControlAction, TOKEN_CONTROL_CAP, XYZ_MATERIALS_CAP } from './mat-control'
 import { encodeAct, mapMatIds, mirrorApply, mirrorUndo, openMirror, openPublic, senderKnown, type Mirror, type PublicSender, type WireAct } from './mat-public'
-import { allMatIds, isToken, locateCard, matReducer, replayMat, type MatAction, type MatCardKind, type MatPhase, type MatPile, type MatState } from './practice-mat'
+import { allMatIds, isToken, locateCard, matReducer, replayMat, withoutPendulumUp, type MatAction, type MatCardKind, type MatPhase, type MatPile, type MatState } from './practice-mat'
 
 /**
  * Un duelo por enlace, del lado de uno de los dos jugadores: mi mesa (la real), la del rival (un espejo
@@ -251,6 +251,9 @@ const MARK_MS = 5000
 const WATCHER_SYNC_MS = 2000
 const WATCHER_SYNC_BURST = 3
 
+/** La capacidad que anuncia el `hello` de quien sabe leer el `up` de un `tribute` o un `summon` (los Monstruos de Péndulo que van al Extra Deck boca arriba). */
+export const PENDULUM_UP_CAP = 'pendulum-up'
+
 export function createDuel(transport: DuelTransport, options: DuelOptions): Duel {
   const { role } = options
   const now = options.now ?? Date.now
@@ -473,7 +476,7 @@ export function createDuel(transport: DuelTransport, options: DuelOptions): Duel
     if (!stranger) transport.send(encodeMessage(message))
   }
 
-  const sendHello = () => send({ t: 'hello', v: PROTOCOL_VERSION, sid, role, name, ...(role === 'host' ? { settings } : {}), caps: [XYZ_MATERIALS_CAP, TOKEN_CONTROL_CAP] })
+  const sendHello = () => send({ t: 'hello', v: PROTOCOL_VERSION, sid, role, name, ...(role === 'host' ? { settings } : {}), caps: [XYZ_MATERIALS_CAP, TOKEN_CONTROL_CAP, PENDULUM_UP_CAP] })
 
   /**
    * Dónde está una carta del rival (su casilla o su pila) o qué tiene una de sus pilas, para saber si lo marcado sigue como estaba. Una marca es de ESA carta
@@ -1472,8 +1475,10 @@ export function createDuel(transport: DuelTransport, options: DuelOptions): Duel
       dropUndoAsk(true)
       dropPhaseAsk(true)
 
-      // Un Xyz que cambia de manos se lleva sus materiales sólo si el rival también lo sabe hacer (si no, van a mi cementerio, como siempre).
-      commit(peerCaps.includes(XYZ_MATERIALS_CAP) ? carryMaterials(action, { mine, theirs: theirs?.state ?? null, ownIds }) : action)
+      // Un Xyz que cambia de manos se lleva sus materiales sólo si el rival también lo sabe hacer (si no, van a mi cementerio, como siempre); y un Péndulo usado como Sacrificio o material va al Extra boca arriba
+      // (`up`) sólo si el rival lo sabe leer (si no, al cementerio en las dos mesas, como siempre).
+      const known = peerCaps.includes(PENDULUM_UP_CAP) ? action : withoutPendulumUp(action)
+      commit(peerCaps.includes(XYZ_MATERIALS_CAP) ? carryMaterials(known, { mine, theirs: theirs?.state ?? null, ownIds }) : known)
       emit()
     },
 

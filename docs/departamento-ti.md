@@ -41,9 +41,9 @@ de revertir, revisión de seguridad) se le propone a Gastón con la razón en un
 
 ## Tablero
 
-**La fuente de verdad es el tablero «YGO UltraLab» de Trello** (el enlace lo tiene Gastón; no va al repo). Columnas, etiquetas,
-plantilla de card y puerta de diseño: `docs/tablero.md`. **Sólo el Jefe lee y mueve cards;** los agentes reportan y el Jefe lo
-pega. `.claude/ti/cards/` ya no se usa. `docs/roadmap.md` guarda lo de largo plazo y lo descartado.
+**La fuente de verdad es el tablero «YGO UltraLab» de Trello** (el enlace lo tiene Gastón; no va al repo): desde 2026-12-09 cada
+tarea y cada bug es una card ahí. Columnas, etiquetas, plantilla de card y puerta de diseño: `docs/tablero.md`. **Sólo el Jefe
+lee y mueve cards;** los agentes reportan y el Jefe lo pega. `docs/roadmap.md` guarda lo de largo plazo y lo descartado.
 
 ## Pruebas: una capa antes de mergear y QA en producción
 

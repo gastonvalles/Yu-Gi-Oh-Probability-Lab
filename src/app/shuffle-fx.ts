@@ -4,19 +4,24 @@ import { EASE_IN_OUT, EASE_OUT, EASE_SNAP, animationsOf, cancelWhenDone, ownTran
 export const SHUFFLE_ID = 'riffle'
 
 /**
- * Los tiempos de un barajado, en ms. El riffle: las cartas se parten en dos paquetes (las pares a un lado, las impares al otro), caen al centro de a una alternando lado (la de
- * más abajo primero, así se intercalan a la vista) y la pila se golpea contra la mesa. La mano, antes, se junta en una pila y, después, se vuelve a abrir salteada.
- * `spread` y `lift`: cuánto se abren los paquetes, en anchos y altos de carta. `shift`: el mazo se baraja corrido hacia la mesa (está en su borde: a la derecha, en el plano
- * de cada lado), y vuelve con el golpe.
+ * El barajado del mazo, en ms: sus capas se parten en dos paquetes (las pares a un lado, las impares al otro), caen al centro de a una alternando lado (la de más abajo primero,
+ * así se intercalan a la vista) y la pila se golpea contra la mesa. `spread` y `lift`: cuánto se abren los paquetes, en anchos y altos de carta. `shift`: el mazo se baraja corrido
+ * hacia la mesa (está en su borde: a la derecha, en el plano de cada lado), y vuelve con el golpe.
  */
-const DECK = { gather: 0, split: 160, dropFrom: 170, dropSpan: 220, drop: 90, knock: 560, openFrom: 560, openSpan: 0, open: 60, spread: 0.38, lift: 0.32, shift: 0.38 }
-const HAND = { gather: 170, split: 280, dropFrom: 290, dropSpan: 180, drop: 90, knock: 580, openFrom: 600, openSpan: 110, open: 190, spread: 0.42, lift: 0.32, shift: 0 }
-type Plan = typeof DECK
+export const DECK_RIFFLE = { split: 160, dropFrom: 170, dropSpan: 220, drop: 90, knock: 560, openFrom: 560, openSpan: 0, open: 60, spread: 0.38, lift: 0.32, shift: 0.38 }
+/**
+ * El barajado de una mano, en ms (Gastón: «las cartas se juntan en vez de realmente barajarse»; antes se apilaban y los paquetes se abrían ±0,42 de carta, casi sin cruzarse).
+ * Cada carta sale de su lugar en el abanico a su paquete (`split`, con un desfase de hasta `splitSpan` de izquierda a derecha): las pares a la izquierda, en un carril alto
+ * (`high`, en altos de carta), y las impares a la derecha, en uno bajo (`low`), a `spread` anchos de carta del centro; ya ahí, se cruzan los paquetes (`cross`, en `crossMs`,
+ * desfasadas hasta `crossSpan` según su lugar en el paquete): cada uno sigue en su carril, así uno pasa por encima del otro. Del otro lado caen al centro de a una alternando
+ * (`dropFrom`, el riffle: se intercalan), la pila se golpea (`knock`) y se abre salteada a su lugar exacto.
+ */
+export const HAND_RIFFLE = { split: 200, splitSpan: 60, cross: 250, crossSpan: 64, crossMs: 190, dropFrom: 520, dropSpan: 140, drop: 90, knock: 760, openFrom: 770, openSpan: 80, open: 150, spread: 0.72, high: 0.3, low: 0.04 }
 
 /** Cuánto dura barajar el mazo (el reparto de una mano nueva espera a que termine). */
-export const DECK_SHUFFLE_MS = DECK.openFrom + DECK.openSpan + DECK.open
-/** Cuánto dura barajar una mano: juntarla, el riffle y abrirla. */
-export const HAND_SHUFFLE_MS = HAND.openFrom + HAND.openSpan + HAND.open
+export const DECK_SHUFFLE_MS = DECK_RIFFLE.openFrom + DECK_RIFFLE.openSpan + DECK_RIFFLE.open
+/** Cuánto dura barajar una mano: partirla en dos paquetes, cruzarlos, el riffle y abrirla. */
+export const HAND_SHUFFLE_MS = HAND_RIFFLE.openFrom + HAND_RIFFLE.openSpan + HAND_RIFFLE.open
 
 /** Ruido fijo por carta (sin `Math.random`: el mismo barajado siempre, y las pruebas estables): ninguna carta cae igual que su vecina. */
 const NOISE = [0.6, -0.9, 0.3, -0.4, 1, -0.7, 0.8, -0.2, 0.5, -1, 0.1, 0.9]
@@ -27,6 +32,115 @@ const openRank = (count: number) => {
 
   return (index: number) => order.indexOf(index)
 }
+
+/** La curva de cada tramo (la del paso donde empieza; sin ella, de corrido). */
+export type RiffleEase = 'out' | 'inOut' | 'snap'
+const CURVE = { out: EASE_OUT, snap: EASE_SNAP, inOut: EASE_IN_OUT } satisfies Record<RiffleEase, string>
+/**
+ * Un paso del barajado de una carta: en `at` ms, cuánto se corre (`x`, `y`: px, en el plano de su mano o de su pila, antes de su `transform`) y cuánto gira de más (`r`, grados,
+ * después: en la pila le saca la inclinación del abanico). Lo arma `riffleSteps` y lo dibujan la mesa (`shuffle`) y el video (`video-fx.ts`).
+ */
+export interface RiffleStep {
+  at: number
+  x: number
+  y: number
+  r: number
+  ease?: RiffleEase
+}
+/**
+ * Lo que el barajado sabe de una carta: su lugar en la mano o la pila, su tamaño y, en la mano, cuánto la corre la pila (`gather`: hasta el centro del abanico, ya derecha).
+ * `rise`: hacia dónde se levantan los paquetes (−1, hacia arriba: tu mano; 1, hacia abajo: la del rival, que está arriba de todo). `unit`: lo que mide un px de la mesa (el video
+ * dibuja más grande o más chico).
+ */
+export interface RiffleCard {
+  index: number
+  count: number
+  width: number
+  height: number
+  gather?: { dx: number; dy: number; straight: number } | null
+  rise?: 1 | -1
+  unit?: number
+}
+
+/** `value` de cada carta, corrido para que lo que ocupan las `count` cartas quede centrado (cinco cartas son tres a un lado y dos al otro): la mano no se corre. */
+const centered = (count: number, value: (index: number) => number) => {
+  const all = Array.from({ length: Math.max(1, count) }, (_, index) => value(index))
+  const middle = (Math.min(...all) + Math.max(...all)) / 2
+
+  return (index: number) => value(index) - middle
+}
+
+/** Los pasos del barajado del mazo (`DECK_RIFFLE`): cada capa sale corrida hacia la mesa a su paquete, cae al centro alternando lado y vuelve con el golpe. */
+function deckSteps({ index, count, width, height, unit = 1 }: RiffleCard): RiffleStep[] {
+  const plan = DECK_RIFFLE
+  const dx = -plan.shift * width
+  const side = index % 2 === 0 ? -1 : 1
+  const inPacket = index >> 1
+  const packet = { x: dx + side * (plan.spread * width + inPacket * 3 * unit) + noise(index) * 2 * unit, y: -plan.lift * height - inPacket * 3 * unit + noise(index + 3) * 1.5 * unit, r: side * (7 + noise(index + 5) * 2) }
+  const landed = { x: dx - side * 0.12 * width, y: -index * 0.6 * unit, r: -side * 2 }
+  const knocked = { x: 0, y: 2 * unit, r: 0 }
+  const home = { x: 0, y: 0, r: 0 }
+  const dropAt = plan.dropFrom + (count > 1 ? (index * plan.dropSpan) / (count - 1) : 0)
+  const openAt = plan.openFrom + (count > 1 ? (openRank(count)(index) * plan.openSpan) / (count - 1) : 0)
+
+  return [
+    { at: 0, ...home, ease: 'out' },
+    { at: plan.split, ...packet },
+    { at: dropAt, ...packet, ease: 'inOut' },
+    { at: dropAt + plan.drop, ...landed, ease: 'snap' },
+    { at: plan.knock, ...knocked },
+    { at: openAt, ...knocked, ease: 'inOut' },
+    { at: openAt + plan.open, ...home },
+    { at: DECK_SHUFFLE_MS, ...home },
+  ]
+}
+
+/**
+ * Los pasos del barajado de una mano (`HAND_RIFFLE`), relativos a la pila (`gather`): a su paquete, el cruce, el riffle, el golpe y de vuelta a su lugar. Las medidas van en
+ * anchos y altos de carta (la del rival es más chica: se abre menos, en proporción) y cada lado se centra en el promedio, así la mano no se corre.
+ */
+function handSteps({ index, count, width, height, gather, rise = -1, unit = 1 }: RiffleCard): RiffleStep[] {
+  const plan = HAND_RIFFLE
+  const { dx, dy, straight } = gather ?? { dx: 0, dy: 0, straight: 0 }
+  const sideOf = (card: number) => (card % 2 === 0 ? -1 : 1)
+  const last = Math.max(0, count - 1)
+  const deepest = Math.max(1, last >> 1)
+  // En su paquete: abierto hacia afuera de a poco (se ve el canto de cada carta) y en su carril (las pares, altas; las impares, bajas).
+  const packetX = (card: number, side: number) => side * (plan.spread * width + (card >> 1) * 0.05 * width) + noise(card) * 0.02 * width
+  const before = centered(count, (card) => packetX(card, sideOf(card)))
+  const after = centered(count, (card) => packetX(card, -sideOf(card)))
+  // Cae pasando un poco del centro hacia el lado del que no viene: se ve que entra entre las otras.
+  const landedX = centered(count, (card) => sideOf(card) * 0.1 * width)
+  const side = sideOf(index)
+  const lane = rise * ((side < 0 ? plan.high : plan.low) * height + (index >> 1) * 0.02 * height) + noise(index + 3) * 0.6 * unit
+  const at = (x: number, y: number, r: number) => ({ x: dx + x, y: dy + y, r: straight + r })
+  const home = { x: 0, y: 0, r: 0 }
+  const packet = at(before(index), lane, side * (9 + noise(index + 5) * 2))
+  const crossed = at(after(index), lane, -side * (9 + noise(index + 5) * 2))
+  const landed = at(landedX(index), rise * index * 0.6 * unit, side * 2)
+  const knocked = at(0, -rise * 2 * unit, 0)
+  const splitFrom = last > 0 ? (index / last) * plan.splitSpan : 0
+  const crossFrom = plan.cross + ((index >> 1) / deepest) * plan.crossSpan
+  const dropAt = plan.dropFrom + (last > 0 ? (index * plan.dropSpan) / last : 0)
+  const openAt = plan.openFrom + (last > 0 ? (openRank(count)(index) * plan.openSpan) / last : 0)
+
+  return [
+    { at: 0, ...home, ease: 'inOut' },
+    { at: splitFrom, ...home, ease: 'inOut' },
+    { at: plan.split + splitFrom / 2, ...packet },
+    { at: crossFrom, ...packet, ease: 'inOut' },
+    { at: crossFrom + plan.crossMs, ...crossed },
+    { at: dropAt, ...crossed, ease: 'inOut' },
+    { at: dropAt + plan.drop, ...landed, ease: 'snap' },
+    { at: plan.knock, ...knocked },
+    { at: openAt, ...knocked, ease: 'inOut' },
+    { at: openAt + plan.open, ...home },
+    { at: HAND_SHUFFLE_MS, ...home },
+  ]
+}
+
+/** Los pasos del barajado de una carta del mazo (`deck`) o de una mano (`hand`): la mesa los vuelve cuadros (`shuffle`) y el video, poses (`video-fx.ts`). Siempre termina en su lugar. */
+export const riffleSteps = (kind: 'deck' | 'hand', card: RiffleCard): RiffleStep[] => (kind === 'deck' ? deckSteps(card) : handSteps(card))
 
 /** Dónde está una carta (su centro, corrido de su caja) y cuánto gira, según su `transform`. Sin `DOMMatrix` (las pruebas), en su caja y derecha. */
 function placeOf(own: string): { x: number; y: number; angle: number } {
@@ -49,7 +163,9 @@ const n = (value: number) => Math.round(value * 100) / 100
  * (`translate(…)` antes, en el plano de la mano, y `rotate(…)` después, que en la pila le saca la inclinación del abanico), en `replace`, así va entera en la GPU. Una sola fase
  * de lectura (las animaciones de todas, su lugar y su tamaño) y después las escrituras: leer una carta después de escribir en otra recalculaba los estilos carta por carta.
  */
-function shuffle(cards: Iterable<Element>, plan: Plan, gather: boolean): void {
+function shuffle(cards: Iterable<Element>, kind: 'deck' | 'hand'): void {
+  const gather = kind === 'hand'
+
   if (prefersReducedMotion()) return
 
   // La carta que se arrastra va con el dedo: no se baraja.
@@ -61,7 +177,7 @@ function shuffle(cards: Iterable<Element>, plan: Plan, gather: boolean): void {
 
   if (pending.length > 0) {
     // Un vuelo que se cancela (la mesa se midió de nuevo y lo reemplazó por otro) rechaza su `finished`: se mira otra vez qué falta, en vez de perder el barajado.
-    const again = () => shuffle(list.filter((card) => card.isConnected), plan, gather)
+    const again = () => shuffle(list.filter((card) => card.isConnected), kind)
 
     Promise.all(pending.map((animation) => animation.finished)).then(again, again)
     return
@@ -71,48 +187,32 @@ function shuffle(cards: Iterable<Element>, plan: Plan, gather: boolean): void {
   const rest = animations.map((own) => own.filter((animation) => animation.id !== SHUFFLE_ID))
   const bases = list.map((card, index) => ownTransform(card, rest[index]))
   const transitions = list.map((card, index) => transformTransition(card, rest[index]))
-  const sizes = list.map((card) => ({ width: (card as HTMLElement).offsetWidth || 0, height: (card as HTMLElement).offsetHeight || 0 }))
+  // Sin medida (una carta sin dibujar, las pruebas), una carta de 64 px: los paquetes se abren igual.
+  const sizes = list.map((card) => {
+    const width = (card as HTMLElement).offsetWidth || 64
+
+    return { width, height: (card as HTMLElement).offsetHeight || (width * 614) / 421 }
+  })
   const places = bases.map(placeOf)
   const count = list.length
   const mean = (key: 'x' | 'y') => places.reduce((sum, place) => sum + place[key], 0) / Math.max(1, count)
-  // La pila de la mano, en el medio del abanico y un poco más arriba.
-  const center = { x: mean('x'), y: mean('y') - 12 }
-  const rank = openRank(count)
-  const total = plan.openFrom + plan.openSpan + plan.open
+  // La mano del rival está arriba de todo: sus paquetes se levantan hacia el campo (hacia arriba se saldrían de la pantalla).
+  const rise = list.some((card) => card.closest?.('[data-rival-drop="hand"]')) ? 1 : -1
+  // La pila de la mano, en el medio del abanico y un poco levantada.
+  const center = { x: mean('x'), y: mean('y') + rise * 12 }
+  const total = gather ? HAND_SHUFFLE_MS : DECK_SHUFFLE_MS
 
   // Los cuadros de cada carta, desde su lugar (`own`): la pila, con su punto fijo. Si la mano cambia a mitad, se rehacen con el lugar nuevo (`riffles`).
   const framesOf = (index: number) => (own: string): Keyframe[] => {
     const place = placeOf(own.trim())
-    const { width, height } = sizes[index]!
-    // A la pila: a su centro y derecha (sin el giro del abanico). El mazo ya está apilado: se corre hacia la mesa.
-    const dx = gather ? center.x - place.x : -plan.shift * width
-    const dy = gather ? center.y - place.y : 0
-    const straight = gather ? -place.angle : 0
-    const side = index % 2 === 0 ? -1 : 1
-    const inPacket = index >> 1
-    const pose = (x: number, y: number, rotate: number) => `translate(${n(dx + x)}px, ${n(dy + y)}px) ${own}rotate(${n(straight + rotate)}deg)`
-    const home = `translate(0px, 0px) ${own}rotate(0deg)`
-    // Cada carta con su desvío: en la pila, en su paquete (un poco más alta cuanto más arriba) y al caer, que pasa del centro hacia el otro lado (se intercalan).
-    const pile = pose(noise(index) * 1.5, -index * 0.6, noise(index + 4) * 2)
-    const packet = pose(side * (plan.spread * width + inPacket * 3) + noise(index) * 2, -plan.lift * height - inPacket * 3 + noise(index + 3) * 1.5, side * (7 + noise(index + 5) * 2))
-    const landed = pose(-side * 0.12 * width, -index * 0.6, -side * 2)
-    // El golpe contra la mesa: la mano, en su pila; el mazo, ya en su lugar.
-    const knocked = gather ? pose(0, 2, 0) : `translate(0px, 2px) ${own}rotate(0deg)`
-    const dropAt = plan.dropFrom + (count > 1 ? (index * plan.dropSpan) / (count - 1) : 0)
-    const openAt = plan.openFrom + (count > 1 ? (rank(index) * plan.openSpan) / (count - 1) : 0)
-    const steps: Array<[at: number, transform: string, easing?: string]> = [
-      [0, home, gather ? EASE_IN_OUT : EASE_OUT],
-      ...(gather ? [[plan.gather, pile, EASE_OUT] as [number, string, string]] : []),
-      [plan.split, packet],
-      [dropAt, packet, EASE_IN_OUT],
-      [dropAt + plan.drop, landed, EASE_SNAP],
-      [plan.knock, knocked],
-      [openAt, knocked, EASE_IN_OUT],
-      [openAt + plan.open, home],
-      [total, home],
-    ]
+    // A la pila: a su centro y derecha (sin el giro del abanico). El mazo ya está apilado.
+    const steps = riffleSteps(kind, { index, count, ...sizes[index]!, rise, gather: gather ? { dx: center.x - place.x, dy: center.y - place.y, straight: -place.angle } : null })
 
-    return steps.map(([at, transform, easing]) => ({ offset: Math.round((at / total) * 1e4) / 1e4, transform, ...(easing ? { easing } : {}) }))
+    return steps.map(({ at, x, y, r, ease }) => ({
+      offset: Math.round((at / total) * 1e4) / 1e4,
+      transform: `translate(${n(x)}px, ${n(y)}px) ${own}rotate(${n(r)}deg)`,
+      ...(ease ? { easing: CURVE[ease] } : {}),
+    }))
   }
 
   list.forEach((card, index) => {
@@ -155,10 +255,10 @@ const riffles = typeof MutationObserver === 'function'
   : null
 
 /** Baraja el mazo (sus capas de dorso, `[data-layer]`): se parte en dos paquetes, se intercalan cayendo al centro y la pila se golpea contra la mesa. */
-export const shuffleDeck = (layers: Iterable<Element>) => shuffle(layers, DECK, false)
+export const shuffleDeck = (layers: Iterable<Element>) => shuffle(layers, 'deck')
 
-/** Baraja una mano (la propia o los dorsos del rival): se junta en una pila, el riffle del mazo, y se abre salteada a sus lugares. El orden de la mano no cambia. */
-export const shuffleHand = (cards: Iterable<Element>) => shuffle(cards, HAND, true)
+/** Baraja una mano (la propia o los dorsos del rival): dos paquetes que se cruzan, el riffle y se abre salteada a sus lugares (`HAND_RIFFLE`). El orden de la mano no cambia. */
+export const shuffleHand = (cards: Iterable<Element>) => shuffle(cards, 'hand')
 
 /** ¿Alguna de estas cartas se está barajando? Un barajado del núcleo que llega junto con el de la jugada (buscar en el deck baraja la mano) no lo vuelve a empezar. */
 export const shuffling = (cards: Iterable<Element>) => [...cards].some((card) => animationsOf(card).some((animation) => animation.id === SHUFFLE_ID && animation.playState === 'running'))

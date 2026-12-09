@@ -30,7 +30,7 @@ Pocos documentos, cada uno con su trabajo, y **no son un diario**: el historial 
 
 ## Orquestación: este chat es el Jefe de TI
 
-Decisión de Gastón (2026-11-08): el chat principal dirige un **departamento de TI** de subagentes (herramienta `Agent`), **sin tope de agentes**, con Scrum + Kanban sobre el tablero de Trello (`docs/tablero.md`). Gastón sólo habla con este chat. Plantel, WIP, candados, la capa única de pruebas, el QA en producción y el dashboard: `docs/departamento-ti.md`; el tablero: `docs/tablero.md`.
+Decisión de Gastón (2026-11-08): el chat principal dirige un **departamento de TI** de subagentes (herramienta `Agent`), **sin tope de agentes**, con Scrum + Kanban sobre el tablero de Trello «YGO UltraLab» (`docs/tablero.md`): desde 2026-12-09 cada tarea y cada bug es una card ahí. Gastón sólo habla con este chat. Plantel, WIP, candados, la capa única de pruebas, el QA en producción y el dashboard: `docs/departamento-ti.md`.
 
 - **Lo trivial lo hace el Jefe directo** (una línea, un archivo abierto, el `git` de un cierre): lanzar un agente cuesta más.
 - **Modelos:** buscar y leer código, `sonnet` (`Explore`); cambios mecánicos, `haiku`; planificar, diseñar y construir diseño, `opus`. Todo subagente con `effort: "high"`. **Fable** se sugiere, no se usa solo: la razón en una línea y se espera el sí de Gastón.

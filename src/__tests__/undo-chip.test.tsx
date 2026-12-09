@@ -76,6 +76,21 @@ describe('el aviso de «Deshacer»', () => {
     expect(chip()).toBeNull()
   })
 
+  // jsdom no ve el layout: el contrato va por clases (medido en Chromium a 1440×900: el aviso que subía desbordaba la columna, asomaba la barra de scroll y corría el campo 5 a 7 px).
+  it('automático en escritorio: el aviso entra con un fundido (sin subir) y la columna de la mesa no saca la barra de scroll al entrar algo', () => {
+    desktop()
+    const fake = renderAuto()
+
+    core(() => fake.ask(IDLE))
+    activateSpell()
+    core(() => fake.ask(IDLE))
+    expect(chip()).toHaveClass('min-[1101px]:motion-safe:animate-step-in', 'motion-reduce:animate-none')
+    // La columna scrollea en el celular y en una pantalla baja (menos de 40 rem, donde la mano no entra); si no, recorta lo que asoma un instante.
+    const column = chip()!.closest('.overflow-x-hidden')
+
+    expect(column).toHaveClass('overflow-y-auto', 'min-[1101px]:[@media(min-height:40rem)]:overflow-y-clip')
+  })
+
   it('automático: se va solo a los UNDO_CHIP_MS', () => {
     desktop()
     const fake = renderAuto()
