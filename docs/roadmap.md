@@ -21,9 +21,9 @@ En orden de valor sobre costo.
    es `compact-field.ts` (a 320×568 las pilas miden unos 28 px de ancho y a 360×640, unos 41). Se propone antes de construir.
 2. **Detalles de responsive** (S cada uno): **el duelo con el celular acostado** (M; bajo ~560 px de alto el campo y la mano del
    rival quedan fuera: `compact-field.ts`, 126 px de barras; layout propio o «Girá el celular», decide Gastón); en la sala, el dado
-   que tapa «Listo» y el scroll a 320×568 (se ve con el relay local); Vida a 320×568 scrollea (teclas de 44 px); «Ver todos»,
+   que tapa «Listo» y el scroll a 320×568 (con relay local); Vida a 320×568 scrollea (teclas de 44 px); «Ver todos»,
    «Actualizar», «Cerrar» y «Minimizar» miden 44 con el dedo y 38–40 con el mouse (`Button` e `IconButton`, globales).
-   **La práctica no sobrevive a recargar** (M; en el celular pasa solo al volver de otra app): pide versión y migración.
+   **La práctica no sobrevive a recargar** (M; en el celular, al volver de otra app): pide versión y migración.
 3. **Rarezas** (M): el nombre de la lámina con la forma de las letras y el brillo de los marcos de otros tipos (Xyz, Link…).
 4. **Video de replays** (S): con 30 cuadros constantes, armar un duelo largo tarda ~3,5 veces más; palanca: 15 cuadros por segundo
    sólo pasados 3 minutos, si en el celular pesa.
