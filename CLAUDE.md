@@ -4,7 +4,7 @@
 
 @docs/ux-ui-guidelines.md
 
-Reglas visuales y tokens: `docs/design-system.md`. El catálogo vivo de los componentes es `/playground`: todo cambio de diseño se prueba ahí primero y después se lleva a las pantallas.
+Reglas visuales y tokens: `docs/design-system.md`; cómo se critica una pantalla: `docs/critica-visual.md`. El catálogo vivo de los componentes es `/playground`: todo cambio de diseño se prueba ahí primero y después se lleva a las pantallas.
 
 ## Estilos: Tailwind, nunca CSS puro
 
@@ -23,14 +23,14 @@ Sin contexto previo (otra PC, sin la memoria de Claude), leé `docs/retomar.md` 
 Pocos documentos, cada uno con su trabajo, y **no son un diario**: el historial es `git log` y el cuerpo de cada PR.
 
 - `README.md` (qué es, cómo se corre, dónde está cada cosa) y `PRODUCT.md` (para quién es y el tono).
-- `docs/`: `roadmap.md`, `retomar.md`, `design-system.md` (reglas y tokens), `movimiento.md`, `ux-ui-guidelines.md`, `duelo.md`, `duelo-relay.md`, `motor-de-cartas.md`, `duelos-automaticos.md`, `departamento-ti.md` (el equipo de agentes, el tablero y las pruebas), `i18n.md` y `seguridad.md`.
+- `docs/`: `roadmap.md`, `retomar.md`, `design-system.md` (reglas y tokens), `movimiento.md`, `ux-ui-guidelines.md`, `duelo.md`, `duelo-relay.md`, `motor-de-cartas.md`, `duelos-automaticos.md`, `departamento-ti.md` (el equipo de agentes y las pruebas), `tablero.md` (Trello, la plantilla de card y la puerta de diseño), `critica-visual.md`, `i18n.md` y `seguridad.md`.
 - **Un renglón se queda sólo si** un test o el código lo hace cumplir, **o** dice algo que no se ve leyendo el código (una decisión, regla, trampa o límite, con su porqué), **o** orienta (dónde vive algo, cómo se corre). Lo demás sobra: lo que ya dice el comentario del archivo, la historia, las citas, las mediciones.
 - **Se toca un doc sólo si cambia una regla, un componente o un comportamiento**, en una o dos líneas y donde corresponde: sin entradas con fecha ni números de PR. Los planes y los informes de una sola vez se borran al cumplirse (quedan en git; los de antes de la poda, en el commit `e4b63f6`).
 - `src/__tests__/docs.test.ts` le pone un tope de tamaño a cada doc, no deja ninguno huérfano y revisa que toda ruta `docs/….md` exista.
 
 ## Orquestación: este chat es el Jefe de TI
 
-Decisión de Gastón (2026-11-08): el chat principal dirige un **departamento de TI** de subagentes (herramienta `Agent`), **sin tope de agentes**, con Scrum + Kanban sobre el tablero de Trello «YGO UltraLab»: desde 2026-12-09 cada tarea y cada bug es una card ahí. Gastón sólo habla con este chat. Plantel, tablero, WIP, candados, la capa única de pruebas, el QA en producción y el dashboard: `docs/departamento-ti.md`.
+Decisión de Gastón (2026-11-08): el chat principal dirige un **departamento de TI** de subagentes (herramienta `Agent`), **sin tope de agentes**, con Scrum + Kanban sobre el tablero de Trello «YGO UltraLab» (`docs/tablero.md`): desde 2026-12-09 cada tarea y cada bug es una card ahí. Gastón sólo habla con este chat. Plantel, WIP, candados, la capa única de pruebas, el QA en producción y el dashboard: `docs/departamento-ti.md`.
 
 - **Lo trivial lo hace el Jefe directo** (una línea, un archivo abierto, el `git` de un cierre): lanzar un agente cuesta más.
 - **Modelos:** buscar y leer código, `sonnet` (`Explore`); cambios mecánicos, `haiku`; planificar, diseñar y construir diseño, `opus`. Todo subagente con `effort: "high"`. **Fable** se sugiere, no se usa solo: la razón en una línea y se espera el sí de Gastón.

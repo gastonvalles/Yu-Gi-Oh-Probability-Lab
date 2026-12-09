@@ -8,6 +8,9 @@ const Playground = lazy(() => import('./components/playground/Playground'))
 /** El tablero del departamento de TI, sólo en `npm run dev`: en el build `import.meta.env.DEV` es `false`, el import se cae y `/ti` es una ruta más. */
 const TiDashboard = import.meta.env.DEV ? lazy(() => import('./components/ti/TiDashboard')) : null
 
+/** Los prototipos de las cards de diseño (`docs/tablero.md`), sólo en `npm run dev`: en el build el import se cae. */
+const ProtoHost = import.meta.env.DEV ? lazy(() => import('./components/playground/protos/ProtoHost')) : null
+
 /** La app va en su propio archivo (`MainApp`): el arranque baja sólo esto y la pide al dibujarse. */
 const MainApp = lazy(() => import('./MainApp'))
 
@@ -36,6 +39,16 @@ export default function App() {
     return (
       <Suspense fallback={null}>
         <TiDashboard />
+      </Suspense>
+    )
+  }
+
+  if (ProtoHost && isPlaygroundPath() && window.location.hash.startsWith('#proto-')) {
+    return (
+      <Suspense fallback={null}>
+        <MainApp>
+          <ProtoHost />
+        </MainApp>
       </Suspense>
     )
   }

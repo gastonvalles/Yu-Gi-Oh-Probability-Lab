@@ -1,0 +1,253 @@
+{
+  "_nota": "Deuda heredada de `<button>`, `text-[…]` y `bg-white/` por archivo (src/__tests__/estilo-rules.test.ts). Sólo baja: no se sube sin decisión del Jefe.",
+  "archivos": {
+    "app/summon-entrance.ts": {
+      "bgWhite": 1
+    },
+    "components/auto/AskOptions.tsx": {
+      "button": 1
+    },
+    "components/auto/AutoPanel.tsx": {
+      "button": 5
+    },
+    "components/auto/LimitsChip.tsx": {
+      "button": 1
+    },
+    "components/banlists/BanlistsScreen.tsx": {
+      "button": 1
+    },
+    "components/card-detail/CardArtPicker.tsx": {
+      "button": 1
+    },
+    "components/card-detail/CardPrices.tsx": {
+      "button": 1
+    },
+    "components/card-detail/PrintingMenu.tsx": {
+      "button": 2
+    },
+    "components/classification/ClassificationFields.tsx": {
+      "button": 3
+    },
+    "components/classification/ClassificationQueue.tsx": {
+      "button": 1
+    },
+    "components/comparison/BuildDeckView.tsx": {
+      "button": 1
+    },
+    "components/comparison/BuildPicker.tsx": {
+      "button": 2
+    },
+    "components/comparison/KpiDetailModal.tsx": {
+      "button": 1
+    },
+    "components/comparison/MirrorRow.tsx": {
+      "button": 2
+    },
+    "components/comparison/TwoLists.tsx": {
+      "button": 1
+    },
+    "components/deck-mode/DeckBuilderClassicPreview.tsx": {
+      "button": 1
+    },
+    "components/deck-mode/DeckImportDrawer.tsx": {
+      "button": 2
+    },
+    "components/DeckRolesPanel.tsx": {
+      "button": 1,
+      "textSize": 1
+    },
+    "components/duel/BotDeckSheet.tsx": {
+      "button": 1
+    },
+    "components/duel/DuelBar.tsx": {
+      "button": 1,
+      "textSize": 1
+    },
+    "components/duel/DuelCardDock.tsx": {
+      "button": 1
+    },
+    "components/duel/DuelTable.tsx": {
+      "button": 2,
+      "textSize": 5
+    },
+    "components/duel/HandtrapPool.tsx": {
+      "button": 1
+    },
+    "components/duel/LifeScore.tsx": {
+      "button": 2
+    },
+    "components/duel/LoanerSheet.tsx": {
+      "button": 1
+    },
+    "components/duel/ReactionButtons.tsx": {
+      "button": 1
+    },
+    "components/duel/RivalExtraDeck.tsx": {
+      "button": 1
+    },
+    "components/duel/SoloScreen.tsx": {
+      "button": 1
+    },
+    "components/duel/SpectatorScreen.tsx": {
+      "textSize": 1
+    },
+    "components/duel/toss-views.tsx": {
+      "textSize": 2
+    },
+    "components/duel/use-duel-table.tsx": {
+      "button": 1
+    },
+    "components/expansions/ExpansionsScreen.tsx": {
+      "button": 1
+    },
+    "components/life/LifeCalculatorFab.tsx": {
+      "textSize": 1
+    },
+    "components/life/LifeCalculatorScreen.tsx": {
+      "button": 10,
+      "textSize": 3
+    },
+    "components/mascot/Mascot.tsx": {
+      "button": 2
+    },
+    "components/meta/MetaCardModal.tsx": {
+      "button": 1
+    },
+    "components/meta/MetaDeckModal.tsx": {
+      "button": 1
+    },
+    "components/meta/MetaDeckTile.tsx": {
+      "button": 1
+    },
+    "components/meta/TierBoard.tsx": {
+      "button": 1
+    },
+    "components/meta/TierMakerAddCards.tsx": {
+      "button": 1
+    },
+    "components/meta/TierMakerBoard.tsx": {
+      "button": 2
+    },
+    "components/meta/TierStrip.tsx": {
+      "button": 1
+    },
+    "components/meta/TournamentDecksScreen.tsx": {
+      "button": 1
+    },
+    "components/probability/CardSheet.tsx": {
+      "button": 1
+    },
+    "components/probability/LabFailureBreakdown.tsx": {
+      "button": 1
+    },
+    "components/probability/LabPendingClassification.tsx": {
+      "button": 1
+    },
+    "components/probability/LabRoleDistribution.tsx": {
+      "button": 1
+    },
+    "components/probability/LabRuleList.tsx": {
+      "button": 2
+    },
+    "components/probability/LabRules.tsx": {
+      "button": 1
+    },
+    "components/probability/LabScoreSheet.tsx": {
+      "button": 1
+    },
+    "components/probability/LabSection.tsx": {
+      "button": 1
+    },
+    "components/probability/MatDialogs.tsx": {
+      "button": 3
+    },
+    "components/probability/MatSnapshot.tsx": {
+      "textSize": 3
+    },
+    "components/probability/PatternEditorDrawer.tsx": {
+      "button": 2
+    },
+    "components/probability/PendulumPicker.tsx": {
+      "button": 1
+    },
+    "components/probability/PracticeBoard.tsx": {
+      "button": 2
+    },
+    "components/probability/PracticeMat.tsx": {
+      "button": 1,
+      "textSize": 3
+    },
+    "components/probability/PracticeMatPanel.tsx": {
+      "button": 1
+    },
+    "components/probability/ReplayBar.tsx": {
+      "button": 2
+    },
+    "components/probability/RivalHandStrip.tsx": {
+      "button": 1
+    },
+    "components/probability/rule-builder/CategoryPicker.tsx": {
+      "button": 3
+    },
+    "components/probability/rule-builder/ConditionBlock.tsx": {
+      "button": 2
+    },
+    "components/probability/RuleRenameDialog.tsx": {
+      "button": 1
+    },
+    "components/probability/RulesPill.tsx": {
+      "button": 1
+    },
+    "components/replays/LiveStreams.tsx": {
+      "button": 2
+    },
+    "components/replays/ReplaysScreen.tsx": {
+      "button": 3
+    },
+    "components/replays/VideoPlayer.tsx": {
+      "button": 1
+    },
+    "components/replays/YourDuels.tsx": {
+      "button": 1
+    },
+    "components/search/DesktopSearchPanel.tsx": {
+      "button": 2
+    },
+    "components/search/MobileCardSearch.tsx": {
+      "button": 4
+    },
+    "components/search/SearchFeedback.tsx": {
+      "button": 4
+    },
+    "components/search/SearchFiltersToggle.tsx": {
+      "button": 1
+    },
+    "components/shell/AppNavbar.tsx": {
+      "button": 1
+    },
+    "components/shell/AppShell.tsx": {
+      "button": 1
+    },
+    "components/shell/BackupActions.tsx": {
+      "button": 2
+    },
+    "components/shell/FeatureSearch.tsx": {
+      "button": 1
+    },
+    "components/shell/GroupSheet.tsx": {
+      "button": 2
+    },
+    "components/shell/MiniGuide.tsx": {
+      "button": 1
+    },
+    "components/shell/MobileTabBar.tsx": {
+      "button": 3
+    },
+    "components/shell/MobileTopBar.tsx": {
+      "button": 1
+    },
+    "components/shell/SidebarNav.tsx": {
+      "button": 1
+    }
+  }
+}

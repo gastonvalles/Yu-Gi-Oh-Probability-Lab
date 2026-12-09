@@ -13,6 +13,7 @@
     "capturas:pwa": "node scripts/pwa-capturas.mjs",
     "gate": "node scripts/ti/gate.mjs",
     "lint": "eslint .",
+    "mockup": "node scripts/ti/capture-mockup.mjs",
     "preview": "vite preview",
     "sync:genesys": "node scripts/sync-genesys-card-data.mjs",
     "sync:banlists": "node scripts/sync-banlists.mjs",

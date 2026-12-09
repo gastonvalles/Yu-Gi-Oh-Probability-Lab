@@ -26,7 +26,7 @@ function changedFiles() {
 }
 
 /** Las guardas baratas (corren siempre) y las que sólo corren si cambió su zona. */
-const ALWAYS = ['docs.test.ts', 'tailwind-only.test.ts', 'licencia.test.tsx', 'site-meta.test.ts', 'vercel-headers.test.ts', 'i18n.test.tsx', 'i18n-catalog.test.tsx', 'i18n-literals.test.ts']
+const ALWAYS = ['docs.test.ts', 'tailwind-only.test.ts', 'licencia.test.tsx', 'site-meta.test.ts', 'vercel-headers.test.ts', 'i18n.test.tsx', 'i18n-catalog.test.tsx', 'i18n-literals.test.ts', 'estilo-rules.test.ts', 'protos-fuera-de-main.test.ts']
 const byZone = [
   { when: (file) => file.startsWith('src/components/playground/'), tests: ['playground.test.tsx'] },
   { when: (file) => file === 'src/index.css', tests: ['color-variety.test.ts', 'ring-language.test.tsx'] },
