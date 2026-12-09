@@ -102,8 +102,6 @@ Lo que ya dice `CLAUDE.md` (subagentes, cuántas PR, tests livianos, reintentos,
   dos veces seguidas se revierte el último merge por PR (`docs/departamento-ti.md`). Las pruebas locales de `e2e/` no cambian.
 - **Un rediseño se presenta antes del código:** maquetas en imágenes, el antes y el después y las decisiones abiertas; el
   código, con el visto bueno de Gastón. «Mostrame imágenes» se contesta con imágenes. Tandas cortas (menos de 30 minutos).
-- **Impeccable** (una skill local de crítica de diseño; su contexto es `PRODUCT.md`): una crítica suya es una nota, no una
-  regla; las reglas son `docs/design-system.md` y `docs/ux-ui-guidelines.md`.
 - **No correr prettier** sobre el repo: no hay configuración y reformatea el archivo entero.
 - **Git en Windows:** sin `user.name` / `user.email`, se firma con la identidad del repo por `-c` en cada commit, sin tocar la
   configuración. `gh` usa la sesión de `gastonvalles`; si no aparece, `where.exe gh`.
@@ -127,8 +125,7 @@ Lo que ya dice `CLAUDE.md` (subagentes, cuántas PR, tests livianos, reintentos,
 
 ## 7. Lo que no viaja con el repo
 
-- **`.claude/`** (git lo ignora): las skills (`impeccable`, `motion`, `playwright-cli`, `graphify`), los agentes de Impeccable y
-  de Motion, `settings.json` (los hooks de graphify antes de buscar o leer) y `launch.json` (`npm run dev` en el 5173, para el
+- **`.claude/`** (git lo ignora): las skills (`motion`, `playwright-cli`, `graphify`), los agentes de Motion, `settings.json` (los hooks de graphify antes de buscar o leer) y `launch.json` (`npm run dev` en el 5173, para el
   panel del navegador). Sin eso se trabaja igual. `.mcp.json` sí está: declara el servidor MCP gratuito de Motion.
 - **graphify:** la herramienta, su grafo y los hooks de git del checkout principal (viven en `.git/hooks`); se instalan como dice
   `CLAUDE.md`.
