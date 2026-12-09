@@ -1,9 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
-import { createDuel } from '../app/duel-session'
+import { compactReader, compactWriter, readMatAction } from '../app/combo-share'
+import { createDuel, PENDULUM_UP_CAP, type DuelTransport } from '../app/duel-session'
 import { parseMessage } from '../app/duel-protocol'
-import { mapMatIds, publicIds } from '../app/mat-public'
-import { activeScales, createMatState, describeMatAction, listBatchActions, listCardActions, matReducer, pendulumOnField, pileAction, replayMat, TOKEN_KIND, type MatAction, type MatCardKind, type MatState } from '../app/practice-mat'
+import { mapActionIds, mapMatIds, publicIds } from '../app/mat-public'
+import {
+  activeScales,
+  createMatState,
+  describeMatAction,
+  listBatchActions,
+  listCardActions,
+  matReducer,
+  pendulumOnField,
+  pileAction,
+  replayMat,
+  TOKEN_KIND,
+  withoutPendulumUp,
+  withPendulumUp,
+  type MatAction,
+  type MatCardKind,
+  type MatState,
+} from '../app/practice-mat'
 import { createMemoryRoom } from './support/memory-room'
 
 const MONSTER: MatCardKind = { monster: true, spell: false, trap: false, extra: false, effect: true, fieldSpell: false, pendulum: false, fusion: false, synchro: false, xyz: false, link: false, level: 4 }
@@ -434,5 +451,164 @@ describe('el duelo: el rival ve las cartas boca arriba de tu Extra Deck', () => 
     })
 
     expect(restored.getSnapshot().mine!.extraUp).toEqual(['card-1001-1'])
+  })
+})
+
+describe('un Monstruo de Péndulo usado como Sacrificio o material va al Extra Deck boca arriba', () => {
+  // P1 (Péndulo) en la zona 0 y B1 (común) en la 1; en la mano quedan A1, P2 y C1.
+  const field = () => run([
+    { type: 'place', id: 'p1', zone: 'mz', index: 0, pos: 'atk', how: 'normal' },
+    { type: 'place', id: 'b1', zone: 'mz', index: 1, pos: 'set', how: 'normal' },
+  ])
+  const tribute: Extract<MatAction, { type: 'tribute' }> = { type: 'tribute', id: 'a1', tributes: ['p1', 'b1'], zone: 'mz', index: 2, pos: 'atk' }
+
+  it('withPendulumUp: los Sacrificios y los materiales de Fusión, Sincronía y Enlace que son Péndulos propios en el campo; los de un Xyz no; sin ninguno, la jugada va sin `up`', () => {
+    expect(withPendulumUp(field(), tribute, kindOf)).toEqual({ ...tribute, up: ['p1'] })
+
+    for (const how of ['fusion', 'synchro', 'link'] as const) {
+      expect(withPendulumUp(field(), { type: 'summon', id: 'x2', how, materials: ['p1', 'b1'], zone: 'emz', index: 0, pos: 'atk' }, kindOf).up).toEqual(['p1'])
+    }
+
+    expect(withPendulumUp(field(), { type: 'summon', id: 'x3', how: 'xyz', materials: ['p1', 'b1'], zone: 'emz', index: 0, pos: 'atk' }, kindOf)).not.toHaveProperty('up')
+    expect(withPendulumUp(field(), { ...tribute, tributes: ['b1'] }, kindOf)).not.toHaveProperty('up')
+    // Un `up` viejo no queda colgado: se vuelve a decidir.
+    expect(withPendulumUp(field(), { ...tribute, tributes: ['b1'], up: ['p1'] }, kindOf)).not.toHaveProperty('up')
+    // Una ficha y una carta del rival que controlo no son mías: no van a mi Extra (la del rival vuelve a su dueño, `mat-control.ts`).
+    const mixed = run([{ type: 'token', zone: 'mz', index: 3 }, { type: 'take', id: 'f.c9', zone: 'mz', index: 4, pos: 'atk' }], field())
+
+    expect(withPendulumUp(mixed, { type: 'summon', id: 'x2', how: 'link', materials: ['p1', 'token-1', 'f.c9'], zone: 'emz', index: 0, pos: 'atk' }, (id) => (id === 'f.c9' || id.startsWith('token') ? PENDULUM : kindOf(id))).up).toEqual(['p1'])
+  })
+
+  it('Invocación por Sacrificio: el Péndulo va al Extra boca arriba y el común al cementerio; sin `up` (una jugada de antes), los dos al cementerio, como siempre', () => {
+    const after = matReducer(field(), { ...tribute, up: ['p1'] })
+
+    expect(after.mz[2]?.id).toBe('a1')
+    expect(after.extra).toEqual([...EXTRA, 'p1'])
+    expect(after.extraUp).toEqual(['p1'])
+    expect(after.gy).toEqual(['b1'])
+
+    const old = matReducer(field(), tribute)
+
+    expect(old.gy).toEqual(['p1', 'b1'])
+    expect(old.extraUp).toEqual([])
+    expect(old.mz[2]?.id).toBe('a1')
+  })
+
+  it('Fusión, Sincronía y Enlace: los materiales de Péndulo al Extra boca arriba y los demás al cementerio; un Xyz los deja debajo aunque traiga `up`', () => {
+    for (const how of ['fusion', 'synchro', 'link'] as const) {
+      const after = matReducer(field(), { type: 'summon', id: 'x2', how, materials: ['p1', 'b1'], zone: 'emz', index: 0, pos: 'atk', up: ['p1'] })
+
+      expect(after.emz[0]?.id).toBe('x2')
+      expect(after.extra).toEqual(['x1', 'x3', 'p1'])
+      expect(after.extraUp).toEqual(['p1'])
+      expect(after.gy).toEqual(['b1'])
+    }
+
+    const xyz = matReducer(field(), { type: 'summon', id: 'x3', how: 'xyz', materials: ['p1', 'b1'], zone: 'emz', index: 0, pos: 'atk', up: ['p1'] })
+
+    expect(xyz.emz[0]).toEqual({ id: 'x3', pos: 'atk', counters: 0, materials: ['p1', 'b1'] })
+    expect(xyz.extraUp).toEqual([])
+    expect(xyz.gy).toEqual([])
+  })
+
+  it('withoutPendulumUp le saca el `up` (para un rival de antes); a lo demás no lo toca', () => {
+    expect(withoutPendulumUp({ ...tribute, up: ['p1'] })).toEqual(tribute)
+    expect(withoutPendulumUp(tribute)).toBe(tribute)
+    const move: MatAction = { type: 'move', id: 'p1', to: 'extra', faceUp: true }
+    expect(withoutPendulumUp(move)).toBe(move)
+  })
+
+  it('viaja por la red con ids opacos, se guarda y se comparte: el `up` no se pierde', () => {
+    const wire = (action: unknown) => parseMessage(JSON.stringify({ t: 'act', n: 1, wire: { action, reveal: {} } }))
+
+    expect(wire({ type: 'tribute', id: 'c1', tributes: ['c2', 'c3'], zone: 'mz', index: 0, pos: 'atk', up: ['c2'] })).not.toBeNull()
+    expect(wire({ type: 'summon', id: 'c9', how: 'link', materials: ['c2', 'c3'], zone: 'emz', index: 0, pos: 'atk', up: ['c2'] })).not.toBeNull()
+    expect(wire({ type: 'tribute', id: 'c1', tributes: ['c2'], zone: 'mz', index: 0, pos: 'atk', up: ['card-1-1'] })).toBeNull()
+    expect(wire({ type: 'summon', id: 'c9', how: 'link', materials: ['c2'], zone: 'emz', index: 0, pos: 'atk', up: 'c2' })).toBeNull()
+
+    const summon: MatAction = { type: 'summon', id: 'x2', how: 'link', materials: ['p1', 'b1'], zone: 'emz', index: 0, pos: 'atk', up: ['p1'] }
+
+    expect(mapActionIds(summon, (id) => `o-${id}`)).toEqual({ ...summon, id: 'o-x2', materials: ['o-p1', 'o-b1'], up: ['o-p1'] })
+    expect(mapActionIds(tribute, (id) => `o-${id}`)).not.toHaveProperty('up')
+
+    // La partida guardada y el combo compartido (con ids de carta de verdad).
+    const real = (id: string) => `card-${id.charCodeAt(0)}${id.slice(1)}-1`
+
+    for (const action of [summon, { ...tribute, up: ['p1'] }, tribute].map((played) => mapActionIds(played as MatAction, real))) {
+      expect(readMatAction(JSON.parse(JSON.stringify(action)))).toEqual(action)
+      const writer = compactWriter([action])
+      expect(compactReader(writer.table).action(writer.action(action))).toEqual(action)
+    }
+  })
+})
+
+describe('el duelo: un Péndulo usado como Sacrificio va al Extra boca arriba en las dos mesas', () => {
+  const settings = { lp: 8000, hand: 5, limitMin: 50, format: 'unlimited', match: false, siding: false } as const
+  const hostTable = createMatState(['card-1000-1', 'card-1001-1', 'card-1002-1', 'card-1003-1', 'card-1004-1', 'card-1005-1', 'card-1006-1'], ['card-1900-1'], 5)
+  const guestTable = createMatState(['card-5000-1', 'card-5001-1', 'card-5002-1', 'card-5003-1', 'card-5004-1', 'card-5005-1', 'card-5006-1'], ['card-5900-1'], 5)
+  const [pendulum, common, boss] = ['card-1000-1', 'card-1001-1', 'card-1002-1']
+
+  /** Un cliente de antes: no anuncia las capacidades ni las lee del rival. */
+  const withoutCaps = (text: string) => {
+    const message = JSON.parse(text) as Record<string, unknown>
+    if (message.t !== 'hello') return text
+    delete message.caps
+    return JSON.stringify(message)
+  }
+  const old = (end: ReturnType<ReturnType<typeof createMemoryRoom>['join']>): DuelTransport => ({
+    send: (text) => end.send(withoutCaps(text)),
+    onMessage: (listener) => end.onMessage((text) => listener(withoutCaps(text))),
+    onPeer: (listener) => end.onPeer(listener),
+    onWatchers: (listener) => end.onWatchers(listener),
+    close: () => end.close(),
+  })
+
+  function sacrificed(guestOld: boolean) {
+    const room = createMemoryRoom()
+    const host = createDuel(room.join(), { role: 'host', name: 'Ana', sid: 'host-1', settings })
+    const guestEnd = room.join()
+    const guest = createDuel(guestOld ? old(guestEnd) : guestEnd, { role: 'guest', name: 'Beto', sid: 'guest-1' })
+
+    room.flush()
+    host.start(hostTable)
+    guest.start(guestTable)
+    room.flush()
+    host.play({ type: 'place', id: pendulum, zone: 'mz', index: 0, pos: 'atk', how: 'normal' })
+    host.play({ type: 'place', id: common, zone: 'mz', index: 1, pos: 'atk', how: 'special' })
+    host.play({ type: 'tribute', id: boss, tributes: [pendulum, common], zone: 'mz', index: 2, pos: 'atk', up: [pendulum] })
+    room.flush()
+
+    const acts = room.sent.map((text) => parseMessage(text)).filter((message) => message?.t === 'act' && message.wire.action.type === 'tribute')
+
+    return { host, guest, acts }
+  }
+
+  it('los dos nuevos: Ana lo ve boca arriba en su Extra y Beto también (sabe cuál es); el común, en el cementerio', () => {
+    const { host, guest, acts } = sacrificed(false)
+    const mine = host.getSnapshot().mine!
+    const rival = guest.getSnapshot().theirs!
+
+    expect(host.getSnapshot().peerCaps).toContain(PENDULUM_UP_CAP)
+    expect(mine.extraUp).toEqual([pendulum])
+    expect(mine.gy).toEqual([common])
+    expect(acts).toHaveLength(1)
+    expect(rival.state.extraUp).toHaveLength(1)
+    expect(rival.known[rival.state.extraUp[0]!]).toBe(pendulum)
+    expect(rival.state.gy.map((id) => rival.known[id])).toEqual([common])
+    expect(rival.state.mz[2]).not.toBeNull()
+  })
+
+  it('con un rival de antes la jugada va sin `up`: el Péndulo va al cementerio en las dos mesas, como siempre (no se desfasan)', () => {
+    const { host, guest, acts } = sacrificed(true)
+    const mine = host.getSnapshot().mine!
+    const rival = guest.getSnapshot().theirs!
+
+    expect(host.getSnapshot().peerCaps).toEqual([])
+    expect(mine.extraUp).toEqual([])
+    expect(mine.gy).toEqual([pendulum, common])
+    expect(acts).toHaveLength(1)
+    expect(acts[0]?.t === 'act' && acts[0].wire.action).not.toHaveProperty('up')
+    expect(rival.state.extraUp).toEqual([])
+    expect(rival.state.gy.map((id) => rival.known[id])).toEqual([pendulum, common])
   })
 })

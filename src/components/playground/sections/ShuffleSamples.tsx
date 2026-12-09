@@ -78,7 +78,7 @@ export function ShuffleSamples() {
       className="col-span-full"
       note={
         <>
-          El mazo se parte en dos paquetes que caen al centro intercalándose y se golpea contra la mesa; la mano se junta en una pila, hace el mismo riffle y se abre salteada a sus lugares (el orden no cambia); al repartir, cada carta sale del mazo por una curva baja, se da vuelta en el camino y las demás le hacen lugar. Con «Reducir movimiento», nada se anima. Archivos: <Tag>app/shuffle-fx.ts</Tag> <Tag>app/deal-flight.ts</Tag> <Tag>probability/PracticeHand.tsx</Tag>
+          El mazo se parte en dos paquetes que caen al centro intercalándose y se golpea contra la mesa; la mano se parte en dos paquetes bien abiertos que se cruzan (uno por arriba del otro), caen al centro intercalándose y se abre salteada a sus lugares exactos (el orden no cambia); al repartir, cada carta sale del mazo por una curva baja, se da vuelta en el camino y las demás le hacen lugar. Con «Reducir movimiento», nada se anima. Archivos: <Tag>app/shuffle-fx.ts</Tag> <Tag>app/deal-flight.ts</Tag> <Tag>probability/PracticeHand.tsx</Tag>
         </>
       }
     >

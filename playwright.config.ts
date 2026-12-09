@@ -3,7 +3,8 @@
 // apuntando a él por el entorno (sin `.env.local`). Puertos poco comunes para no chocar con `npm run dev` (5173) ni con otro relay.
 //
 // El navegador: `@playwright/test` 1.65.1 pide Chromium 1255, y en el caché de esta PC sólo está el 1243 (de la 1.63.0).
-// Sin bajarlo (`npx playwright install chromium`), `E2E_CHANNEL=msedge` corre con el Edge del sistema, sin sonido.
+// Sin bajarlo (`npx playwright install chromium`), `E2E_CHANNEL=msedge` corre con el Edge del sistema, sin sonido, y `E2E_CHROMIUM=<ruta>` con el Chromium
+// que ya haya (en la nube: `/opt/pw-browsers/chromium`).
 // Al terminar Playwright cierra los dos servidores con su árbol de procesos (en Windows, `taskkill /T`): no quedan `workerd` ni Vite.
 import { defineConfig, devices } from '@playwright/test'
 
@@ -26,6 +27,7 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     ...(process.env.E2E_CHANNEL ? { channel: process.env.E2E_CHANNEL, launchOptions: { args: ['--mute-audio'] } } : {}),
+    ...(process.env.E2E_CHROMIUM ? { launchOptions: { executablePath: process.env.E2E_CHROMIUM, args: ['--mute-audio'] } } : {}),
     baseURL: APP,
     viewport: { width: 1366, height: 768 },
     locale: 'es-AR',

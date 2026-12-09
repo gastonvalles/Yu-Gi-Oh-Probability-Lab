@@ -33,13 +33,14 @@ export function useUndoPlay<P extends UndoPlay>(play: P | null): P | null {
 /**
  * El aviso de que lo que acabás de activar se puede deshacer: el arte chico de la carta (sin arte, el ícono) y «Deshacer», un solo botón que hace lo mismo que el Deshacer de la barra (que sigue donde está).
  * Sin el nombre de la carta ni qué hace. Se va solo (`useUndoPlay`), con otra jugada o cuando ya no se puede deshacer; la mesa lo pone donde no tapa cartas. Sin velo, 44 px.
+ * Entra subiendo en el celular y con un fundido desde 1101 px: allá va pegado al borde de abajo de la columna de la mesa y, subiendo, la desbordaba un instante (asomaba la barra de scroll y corría el campo).
  */
 export function UndoChip({ art, onUndo, className }: { art: string | null; onUndo: () => void; className?: string }) {
   // Un arte que no carga (sin red, una carta sin imagen) deja el ícono: antes se veía la imagen rota del navegador.
   const [broken, setBroken] = useState(false)
 
   return (
-    <Button variant="secondary" data-undo-chip="" aria-label={t('practice.mat.undoPlay')} className={cx('whitespace-nowrap shadow-overlay animate-sheet-in motion-reduce:animate-none', className)} onClick={onUndo}>
+    <Button variant="secondary" data-undo-chip="" aria-label={t('practice.mat.undoPlay')} className={cx('whitespace-nowrap shadow-overlay animate-sheet-in motion-reduce:animate-none min-[1101px]:motion-safe:animate-step-in', className)} onClick={onUndo}>
       {/* El arte dice qué se deshace; sin arte, el ícono de Deshacer. Los dos no: el aviso entra junto a tus vidas en el celular. */}
       {art && !broken ? <img src={cardImageSrc(art)} alt="" draggable={false} className="h-7 w-5 rounded-tag object-cover" onError={() => setBroken(true)} /> : <Icon name="undo" size={18} />}
       {t('practice.mat.undo')}

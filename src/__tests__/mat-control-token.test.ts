@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { comboEnvelope, decodeComboPayload, encodeComboPayload, parseComboText } from '../app/combo-share'
 import { parseSave, saveOf } from '../app/duel-save'
 import { parseMessage } from '../app/duel-protocol'
-import { createDuel, type DuelTransport } from '../app/duel-session'
+import { createDuel, PENDULUM_UP_CAP, type DuelTransport } from '../app/duel-session'
 import { createSpectator } from '../app/duel-spectator'
 import { controlReactions, isControlAction, TOKEN_CONTROL_CAP, XYZ_MATERIALS_CAP } from '../app/mat-control'
 import { createMatState, describeMatAction, listCardActions, matReducer, replayMat, TOKEN_KIND, type ControlOffer, type MatAction, type MatState } from '../app/practice-mat'
@@ -123,7 +123,7 @@ describe('dos jugadores: la ficha cambia de manos sólo si el que la recibe lo s
   it('los dos nuevos: Beto la recibe en su primera zona, en defensa y sin contadores; las mesas coinciden y nadie puede deshacerlo; y vuelve igual', () => {
     const { room, host, guest } = started()
 
-    expect(host.getSnapshot().peerCaps).toEqual([XYZ_MATERIALS_CAP, TOKEN_CONTROL_CAP])
+    expect(host.getSnapshot().peerCaps).toEqual([XYZ_MATERIALS_CAP, TOKEN_CONTROL_CAP, PENDULUM_UP_CAP])
     host.play({ type: 'give', id: 'token-1' })
     room.flush()
 
@@ -172,7 +172,7 @@ describe('dos jugadores: la ficha cambia de manos sólo si el que la recibe lo s
     room.flush()
 
     expect(reloaded.getSnapshot().mine).toEqual(before.mine)
-    expect(room.sent.map((text) => parseMessage(text)).find((message) => message?.t === 'hello' && message.sid === 'guest-2')).toMatchObject({ caps: [XYZ_MATERIALS_CAP, TOKEN_CONTROL_CAP] })
+    expect(room.sent.map((text) => parseMessage(text)).find((message) => message?.t === 'hello' && message.sid === 'guest-2')).toMatchObject({ caps: [XYZ_MATERIALS_CAP, TOKEN_CONTROL_CAP, PENDULUM_UP_CAP] })
     expect(host.getSnapshot().peerCaps).toContain(TOKEN_CONTROL_CAP)
 
     reloaded.play({ type: 'give', id: 'token-1' })
