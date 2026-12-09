@@ -33,7 +33,7 @@ const CHAIN_MODES = {
 /** Los dos modos de respuesta («Siempre · Nunca»), cada uno con lo que hace para el lector de pantalla: en «Más opciones» y en la banda de responder. */
 export const chainModeOptions = (): SegmentedOption<AutoChainMode>[] => (['ask', 'never'] as const).map((value) => ({ value, label: t(CHAIN_MODES[value][0]), detailLabel: t(CHAIN_MODES[value][1]) }))
 /** Lo que hace el modo elegido (la línea chica del ajuste). */
-export const chainModeHint = (mode: AutoChainMode) => t(CHAIN_MODES[mode][1])
+const chainModeHint = (mode: AutoChainMode) => t(CHAIN_MODES[mode][1])
 /** Si la casilla de cada carta la elegís vos (`ask`) o va a la primera libre (`auto`). */
 export type AutoPlaceMode = 'ask' | 'auto'
 
@@ -81,7 +81,7 @@ interface AutoBarProps {
 }
 
 /** Una fila de Opciones (M-10): de 44 px, el nombre a la izquierda y su control a la derecha. Lo que explica va en el `title` (sin párrafos de ayuda debajo: «explican lo justo y necesario»). */
-export function OptionRow({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function OptionRow({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <div title={hint} className="flex min-h-11 min-w-0 items-center justify-between gap-3 border-b border-border-subtle last:border-b-0">
       <span className="min-w-0 text-body font-semibold text-foreground">{title}</span>
@@ -112,7 +112,7 @@ export function ActionRow({ title, hint, value, danger = false, onClick, ...rest
 }
 
 /** «Rendirse» de Opciones: qué pasa (`text`, en la confirmación) y cómo se pide; `disabled`, sin duelo en juego o sin rival a quien ganarle. */
-export interface ConcedeOption {
+interface ConcedeOption {
   onConcede: () => void
   text: string
   disabled?: boolean

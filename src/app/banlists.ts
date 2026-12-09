@@ -112,7 +112,7 @@ export function listedCards(list: Banlist): Record<Exclude<BanlistStatus, 'unlim
   return { forbidden: [...list.forbidden].sort(byName), limited: [...list.limited].sort(byName), 'semi-limited': [...list.semiLimited].sort(byName) }
 }
 
-export interface BanlistChange {
+interface BanlistChange {
   cardId: number
   /** Cómo estaba en la lista anterior. */
   from: BanlistStatus

@@ -8,10 +8,10 @@ import { BROWSER_FAMILIES, BUG_AREAS, cleanText, MAX_BODY_BYTES, OS_FAMILIES, ty
 /** Los topes de `bug-report.ts` (no se exportan): `reportar.test.ts` los compara contra `parseBugReport`, así que un cambio allá rompe el test. */
 export const MIN_QUE = 10
 export const MAX_TEXT = 2000
-export const REPORT_TIMEOUT_MS = 15_000
+const REPORT_TIMEOUT_MS = 15_000
 
-export type BrowserFamily = (typeof BROWSER_FAMILIES)[number]
-export type OsFamily = (typeof OS_FAMILIES)[number]
+type BrowserFamily = (typeof BROWSER_FAMILIES)[number]
+type OsFamily = (typeof OS_FAMILIES)[number]
 
 /** La familia del navegador por su marca en el User-Agent, nunca la versión. El orden importa: Edge, Opera y Samsung también dicen «Chrome». */
 export function detectBrowser(userAgent: string): BrowserFamily {
@@ -119,7 +119,7 @@ export function writeDraft(draft: ReportDraft, storage: () => Storage = () => lo
 // i18n-ignore: los nombres de campo del contrato de /api/bug
 export type ReportField = 'que' | 'esperaba' | 'pasos' | 'area'
 export type FieldError = { kind: 'empty' } | { kind: 'short' } | { kind: 'long'; over: number }
-export type ReportErrors = Partial<Record<ReportField, FieldError>>
+type ReportErrors = Partial<Record<ReportField, FieldError>>
 
 /** En el orden en que se ven: el foco va al primero que falla. */
 // i18n-ignore: los nombres de campo del contrato de /api/bug

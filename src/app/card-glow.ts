@@ -9,7 +9,7 @@ import type { GlowKind } from '../types'
  */
 export type DuelGlow = Extract<GlowKind, 'can' | 'act' | 'aim'>
 
-export interface GlowSets {
+interface GlowSets {
   can?: ReadonlySet<string> | undefined
   act?: ReadonlySet<string> | undefined
   /** El id de tu monstruo que ataca, mientras elegís a quién. */

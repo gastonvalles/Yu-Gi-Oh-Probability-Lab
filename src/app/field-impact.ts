@@ -118,7 +118,7 @@ export const arrivalRingFrames = (): Keyframe[] => {
  * El brillo del marco («OverFrame» de Master Duel), 600 ms después de que la carta de una entrada larga toca su casilla: un marco con la forma de la carta que estalla (alfa plena en
  * 80 ms, de 57 % a 81 % en 106 ms y a su tamaño, 1,35 cartas, en 800), del color de su tipo, con su gemela oscura. Con movimiento reducido, nada.
  */
-export const OVER_FRAME = { ms: 800, size: 1.35, from: 0.57, fast: 0.81, fastAt: 106 / 800, in: 80 / 800 } as const
+const OVER_FRAME = { ms: 800, size: 1.35, from: 0.57, fast: 0.81, fastAt: 106 / 800, in: 80 / 800 } as const
 const OVER_FRAME_CLASS = 'pointer-events-none absolute border-3 outline-2 outline-black/40 opacity-0'
 /** El marco de una Mágica o una Trampa que se activa: el color de su marco (`--color-frame-*`, la regla de la casa). */
 const SPELL_TRAP_RING = { spell: 'border-frame-spell', trap: 'border-frame-trap' } as const

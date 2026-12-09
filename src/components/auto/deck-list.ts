@@ -5,7 +5,7 @@ import { cardIdOfDrawId } from '../probability/practice'
 import type { MatCard } from '../probability/PracticeMat'
 
 /** El deck como lo pide la sesión (`[passcode, copias]`), contando las copias del builder. */
-export function deckListOf(ids: readonly string[]): [number, number][] {
+function deckListOf(ids: readonly string[]): [number, number][] {
   const copies = new Map<number, number>()
 
   for (const id of ids) {

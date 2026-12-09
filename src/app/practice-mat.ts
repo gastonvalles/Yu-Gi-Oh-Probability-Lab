@@ -1089,7 +1089,7 @@ export function pileAction(state: MatState, id: string, to: MatPile, kindOf: (id
 }
 
 /** Mandar una carta al Extra Deck: un Monstruo de Péndulo propio, boca arriba (siempre: es de donde sale la Invocación de Péndulo); lo demás (y una carta del rival), boca abajo. */
-export function extraToward(id: string, kindOf: (id: string) => MatCardKind): Extract<MatAction, { type: 'move' }> {
+function extraToward(id: string, kindOf: (id: string) => MatCardKind): Extract<MatAction, { type: 'move' }> {
   return kindOf(id).pendulum && !isToken(id) && !isForeignId(id) ? { type: 'move', id, to: 'extra', faceUp: true } : { type: 'move', id, to: 'extra' }
 }
 

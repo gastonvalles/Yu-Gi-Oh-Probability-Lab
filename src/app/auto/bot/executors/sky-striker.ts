@@ -436,7 +436,7 @@ function choose(ask: CoreAsk, s: Scene): DeckDecision | null {
   return null
 }
 
-export const SKY_STRIKER_EXECUTOR: DeckExecutor = { plays: PLAYS, chain, choose, direct: [SKY.hayate] }
+const SKY_STRIKER_EXECUTOR: DeckExecutor = { plays: PLAYS, chain, choose, direct: [SKY.hayate] }
 
 /** El bot de Sky Striker: el ejecutor y, para lo que no decide, sus handtraps y Called by the Grave como el rival que juega su turno (`turnReactions`). */
 export function skyStrikerBot(facts: (code: number) => CardFacts | undefined, aliasOf: (code: number) => number = () => 0, attributeOf?: (code: number) => number): Bot {

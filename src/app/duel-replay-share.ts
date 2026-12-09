@@ -40,10 +40,10 @@ import { createId, isRecord } from './utils'
  * nada lanza.
  */
 
-export const DUEL_REPLAY_VERSION = 3
-export const REPLAY_HASH = 'replay'
+const DUEL_REPLAY_VERSION = 3
+const REPLAY_HASH = 'replay'
 /** El JSON de un duelo largo pasa los 100 KB: el tope es más alto que el del combo. */
-export const MAX_REPLAY_JSON = 2 * 1024 * 1024
+const MAX_REPLAY_JSON = 2 * 1024 * 1024
 /** El enlace se ofrece si entra en lo que pasan los chats sin cortarlo (el mismo tope del combo); si no, sólo el video. */
 export { MAX_LINK_LENGTH } from './combo-share'
 const MAX_STEPS = 6000
@@ -53,7 +53,7 @@ const MAX_REVEAL = 60
 const MAX_LP = 999_999
 
 export type ReplayError = 'notReplay' | 'newer' | 'broken' | 'tooBig'
-export type ReplayRead = { ok: true; replay: DuelReplay } | { ok: false; error: ReplayError }
+type ReplayRead = { ok: true; replay: DuelReplay } | { ok: false; error: ReplayError }
 /** Lo que trae un enlace pegado: un duelo, un combo (va a la mesa) o por qué no se pudo leer. */
 export type SharedRead = { ok: true; kind: 'duel'; replay: DuelReplay } | { ok: true; kind: 'combo'; combo: SharedCombo } | { ok: false; error: ReplayError }
 

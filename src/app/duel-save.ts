@@ -243,7 +243,7 @@ export function writeDuelLog(room: string, role: 'host' | 'guest', log: unknown)
  * Quién se rindió en el duelo de una sala con reglas automáticas que terminó así: recargar antes de la revancha (el siding de un Match) no lo borra, y el Match suma el duelo
  * de los dos lados. Lo que terminó el núcleo no hace falta: su re-simulación vuelve a poner las vidas.
  */
-export interface AutoEndSave {
+interface AutoEndSave {
   v: 1
   conceded: Duelist
   timeUp: boolean
@@ -323,7 +323,7 @@ export function findPausedDuel(now = Date.now()): PausedDuel | null {
  * El siding de un Match en curso: el deck que se está armando (o el que quedó) y si la pantalla del siding está abierta. Recargar la página o volver al duelo
  * lleva otra vez a esa pantalla, con las cartas como estaban, y no se sale de ahí sin tocar «Listo».
  */
-export interface SidingSave {
+interface SidingSave {
   v: 1
   role: 'host' | 'guest'
   /** El deck con los cambios hechos hasta ahora (ids de copia seguidos, como los que usa la mesa), o null si todavía no se confirmó nada. */

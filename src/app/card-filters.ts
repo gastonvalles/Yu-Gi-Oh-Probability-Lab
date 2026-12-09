@@ -22,11 +22,11 @@ export const FRAME_KEYS = ['normal', 'effect', 'fusion', 'ritual', 'synchro', 'x
 
 /** Lo que dice el tipo de la carta: «Toon Monster», «Flip Effect Monster», «Union Effect Monster»… «Sin efecto» son los monstruos normales. */
 export const ABILITY_KEYS = ['toon', 'gemini', 'union', 'spirit', 'tuner', 'flip', 'non-effect'] as const
-export type AbilityKey = (typeof ABILITY_KEYS)[number]
+type AbilityKey = (typeof ABILITY_KEYS)[number]
 
 /** Las cuatro formas de estar en una lista de prohibidas. */
 export const LIMIT_KEYS = ['forbidden', 'limited', 'semi-limited', 'unlimited'] as const
-export type LimitKey = (typeof LIMIT_KEYS)[number]
+type LimitKey = (typeof LIMIT_KEYS)[number]
 
 /** Mágicas y trampas por su subtipo: `spell:Quick-Play`, `trap:Counter`… (el subtipo viene en la raza de la carta). */
 export const SPELL_TRAP_KINDS = ['spell:Normal', 'spell:Field', 'spell:Equip', 'spell:Continuous', 'spell:Quick-Play', 'spell:Ritual', 'trap:Normal', 'trap:Continuous', 'trap:Counter'] as const
@@ -142,7 +142,7 @@ function statOf(value: string | null): number | null {
 const lower = (values: readonly string[]) => values.map((value) => value.toLowerCase())
 
 /** Cómo se pregunta por una carta: sin el `effectMask` lo calcula del texto; el índice del catálogo lo trae hecho (y ahí cuesta una sola vez, en rebanadas, no en cada búsqueda). */
-export type LocalCardPredicate = (card: FilterableCard, effectMask?: number) => boolean
+type LocalCardPredicate = (card: FilterableCard, effectMask?: number) => boolean
 
 /**
  * Arma, una sola vez por búsqueda, la pregunta «¿cumple esta carta los filtros?»: pasa los chips a conjuntos, las cotas a números y los efectos a una máscara, así

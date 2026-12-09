@@ -42,7 +42,7 @@ export const codeOfId = (id: string, known: Readonly<Record<string, string>>) =>
   return real ? Number(real[1]) : 0
 }
 
-export interface Real {
+interface Real {
   piles: Record<number, { code: number; position: number }[]>
   zones: Record<number, ({ code: number; pos: string; counters: number; materials: number[]; attack?: number; defense?: number } | null)[]>
 }

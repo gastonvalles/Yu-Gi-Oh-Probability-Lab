@@ -175,7 +175,7 @@ export function buildDeckFormatIssues(deckBuilder: DeckBuilderState, format: Dec
   return genesysIssues
 }
 
-export interface UpcomingLimitNote {
+interface UpcomingLimitNote {
   name: string
   from: BanlistStatus
   to: BanlistStatus

@@ -20,9 +20,9 @@ export interface AnnounceEntry {
 /** Los `OPCODE_*` de arquetipo (`constant.lua`): sin `setcode` en el catálogo, el filtro no se puede evaluar acá. */
 const SETCODE_OPS = new Set([0x4000010100000000n, 0x4000010600000000n])
 /** Cuántas del catálogo se muestran por búsqueda (la bandeja se desliza; más es ruido). */
-export const ANNOUNCE_MAX = 30
+const ANNOUNCE_MAX = 30
 
-export const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()
+const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()
 
 /** Las cartas del catálogo que se pueden declarar: sin fichas ni Habilidades (no tienen nombre declarable). Sus datos para el filtro se arman recién al buscar (son ~13 000). */
 export function announceEntries(catalog: readonly ApiCardSearchResult[]): AnnounceEntry[] {

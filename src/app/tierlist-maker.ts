@@ -5,11 +5,11 @@
 
 export const TIERLIST_STORAGE_KEY = 'ygo-lab:tierlists'
 export const TIERLIST_VERSION = 1
-export const MAX_LISTS = 20
+const MAX_LISTS = 20
 export const MAX_TIERS = 12
 export const MAX_CARDS = 300
 export const MAX_LABEL = 14
-export const MAX_TITLE = 60
+const MAX_TITLE = 60
 
 /**
  * Los colores de las filas, en dos renglones de siete (el menú de la fila los muestra así): los clásicos de las tier lists, de la S roja al celeste (con un verde menta), y después los violetas, el
@@ -85,7 +85,7 @@ export type Place = { kind: 'pool' } | { kind: 'tier'; id: string }
 let counter = 0
 
 /** Un id corto y único en este navegador (no sale de la red ni hace falta que sea secreto). */
-export function newId(): string {
+function newId(): string {
   counter += 1
 
   return `${Date.now().toString(36)}${counter.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
@@ -95,7 +95,7 @@ export function newList(title: string, id: string = newId()): MakerList {
   return { id, title: title.slice(0, MAX_TITLE), tiers: DEFAULT_TIERS.map(([label, color]) => ({ id: newId(), label, color, cards: [] })), pool: [], cards: {} }
 }
 
-export function newStore(title: string): MakerStore {
+function newStore(title: string): MakerStore {
   const list = newList(title)
 
   return { version: TIERLIST_VERSION, activeId: list.id, lists: [list] }

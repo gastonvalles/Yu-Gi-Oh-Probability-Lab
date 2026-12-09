@@ -79,7 +79,7 @@ export function burstLayers([back, mid, front]: readonly [Element, Element, Elem
 }
 
 /** La pasada de lo que entra entero (`--ease-out-back` de index.css, leído en el momento: la Web Animations API no resuelve `var()`). */
-export const easeOutBack = () => getComputedStyle(document.documentElement).getPropertyValue('--ease-out-back').trim() || EASE_SNAP
+const easeOutBack = () => getComputedStyle(document.documentElement).getPropertyValue('--ease-out-back').trim() || EASE_SNAP
 
 // Las piezas del prototipo, en una franja en el medio de la pantalla. El arte es la imagen entera de la carta que la mesa ya usa: el recorte la centra en la ilustración. Todo con bordes
 // rectos (decisión del Jefe, 2026-11-19: a Gastón no le gustó el barrido diagonal): las bandas, el recorte del arte y los cortes, derechos; las mismas capas, tiempos y colores.

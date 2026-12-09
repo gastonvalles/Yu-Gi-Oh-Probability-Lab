@@ -71,7 +71,7 @@ export function cuePeriod(kind: RoundCue): number {
 }
 
 /** Por dónde va un aviso: el instante (en el reloj del audio) en que empieza la vuelta 0 y la próxima vuelta que falta programar. */
-export interface CuePlan {
+interface CuePlan {
   anchor: number
   next: number
 }
@@ -248,7 +248,7 @@ export function useRoundCountdownLabel(): string | null {
 }
 
 /** Uno de los tres momentos de la ronda: el aviso escrito y el sonido con sus vueltas (el del final, hasta que se reinicie el reloj). Un aviso nuevo calla al anterior. */
-export function playCue(kind: RoundCue): void {
+function playCue(kind: RoundCue): void {
   ringing?.()
   ringing = ringCue(kind, ROUND_CUES[kind].rounds)
 }

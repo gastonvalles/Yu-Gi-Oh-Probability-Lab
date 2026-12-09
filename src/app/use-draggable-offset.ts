@@ -18,7 +18,7 @@ import { isFabDrag, type FabPosition } from './fab-position'
 /** `prompt`: la pregunta, su asa y las hojas que se minimizan (`lowerable`); `chain`: la pila de la cadena; `dialog`: los demás diálogos de la mesa y el visor de una pila. */
 export const matCardPositionKey = (place: 'prompt' | 'chain' | 'dialog') => `ygo-lab:mat-card-position:${place}`
 
-export const MOVE_SHORTCUTS = 'Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight'
+const MOVE_SHORTCUTS = 'Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight'
 const KEY_STEP = 16
 const ARROWS: Record<string, FabPosition> = { ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 }, ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 } }
 const ZERO: FabPosition = { x: 0, y: 0 }
@@ -30,7 +30,7 @@ interface Box {
   height: number
 }
 
-export interface Area {
+interface Area {
   left: number
   top: number
   right: number
@@ -76,7 +76,7 @@ function writeOffset(key: string, offset: FabPosition) {
   }
 }
 
-export interface Size {
+interface Size {
   width: number
   height: number
 }

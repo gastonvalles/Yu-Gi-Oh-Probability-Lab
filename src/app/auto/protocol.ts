@@ -407,7 +407,7 @@ export function parseAnswer(value: unknown): CoreAnswer | null {
 }
 
 /** Una pregunta con forma conocida, o `null`. */
-export function parseAsk(value: unknown): CoreAsk | null {
+function parseAsk(value: unknown): CoreAsk | null {
   if (!isPlain(value) || typeof value.type !== 'string' || !Object.hasOwn(ASK_SHAPES, value.type)) return null
   const type = value.type as AskType
   const body = readShape(ASK_SHAPES[type], value)
@@ -416,7 +416,7 @@ export function parseAsk(value: unknown): CoreAsk | null {
 }
 
 /** Un evento con forma conocida, o `null`. */
-export function parseWireEvent(value: unknown): WireEvent | null {
+function parseWireEvent(value: unknown): WireEvent | null {
   if (!isPlain(value) || typeof value.type !== 'string' || !Object.hasOwn(EVENT_SHAPES, value.type)) return null
   const type = value.type as EventType
   const body = readShape(EVENT_SHAPES[type], value)

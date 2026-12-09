@@ -198,9 +198,10 @@ function Calculator() {
 
   return (
     <Card as="div" padding="lg" role="group" aria-label={t('landing.calc.label')} className="grid content-center gap-5">
-      <div className="flex items-center gap-5">
+      {/* Debajo de 390 px los controles bajan en una columna bajo el anillo: al lado les quedan 82 px a 320 (y 106 a 360) y cada opción de «Copias» mediría 22 (35) de ancho, y el piso táctil es 44. */}
+      <div className="flex items-center gap-5 max-[390px]:flex-col max-[390px]:items-stretch">
         {/* Quieto al cambiar: la pista y el arco no se animan (el arco repinta al moverse); el número cambia de una. */}
-        <div className="[&_circle]:transition-none">
+        <div className="[&_circle]:transition-none max-[390px]:self-center">
           <ProgressRing value={odds} size={132} label={t('landing.calc.ringLabel', { percent: percent(odds) })} valueText={t('landing.calc.ringValue', { n: per100 })}>
             <span className="grid justify-items-center">
               {per100}

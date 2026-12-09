@@ -11,7 +11,7 @@ import type { MatCard } from '../../components/probability/PracticeMat'
 import { card } from './practice-mat-harness'
 
 /** Una carta de la mesa falsa: de qué lado, dónde la tiene el núcleo y (en el campo) en qué posición. */
-export interface Spot {
+interface Spot {
   side: Side
   id: string
   code: number

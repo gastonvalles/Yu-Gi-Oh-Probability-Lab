@@ -25,7 +25,7 @@ export interface SideCard {
 }
 
 /** Lo que cada zona deja como tope (el Main también tiene un mínimo, que depende del deck con que se empezó). */
-export const SIDE_LIMITS = { main: 60, extra: 15, side: 15 } as const
+const SIDE_LIMITS = { main: 60, extra: 15, side: 15 } as const
 export const MAIN_MINIMUM = 40
 
 /** Cuántas cartas le faltan al Main para jugar un duelo en cualquier formato (0 si alcanza): la cuenta de la sala y del lobby de Online. */

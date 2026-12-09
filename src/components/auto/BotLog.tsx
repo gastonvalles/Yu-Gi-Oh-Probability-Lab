@@ -10,7 +10,7 @@ import { Modal } from '../ui/Modal'
 import { overline } from '../ui/typography'
 
 /** Los motivos del rival de un turno. `yours`: el turno era tuyo. */
-export interface BotTurn {
+interface BotTurn {
   turn: number
   yours: boolean
   notes: BotNote[]
@@ -45,7 +45,7 @@ export function botTurns(answers: readonly SessionAnswer[]): BotTurn[] {
 }
 
 /** La frase de un motivo, con las cartas por nombre: `{card}` es la primera y `{to}` la segunda (`BotReason`); `{count}`, cuántas nombra. */
-export const botSentence = (note: BotNote, nameOf: (code: number) => string) =>
+const botSentence = (note: BotNote, nameOf: (code: number) => string) =>
   t(note.key as MessageKey, { card: nameOf(note.cards?.[0] ?? 0), to: nameOf(note.cards?.[1] ?? 0), count: note.cards?.length ?? 0, ...note.params } as never)
 
 interface BotLogProps {

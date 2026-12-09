@@ -31,7 +31,7 @@ export interface SpectatorSide {
 export type FeedItem = { kind: 'chat'; line: ChatLine } | { kind: 'game'; entry: GameEntry }
 
 /** Cuántas líneas del registro se guardan. */
-export const MAX_FEED = 150
+const MAX_FEED = 150
 
 /** Cómo terminó el duelo que se mira, y si con eso terminó todo (un duelo suelto, o el que define un Match) o el Match sigue. */
 export interface SpectatorEnd {

@@ -24,7 +24,7 @@ export function tiDir() {
 }
 
 /** El frontmatter `clave: valor` de una card o del sprint; las listas van entre corchetes y un `  # comentario` se descarta. */
-export function parseFrontmatter(text) {
+function parseFrontmatter(text) {
   const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)
   if (!block) return {}
 
@@ -64,7 +64,7 @@ function tailLines(file, n) {
 }
 
 /** Reduce los eventos a la foto que pinta el dashboard. Pura: `now` en milisegundos. */
-export function reduceEvents(events, cards, now) {
+function reduceEvents(events, cards, now) {
   const agents = new Map()
   let jefe = null
   const gates = new Map()

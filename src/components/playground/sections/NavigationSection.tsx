@@ -548,7 +548,8 @@ export function NavigationSection() {
       </Specimen>
 
       <Specimen title="Controles del replay · partidos" layout="free" note={<>«Jugar solo automático» en el celular, repasando un combo: el aviso «Repasás “…”» dice arriba qué paso se mira y abajo, al alcance del pulgar, van los botones en un renglón de 48 px (volver al principio a la izquierda, anterior, reproducir y siguiente al medio y la velocidad a la derecha, todos de 44 px con el dedo) y, debajo, la línea de tiempo con la lista de pasos. Tu mano se achica y el campo y ella suben lo que mide la línea de tiempo, para quedar enteros arriba de los dos renglones. El replay de un duelo los usa en el mismo orden. Archivo: <Tag>probability/ReplayBar.tsx</Tag> (<Tag>ReplayTimeline</Tag> y <Tag>ReplayTransport</Tag>)</>}>
-        <div className="w-full max-w-[23.4rem] rounded-card border border-border-subtle p-3">
+        {/* En un celular de 360 px o menos, de borde a borde de la muestra y sin su caja: los botones (271 px, todos de 44 o más) no entraban en los 216 de adentro. */}
+        <div className="w-full max-w-[23.4rem] rounded-card border border-border-subtle p-3 max-[360px]:-mx-4 max-[360px]:w-auto max-[360px]:max-w-none max-[360px]:rounded-none max-[360px]:border-x-0 max-[360px]:px-0">
           <ReplayDemo split />
         </div>
       </Specimen>

@@ -284,7 +284,7 @@ function choose(ask: CoreAsk, s: Scene): DeckDecision | null {
   return null
 }
 
-export const ANGELECHY_EXECUTOR: DeckExecutor = { plays: PLAYS, chain, choose }
+const ANGELECHY_EXECUTOR: DeckExecutor = { plays: PLAYS, chain, choose }
 
 /** El bot de Angelechy: el ejecutor y, para lo que no decide, sus handtraps como el rival que juega su turno (`turnReactions`). */
 export function angelechyBot(facts: (code: number) => CardFacts | undefined, aliasOf: (code: number) => number = () => 0, attributeOf?: (code: number) => number): Bot {

@@ -6,7 +6,7 @@ import { Button } from '../ui/Button'
 import { AutoPanel, PANEL_PRIMARY, PanelCard } from './AutoPanel'
 
 /** Un botón de una pregunta del núcleo: lo que dice (verbo y objeto) y qué contesta. */
-export interface AskChoice {
+interface AskChoice {
   label: string
   onSelect: () => void
 }

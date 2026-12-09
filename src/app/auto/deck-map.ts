@@ -12,7 +12,7 @@ import { shuffleWithKey } from './duel-key'
  */
 
 /** Lo que el núcleo sabe de una carta (`OcgCardData` del paquete, lo justo). */
-export interface CoreCardInfo {
+interface CoreCardInfo {
   code: number
   alias: number
   type: number

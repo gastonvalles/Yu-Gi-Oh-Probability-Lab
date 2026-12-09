@@ -9,7 +9,7 @@ const AWAY_PX = 72
 const FLICK_PX = 24
 const FLICK_SPEED = 0.5
 /** Lo que tarda en irse o en volver (ms): lo que responde a un toque sale en 150 o menos. */
-export const SWIPE_MS = 150
+const SWIPE_MS = 150
 /** Si la transición no avisa que terminó (la pestaña quedó atrás), se termina igual a su duración más este margen. */
 const NET_MS = 100
 /** Con cuánta distancia (px) se mide el desvanecimiento mientras se arrastra: a esa distancia queda al 40 %. */

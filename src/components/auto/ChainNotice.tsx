@@ -34,7 +34,7 @@ export interface ChainNoticeRow {
 export const outcomeLabel = ({ kind, count }: ChainOutcome) => t(`auto.chain.outcome.${kind}`, { count })
 
 /** Qué le pasa a un eslabón, en palabras y sin números de eslabón: lo que hizo, «Sin efecto por Ash Blossom» o su estado. */
-export const whatHappened = (row: ChainNoticeRow, rows: readonly ChainNoticeRow[]) => {
+const whatHappened = (row: ChainNoticeRow, rows: readonly ChainNoticeRow[]) => {
   const by = row.by ? rows.find((link) => link.number === row.by)?.name : undefined
   const state = t(`auto.chain.state.${row.state}`)
 
@@ -42,7 +42,7 @@ export const whatHappened = (row: ChainNoticeRow, rows: readonly ChainNoticeRow[
 }
 
 /** La cadena contada en el paso `at`: se ven sus primeros `seen` mensajes; `cut`, se llegó saltando (no se cuenta); `gone`, la cadena terminada que ya se escondió. */
-export interface PacedChain {
+interface PacedChain {
   key: unknown
   at: number
   seen: number

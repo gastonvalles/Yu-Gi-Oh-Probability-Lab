@@ -22,7 +22,7 @@ export interface ManualGame {
   names: Record<string, string>
 }
 
-export interface ManualHandover {
+interface ManualHandover {
   /** Tus jugadas, de la última hacia atrás (hasta `MANUAL_BACK_MAX`): volver `n` deshace de la primera a la `n`. */
   plays: ManualPlay[]
   /** La partida volviendo `back` jugadas. */

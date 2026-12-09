@@ -29,7 +29,7 @@ interface DraggablePositionOptions {
 
 type PointerHandler = (event: ReactPointerEvent<HTMLElement>) => void
 
-export interface DraggablePosition {
+interface DraggablePosition {
   position: FabPosition
   dragging: boolean
   handlers: {

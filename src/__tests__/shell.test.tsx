@@ -4,7 +4,8 @@ import '@testing-library/jest-dom'
 import { createRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { TAB_BAR_PX, shellInsetsFor, useShellInsets } from '../app/shell-layout'
+import { TAB_BAR_LANDSCAPE_PX, TAB_BAR_PX, shellInsetsFor, useShellInsets } from '../app/shell-layout'
+import { PHONE_LANDSCAPE_MEDIA_QUERY } from '../app/use-media-query'
 import { buildAppNavGroups, buildDeckWorkflowNavigationItems, isDeckWorkflowStepKey } from '../components/deck-mode/deck-workflow-navigation'
 import { AppShell } from '../components/shell/AppShell'
 import { AppSidebar } from '../components/shell/AppSidebar'
@@ -747,6 +748,49 @@ describe('el armazón', () => {
     } finally {
       window.matchMedia = original
     }
+  })
+
+  it('con el celular acostado las dos barras bajan a 2,75 rem (88 px entre las dos): abajo sólo íconos, con los nombres para el lector, el círculo adentro, y el armazón reserva eso', () => {
+    const V = '[@media(width<1101px)_and_(orientation:landscape)_and_(height<=500px)]:'
+    const original = window.matchMedia
+    // La variante de las clases es la misma consulta que usa el armazón para reservar lo de abajo.
+    expect(V).toBe(`[@media${PHONE_LANDSCAPE_MEDIA_QUERY.replaceAll(' ', '').replaceAll(')and(', ')_and_(')}]:`)
+    window.matchMedia = ((query: string) => ({ matches: query === PHONE_LANDSCAPE_MEDIA_QUERY, media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia
+
+    try {
+      let bottom = -1
+      const Probe = () => {
+        bottom = useShellInsets().bottom
+        return null
+      }
+      const { container } = render(
+        <AppShell groups={GROUPS} activeKey="categorization" onSelect={() => {}}>
+          <Probe />
+        </AppShell>,
+      )
+
+      expect(TAB_BAR_LANDSCAPE_PX).toBe(2.75 * 16)
+      expect(bottom).toBe(TAB_BAR_LANDSCAPE_PX)
+      expect(container.firstElementChild).toHaveClass('max-[1101px]:pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))]', `${V}pb-[calc(2.75rem+env(safe-area-inset-bottom,0px))]`)
+      expect(screen.getByRole('banner')).toHaveClass('h-14', `${V}h-11`)
+
+      const bar = screen.getAllByRole('navigation', { name: 'Navegación principal' })[1]!
+      const play = within(bar).getByRole('button', { name: 'Jugar' })
+      expect(play).toHaveClass(`${V}h-[calc(2.75rem-1px)]`, `${V}justify-center`)
+      expect(play.firstElementChild).toHaveClass('-top-3', `${V}static`, `${V}size-9`)
+      // Sin rótulo a la vista, cada lugar se sigue llamando por su nombre.
+      expect(within(bar).getByRole('button', { name: 'Descubrir' }).querySelector('span:last-child')).toHaveClass(`${V}sr-only`)
+      expect(within(bar).getByRole('button', { name: 'Buscar en la app' })).toBeInTheDocument()
+    } finally {
+      window.matchMedia = original
+    }
+
+    // Con la letra del navegador agrandada, crece igual que la de siempre.
+    document.documentElement.style.fontSize = '20px'
+    expect(shellInsetsFor(false, false, true, true)).toEqual({ left: 0, bottom: 55 })
+    document.documentElement.style.fontSize = ''
+    expect(shellInsetsFor(false, false, true, true)).toEqual({ left: 0, bottom: TAB_BAR_LANDSCAPE_PX })
+    expect(shellInsetsFor(false, false, false, true)).toEqual({ left: 0, bottom: 0 })
   })
 
   it('la mesa a pantalla completa que trae su propia hamburguesa reemplaza la barra de arriba: una sola barra, y el botón abre el mismo menú', () => {

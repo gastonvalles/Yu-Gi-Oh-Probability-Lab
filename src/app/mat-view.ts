@@ -4,9 +4,9 @@ import { useSyncExternalStore } from 'react'
  * Cómo se ve el campo de la mesa: `3d` lo inclina hacia atrás con una perspectiva suave (lo lejano se achica y lo cercano queda grande, al alcance del pulgar) y
  * `top` lo deja plano, visto de arriba, para jugar con precisión. Vale para la práctica y para el duelo y se recuerda en el navegador.
  */
-export type MatView = 'top' | '3d'
+type MatView = 'top' | '3d'
 
-export const MAT_VIEW_KEY = 'ygo-lab:mat-view'
+const MAT_VIEW_KEY = 'ygo-lab:mat-view'
 
 function read(): MatView {
   try {

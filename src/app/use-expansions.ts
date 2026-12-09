@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 
 import { fetchExpansionCards, fetchExpansions, type Expansion, type ExpansionCard } from './card-prices'
 
-export type ExpansionsState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; expansions: Expansion[]; updated: string }
+type ExpansionsState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; expansions: Expansion[]; updated: string }
 
-export type ExpansionCardsState = { status: 'idle' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; cards: ExpansionCard[] }
+type ExpansionCardsState = { status: 'idle' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; cards: ExpansionCard[] }
 
 /** Las expansiones con precios (el índice de los precios, una vez por sesión). */
 export function useExpansions(): ExpansionsState {

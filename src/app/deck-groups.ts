@@ -268,7 +268,7 @@ export function normalizeCardOriginKey(value: unknown): CardOrigin | null {
   return CARD_ORIGIN_KEY_SET.has(value as CardOrigin) ? (value as CardOrigin) : null
 }
 
-export function isCardOriginGroupKey(groupKey: GroupKey): groupKey is Extract<GroupKey, { type: 'origin' }> {
+function isCardOriginGroupKey(groupKey: GroupKey): groupKey is Extract<GroupKey, { type: 'origin' }> {
   return groupKey.type === 'origin'
 }
 

@@ -107,7 +107,7 @@ export function useLifeNumber(target: number, into?: RefObject<HTMLElement | nul
 }
 
 /** Lo mismo que `useLifeNumber` y, además, cuánto dura la cuenta (`ms`): lo que una barra necesita para moverse a la par del número. */
-export function useLifeCount(target: number, into?: RefObject<HTMLElement | null>, maxMs = LIFE_COUNT_MAX_MS): { shown: number; ms: number } {
+function useLifeCount(target: number, into?: RefObject<HTMLElement | null>, maxMs = LIFE_COUNT_MAX_MS): { shown: number; ms: number } {
   const [count, setCount] = useState(() => ({ target, ms: LIFE_COUNT_MIN_MS }))
   let current = count
 

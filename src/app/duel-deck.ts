@@ -4,7 +4,7 @@
  * nombre y el arte se piden aparte. El Side Deck no se juega, pero sirve para el siding de un Match.
  */
 
-export interface DuelDeckCards {
+interface DuelDeckCards {
   main: number[]
   extra: number[]
   side: number[]

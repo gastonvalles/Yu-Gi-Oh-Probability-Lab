@@ -18,6 +18,10 @@ const FACTS: Record<number, CardFacts> = {
   5: { type: LINK, attack: 2000, defense: 0, level: 1, category: 0x100000 },
   // Un Enlace de 1500 que no llega haciendo nada.
   6: { type: LINK, attack: 1500, defense: 0, level: 1, category: 0 },
+  // Otro Enlace de 1500 que llega Invocando (la misma ganancia que el 2).
+  7: { type: LINK, attack: 1500, defense: 0, level: 1, category: 0x100000 },
+  // Uno de 1600 que llega Invocando: sube 100 más que el 2, menos de lo que la nota distingue.
+  8: { type: LINK, attack: 1600, defense: 0, level: 1, category: 0x100000 },
 }
 const facts = (code: number) => FACTS[code]
 const empty = (): BotSide => ({ hand: [], monsters: [null, null, null, null, null, null, null], spells: [null, null, null, null, null, null], grave: [], banished: [], extraFaceUp: [], extraFaceDown: 0, deckCount: 30 })
@@ -74,5 +78,15 @@ describe('el Extra Deck que le ofrecen, al terminar su turno', () => {
     expect(bot()(idle([5], true), view({ 0: mine(4, 'def') }, 0x4, 2000), context)).toMatchObject({ answer: { action: 1 }, reason: { key: 'auto.bot.reason.play.fromExtraLethal' } })
     // Sin letal, cuando el turno terminaría (no tiene con qué atacar): por la nota, con su motivo.
     expect(bot()(idle([5], true), view({ 0: mine(4, 'def') }, 0x4, 8000), context)).toMatchObject({ rule: 'executor.extra', reason: { key: 'auto.bot.reason.play.fromExtra' } })
+  })
+
+  it('de dos que suben la nota, la que más la sube (no la primera que ofrece el núcleo), y lo dice; a igual ganancia o casi (menos de un efecto), la primera', () => {
+    const used: PublicEvent[] = [{ kind: 'activate', side: 'me', code: 1, link: 1 }]
+    const field = () => view({ 5: mine(1) }, MAIN2, 8000, used)
+
+    // El 2 sube 1000 (1500 + su efecto + lo que hace al llegar, contra el 1 gastado) y el 5, 1500.
+    expect(bot()(idle([2, 5], false), field(), context)).toMatchObject({ answer: { action: 1, index: 1 }, rule: 'executor.extra', reason: { key: 'auto.bot.reason.play.fromExtraBest', cards: [5, 2] } })
+    expect(bot()(idle([7, 2], false), field(), context)).toMatchObject({ answer: { action: 1, index: 0 }, reason: { key: 'auto.bot.reason.play.fromExtra', cards: [7] } })
+    expect(bot()(idle([2, 8], false), field(), context)).toMatchObject({ answer: { action: 1, index: 0 }, reason: { key: 'auto.bot.reason.play.fromExtra', cards: [2] } })
   })
 })

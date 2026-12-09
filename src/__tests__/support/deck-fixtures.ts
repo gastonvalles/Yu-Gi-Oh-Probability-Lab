@@ -8,7 +8,7 @@ import { settingsReducer } from '../../app/settings-slice'
 import type { ApiCardReference, CardOrigin, CardRole } from '../../types'
 import type { ApiCardSearchResult } from '../../ygoprodeck'
 
-export function apiCard(id: number, overrides: Partial<ApiCardReference> = {}): ApiCardReference {
+function apiCard(id: number, overrides: Partial<ApiCardReference> = {}): ApiCardReference {
   return {
     ygoprodeckId: id,
     cardType: 'Effect Monster',

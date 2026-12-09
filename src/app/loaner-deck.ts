@@ -26,7 +26,7 @@ export const LOAN_BELOW = 40
 export const needsLoan = (ownMain: number) => ownMain < LOAN_BELOW
 
 /** Los que se prestan, en su orden (Sky Striker primero): los mazos listos de los bots. */
-export const LOANER_LISTS = BOT_DECK_LISTS.filter((list) => list.ready)
+const LOANER_LISTS = BOT_DECK_LISTS.filter((list) => list.ready)
 
 /** Todas las cartas de los prestados, sin repetir: se piden juntas, en un solo pedido. */
 export const loanerPasscodes = (): number[] => [...new Set(LOANER_LISTS.flatMap((list) => [...list.main, ...list.extra].map(([code]) => code)))]

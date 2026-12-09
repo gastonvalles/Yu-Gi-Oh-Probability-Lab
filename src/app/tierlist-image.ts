@@ -16,13 +16,13 @@ const TEXT = '#fdffff'
 const LABEL_TEXT = '#18181c'
 const FONT = '"Lexend Deca", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
 
-export interface TierImageRow {
+interface TierImageRow {
   top: number
   height: number
   perRow: number
 }
 
-export interface TierImageLayout {
+interface TierImageLayout {
   width: number
   height: number
   rows: TierImageRow[]

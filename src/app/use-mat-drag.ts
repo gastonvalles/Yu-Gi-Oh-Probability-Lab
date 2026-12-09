@@ -35,7 +35,7 @@ export interface MatDragSource {
   still?: boolean
 }
 
-export interface MatDragState {
+interface MatDragState {
   source: MatDragSource
   width: number
   height: number

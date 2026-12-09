@@ -21,7 +21,7 @@ export interface Activation {
   key: string
 }
 
-export type UsageReminder = 'turn' | 'turnByName' | 'duel'
+type UsageReminder = 'turn' | 'turnByName' | 'duel'
 
 /**
  * La Mágica o la Trampa que activa esta jugada, o null si no activa ninguna. Para ellas la mesa no tiene una jugada «activar»: la activación **es** la carta que queda boca arriba en su zona (desde la mano, el Deck,

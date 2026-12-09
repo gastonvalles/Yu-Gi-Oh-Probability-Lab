@@ -59,7 +59,7 @@ export const surePendulum = <T extends { pendulum?: true }>(landing: T, unsure: 
  * («StrongSummon»: la carta toca su casilla, el anillo, la onda y la sacudida); `end`, el duelo sigue («StartCard»). `figure`, cuándo entra la figura del tipo; `accent`, su segundo tiempo
  * (el agujero del Xyz, las estrellas de la Sincronía, las flechas del Enlace, los fuegos del Ritual); `materials`, hasta cuándo convergen los materiales.
  */
-export interface EntranceTiming {
+interface EntranceTiming {
   hit: number
   end: number
   figure: number
@@ -104,7 +104,7 @@ export function figureTime(kind: EntranceKind, ms: number): number {
 export const ENTRANCE_COMMON = { veilIn: 167, veilOut: 170, veil: 0.6, reveal: 850, show: 100, fall: 567, squash: 0.93, settle: 150, overFrame: 600 } as const
 
 /** Lo que hace falta para dibujar una entrada: la casilla donde cae (en la pantalla), el arte, cuántos materiales y la carta de verdad (se esconde hasta que la de la entrada la toca). */
-export interface EntranceInput {
+interface EntranceInput {
   kind: EntranceKind
   cell: DOMRect
   art: string | null
