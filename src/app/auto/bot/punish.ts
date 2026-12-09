@@ -43,6 +43,36 @@ export function reach(view: BotView): number {
   return total
 }
 
+/**
+ * El contraataque, mirando sus posiciones (lo que `reach` no mira): el mayor daño de batalla que le hacés en tu próximo turno con tus monstruos boca arriba (todos con su ATK: en
+ * tu turno los pasás a ataque) contra su campo como queda, como `lethalPlan` del otro lado. Uno suyo en ataque te cobra la diferencia si lo superás (con igual ATK se destruyen
+ * los dos); en defensa o boca abajo (los suyos los conoce), nada; directo, sólo después de destruirle todo. Lo boca abajo tuyo y tus efectos no se cuentan (no se ven).
+ */
+export function counter(view: BotView): number {
+  const yours = view.them.monsters.flatMap((card) => (card && card.code !== 0 && card.pos !== 'set' ? [card.stats?.attack ?? 0] : []))
+  const mine = view.me.monsters.flatMap((card) => (card ? [{ atk: card.pos === 'atk', guard: (card.pos === 'atk' ? card.stats?.attack : card.stats?.defense) ?? 0 }] : []))
+  let best = 0
+  // Por monstruo suyo, cuál tuyo lo destruye (o ninguno): pocos monstruos, así que se prueban todos los repartos.
+  const walk = (k: number, used: number, damage: number, cleared: boolean) => {
+    if (k === mine.length) {
+      const direct = cleared ? yours.reduce((sum, atk, i) => ((used & (1 << i)) === 0 ? sum + atk : sum), 0) : 0
+
+      best = Math.max(best, damage + direct)
+      return
+    }
+    const card = mine[k]!
+
+    walk(k + 1, used, damage, false)
+    yours.forEach((atk, i) => {
+      if ((used & (1 << i)) !== 0 || (card.atk ? atk < card.guard || atk === 0 : atk <= card.guard)) return
+      walk(k + 1, used | (1 << i), damage + (card.atk ? atk - card.guard : 0), cleared)
+    })
+  }
+
+  walk(0, 0, 0, true)
+  return best
+}
+
 interface Punishments {
   /** Lo que aprendió desde su última pregunta: se llama al empezar cada decisión. */
   observe: (view: BotView) => void

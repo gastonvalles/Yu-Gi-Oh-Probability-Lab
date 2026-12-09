@@ -1,5 +1,5 @@
 import type { BotCard, BotSide, BotView } from '../app/auto/bot/bot'
-import { attackPlan, executorBot, lethalPlan, type Attacker, type Scene } from '../app/auto/bot/executors/executor'
+import { attackPlan, executorBot, exposes, lethalPlan, type Attacker, type Scene } from '../app/auto/bot/executors/executor'
 import type { CardFacts } from '../app/auto/bot/turn'
 import { LOCATION as L, type CoreAsk } from '../app/auto/protocol'
 
@@ -13,6 +13,7 @@ const FACTS: Record<number, CardFacts> = {
   3: { type: NORMAL, attack: 1000, defense: 2500, level: 4 },
   4: { type: LINK, attack: 2000, defense: 0, level: 2 },
   5: { type: NORMAL, attack: 800, defense: 2000, level: 3 },
+  6: { type: NORMAL, attack: 2500, defense: 2100, level: 4 },
 }
 const facts = (code: number) => FACTS[code]
 const empty = (): BotSide => ({ hand: [], monsters: [null, null, null, null, null, null, null], spells: [null, null, null, null, null, null], grave: [], banished: [], extraFaceUp: [], extraFaceDown: 0, deckCount: 30 })
@@ -23,14 +24,14 @@ const card = (side: 'mine' | 'theirs', code: number, pos: 'atk' | 'def' | 'set' 
   pos,
   ...(side === 'theirs' && pos === 'set' ? {} : { stats: { attack: FACTS[code]!.attack, defense: FACTS[code]!.defense, level: FACTS[code]!.level } }),
 })
-/** El bot en el asiento 1, en su Main Phase 1 del turno 3. */
-function scene(yours: (BotCard | null)[], own: (BotCard | null)[] = [], lp = 8000): Scene {
+/** El bot en el asiento 1, en su Main Phase 1 del turno 3, con `lp` tus vidas y `mine` las suyas. */
+function scene(yours: (BotCard | null)[], own: (BotCard | null)[] = [], lp = 8000, mine = 8000): Scene {
   const them = empty()
   const me = empty()
 
   yours.forEach((item, i) => (them.monsters[i] = item))
   own.forEach((item, i) => (me.monsters[i] = item))
-  const view: BotView = { seat: 1, me, them, lp: { me: 8000, them: lp }, turn: 3, turnPlayer: 'me', phase: 4, chain: [], limits: { me: [], them: [] }, history: [] }
+  const view: BotView = { seat: 1, me, them, lp: { me: mine, them: lp }, turn: 3, turnPlayer: 'me', phase: 4, chain: [], limits: { me: [], them: [] }, history: [] }
 
   return { view, facts, done: new Set(), current: null }
 }
@@ -124,5 +125,51 @@ describe('las posiciones en la Main Phase del ejecutor', () => {
     const decision = b(target, view, context)
 
     expect(decision).toMatchObject({ answer: { indices: [0] }, rule: 'executor.attack.blind', reason: { key: 'auto.bot.reason.battle.blind', cards: [1] } })
+  })
+})
+
+describe('el contraataque: no ataca ni deja en ataque lo que lo pone al alcance de tus vidas sin necesidad', () => {
+  const bot = () => executorBot({ plays: [], chain: () => null, choose: () => null }, facts, () => ({ answer: { type: 'select_chain', index: null } }))
+  const mine = (sequence: number, code: number) => ({ code, controller: 1 as const, location: L.MZONE, sequence })
+  const idle = (pos_changes: ReturnType<typeof mine>[], to_bp: boolean): CoreAsk => ({ type: 'select_idlecmd', player: 1, summons: [], special_summons: [], pos_changes, monster_sets: [], spell_sets: [], activates: [], to_bp, to_ep: true, shuffle: false })
+  const context = { random: () => 0.5, level: 'normal' as const }
+  // Tu boca abajo y tu 2500 contra su 2000: a ciegas, el suyo queda en ataque y tu 2500 le cobra 500; sin atacar, pasa a defensa y no le cobra nada.
+  const blind = (lp: number) => scene([card('theirs', 3, 'set'), card('theirs', 6)], [card('mine', 1)], 8000, lp)
+
+  it('sin riesgo, ataca como siempre; si el ataque lo deja al alcance (y sin atacar no), no', () => {
+    expect(attackPlan(blind(8000), [{ ...atk(1), sequence: 0 }])).toEqual({ i: 0, target: 0, kind: 'blind' })
+    expect(attackPlan(blind(500), [{ ...atk(1), sequence: 0 }])).toBeNull()
+    expect(exposes(blind(500), { ...atk(1), sequence: 0 }, { target: 0, kind: 'blind' })).toBe(true)
+    expect(exposes(blind(501), { ...atk(1), sequence: 0 }, { target: 0, kind: 'blind' })).toBe(false)
+  })
+
+  it('el ataque seguro que deja al suyo en ataque frente a uno más fuerte: con pocas vidas, no; si sin atacar ya le llegás, ataca igual', () => {
+    // Su 1500 destruye tu 800; después tu 2500 le cobra 1000. Sin atacar: en defensa (1200), tu 2500 lo rompe y tu 800 entra directo (800).
+    const safe = (lp: number) => scene([card('theirs', 5), card('theirs', 6)], [card('mine', 2)], 8000, lp)
+
+    expect(attackPlan(safe(8000), [atk(2)])).toEqual({ i: 0, target: 0, kind: 'safe' })
+    expect(attackPlan(safe(900), [atk(2)])).toBeNull()
+    expect(attackPlan(safe(800), [atk(2)])).toEqual({ i: 0, target: 0, kind: 'safe' })
+  })
+
+  it('el empate que da el letal va igual, aunque lo deje sin nada', () => {
+    expect(attackPlan(scene([card('theirs', 1)], [card('mine', 1), card('mine', 2)], 1500, 100), [atk(1), atk(2)])).toEqual({ i: 0, target: 0, kind: 'trade' })
+  })
+
+  it('en la Battle Phase deja el ataque y dice por qué; en la Main Phase, termina con ese motivo', () => {
+    const view = blind(500).view
+    const battle: CoreAsk = { type: 'select_battlecmd', player: 1, chains: [], attacks: [{ ...mine(0, 1), can_direct: false }], to_m2: true, to_ep: true }
+
+    expect(bot()(battle, view, context)).toMatchObject({ answer: { action: 2 }, rule: 'executor.battle.end', reason: { key: 'auto.bot.reason.battle.exposed', cards: [1] } })
+    expect(bot()(idle([], true), view, context)).toMatchObject({ answer: { action: 7 }, rule: 'executor.end.exposed', reason: { key: 'auto.bot.reason.end.exposed', cards: [1] } })
+  })
+
+  it('con tu contraataque llegándole, pasa a defensa lo que así frena más; sin riesgo, lo deja', () => {
+    // Su 1000/2500 en ataque empata con tu 1000 y tu 800 entra directo; en defensa no lo rompe nadie.
+    const guard = (lp: number) => scene([card('theirs', 3), card('theirs', 5)], [card('mine', 3)], 8000, lp).view
+    const main2 = (lp: number) => ({ ...guard(lp), phase: 0x100 })
+
+    expect(bot()(idle([mine(0, 3)], false), main2(800), context)).toMatchObject({ answer: { action: 2, index: 0 }, rule: 'executor.position.guard', reason: { key: 'auto.bot.reason.position.guard', cards: [3] } })
+    expect(bot()(idle([mine(0, 3)], false), main2(801), context)).toMatchObject({ answer: { action: 7 } })
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BotCard, BotSide, BotView, PublicEvent } from '../app/auto/bot/bot'
-import { createPunishments, reach } from '../app/auto/bot/punish'
+import { counter, createPunishments, reach } from '../app/auto/bot/punish'
 
 /** Los castigos del rival (`punish.ts`): el precio de una clase de acción se aprende por las vidas que pierde después de hacerla y se olvida cuando deja tu campo lo que estaba. */
 
@@ -44,5 +44,20 @@ describe('los castigos del rival', () => {
 
   it('lo que te puede pegar: tus ATK menos los que frena un monstruo suyo igual o más fuerte', () => {
     expect(reach(view(8000, side([card(1, 3000), card(2, 1500)]), [], side([card(3, 2000)])))).toBe(3000)
+  })
+
+  it('el contraataque mira sus posiciones: en ataque le cobrás la diferencia, en defensa nada, y directo sólo después de limpiarle el campo', () => {
+    const own = (attack: number, defense: number, pos: 'atk' | 'def'): BotCard => ({ ref: { side: 'mine', id: `m${attack}` }, code: 9, place: null, pos, stats: { attack, defense, level: 4 } })
+    const yours = side([card(1, 2500), card(2, 800)])
+
+    // En ataque con 1500: 2500 le cobra 1000 y, sin nada más, 800 entra directo.
+    expect(counter(view(8000, yours, [], side([own(1500, 1200, 'atk')])))).toBe(1800)
+    // En defensa con 1200: 2500 lo destruye sin daño y 800 entra directo.
+    expect(counter(view(8000, yours, [], side([own(1500, 1200, 'def')])))).toBe(800)
+    // Con 2600 de DEF no lo rompe nadie: nada entra.
+    expect(counter(view(8000, yours, [], side([own(1500, 2600, 'def')])))).toBe(0)
+    // Sin monstruos suyos, todo directo; con igual ATK se destruyen los dos y el otro entra.
+    expect(counter(view(8000, yours))).toBe(3300)
+    expect(counter(view(8000, yours, [], side([own(2500, 0, 'atk')])))).toBe(800)
   })
 })
