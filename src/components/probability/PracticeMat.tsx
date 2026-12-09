@@ -3342,6 +3342,9 @@ function PracticeMatBody({
           Boolean(detail) && 'min-[1440px]:col-start-2',
           'col-start-1 row-start-2 min-h-0 overflow-y-auto overflow-x-hidden pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] min-[1101px]:px-4 min-[1101px]:pt-2',
           deskLine ? 'min-[1101px]:pb-2' : 'min-[1101px]:pb-4',
+          // El automático de escritorio entra entero en la pantalla desde 40 rem de alto (su casilla se achica): ahí lo que asoma un instante abajo (un aviso que entra) no hace aparecer la barra de scroll,
+          // que le sacaría ancho a la columna y correría el campo. Más bajo sí scrollea (la mano no entra), y la práctica también.
+          deskLine && 'min-[1101px]:[@media(min-height:40rem)]:overflow-y-clip',
           // En el celular la orilla de 4 px de `phoneDuelLayout`.
           phone ? 'px-1' : 'px-1.5',
           rails ? 'grid grid-cols-[minmax(13rem,1fr)_minmax(0,calc(var(--cell-h)*6.3714+3rem))_minmax(13rem,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto] gap-x-4' : 'flex flex-col gap-2',
