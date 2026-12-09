@@ -1,6 +1,110 @@
 {
   "entries": [
     {
+      "id": "2026-12-09-3-bots-mas-listos",
+      "date": "2026-12-09",
+      "tags": [
+        "mejora"
+      ],
+      "es": {
+        "title": "Los bots juegan un poco mejor",
+        "novedades": [
+          "Los bots eligen mejor qué invocar del Extra Deck.",
+          "Evitan atacar o quedar en ataque cuando el contraataque rival les alcanzaría las vidas, y «Qué hizo el bot y por qué» explica esos motivos."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [],
+        "ojo": [
+          "Es un ajuste fino: en las pruebas de 30 manos no cambió ningún resultado."
+        ]
+      },
+      "en": {
+        "title": "Bots play a little better",
+        "novedades": [
+          "Bots pick better what to summon from the Extra Deck.",
+          "They avoid attacking or staying in attack position when the opponent's counterattack would reach their life points, and «What the bot did and why» explains those reasons."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [],
+        "ojo": [
+          "It is a fine adjustment: in the 30-hand tests no result changed."
+        ]
+      }
+    },
+    {
+      "id": "2026-12-09-2-botones-y-textos-faciles",
+      "date": "2026-12-09",
+      "tags": [
+        "mejora",
+        "arreglo"
+      ],
+      "es": {
+        "title": "Botones y textos más fáciles de tocar y de leer",
+        "novedades": [
+          "En la calculadora del Inicio, en pantallas angostas, «Copias» y «Turno» quedan en columna bajo el anillo y se tocan sin errar.",
+          "Las teclas de la calculadora de Vida miden 44 px.",
+          "Los selectores largos se deslizan, con flechas, cuando no entran en la pantalla."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "«Interacción y soporte externo» y «0 copias» ahora se leen con buen contraste."
+        ],
+        "ojo": [
+          "En pantallas muy chicas (320×568) la calculadora de Vida hace scroll un poco más, porque las teclas son más altas."
+        ]
+      },
+      "en": {
+        "title": "Buttons and text that are easier to tap and read",
+        "novedades": [
+          "In the Home calculator, on narrow screens, «Copies» and «Turn» stack in a column under the ring so you can tap them without missing.",
+          "The keys of the Life calculator are 44 px tall.",
+          "Long selectors now slide, with arrows, when they do not fit the screen."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "«Interaction and external support» and «0 copies» now have good contrast."
+        ],
+        "ojo": [
+          "On very small screens (320×568) the Life calculator scrolls a bit more, because the keys are taller."
+        ]
+      }
+    },
+    {
+      "id": "2026-12-09-1-celular-acostado",
+      "date": "2026-12-09",
+      "tags": [
+        "mejora"
+      ],
+      "es": {
+        "title": "Más lugar con el celular acostado",
+        "novedades": [
+          "Con el celular acostado, las barras de arriba y de abajo ocupan 88 px en lugar de 120: queda más lugar para el contenido.",
+          "La barra de abajo muestra sólo íconos y el botón «Jugar» queda dentro de la barra."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Con el celular parado y en escritorio no cambia nada."
+        ],
+        "ojo": [
+          "El duelo con el celular acostado todavía no está resuelto."
+        ]
+      },
+      "en": {
+        "title": "More room with the phone on its side",
+        "novedades": [
+          "With the phone on its side, the top and bottom bars take 88 px instead of 120, leaving more room for the content.",
+          "The bottom bar shows only icons and the «Play» button sits inside the bar."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Nothing changes with the phone upright or on desktop."
+        ],
+        "ojo": [
+          "The duel with the phone on its side is not solved yet."
+        ]
+      }
+    },
+    {
       "id": "2026-11-20-16-mazo-prestado",
       "date": "2026-11-20",
       "tags": [
