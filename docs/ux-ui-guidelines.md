@@ -8,7 +8,7 @@ Cómo se lee un pedido de diseño y cómo se decide una mejora visual. Las regla
 - Si falta algo importante, se pregunta lo mínimo o se asume y se declara la suposición en una línea.
 - Una captura sin texto es una **referencia**, no una especificación: se toma lo que sirve y se adapta a la estética propia
   (carbón, violeta y lima, Lexend Deca). Nunca un clon de otra app.
-- «Esta vista necesita revisión» pide una **crítica completa** (estados, celular, accesibilidad), no un retoque.
+- «Esta vista necesita revisión» pide una **crítica completa** (`docs/critica-visual.md`), no un retoque.
 - El contexto: duelistas que arman y miden su deck, muchas veces desde el celular (390–440 px) y en un torneo. Tono directo,
   en voseo, sin jerga de marketing.
 
@@ -62,7 +62,7 @@ diferencia con ▲/▼ y el color que le conviene a quien la lee). Prueba social
 ## E) Plantillas
 
 - **Crítica:** 3 cosas que funcionan · 3 prioridades con la solución (qué componente o token) · las leyes de D que cumple y
-  las que paga · accesibilidad · responsive · consistencia con `docs/design-system.md`.
+  las que paga · el resultado de `docs/critica-visual.md`.
 - **Componente:** para qué · props · variantes · estados · accesibilidad · hacer y no hacer · 3 usos reales, en su
   comentario y con su `<Specimen>` en `/playground`.
 - **Microcopy:** 5 opciones en 3 tonos (formal, amigable, urgente), en voseo y en los dos idiomas (`docs/i18n.md`); los

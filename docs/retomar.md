@@ -129,7 +129,7 @@ Lo que ya dice `CLAUDE.md` (subagentes, cuántas PR, tests livianos, reintentos,
 
 - **`.claude/`** (git lo ignora): las skills (`impeccable`, `motion`, `playwright-cli`, `graphify`), los agentes de Impeccable y
   de Motion, `settings.json` (los hooks de graphify antes de buscar o leer) y `launch.json` (`npm run dev` en el 5173, para el
-  panel del navegador). Sin eso se trabaja igual. `.mcp.json` sí está: declara los servidores MCP de Motion.
+  panel del navegador). Sin eso se trabaja igual. `.mcp.json` sí está: declara el servidor MCP gratuito de Motion.
 - **graphify:** la herramienta, su grafo y los hooks de git del checkout principal (viven en `.git/hooks`); se instalan como dice
   `CLAUDE.md`.
 - **La memoria de Claude** de la PC anterior: lo importante está acá y en el roadmap.

@@ -12,10 +12,10 @@ reabrir la sesión; antes, se lanza `general-purpose` con «Rol: leé `.claude/a
 | Agente | Modelo | Trabajo |
 |---|---|---|
 | `ti-tech-lead` | opus | Refina cards, estima, declara los archivos que toca cada una y revisa el diseño del código. Sólo lectura. |
-| `ti-frontend` | opus (sonnet o haiku si es mecánico) | Pantallas y componentes con Tailwind y tokens; varias instancias a la vez. |
-| `ti-diseno` | opus | `/playground` primero, paleta, crítica con `impeccable` y la pasada anti-IA. |
+| `ti-frontend` | opus (sonnet o haiku si es mecánico) | Pantallas y componentes con Tailwind y tokens; en una card visual, sólo desde una Ficha de Handoff aprobada. |
+| `ti-diseno` | opus | Prototipo `#proto-<id>` con sus estados, capturas (`npm run mockup`), Ficha de Handoff y la pasada anti-IA. |
 | `ti-contenido` | opus | Copy es/en en voseo, Novedades, microcopy, notas del parche. |
-| `ti-qa-prod` | sonnet | Escribe y corre los E2E de Playwright contra producción, triagea fallas y abre cards Expedite. |
+| `ti-qa-prod` | sonnet | Escribe y corre los E2E de Playwright contra producción y triagea fallas (el Jefe abre la card Expedite). |
 | `ti-release` | sonnet | Corre el gate una vez por PR, abre la PR, mergea, suma la entrada de Novedades y espera el deploy. |
 | `ti-explorador` | sonnet | Auditorías y lectura de código con graphify. |
 
@@ -39,25 +39,18 @@ de revertir, revisión de seguridad) se le propone a Gastón con la razón en un
 - **Novedades:** `src/data/novedades.json` (es y en) lleva una entrada por cada cambio visible, escrita por quien lo mergea
   con las mismas notas del parche; `novedades.test.ts` valida paridad, ids y fechas.
 
-## Tablero: Scrum + Kanban
+## Tablero
 
-- **Sprint:** una meta y las cards que la cumplen, hasta 7 días. Planning: el Jefe propone y Gastón aprueba. Daily: el
-  dashboard, sin ritual. Review: capturas y notas del parche. Retro: el Jefe ajusta reglas y memoria en 5 líneas.
-- **Columnas:** Entrada → Refinada → Lista → En curso → Revisión (código y diseño) → Gate → Mergeada → QA producción → Hecha;
-  carriles **Expedite** (lo roto en producción) y **Bloqueada**. Hecha = mergeada **y** verificada en producción.
-- **Card:** `.claude/ti/cards/TI-NNN.md`, local y sin subir (no es un diario). Lleva tipo, título, historia, criterios de
-  aceptación que QA pueda convertir en E2E, tamaño S/M/L (la escala del roadmap), rol, archivos que toca, depende de, PR,
-  resultado de QA y nota del parche. **Sólo el Jefe mueve cards:** los agentes no las escriben, así no hay carreras.
-- **Lo durable** (épicas y «Próximo») sigue en `docs/roadmap.md`, que el Jefe sincroniza al cerrar cada sprint. La verdad está
-  en el tablero y no en el chat, que se compacta.
-- **El reporte a Gastón** dice hecho, en curso y bloqueado, con a lo sumo 3 decisiones pendientes.
+**La fuente de verdad es el tablero «YGO UltraLab» de Trello** (el enlace lo tiene Gastón; no va al repo). Columnas, etiquetas,
+plantilla de card y puerta de diseño: `docs/tablero.md`. **Sólo el Jefe lee y mueve cards;** los agentes reportan y el Jefe lo
+pega. `.claude/ti/cards/` ya no se usa. `docs/roadmap.md` guarda lo de largo plazo y lo descartado.
 
 ## Pruebas: una capa antes de mergear y QA en producción
 
 - **Capa única, `npm run gate`** (`scripts/ti/gate.mjs`): la corre `ti-release` **una vez** por PR sobre el último commit. Los
   archivos salen de `origin/main...HEAD` más lo sin commitear. En orden y cortando en el primer rojo: `typecheck` (más `tsc -p
   e2e/tsconfig.json` sólo si cambió `e2e/` o un `playwright*.config.ts`), `eslint` (sólo
-  lo cambiado), `vitest related` más las guardas baratas (docs, tailwind-only, licencia, site-meta, vercel-headers e i18n;
+  lo cambiado), `vitest related` más las guardas baratas (docs, tailwind-only, estilo, protos, licencia, site-meta, vercel-headers e i18n;
   `playground`, `src/index.css` y el relay sólo si cambió su zona), el `build` sin el `tsc` que el typecheck ya cubre y `peso`
   (`scripts/check-weight.mjs`: el peso con gzip de «Inicio» y del duelo (con el wasm) contra su tope; el tope sólo baja). Meta: ≤ 2 min.
   Uno solo a la vez en toda la PC (`.claude/ti/gate.lock`, con cola de hasta 15 min). `--dry` muestra el plan; `GATE_BASE` cambia
@@ -82,17 +75,17 @@ de revertir, revisión de seguridad) se le propone a Gastón con la razón en un
 
 ## Dashboard
 
-`/ti` existe sólo en `npm run dev` (nunca en el build) y es de sólo lectura. Los hooks de `SubagentStart`, `SubagentStop`,
-`PreToolUse` y `PostToolUse` llaman a `tools/ti/log-event.mjs`, que agrega líneas a `.claude/ti/events.jsonl` (el contrato:
-`.claude/ti/contrato-eventos.md`; nunca guarda contenido y tapa los secretos); `/api/ti/state` las reduce con las cards y la
-pantalla pregunta cada segundo: meta del sprint, Pendiente de Gastón, cola del gate, último QA, una tarjeta por agente y el
-tablero con su WIP. `TI_DIR` mueve la carpeta para simular. **En otra PC:** copiar a `.claude/settings.local.json`, dentro de
-`hooks`, cada uno de esos cuatro eventos con
+`/ti` existe sólo en `npm run dev` (nunca en el build) y es de sólo lectura: **monitor de agentes y del gate, no el tablero.**
+Los hooks de `SubagentStart`, `SubagentStop`, `PreToolUse` y `PostToolUse` llaman a `tools/ti/log-event.mjs`, que agrega
+líneas a `.claude/ti/events.jsonl` (el contrato: `.claude/ti/contrato-eventos.md`; nunca guarda contenido y tapa los secretos);
+`qa-reporter.ts` anota ahí el resultado del QA. `TI_DIR` mueve la carpeta. **En otra PC:** copiar a `.claude/settings.local.json`,
+dentro de `hooks`, cada uno de esos cuatro eventos con
 `[{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/tools/ti/log-event.mjs\"", "timeout": 5 }] }]`.
 
 ## Reglas de todos los agentes
 
-- La card es el brief: leela entera. Si te hace falta tocar un archivo que no declara, frená y avisá.
+- La card es el brief: leela entera. Si te hace falta tocar un archivo que no declara, frená y avisá. En una card visual, sin
+  Ficha de Handoff aprobada no se construye (`docs/tablero.md`).
 - Trabajás en el worktree que te indican, con la rama desde `origin/main`. **No hacés push, PR ni merge:** eso es de
   `ti-release` y del Jefe. Dejá el commit local hecho.
 - Mientras iterás, sólo el test del archivo que tocás. **Al cerrar no corrés suites:** el gate es de `ti-release`. Un mismo
