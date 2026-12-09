@@ -13,9 +13,9 @@ import type { AskType } from './protocol'
  * - Fuera de una cadena (una Invocación por Sacrificio o con materiales, la casilla de una carta que todavía no entró a la cadena), nada: la jugada la acabás de elegir vos.
  */
 
-export type AskRole = 'cost' | 'activation' | 'effect'
+type AskRole = 'cost' | 'activation' | 'effect'
 
-export interface AskWhy {
+interface AskWhy {
   role: AskRole
   code: number
   ref: CardRef | null

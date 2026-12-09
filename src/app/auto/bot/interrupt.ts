@@ -15,9 +15,9 @@ import type { CardFacts } from './turn'
  */
 
 /** Desde tu eslabón número `LATE_LINKS` del turno, la última se usa contra cualquiera. */
-export const LATE_LINKS = 4
+const LATE_LINKS = 4
 /** La categoría de búsqueda «Search» del `.cdb` (agrega del Deck a la mano). */
-export const SEARCH = 0x200
+const SEARCH = 0x200
 const EXTRA_TYPES = 0x40 | 0x2000 | 0x800000 | 0x4000000
 /** Battle Phase, Main Phase 2 y End Phase (`PHASE_*`). */
 const LATE_PHASES = 0x08 | 0x10 | 0x20 | 0x40 | 0x80 | 0x100 | 0x200

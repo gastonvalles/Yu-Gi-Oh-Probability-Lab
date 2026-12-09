@@ -175,7 +175,7 @@ export interface RivalView {
   readonly overlay: Pick<AutoOverlay, 'chain' | 'turnPlayer'> & Partial<Pick<AutoOverlay, 'phase'>>
   locationOf(ref: CardRef): CorePlace | null
 }
-export type RivalPolicy = (ask: CoreAsk, view: RivalView) => CoreAnswer
+type RivalPolicy = (ask: CoreAsk, view: RivalView) => CoreAnswer
 
 const FYDRAULIS_HARMONIA = 70088809
 /** `TIMING_SUMMON | TIMING_SPSUMMON | TIMING_FLIPSUMMON`: en `hint_timing_other`, la ventana que abre una Invocación del otro. */

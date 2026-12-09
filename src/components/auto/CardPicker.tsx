@@ -41,7 +41,7 @@ export interface PickCard {
  * Qué copias son la misma (decisión 7): la misma carta en el mismo lugar, nunca en el campo ni debajo de un Xyz (ahí cada una es otra cosa). `null`: va sola. Sin lugar, la misma carta (las
  * de una pila que ya dice el título).
  */
-export function copyKey(card: PickCard): string | null {
+function copyKey(card: PickCard): string | null {
   if (card.from === 'field' || card.from === 'material') return null
 
   return [card.name, card.art ?? '', card.from ?? '', card.theirs ? 'theirs' : '', card.place ?? ''].join('|')

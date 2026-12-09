@@ -97,7 +97,7 @@ const phaseOf = (message: Extract<AutoMessage, { t: 'autoPhase' }>): PhaseView =
  * El pedido de deshacer la última jugada propia, visto desde un lado: `asking` lo pedí y espero; `asked` me lo pidieron; `agreed` se acordó y falta que lo haga el anfitrión (con el
  * núcleo quieto). `declined`, `expired` y `none` (no había jugada mía a la que volver) dicen cómo terminó mi último pedido.
  */
-export type UndoState = 'idle' | 'asking' | 'asked' | 'agreed' | 'declined' | 'expired' | 'none'
+type UndoState = 'idle' | 'asking' | 'asked' | 'agreed' | 'declined' | 'expired' | 'none'
 export interface UndoView {
   state: UndoState
   /** Cuántas veces se deshizo y si la última fue una jugada mía: el aviso del registro. */
@@ -159,7 +159,7 @@ export interface HostLinkOptions {
   resume?: { setup: Setup; seat: Seat }
 }
 
-export interface GuestLinkOptions {
+interface GuestLinkOptions {
   transport: OnlineTransport
   source: DataSource
   deck: DeckList
@@ -253,7 +253,7 @@ function cardsOf(data: DuelData): Map<number, AutoCardInfo> {
 /** Las filas de un deck, para ver si el invitado mandó el mismo. */
 const rowsOf = (deck: DeckList) => JSON.stringify([deck.main, deck.extra ?? []])
 /** Si `next` sale de `from` con un siding: a lo sumo 15 copias (el tope del Side, `SIDE_LIMITS`) que no estaban en su Main y su Extra. */
-export function sidedFrom(from: DeckList, next: DeckList): boolean {
+function sidedFrom(from: DeckList, next: DeckList): boolean {
   const left = new Map<number, number>()
   let added = 0
 

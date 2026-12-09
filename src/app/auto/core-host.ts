@@ -59,7 +59,7 @@ import {
  * - `send` y `freeDuel` arreglan dos defectos del paquete (ver cada una).
  */
 
-export interface HostOptions {
+interface HostOptions {
   /** Cómo se carga el wasm. Hay que pasar `wasmBinary` o `locateFile`: si faltan los dos, el paquete baja además el wasm en base64 (+344 KB, +3,5 s). */
   core: Pick<InitializerSync, 'wasmBinary' | 'locateFile' | 'instantiateWasm'>
   cardReader: (code: number) => OcgCardData | null
@@ -175,7 +175,7 @@ export function send(lib: OcgCoreSync, handle: OcgDuelHandle, response: OcgRespo
 }
 
 /** Libera el duelo y la entrada de sus lectores, que `destroyDuel` del paquete 0.1.6 deja en su `Map` interno (fuga: crece el heap con cada duelo). */
-export function freeDuel(lib: OcgCoreSync, handle: OcgDuelHandle): void {
+function freeDuel(lib: OcgCoreSync, handle: OcgDuelHandle): void {
   const { callback } = internals(handle)
 
   lib.destroyDuel(handle)

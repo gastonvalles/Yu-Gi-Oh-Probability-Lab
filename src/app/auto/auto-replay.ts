@@ -12,7 +12,7 @@ import type { Seat } from './protocol'
  * y la del rival como me la contó el adaptador (sólo lo que el núcleo dejó ver). El ATK/DEF del momento no va: el replay muestra la mesa (sin ATK/DEF antes que el
  * impreso, que podría mentir) y cada jugada dice qué se activó; la cadena sí (`replayChain`: la escena y los medallones).
  */
-export interface AutoReplayOptions {
+interface AutoReplayOptions {
   seat: Seat
   mode: Exclude<ReplayMode, 'link'>
   view: ReplayView

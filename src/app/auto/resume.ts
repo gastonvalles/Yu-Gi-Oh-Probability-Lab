@@ -64,7 +64,7 @@ export function setupOf(seats: readonly [{ state: MatState; codeOf: (id: string)
 }
 
 /** Lo que la sesión necesita para arrancar desde una mesa rearmada (`SessionOptions.resume`), visto desde el asiento `me`. */
-export interface ResumeStates {
+interface ResumeStates {
   mine: MatState
   theirs: MatState
   codeOf: (side: 'mine' | 'theirs', id: string) => number

@@ -43,7 +43,7 @@ export function reach(view: BotView): number {
   return total
 }
 
-export interface Punishments {
+interface Punishments {
   /** Lo que aprendió desde su última pregunta: se llama al empezar cada decisión. */
   observe: (view: BotView) => void
   /** Hizo una acción de esa clase (activar, Invocar): queda esperando ver si le cuesta. */

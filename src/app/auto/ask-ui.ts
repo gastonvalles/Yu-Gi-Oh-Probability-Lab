@@ -645,7 +645,7 @@ export function namesList(names: readonly string[]): string {
 export type AskPlace = MatSpot | MatPile | 'material'
 
 /** «¿Activás el efecto?» con lo mínimo para decidir: qué pasó justo antes, sin nombres, y dónde está la carta (la carta la dice su arte; lo que hace, su detalle). */
-export interface EffectAskText {
+interface EffectAskText {
   /** Un efecto que se dispara (`trigger`): qué pasó («Tras la Invocación Normal», «En la Standby Phase») o, sin saberlo, «Efecto que se dispara». */
   kicker: string | null
   text: string
@@ -658,7 +658,7 @@ export const placeLabel = (at: AskPlace | null | undefined): string | null =>
   at === undefined || at === null || at === 'material' ? null : at === 'mz' || at === 'emz' || at === 'st' || at === 'field' ? t('practice.mat.field') : t(`practice.place.${at}`)
 
 /** Una carta con la que se puede responder a una cadena (`respondOffer`). */
-export interface RespondCandidate {
+interface RespondCandidate {
   ref: CardRef
   /** `side:id`, único entre las candidatas. */
   key: string
@@ -670,7 +670,7 @@ export interface RespondCandidate {
 }
 
 /** La cadena que se puede pasar, como la banda de responder: a qué eslabón (el último), qué número tomaría tu respuesta y con qué cartas. */
-export interface RespondOffer {
+interface RespondOffer {
   /** El eslabón al que se responde y su número (1 = CL1); null si la cadena recién se abriría con tu respuesta. */
   to: { link: ChainLink; number: number } | null
   /** El número de eslabón de tu respuesta. */
