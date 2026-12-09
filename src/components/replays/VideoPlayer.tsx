@@ -4,6 +4,7 @@ import { embedUrl } from '../../app/replays'
 import { useOnline } from '../../app/use-online'
 import { t } from '../../i18n'
 import { Icon } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 
 /** El botón-link «Ver en YouTube» del pie de las ventanas de video. */
 export const YOUTUBE_LINK_BUTTON =
@@ -46,7 +47,7 @@ export function VideoPlayer({ videoId, title, playLabel, thumbnail, badge }: Vid
           referrerPolicy="strict-origin-when-cross-origin"
         />
       ) : (
-        <button type="button" className="group absolute inset-0 block size-full focus-visible:outline-none focus-visible:shadow-focus" aria-label={playLabel} onClick={() => setPlaying(true)}>
+        <HitArea className="group block size-full" aria-label={playLabel} onClick={() => setPlaying(true)}>
           <img src={thumbnail} alt="" decoding="async" className="size-full object-cover" />
           <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/25 transition-colors duration-150 group-hover:bg-black/40">
             <span className="grid size-16 place-items-center rounded-full bg-primary text-white">
@@ -54,7 +55,7 @@ export function VideoPlayer({ videoId, title, playLabel, thumbnail, badge }: Vid
             </span>
           </span>
           {badge}
-        </button>
+        </HitArea>
       )}
     </div>
   )

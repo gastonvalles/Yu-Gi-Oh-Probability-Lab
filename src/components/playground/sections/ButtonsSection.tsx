@@ -4,20 +4,20 @@ import { prefersLightText } from '../../../app/tierlist-maker'
 import { labelInk } from '../../meta/TierStrip'
 import { CARD_BACK, FX_RGB, type FxTone } from '../../probability/practice-styles'
 import { Badge } from '../../ui/Badge'
-import { Button, KeyButton, type ButtonVariant } from '../../ui/Button'
+import { Button, ChipButton, KeyButton, type ButtonVariant } from '../../ui/Button'
 import { Card } from '../../ui/Card'
 import { CopiesBadge } from '../../ui/CopiesBadge'
 import { cx } from '../../ui/cx'
 import { DraggableFab } from '../../ui/DraggableFab'
 import { FilterChips } from '../../ui/FilterChips'
 import { Icon } from '../../ui/Icon'
-import { CloseButton, IconButton, TileButton } from '../../ui/IconButton'
+import { CloseButton, HitArea, IconButton, TileButton } from '../../ui/IconButton'
 import { OverflowMenu } from '../../ui/OverflowMenu'
 import { ScrollRow } from '../../ui/ScrollRow'
 import { Segmented } from '../../ui/Segmented'
 import { SelectChip } from '../../ui/SelectChip'
 import { ShineFrame } from '../../ui/ShineFrame'
-import { choiceChip, filterChip, listItemSelected, rowAddButton } from '../../ui/surfaces'
+import { listItemSelected, rowAddButton } from '../../ui/surfaces'
 import { Stepper } from '../../ui/Stepper'
 import { Switch } from '../../ui/Switch'
 import { TONE, type Tone } from '../../ui/tone'
@@ -83,6 +83,7 @@ export function ButtonsSection() {
   const [rarity, setRarity] = useState<string | null>('Ultra Rare')
   const [fab, setFab] = useState(false)
   const [tried, setTried] = useState(false)
+  const [hit, setHit] = useState<string | null>(null)
   const [region, setRegion] = useState('tcg')
   const [sort, setSort] = useState('code')
   const [has, setHas] = useState('include')
@@ -371,22 +372,38 @@ export function ButtonsSection() {
           <Stepper label="En línea" variant="inline" value={copies} min={0} max={3} onChange={setCopies} />
         </Specimen>
 
-        <Specimen title="Pastillas de selección" note={<>Clases de <Tag>ui/surfaces.ts</Tag>: <Tag>choiceChip</Tag> (lavanda; elegida con <Tag>aria-pressed</Tag>, violeta) y <Tag>filterChip</Tag> (un filtro puesto: violeta, se toca para quitarlo).</>}>
+        <Specimen title="Pastillas de selección" note={<><Tag>ChipButton</Tag>, con las clases de <Tag>ui/surfaces.ts</Tag>: <Tag>choice</Tag> (<Tag>choiceChip</Tag>: lavanda; elegida con <Tag>aria-pressed</Tag>, violeta; el alto, el aire y la letra los pone quien la usa: las salidas de «No encontramos cartas», las búsquedas recientes) y <Tag>filter</Tag> (<Tag>filterChip</Tag>: un filtro puesto, violeta, se toca para quitarlo). No rebotan. Archivo: <Tag>ui/Button.tsx</Tag></>}>
           {['a', 'b', 'c'].map((value) => (
-            <button
+            <ChipButton
               key={value}
-              type="button"
               aria-pressed={chosen.includes(value)}
-              className={cx(choiceChip, 'min-h-9 px-4 text-body pointer-coarse:min-h-11')}
+              className="min-h-9 px-4 text-body pointer-coarse:min-h-11"
               onClick={() => setChosen((current) => (current.includes(value) ? current.filter((entry) => entry !== value) : [...current, value]))}
             >
               Opción {value.toUpperCase()}
-            </button>
+            </ChipButton>
           ))}
-          <button type="button" className={filterChip}>
+          <ChipButton kind="filter">
             Filtro activo
             <Icon name="x" size={12} strokeWidth={2.5} />
-          </button>
+          </ChipButton>
+        </Specimen>
+
+        {/* El área tocable invisible: sobre una carta (con la lupa de «Ver carta», como la ficha de la mesa) y sobre una carta sola (marcar la del rival, abrir una de su mano). */}
+        <Specimen title="HitArea · el área tocable invisible" note={<>Un botón sin dibujo que cubre su caja (<Tag>absolute inset-0</Tag>) sobre el arte de una carta o la miniatura de un video: se ve lo de abajo, o lo que lleve adentro (la lupa de «Ver carta», el ▶ del replay); del botón, sólo el foco. No rebota (achicaría la carta). La capa la pone quien lo usa: sobre un dorso (<Tag>CARD_BACK</Tag>, que va en <Tag>z-1</Tag>) necesita una más alta. Siempre con <Tag>aria-label</Tag>. Probá con Tab. Archivo: <Tag>ui/IconButton.tsx</Tag></>}>
+          <span className="relative block aspect-[421/614] w-16 overflow-hidden">
+            <span aria-hidden="true" className={CARD_BACK} />
+            <HitArea aria-label="Ver carta" title="Ver carta" className="z-2 grid place-items-end justify-items-end p-0.5 text-white" onClick={() => setHit('Ver carta')}>
+              <span className="grid size-5 place-items-center border border-border-subtle bg-background/85">
+                <Icon name="search" size={12} />
+              </span>
+            </HitArea>
+          </span>
+          <span className="relative block aspect-[421/614] w-16 overflow-hidden">
+            <span aria-hidden="true" className={CARD_BACK} />
+            <HitArea aria-label="Marcar como objetivo" title="Marcar como objetivo" className="z-2 rounded-none" onClick={() => setHit('Marcar como objetivo')} />
+          </span>
+          {hit ? <Tag>{`Tocaste: ${hit}`}</Tag> : null}
         </Specimen>
 
         <Specimen title="Fila elegida y «+» por fila" layout="column" note={<>Clases de <Tag>ui/surfaces.ts</Tag> para las listas de resultados: <Tag>listItemSelected</Tag> (la fila elegida —el resultado que se ve en la vista previa del builder, la impresión del zoom—: un aro ámbar por dentro sobre el velo violeta) y <Tag>rowAddButton</Tag> (el «+» que se repite en cada fila: no es la principal, así que va oscuro con el ícono blanco y se enciende en ámbar al apuntarlo o con el foco; recién agregada, verde). Archivos: <Tag>search/DesktopSearchPanel.tsx</Tag> <Tag>search/MobileCardSearch.tsx</Tag> <Tag>card-detail/PrintingMenu.tsx</Tag></>}>
@@ -435,10 +452,10 @@ export function ButtonsSection() {
         {/* Arriba, «Todos» elegido (variante `scroll`, como los decks de torneo); abajo, una rareza elegida entre varias (variante `wrap`, como Expansiones). */}
         <div className="w-full max-w-2xl">
           <ScrollRow>
-            <button type="button" className={cx(filterChip, 'shrink-0')}>
+            <ChipButton kind="filter" className="shrink-0">
               <span className="truncate">Ash Blossom & Joyous Spring</span>
               <Icon name="x" size={12} strokeWidth={2.2} />
-            </button>
+            </ChipButton>
             <FilterChips
               variant="scroll"
               label="Puesto"

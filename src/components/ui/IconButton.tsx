@@ -96,6 +96,19 @@ export function TileButton({ label, children, className, type = 'button', ...pro
   )
 }
 
+/**
+ * El área tocable invisible: un botón sin dibujo propio que cubre su caja (`absolute inset-0`) sobre el arte de una carta o la miniatura de un video. Lo que se ve es lo de abajo, o lo que
+ * lleve adentro (la lupa de «Ver carta», el ▶ del video); del botón sólo se ve el foco (`shadow-focus`, con el radio de los controles que el reset le da a todo `<button>`, o el que le pase
+ * quien lo usa). No rebota ni cambia de color: `feel-press` achicaría la carta o el video (por eso no es un `IconButton`); el hover, la opacidad y la capa (`z-*`) los pone quien lo usa.
+ * - **Props:** las de un `<button>` (`type="button"` de fábrica). Sin texto propio: siempre con `aria-label` (y `title`, si al apuntarlo conviene decir qué hace).
+ * - **Hacer:** ponerlo adentro de una caja `relative` del tamaño de lo que se toca. **No hacer:** usarlo para un botón que se ve (va `Button` o `IconButton`).
+ * - **Usos:** «Ver carta» sobre la miniatura de un cartel y de la ficha (`auto/AutoPanel.tsx`, `probability/CardSheet.tsx`), marcar o abrir una carta del rival (`duel/DuelTable.tsx`) y
+ *   reproducir un replay (`replays/VideoPlayer.tsx`). Muestra: «HitArea · el área tocable invisible» del catálogo.
+ */
+export function HitArea({ className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type={type} className={cx('absolute inset-0 focus-visible:outline-none focus-visible:shadow-focus', className)} {...props} />
+}
+
 type CloseButtonProps = Omit<IconButtonProps, 'children'>
 
 export function CloseButton({ tone = 'close', ...props }: CloseButtonProps) {

@@ -8,7 +8,7 @@
       "button": 1
     },
     "components/auto/AutoPanel.tsx": {
-      "button": 5
+      "button": 3
     },
     "components/auto/LimitsChip.tsx": {
       "button": 1
@@ -67,7 +67,6 @@
       "button": 1
     },
     "components/duel/DuelTable.tsx": {
-      "button": 2,
       "textSize": 5
     },
     "components/duel/HandtrapPool.tsx": {
@@ -132,9 +131,6 @@
       "button": 1
     },
     "components/meta/TournamentDecksScreen.tsx": {
-      "button": 1
-    },
-    "components/probability/CardSheet.tsx": {
       "button": 1
     },
     "components/probability/LabFailureBreakdown.tsx": {
@@ -204,20 +200,17 @@
     "components/replays/ReplaysScreen.tsx": {
       "button": 3
     },
-    "components/replays/VideoPlayer.tsx": {
-      "button": 1
-    },
     "components/replays/YourDuels.tsx": {
       "button": 1
     },
     "components/search/DesktopSearchPanel.tsx": {
-      "button": 2
+      "button": 1
     },
     "components/search/MobileCardSearch.tsx": {
-      "button": 4
+      "button": 3
     },
     "components/search/SearchFeedback.tsx": {
-      "button": 4
+      "button": 1
     },
     "components/search/SearchFiltersToggle.tsx": {
       "button": 1

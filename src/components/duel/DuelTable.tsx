@@ -17,7 +17,7 @@ import { Presence } from '../../app/use-presence'
 import { t } from '../../i18n'
 import { CardArt } from '../CardArt'
 import { cx } from '../ui/cx'
-import { IconButton } from '../ui/IconButton'
+import { HitArea, IconButton } from '../ui/IconButton'
 import { CARD_HOVER, CARD_TRANSITION, ChainBadge, FX_CARD, FxFrame, SPOTLIGHT_TONE, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from '../probability/MatFx'
 import { FieldArt, PickMarks, fieldArtSrc } from '../probability/MatArena'
 import { CardBack, PILE_TITLES } from '../probability/MatDialogs'
@@ -166,11 +166,10 @@ export function DuelTable({ mine, theirs, show = 'both', turn = 'mine', classNam
 /** Un botón transparente sobre una carta o una pila del rival: se toca para marcarla como objetivo (el menú sale pegado). */
 function MarkButton({ label, onMark, className }: { label: string; onMark: (rect: DOMRect) => void; className?: string }) {
   return (
-    <button
-      type="button"
+    <HitArea
       aria-label={label}
       title={label}
-      className={cx('absolute inset-0 z-10 cursor-pointer rounded-none border-0 bg-transparent p-0 opacity-0 before:absolute before:-inset-1 focus-visible:opacity-100 focus-visible:outline-none focus-visible:shadow-focus', className)}
+      className={cx('z-10 rounded-none opacity-0 before:absolute before:-inset-1 focus-visible:opacity-100', className)}
       onClick={(event) => onMark((event.currentTarget.closest<HTMLElement>('[role="group"]') ?? event.currentTarget).getBoundingClientRect())}
     />
   )
@@ -343,10 +342,8 @@ export function TheirHand({
               ) : null}
               {card?.public ? <i aria-hidden="true" data-public="" className="pointer-events-none absolute inset-0 border-2 border-warning motion-safe:animate-pulse-twice" /> : null}
               {card && open ? (
-                <button
-                  type="button"
+                <HitArea
                   aria-label={card.name}
-                  className="absolute inset-0 cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:shadow-focus"
                   onClick={(event) => open(index, event.currentTarget.getBoundingClientRect())}
                   onPointerEnter={(event) => (event.pointerType === 'touch' ? undefined : onCardHover?.(index))}
                 />

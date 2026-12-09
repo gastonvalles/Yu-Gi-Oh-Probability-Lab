@@ -11,7 +11,7 @@ import { CardEffectTraits } from '../card-detail/CardEffectTraits'
 import { Button } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
-import { CloseButton, IconButton } from '../ui/IconButton'
+import { CloseButton, HitArea, IconButton } from '../ui/IconButton'
 import { overline } from '../ui/typography'
 import { GHOST_CLICK_MS, type MenuItem } from './MatDialogs'
 import { levelText } from './MatFx'
@@ -147,15 +147,9 @@ export function CardSheet({ name, kicker, art, back = false, apiCard = null, tra
           {plain ? null : <figure className="relative m-0 aspect-[421/614] w-full overflow-hidden rounded-card bg-input">
             {back ? <span className={CARD_BACK} /> : <CardArt remoteUrl={art} name={name} className="block h-full w-full object-cover" />}
             {onInspect ? (
-              <button
-                type="button"
-                aria-label={t('practice.dialog.viewCard')}
-                title={t('practice.dialog.viewCard')}
-                className="absolute inset-0 grid place-items-end justify-items-end p-0.5 text-white focus-visible:outline-none focus-visible:shadow-focus"
-                onClick={onInspect}
-              >
+              <HitArea aria-label={t('practice.dialog.viewCard')} title={t('practice.dialog.viewCard')} className="grid place-items-end justify-items-end p-0.5 text-white" onClick={onInspect}>
                 <span className="grid size-5 place-items-center border border-border-subtle bg-background/85"><Icon name="search" size={12} /></span>
-              </button>
+              </HitArea>
             ) : null}
           </figure>}
           <div className="min-w-0 pr-8">

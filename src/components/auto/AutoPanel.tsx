@@ -22,7 +22,7 @@ import { useSheetHost } from '../ui/BottomSheet'
 import { Button } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
-import { CloseButton, IconButton } from '../ui/IconButton'
+import { CloseButton, HitArea, IconButton } from '../ui/IconButton'
 
 /** `docked`: apoyado abajo, sobre tu mano (el celular). `floating`: la ventana que se arrastra y se estira (el escritorio, desde 1101 px; en el celular con «Menús flotantes»). Sin decirlo, según el ancho y esa preferencia. */
 type AutoPanelVariant = 'docked' | 'floating'
@@ -85,7 +85,7 @@ export function PanelCard({ name, art, place, onInspect }: { name: string; art: 
       ) : null}
       <span className="relative block aspect-[421/614] w-full overflow-hidden bg-input">
         <CardArt remoteUrl={art} name={name} className="block h-full w-full object-cover" />
-        {onInspect ? <button type="button" aria-label={t('practice.dialog.viewCard')} title={t('practice.dialog.viewCard')} className="absolute inset-0 focus-visible:outline-none focus-visible:shadow-focus" onClick={(event) => onInspect(event.currentTarget.getBoundingClientRect())} /> : null}
+        {onInspect ? <HitArea aria-label={t('practice.dialog.viewCard')} title={t('practice.dialog.viewCard')} onClick={(event) => onInspect(event.currentTarget.getBoundingClientRect())} /> : null}
       </span>
     </span>
   )
@@ -596,11 +596,11 @@ export function AutoCardSheet({ name, art, back = false, apiCard = null, items, 
         {back ? <span className={CARD_BACK} /> : <CardArt remoteUrl={art} name={name} {...(frame ? { frame } : {})} className="block h-full w-full object-cover" />}
         {/* La carta se toca: la abre en grande, con su detalle (sin botón «Ver carta»; con el panel de detalle a la vista, la mesa no pasa `onInspect`). */}
         {onInspect ? (
-          <button type="button" aria-label={t('practice.dialog.viewCard')} title={t('practice.dialog.viewCard')} className="absolute inset-0 grid place-items-end justify-items-end p-0.5 text-white focus-visible:outline-none focus-visible:shadow-focus" onClick={onInspect}>
+          <HitArea aria-label={t('practice.dialog.viewCard')} title={t('practice.dialog.viewCard')} className="grid place-items-end justify-items-end p-0.5 text-white" onClick={onInspect}>
             <span className="grid size-5 place-items-center border border-border-subtle bg-background/85">
               <Icon name="search" size={12} />
             </span>
-          </button>
+          </HitArea>
         ) : null}
       </figure>
       <div className="grid min-w-0 gap-0.5">

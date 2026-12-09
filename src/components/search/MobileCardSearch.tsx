@@ -14,7 +14,7 @@ import { t } from '../../i18n'
 import type { DeckFormat } from '../../types'
 import type { ApiCardSearchResult } from '../../ygoprodeck'
 import { CardArt } from '../CardArt'
-import { Button } from '../ui/Button'
+import { Button, ChipButton } from '../ui/Button'
 import { CloseIcon, IconButton } from '../ui/IconButton'
 import { Icon } from '../ui/Icon'
 import { cx } from '../ui/cx'
@@ -28,7 +28,7 @@ import type { SearchSortOrder } from './search-options'
 import type { CardSearchActions, CardSearchViewState } from './search-types'
 import { useSearchFilterContext } from './use-search-filter-context'
 import { Callout } from '../ui/Callout'
-import { field, filterChip, rowAddButton } from '../ui/surfaces'
+import { field, rowAddButton } from '../ui/surfaces'
 
 interface MobileCardSearchProps {
   search: CardSearchViewState
@@ -183,10 +183,10 @@ export function MobileCardSearch({
         {filterContext.activeFilterChips.length > 0 ? (
           <div className={CHIP_ROW}>
             {filterContext.activeFilterChips.map((chip) => (
-              <button
+              <ChipButton
                 key={chip.key}
-                type="button"
-                className={cx(filterChip, 'min-h-9')}
+                kind="filter"
+                className="min-h-9"
                 onClick={() => actions.onFilterChange(chip.updates)}
                 aria-label={t('search.chip.removeAria', { label: chip.label, value: chip.value })}
               >
@@ -195,7 +195,7 @@ export function MobileCardSearch({
                   {chip.label}: {chip.value}
                 </span>
                 <CloseIcon className="h-3 w-3 shrink-0" />
-              </button>
+              </ChipButton>
             ))}
           </div>
         ) : null}
