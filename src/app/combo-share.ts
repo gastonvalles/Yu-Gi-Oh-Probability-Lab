@@ -247,10 +247,11 @@ function action(value: unknown, nested = false): MatAction {
       const how = opt(v.how, (raw) => oneOf(raw, ['normal', 'special', 'pendulum', 'scale'] as const))
       return clean({ type: 'place', id: id(v.id), zone: oneOf(v.zone, SPOT), index: index(), pos: oneOf(v.pos, POS), how, shuffle: shuffle(), tribute: opt(v.tribute, yes), more: opt(v.more, how === 'pendulum' ? yes : fail) })
     }
+    // `up`: los Péndulos que van al Extra boca arriba (`MatAction`).
     case 'tribute':
-      return { type: 'tribute', id: id(v.id), tributes: ids(v.tributes, 5), zone: oneOf(v.zone, ZONE), index: index(), pos: oneOf(v.pos, POS) }
+      return clean({ type: 'tribute', id: id(v.id), tributes: ids(v.tributes, 5), zone: oneOf(v.zone, ZONE), index: index(), pos: oneOf(v.pos, POS), up: opt(v.up, (list) => ids(list, 5)) })
     case 'summon':
-      return { type: 'summon', id: id(v.id), how: oneOf(v.how, ['fusion', 'synchro', 'xyz', 'link'] as const), materials: ids(v.materials, 20), zone: oneOf(v.zone, ZONE), index: index(), pos: oneOf(v.pos, POS) }
+      return clean({ type: 'summon', id: id(v.id), how: oneOf(v.how, ['fusion', 'synchro', 'xyz', 'link'] as const), materials: ids(v.materials, 20), zone: oneOf(v.zone, ZONE), index: index(), pos: oneOf(v.pos, POS), up: opt(v.up, (list) => ids(list, 20)) })
     case 'attach':
       return { type: 'attach', id: id(v.id), to: id(v.to) }
     case 'position':
@@ -435,8 +436,8 @@ const FIELDS: Record<MatAction['type'], readonly string[]> = {
   shuffle: ['seed'],
   move: ['#id', '@to', 'faceDown', 'faceUp', 'shuffle'],
   place: ['#id', '@zone', 'index', '@pos', '@how', 'shuffle'],
-  tribute: ['#id', '*tributes', '@zone', 'index', '@pos'],
-  summon: ['#id', '@how', '*materials', '@zone', 'index', '@pos'],
+  tribute: ['#id', '*tributes', '@zone', 'index', '@pos', '*up'],
+  summon: ['#id', '@how', '*materials', '@zone', 'index', '@pos', '*up'],
   attach: ['#id', '#to'],
   position: ['#id', '@pos'],
   counter: ['#id', 'delta'],

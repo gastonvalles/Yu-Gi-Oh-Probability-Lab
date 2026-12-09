@@ -37,6 +37,7 @@ import {
   randomSeed,
   replayMat,
   TOKEN_KIND,
+  withPendulumUp,
   type MatAction,
   type MatCardKind,
   type MatMenuItem,
@@ -1921,7 +1922,9 @@ function PracticeMatBody({
   }
 
   /** Con los Sacrificios o los materiales elegidos (que dejan el campo), la carta sale a la zona donde se soltó (si sigue libre) o la mesa pide elegir una: confirmar (botón, doble clic) nunca decide la casilla, ni siquiera si queda una sola libre. */
-  const summonAfter = (label: string, action: Extract<MatAction, { type: 'tribute' | 'summon' }>, removed: string[], dropped?: MatTarget) => {
+  const summonAfter = (label: string, picked: Extract<MatAction, { type: 'tribute' | 'summon' }>, removed: string[], dropped?: MatTarget) => {
+    // Los Monstruos de Péndulo propios que dejan el campo van al Extra Deck boca arriba (`up`).
+    const action = withPendulumUp(state, picked, kindOf)
     const after = removed.reduce((current, id) => matReducer(current, { type: 'move', id, to: 'gy' }), state)
     const targets = freeTargets(after, monsterZones(action.type === 'summon'), duel?.rivalEmz)
     const zone = dropped && targets.some((target) => target.zone === dropped.zone && target.index === dropped.index) ? dropped : null

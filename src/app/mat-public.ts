@@ -85,11 +85,12 @@ export function mapActionIds(action: MatAction, map: IdMap): MatAction {
     case 'attack':
       return { ...action, id: map(action.id) }
 
+    // `up` (los Péndulos que van al Extra boca arriba) son de los mismos Sacrificios o materiales.
     case 'tribute':
-      return { ...action, id: map(action.id), tributes: action.tributes.map(map) }
+      return { ...action, id: map(action.id), tributes: action.tributes.map(map), ...(action.up ? { up: action.up.map(map) } : {}) }
 
     case 'summon':
-      return { ...action, id: map(action.id), materials: action.materials.map(map) }
+      return { ...action, id: map(action.id), materials: action.materials.map(map), ...(action.up ? { up: action.up.map(map) } : {}) }
 
     case 'attach':
       return { ...action, id: map(action.id), to: map(action.to) }

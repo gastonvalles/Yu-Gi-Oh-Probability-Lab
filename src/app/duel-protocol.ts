@@ -213,8 +213,9 @@ const actionChecks: Record<MatAction['type'], (action: Record<string, unknown>) 
     optional(a.destroyed, (v) => v === true) &&
     optional(a.tribute, (v) => v === true),
   place: (a) => isCardId(a.id) && isSpot(a.zone) && isInt(a.index, 0, 4) && isPos(a.pos) && optional(a.how, oneOf(['normal', 'special', 'pendulum', 'scale'])) && optional(a.shuffle, isSeed),
-  tribute: (a) => isCardId(a.id) && isCardIds(a.tributes, 10) && isZone(a.zone) && isInt(a.index, 0, 4) && isPos(a.pos),
-  summon: (a) => isCardId(a.id) && oneOf(['fusion', 'synchro', 'xyz', 'link'])(a.how) && isCardIds(a.materials, 10) && isZone(a.zone) && isInt(a.index, 0, 4) && isPos(a.pos),
+  // `up`: los Péndulos que van al Extra boca arriba (sólo si el rival anunció `PENDULUM_UP_CAP`).
+  tribute: (a) => isCardId(a.id) && isCardIds(a.tributes, 10) && isZone(a.zone) && isInt(a.index, 0, 4) && isPos(a.pos) && optional(a.up, (v) => isCardIds(v, 10)),
+  summon: (a) => isCardId(a.id) && oneOf(['fusion', 'synchro', 'xyz', 'link'])(a.how) && isCardIds(a.materials, 10) && isZone(a.zone) && isInt(a.index, 0, 4) && isPos(a.pos) && optional(a.up, (v) => isCardIds(v, 10)),
   attach: (a) => isCardId(a.id) && isCardId(a.to),
   position: (a) => isCardId(a.id) && isPos(a.pos),
   counter: (a) => isCardId(a.id) && isInt(a.delta, -1000, 1000),
