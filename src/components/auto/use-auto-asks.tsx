@@ -189,10 +189,12 @@ const sameStart = (a: MatState, b: MatState) => a.deck.join() === b.deck.join() 
 const drawIdOf = (code: number) => `card-${code}-1`
 /**
  * Un toque que empieza en una hoja o un diálogo (su X, deslizarla) o en su fondo no es «tocar la mesa»: cerrarlo no adelanta el duelo (TI-321). Lo de un portal sube en React hasta la
- * pantalla, pero en el DOM está fuera de ella (`currentTarget`).
+ * pantalla, pero en el DOM está fuera de ella (`currentTarget`). Deshacer (el botón y su aviso, `data-undo`) tampoco: saltar al final abría encima del botón la pregunta que seguía y el
+ * toque se perdía (el duelo adelantaba en vez de volver).
  */
 const onOverlay = (event?: { target: EventTarget | null; currentTarget?: EventTarget | null }) =>
-  event?.target instanceof Element && (event.target.closest('[role="dialog"]') !== null || (event.currentTarget instanceof Node && !event.currentTarget.contains(event.target)))
+  event?.target instanceof Element &&
+  (event.target.closest('[role="dialog"], [data-undo], [data-undo-chip]') !== null || (event.currentTarget instanceof Node && !event.currentTarget.contains(event.target)))
 
 /** Cuánto se ve el cartel de cada fase del rival, y cada cuánto sale el siguiente: lo del cartel de la mesa (`fx-banner`). */
 const RIVAL_PHASE_MS = 1100
@@ -379,6 +381,9 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
       const count = stepsDue(cursor, theirs)
 
       setSeen(snap.initial)
+      // La mesa rearmada (deshacer, cancelar) vuelve a un momento anterior: lo que habías pedido dejar después ya no vale (si no, deshacer hasta un turno anterior pasaba solas tus
+      // ventanas de ese turno y del siguiente, y el duelo adelantaba).
+      if (allowed !== null) setAllowed(null)
       setPaced({ initial, actions: snap.mineActions, cursor, theirs })
       setChainSeen(count)
       setChainGone(chainFeed(snap.chainSteps, count)?.key ?? -1)

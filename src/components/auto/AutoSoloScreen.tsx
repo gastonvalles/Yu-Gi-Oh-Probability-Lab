@@ -453,7 +453,8 @@ function AutoDuel({ session, seat, redeal, cardsById, deckName, onExit, onManual
     }),
     [prefs.chain, prefs.place, restart, newHand, openSave, openLog, openManual, kind, facedown, handtraps, botName, status, gaveUp, giveUp],
   )
-  const canUndo = asks.undoable && status !== 'thinking' && !snap.replaying
+  // Re-simulando un deshacer, se puede seguir deshaciendo (cada toque, una jugada más atrás: la sesión cuenta sólo la última tanda pedida); pensando en una jugada, no.
+  const canUndo = asks.undoable && (snap.replaying || status !== 'thinking')
   const { turnMine, lane } = asks
   // Escritorio sin laterales (Gastón, 2026-10-27, opción D2 «esquinas sin caja»): cada vida en su esquina, plana (sin placa, chapa, barra ni cartas en la mano): la del rival junto a su mano (arriba a la
   // derecha del campo, `corner`) y la tuya abajo a la izquierda, junto a la botonera, subida 20 px sobre el borde de la mano (`-mt-5`, la chapa: la fila no crece y el campo no se corre). Con
