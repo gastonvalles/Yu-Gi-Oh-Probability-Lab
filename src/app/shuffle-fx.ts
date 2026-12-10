@@ -187,68 +187,104 @@ function shuffle(cards: Iterable<Element>, kind: 'deck' | 'hand'): void {
   const rest = animations.map((own) => own.filter((animation) => animation.id !== SHUFFLE_ID))
   const bases = list.map((card, index) => ownTransform(card, rest[index]))
   const transitions = list.map((card, index) => transformTransition(card, rest[index]))
-  // Sin medida (una carta sin dibujar, las pruebas), una carta de 64 px: los paquetes se abren igual.
-  const sizes = list.map((card) => {
-    const width = (card as HTMLElement).offsetWidth || 64
-
-    return { width, height: (card as HTMLElement).offsetHeight || (width * 614) / 421 }
-  })
-  const places = bases.map(placeOf)
-  const count = list.length
-  const mean = (key: 'x' | 'y') => places.reduce((sum, place) => sum + place[key], 0) / Math.max(1, count)
+  const total = gather ? HAND_SHUFFLE_MS : DECK_SHUFFLE_MS
   // La mano del rival está arriba de todo: sus paquetes se levantan hacia el campo (hacia arriba se saldrían de la pantalla).
   const rise = list.some((card) => card.closest?.('[data-rival-drop="hand"]')) ? 1 : -1
-  // La pila de la mano, en el medio del abanico y un poco levantada.
-  const center = { x: mean('x'), y: mean('y') + rise * 12 }
-  const total = gather ? HAND_SHUFFLE_MS : DECK_SHUFFLE_MS
+  const group: Riffle = { list, owns: bases, kind, rise, total, animations: [] }
+  const frames = riffleFrames(group, list.map(sizeOf))
 
-  // Los cuadros de cada carta, desde su lugar (`own`): la pila, con su punto fijo. Si la mano cambia a mitad, se rehacen con el lugar nuevo (`riffles`).
-  const framesOf = (index: number) => (own: string): Keyframe[] => {
-    const place = placeOf(own.trim())
-    // A la pila: a su centro y derecha (sin el giro del abanico). El mazo ya está apilado.
-    const steps = riffleSteps(kind, { index, count, ...sizes[index]!, rise, gather: gather ? { dx: center.x - place.x, dy: center.y - place.y, straight: -place.angle } : null })
+  list.forEach((card, index) => {
+    // Sale del fin de su transición (al robar, la mano que se abre): la tapa, así que se corta, y la del barajado queda sola y va en la GPU (con las dos, Chromium sacaba a la transición).
+    transitions[index]?.cancel()
+    group.animations[index] = cancelWhenDone(card.animate(frames[index]!, { id: SHUFFLE_ID, duration: total }))
+
+    if (gather && riffles && typeof Element === 'function' && card instanceof Element) {
+      riffles.map.set(card, group)
+      riffles.observer.observe(card, { attributes: true, attributeFilter: ['style', 'data-state'] })
+    }
+  })
+}
+
+/** Lo que mide una carta (sin medida, una carta sin dibujar o las pruebas, una de 64 px: los paquetes se abren igual). */
+function sizeOf(card: Element): { width: number; height: number } {
+  const width = (card as HTMLElement).offsetWidth || 64
+
+  return { width, height: (card as HTMLElement).offsetHeight || (width * 614) / 421 }
+}
+
+/**
+ * El centro de la pila de una mano: el medio de los lugares de sus cartas en el abanico (su `transform`, en el plano de la mano) y un poco hacia donde se levantan los paquetes (`rise`).
+ * Siempre el de las cartas como están ahora: si la mano cambia a mitad (otra cantidad, otro tamaño de mesa), se vuelve a sacar (`riffles`). Antes quedaba el del arranque, y con la mano
+ * achicada a mitad (la mesa que se acomoda) la pila se iba a un costado (medido: 34 px a la derecha y 48 abajo de su caja).
+ */
+export function riffleCenter(places: ReadonlyArray<{ x: number; y: number }>, rise: 1 | -1): { x: number; y: number } {
+  const mean = (key: 'x' | 'y') => places.reduce((sum, place) => sum + place[key], 0) / Math.max(1, places.length)
+
+  return { x: mean('x'), y: mean('y') + rise * 12 }
+}
+
+/** Un barajado en curso: sus cartas, el lugar de cada una (`owns`, su `transform` lista para ir delante), hacia dónde se levanta, su duración y sus animaciones. */
+interface Riffle {
+  list: readonly Element[]
+  owns: string[]
+  kind: 'deck' | 'hand'
+  rise: 1 | -1
+  total: number
+  animations: Animation[]
+}
+
+/** Los cuadros de cada carta, desde su lugar: en la mano, a la pila de en medio de las que siguen en la mesa (`riffleCenter`). El mazo ya está apilado. */
+function riffleFrames({ list, owns, kind, rise, total }: Riffle, sizes: ReadonlyArray<{ width: number; height: number }>): Keyframe[][] {
+  const places = owns.map((own) => placeOf(own.trim()))
+  const center = riffleCenter(places.filter((_, index) => list[index]?.isConnected !== false), rise)
+  const count = list.length
+
+  return owns.map((own, index) => {
+    const place = places[index]!
+    const gather = kind === 'hand' ? { dx: center.x - place.x, dy: center.y - place.y, straight: -place.angle } : null
+    const steps = riffleSteps(kind, { index, count, ...sizes[index]!, rise, gather })
 
     return steps.map(({ at, x, y, r, ease }) => ({
       offset: Math.round((at / total) * 1e4) / 1e4,
       transform: `translate(${n(x)}px, ${n(y)}px) ${own}rotate(${n(r)}deg)`,
       ...(ease ? { easing: CURVE[ease] } : {}),
     }))
-  }
-
-  list.forEach((card, index) => {
-    const frames = framesOf(index)
-
-    // Sale del fin de su transición (al robar, la mano que se abre): la tapa, así que se corta, y la del barajado queda sola y va en la GPU (con las dos, Chromium sacaba a la transición).
-    transitions[index]?.cancel()
-    const animation = cancelWhenDone(card.animate(frames(bases[index]!), { id: SHUFFLE_ID, duration: total }))
-
-    if (gather && riffles && typeof Element === 'function' && card instanceof Element) {
-      riffles.map.set(card, { animation, frames })
-      riffles.observer.observe(card, { attributes: true, attributeFilter: ['style', 'data-state'] })
-    }
   })
 }
 
 /**
  * La mano cambia mientras se baraja (entra o sale una carta, se reacomoda, se levanta la del menú, cambia la pantalla) y React le escribe a cada carta su lugar nuevo debajo del
- * barajado, que lleva el viejo en sus cuadros: terminaba ahí y saltaba de golpe al nuevo (medido: toda la mano, hasta 49 px en un cuadro). Ahora sus cuadros se rehacen con el
- * lugar nuevo y el mismo reloj (la pila queda en su punto: se nota recién al abrirse, que va al lugar nuevo) y se corta la transición que eso dispara, como al empezar. La carta que
- * toma el dedo deja de barajarse: manda el arrastre.
+ * barajado, que lleva el viejo en sus cuadros: terminaba ahí y saltaba de golpe al nuevo (medido: toda la mano, hasta 49 px en un cuadro). Ahora los cuadros de todas se rehacen con
+ * los lugares y tamaños nuevos y el mismo reloj (la pila, en el medio de la mano de ahora: `riffleCenter`) y se corta la transición que eso dispara, como al empezar. La carta que toma
+ * el dedo deja de barajarse: manda el arrastre.
  */
 const riffles = typeof MutationObserver === 'function'
   ? {
-      map: new WeakMap<Element, { animation: Animation; frames: (own: string) => Keyframe[] }>(),
+      map: new WeakMap<Element, Riffle>(),
       observer: new MutationObserver((records) => {
+        const changed = new Set<Riffle>()
+
         for (const card of new Set(records.map((record) => record.target as HTMLElement))) {
           const riffle = riffles!.map.get(card)
+          const index = riffle ? riffle.list.indexOf(card) : -1
+          const animation = riffle?.animations[index]
 
-          if (!riffle || riffle.animation.playState !== 'running') continue
+          if (!riffle || !animation || animation.playState !== 'running') continue
           if (card.dataset.state === 'dragging') {
-            riffle.animation.cancel()
+            animation.cancel()
             continue
           }
           transformTransition(card)?.cancel()
-          ;(riffle.animation.effect as KeyframeEffect).setKeyframes(riffle.frames(card.style.transform ? `${card.style.transform} ` : ''))
+          riffle.owns[index] = card.style.transform ? `${card.style.transform} ` : ''
+          changed.add(riffle)
+        }
+        // Todas las cartas del barajado a la vez: una lectura (los tamaños) y después las escrituras.
+        for (const riffle of changed) {
+          const frames = riffleFrames(riffle, riffle.list.map(sizeOf))
+
+          riffle.animations.forEach((animation, index) => {
+            if (animation.playState === 'running') (animation.effect as KeyframeEffect).setKeyframes(frames[index]!)
+          })
         }
       }),
     }

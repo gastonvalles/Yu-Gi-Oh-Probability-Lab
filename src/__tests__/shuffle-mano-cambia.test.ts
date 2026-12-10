@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { SHUFFLE_ID, shuffleHand } from '../app/shuffle-fx'
+import { SHUFFLE_ID, riffleCenter, shuffleHand } from '../app/shuffle-fx'
 
 // Gastón: «a veces la animacion de barajado mueve toda la mano de forma rara». Pasaba cuando la mano cambiaba en pleno barajado (robar o buscar otra carta, jugar una, la pantalla que
 // cambia): el barajado llevaba en sus cuadros el lugar viejo de cada carta, terminaba ahí y la mano entera saltaba de golpe a su lugar nuevo (medido a 369×800: hasta 49 px en un cuadro).
@@ -9,6 +9,7 @@ import { SHUFFLE_ID, shuffleHand } from '../app/shuffle-fx'
 const original = { animate: Element.prototype.animate, getAnimations: Element.prototype.getAnimations }
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   Object.assign(Element.prototype, original)
   document.body.innerHTML = ''
 })
@@ -99,5 +100,44 @@ describe('el barajado de la mano cuando la mano cambia a mitad', () => {
     again[0]!.dataset.state = 'dragging'
     shuffleHand(again)
     expect(fresh.map((entry) => entry.card)).toEqual([again[1]])
+  })
+
+  // Las reglas de Gastón (2026-12-10): quien baraja su mano lo hace en el lugar, alrededor del medio de la caja de su mano, aunque la mano cambie justo antes o en el medio. La pila quedaba
+  // en el medio de la mano del arranque: con la mano achicada a mitad (la mesa que se acomoda), medido con el módulo real en Chromium, 34 px a la derecha y 48 abajo de su caja.
+  it('la pila va al medio de la mano de ahora: si la mano cambia a mitad, todas las cartas se rehacen hacia el medio nuevo', async () => {
+    // Un `DOMMatrix` que lee el primer `translate`: el lugar de cada carta en su mano.
+    vi.stubGlobal('DOMMatrixReadOnly', class {
+      a = 1
+      b = 0
+      e: number
+      f: number
+      constructor(text: string) {
+        const [x, y] = /translate(?:3d)?\((-?[\d.]+)px, (-?[\d.]+)px/.exec(text)?.slice(1).map(Number) ?? [0, 0]
+        this.e = x!
+        this.f = y!
+      }
+    })
+    const made = fakeAnimations()
+    const cards = hand(['translate(0px, 4px)', 'translate(60px, 4px)', 'translate(120px, 4px)'])
+    /** Dónde queda la pila (el golpe, `knock`: cada carta en su lugar más lo que la corre la pila) para cada carta. */
+    const piles = () => made.map(({ frames }) => {
+      const [dx, , x] = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) translate\((-?[\d.]+)px/.exec(String(frames[7]!.transform))!.slice(1).map(Number)
+
+      return Math.round(dx! + x!)
+    })
+
+    shuffleHand(cards)
+    expect(piles()).toEqual([60, 60, 60])
+
+    // La mano se achica (la mesa se acomodó, o entra una carta y se juntan): el medio pasa a 30.
+    cards.forEach((card, index) => (card.style.transform = `translate(${index * 30}px, 4px)`))
+    await settle()
+
+    expect(piles()).toEqual([30, 30, 30])
+  })
+
+  it('el centro de la pila: el medio de los lugares de las cartas, corrido hacia donde se levantan los paquetes', () => {
+    expect(riffleCenter([{ x: 0, y: 0 }, { x: 50, y: -4 }, { x: 100, y: 0 }], 1)).toEqual({ x: 50, y: 12 - 4 / 3 })
+    expect(riffleCenter([{ x: 10, y: 0 }], -1)).toEqual({ x: 10, y: -12 })
   })
 })
