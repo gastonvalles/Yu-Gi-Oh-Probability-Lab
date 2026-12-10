@@ -42,6 +42,7 @@ import { FlightSample } from './FlightSample'
 import { PhaseBandSample } from './PhaseBandSample'
 import { Presence } from '../../../app/use-presence'
 import { PendulumPicker, type PendulumPickCard } from '../../probability/PendulumPicker'
+import { frameKindOf } from '../../../app/card-frame'
 
 /**
  * El duelo por enlace: cómo se ven los dos campos. Las tres variantes son las que se ofrecen para el celular; en una
@@ -118,6 +119,7 @@ export function DuelSection() {
       <PendulumPickerSample range="Sin rango (una escala sin dato)" title="Péndulo · sin rango" note="Una escala sin dato (un deck guardado antes de que se guardara la escala): no se marca ninguna ni se valida." />
 
       <ArenaSamples />
+      <ExtraFaceUpSamples />
 
       <RivalEffectSample />
 
@@ -958,7 +960,7 @@ function ArenaSamples() {
       className="col-span-full"
       note={
         <>
-          El fondo (<Tag>MatScene</Tag>) se ve a través de las casillas, transparentes y con las líneas blancas de la carta (<Tag>CELL_MONSTER</Tag>, <Tag>CELL_SPELL</Tag> y <Tag>ZoneLines</Tag>); las marcas de una casilla que se puede elegir (<Tag>PickMarks</Tag>) y el conteo de una pila, sólo el número en blanco con sombra y sin cuadro ni color de dueño (<Tag>PileBadge</Tag>). La mesa y sus hojas van con esquinas rectas (<Tag>mat-square</Tag>). Archivos: <Tag>probability/MatArena.tsx</Tag>, <Tag>probability/PracticeMat.tsx</Tag> y <Tag>mat-*</Tag> en <Tag>index.css</Tag>.
+          El fondo (<Tag>MatScene</Tag>) se ve a través de las casillas, transparentes y con las líneas blancas de la carta (<Tag>CELL_MONSTER</Tag>, <Tag>CELL_SPELL</Tag> y <Tag>ZoneLines</Tag>); las marcas de una casilla que se puede elegir (<Tag>PickMarks</Tag>) y el conteo de una pila, el número en blanco con sombra y sin cuadro ni color de dueño (<Tag>PileBadge</Tag>; en el Extra, con el chip de las boca arriba: la muestra de abajo). La mesa y sus hojas van con esquinas rectas (<Tag>mat-square</Tag>). Archivos: <Tag>probability/MatArena.tsx</Tag>, <Tag>probability/PracticeMat.tsx</Tag> y <Tag>mat-*</Tag> en <Tag>index.css</Tag>.
         </>
       }
     >
@@ -993,6 +995,70 @@ function ArenaSamples() {
           <li key={index}>{label}</li>
         ))}
       </ul>
+    </Specimen>
+  )
+}
+
+/** Los Péndulos boca arriba del Extra: Odd-Eyes Pendulum Dragon (el arte pasa por el proxy, como en la mesa; sin red, las iniciales con su marco). */
+const PENDULUM_ART = 'https://images.ygoprodeck.com/images/cards_small/16178681.jpg'
+const PENDULUM_FRAME = frameKindOf('effect_pendulum', 'Pendulum Effect Monster')
+/** Los dos anchos reales de la casilla del Extra: el del celular a 390 px (28 px: la columna del costado, al 68,57 %) y el de escritorio a 1440 px (82 px). */
+const EXTRA_WIDTHS = [
+  { label: 'Celular', width: 'w-7' },
+  { label: 'Escritorio', width: 'w-20' },
+] as const
+
+/** Una casilla del Extra como la de la mesa (`CELL`, el arte, `PileBadge`): de dorso sin boca arriba; con alguna, el arte de la última (la del rival, girada) y el chip derecho. */
+function ExtraPileSample({ up, rival, width }: { up: number; rival: boolean; width: string }) {
+  const label = `${rival ? 'Extra del rival' : 'Extra'}: 15${up > 0 ? `, ${t('practice.pile.faceUpCount', { count: up })}` : ''}`
+
+  return (
+    <div className={width}>
+      <div role="group" aria-label={label} title={label} className={cx(CELL, '[--pile-width:100%]')}>
+        <span className="absolute inset-0 overflow-hidden">
+          {up > 0 ? <CardArt remoteUrl={PENDULUM_ART} name="Odd-Eyes Pendulum Dragon" frame={PENDULUM_FRAME} className={cx('block h-full w-full object-cover', rival && 'rotate-180')} /> : <CardBack className={cx('h-full', rival && 'rotate-180')} />}
+          <PileBadge count={15} up={up} />
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/** El Extra con 0, 1 y 3 Monstruos de Péndulo boca arriba, propio y del rival, a los dos anchos de la mesa. */
+function ExtraFaceUpSamples() {
+  return (
+    <Specimen
+      title="El Extra con Péndulos boca arriba"
+      layout="column"
+      className="col-span-full"
+      note={
+        <>
+          Debajo del total, un chip con el ojo y cuántas hay boca arriba (<Tag>PileBadge up</Tag>): lima (<Tag>info</Tag>, el único dato destacado de la casilla) sobre el carbón opaco, para leerse también sobre el arte (de 11,5:1 sobre un arte blanco a 15:1, en Carbón; 10,8 a 14:1 en Índigo).
+          Es sólo para mirar (sin toques): el «N boca arriba» lo dice el nombre de la casilla. Va fuera del arte, así que no gira con la carta del rival, y no se anima. En el visor del Extra, las boca arriba van primero con el mismo ojo lima en su sello.
+          Archivos: <Tag>probability/PracticeMat.tsx</Tag> (<Tag>PileBadge</Tag> y la pila propia), <Tag>duel/DuelTable.tsx</Tag> (las dos pilas del duelo) y <Tag>probability/MatDialogs.tsx</Tag> (el visor).
+        </>
+      }
+    >
+      <div className="mat-square relative isolate grid gap-4 overflow-hidden border border-border-subtle p-4">
+        <MatScene className="absolute inset-0 -z-10" />
+        {[false, true].map((rival) => (
+          <div key={String(rival)} className="grid gap-2">
+            <span className="text-micro font-bold text-soft">{rival ? 'Del rival' : 'Tuyo'}</span>
+            <div className="flex flex-wrap items-end gap-6">
+              {EXTRA_WIDTHS.map(({ label, width }) => (
+                <div key={label} className="grid gap-1">
+                  <div className="flex items-end gap-3">
+                    {[0, 1, 3].map((up) => (
+                      <ExtraPileSample key={up} up={up} rival={rival} width={width} />
+                    ))}
+                  </div>
+                  <span className="text-micro text-soft">{label}: 0, 1 y 3</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
     </Specimen>
   )
 }
