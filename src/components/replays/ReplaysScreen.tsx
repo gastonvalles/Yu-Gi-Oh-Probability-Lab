@@ -434,10 +434,10 @@ function ReplayCard({ entry, onOpen, onOpenDeck }: { entry: ReplayEntry; onOpen:
         <span aria-hidden="true" title={REPLAYS.channels[video.channel].name} className={cx('grid size-9 place-items-center rounded-full text-micro font-extrabold', CHANNEL_AVATAR[video.channel])}>
           {CHANNEL_BADGE[video.channel]}
         </span>
-        <button type="button" className="grid min-h-11 min-w-0 content-start gap-0.5 rounded-tag text-left focus-visible:outline-none focus-visible:shadow-focus" onClick={onOpen}>
+        <HitArea layout="flow" className="grid min-h-11 min-w-0 content-start gap-0.5 rounded-tag" onClick={onOpen}>
           <strong className="line-clamp-2 text-body font-semibold leading-snug text-foreground">{title || label}</strong>
           <span className="truncate text-micro text-muted tabular-nums">{facts}</span>
-        </button>
+        </HitArea>
         {actions.length > 0 ? <OverflowMenu label={t('meta.replays.moreOptions', { label })} items={actions} className="-mr-1.5 -mt-1" /> : null}
       </div>
     </article>

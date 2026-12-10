@@ -15,6 +15,7 @@ import { Heading } from '../ui/Heading'
 import { Card } from '../ui/Card'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 import { ProgressRing } from '../ui/ProgressRing'
 import { progressTone } from '../ui/tone'
 import { overline, supportText } from '../ui/typography'
@@ -120,10 +121,10 @@ export function LabPendingClassification({ cards, message, onSetOrigin, onToggle
 
       {isPhone && !isEditing && first ? (
         <Card padding="sm">
-          <button
-            type="button"
+          <HitArea
+            layout="flow"
             aria-expanded={queueOpen}
-            className="flex min-h-12 w-full items-center gap-3 rounded-control px-1 text-left focus-visible:outline-none focus-visible:shadow-focus"
+            className="flex min-h-12 w-full items-center gap-3 rounded-control px-1"
             onClick={() => setQueueOpen((open) => !open)}
           >
             <Icon name="cards" size={20} className="shrink-0 text-foreground" />
@@ -139,7 +140,7 @@ export function LabPendingClassification({ cards, message, onSetOrigin, onToggle
               ))}
             </span>
             <Icon name={queueOpen ? 'chevron-down' : 'chevron-right'} size={20} className="shrink-0 text-soft" />
-          </button>
+          </HitArea>
         </Card>
       ) : null}
 

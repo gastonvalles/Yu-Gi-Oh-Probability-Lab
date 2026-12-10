@@ -406,6 +406,23 @@ export function ButtonsSection() {
           {hit ? <Tag>{`Tocaste: ${hit}`}</Tag> : null}
         </Specimen>
 
+        <Specimen title="HitArea flow · el botón de texto sin relleno" layout="column" note={<>El mismo botón sin dibujo, pero en el flujo (<Tag>layout="flow"</Tag>): se ve lo que lleva adentro y, del botón, sólo el foco. No rebota ni suma alto, aire ni hover: los pone quien lo usa, con <b>44 px con el dedo</b>. El título de un replay, contra quién en la barra de Solo, el encabezado que pliega una sección del Lab, una carta de una grilla, el «Borrar» de las recientes. Probá con Tab. Archivo: <Tag>ui/IconButton.tsx</Tag></>}>
+          <HitArea layout="flow" className="grid min-h-11 min-w-0 content-start gap-0.5 rounded-tag" onClick={() => setHit('Abrir el replay')}>
+            <strong className="line-clamp-2 text-body font-semibold leading-snug text-foreground">Ryzeal vs Maliss · Top 8 del YCS</strong>
+            <span className="truncate text-micro text-muted tabular-nums">YCS · 9 dic · 2 decks</span>
+          </HitArea>
+          <HitArea layout="flow" aria-expanded={false} className="flex min-h-10 items-center justify-between gap-3 pointer-coarse:min-h-11" onClick={() => setHit('Plegar la sección')}>
+            <span className="text-body font-semibold text-foreground">Qué robás de cada rol</span>
+            <Icon name="chevron-down" size={18} className="shrink-0 text-soft" />
+          </HitArea>
+          <span className="flex items-center justify-between text-micro font-semibold uppercase tracking-[0.08em] text-soft">
+            <span>Recientes</span>
+            <HitArea layout="flow" className="rounded-tag px-1 text-micro normal-case tracking-normal text-muted hover:text-foreground pointer-coarse:min-h-11 pointer-coarse:px-3" onClick={() => setHit('Borrar')}>
+              Borrar
+            </HitArea>
+          </span>
+        </Specimen>
+
         <Specimen title="Fila elegida y «+» por fila" layout="column" note={<>Clases de <Tag>ui/surfaces.ts</Tag> para las listas de resultados: <Tag>listItemSelected</Tag> (la fila elegida —el resultado que se ve en la vista previa del builder, la impresión del zoom—: un aro ámbar por dentro sobre el velo violeta) y <Tag>rowAddButton</Tag> (el «+» que se repite en cada fila: no es la principal, así que va oscuro con el ícono blanco y se enciende en ámbar al apuntarlo o con el foco; recién agregada, verde). Archivos: <Tag>search/DesktopSearchPanel.tsx</Tag> <Tag>search/MobileCardSearch.tsx</Tag> <Tag>card-detail/PrintingMenu.tsx</Tag></>}>
           <div className="grid w-full max-w-sm gap-1">
             {SEARCH_ROWS.map(({ name, note, state }) => (

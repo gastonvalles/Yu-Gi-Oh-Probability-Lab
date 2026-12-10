@@ -5,10 +5,10 @@ import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Icon, type IconName } from '../ui/Icon'
-import { IconButton } from '../ui/IconButton'
+import { HitArea, IconButton } from '../ui/IconButton'
+import { ListRow } from '../ui/ListRow'
 import { Modal } from '../ui/Modal'
 import { OverflowMenu } from '../ui/OverflowMenu'
-import { listItem, listItemSelected } from '../ui/surfaces'
 import type { SourceKind, SourceOption } from './build-sources'
 import type { Side } from './comparison-rows'
 import { SideBadge } from './SideBadge'
@@ -30,13 +30,13 @@ interface BuildPairProps {
 /** El par A/B: cada build en su chip (la insignia, el nombre y de dónde sale); tocar uno abre «Mis builds» para cambiarla. */
 export function BuildPair({ a, b, layout, onPick, onSwap }: BuildPairProps) {
   const chip = (side: Side, option: SourceOption | null) => (
-    <button
-      type="button"
+    <HitArea
+      layout="flow"
       aria-haspopup="dialog"
       aria-label={option ? t('meta.compare.pick', { side, name: option.name }) : t('meta.compare.pickEmpty', { side })}
       onClick={() => onPick(side)}
       className={cx(
-        'flex min-h-14 w-full min-w-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent px-3 py-2 text-left transition-colors duration-150 hover:bg-surface-hover focus-visible:outline-none focus-visible:shadow-focus motion-reduce:transition-none',
+        'flex min-h-14 w-full min-w-0 items-center gap-2.5 px-3 py-2 transition-colors duration-150 hover:bg-surface-hover motion-reduce:transition-none',
         layout === 'row' ? 'rounded-control' : side === 'A' ? 'rounded-t-control' : 'rounded-b-control',
       )}
     >
@@ -49,7 +49,7 @@ export function BuildPair({ a, b, layout, onPick, onSwap }: BuildPairProps) {
         {option ? <span className={cx('truncate text-micro', option.pending > 0 ? 'text-warning-soft' : 'text-muted', layout === 'stacked' && 'shrink-0 min-[430px]:max-w-[45%]')}>{option.pending > 0 ? pendingText(option) : option.meta}</span> : null}
       </span>
       <Icon name="chevron-down" size={16} className="shrink-0 text-soft" />
-    </button>
+    </HitArea>
   )
 
   if (layout === 'stacked') {
@@ -117,29 +117,21 @@ export function SourceSheet({ side, options, selection, onChoose, onRename, onDe
         </>
       }
     >
-      <ul className="m-0 grid list-none gap-1 p-0">
-        {options.map((option) => {
-          const selected = option.source === chosen
-          const other = option.source === taken
-          const facts = [option.kind === 'current' ? option.deckName : option.meta, cardsText(option), ...(other ? [t('meta.compare.source.otherSide', { side: OTHER[shown] })] : [])].filter(Boolean)
+      <div role="radiogroup" aria-label={t('meta.compare.picker.title')}>
+        <ul className="m-0 grid list-none gap-1 p-0">
+          {options.map((option) => {
+            const selected = option.source === chosen
+            const other = option.source === taken
+            const facts = [option.kind === 'current' ? option.deckName : option.meta, cardsText(option), ...(other ? [t('meta.compare.source.otherSide', { side: OTHER[shown] })] : [])].filter(Boolean)
 
-          return (
-            <li key={option.source} className="flex min-w-0 items-center gap-1">
-              <button
-                type="button"
-                disabled={other}
-                aria-current={selected ? 'true' : undefined}
-                onClick={() => onChoose(shown, option.source)}
-                className={cx(
-                  'flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 px-3 py-2 text-left focus-visible:outline-none focus-visible:shadow-focus disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
-                  listItem,
-                  selected ? listItemSelected : 'bg-transparent',
-                )}
-              >
-                {selected || other ? <SideBadge side={selected ? shown : OTHER[shown]} /> : <Icon name={KIND_ICON[option.kind]} size={20} className="mx-1 shrink-0 text-foreground" />}
-                <span className="grid min-w-0 flex-1 gap-0.5">
-                  <span className="truncate text-body font-semibold text-foreground">{option.name}</span>
-                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-micro text-muted">
+            return (
+              <ListRow
+                key={option.source}
+                choice
+                title={option.name}
+                media={selected || other ? <SideBadge side={selected ? shown : OTHER[shown]} /> : <Icon name={KIND_ICON[option.kind]} size={20} className="mx-1 shrink-0 text-foreground" />}
+                subtitle={
+                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                     <span className="min-w-0">{facts.join(' · ')}</span>
                     {option.pending > 0 ? (
                       <Badge tone="warning" size="sm">
@@ -147,21 +139,26 @@ export function SourceSheet({ side, options, selection, onChoose, onRename, onDe
                       </Badge>
                     ) : null}
                   </span>
-                </span>
-              </button>
-              {option.kind === 'saved' ? (
-                <OverflowMenu
-                  label={t('meta.compare.picker.more', { name: option.name })}
-                  items={[
-                    { label: t('meta.compare.rename'), icon: 'pencil', onSelect: () => onRename(option) },
-                    { label: t('common.delete'), icon: 'trash', onSelect: () => onDelete(option) },
-                  ]}
-                />
-              ) : null}
-            </li>
-          )
-        })}
-      </ul>
+                }
+                selected={selected}
+                disabled={other}
+                onClick={() => onChoose(shown, option.source)}
+                trailing={
+                  option.kind === 'saved' ? (
+                    <OverflowMenu
+                      label={t('meta.compare.picker.more', { name: option.name })}
+                      items={[
+                        { label: t('meta.compare.rename'), icon: 'pencil', onSelect: () => onRename(option) },
+                        { label: t('common.delete'), icon: 'trash', onSelect: () => onDelete(option) },
+                      ]}
+                    />
+                  ) : undefined
+                }
+              />
+            )
+          })}
+        </ul>
+      </div>
     </Modal>
   )
 }

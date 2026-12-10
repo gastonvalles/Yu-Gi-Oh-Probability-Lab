@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { buildAppNavGroups, buildDeckWorkflowNavigationItems } from '../components/deck-mode/deck-workflow-navigation'
 import { SidebarNav } from '../components/shell/SidebarNav'
-import { CloseButton, IconButton } from '../components/ui/IconButton'
+import { CloseButton, HitArea, IconButton } from '../components/ui/IconButton'
 import { InfoTip } from '../components/ui/InfoTip'
 import { Icon } from '../components/ui/Icon'
 import { SocialLinks } from '../components/ui/SocialLinks'
@@ -85,3 +85,33 @@ describe('los íconos blancos se ponen ámbar al pasar el mouse y al seleccionar
     expect(active.querySelector('svg')).not.toHaveClass('text-white')
   })
 })
+
+describe('HitArea', () => {
+  it('de fábrica cubre su caja (`cover`); con `layout="flow"` va en el flujo, alineado a la izquierda, con el foco de siempre y sin alto propio', () => {
+    render(
+      <>
+        <HitArea aria-label="Ver carta" />
+        <HitArea layout="flow" aria-expanded={false} className="flex min-h-10 pointer-coarse:min-h-11">
+          Qué robás de cada rol
+        </HitArea>
+      </>,
+    )
+
+    const cover = screen.getByRole('button', { name: 'Ver carta' })
+    expect(cover).toHaveAttribute('type', 'button')
+    expect(cover).toHaveClass('absolute', 'inset-0', 'focus-visible:shadow-focus')
+
+    const flow = screen.getByRole('button', { name: 'Qué robás de cada rol' })
+    expect(flow).toHaveAttribute('type', 'button')
+    expect(flow).toHaveAttribute('aria-expanded', 'false')
+    expect(flow).toHaveClass('text-left', 'focus-visible:outline-none', 'focus-visible:shadow-focus', 'flex', 'min-h-10', 'pointer-coarse:min-h-11')
+    expect(flow).not.toHaveClass('absolute', 'inset-0', 'feel-press')
+    // Sin dibujo ni alto en la base: los pone quien lo usa.
+    expect(flow.className).not.toMatch(/(^|\s)(border|bg-)/)
+    render(<HitArea layout="flow">Borrar</HitArea>)
+    expect(screen.getByRole('button', { name: 'Borrar' }).className).not.toMatch(/min-h-/)
+    flow.focus()
+    expect(flow).toHaveFocus()
+  })
+})
+

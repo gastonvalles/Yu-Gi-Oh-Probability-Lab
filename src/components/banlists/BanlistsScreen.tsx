@@ -27,7 +27,7 @@ import { Callout } from '../ui/Callout'
 import { Card } from '../ui/Card'
 import { EmptyState } from '../ui/EmptyState'
 import { Icon } from '../ui/Icon'
-import { IconButton } from '../ui/IconButton'
+import { HitArea, IconButton } from '../ui/IconButton'
 import { MetaHeroSide } from '../meta/MetaHeroSide'
 import { SearchField } from '../ui/SearchField'
 import { StepPage } from '../ui/StepPage'
@@ -236,10 +236,10 @@ export function BanlistsScreen() {
 const BanlistTile = memo(function BanlistTile({ entry, status, onOpen }: { entry: Entry; status: BanlistStatus; onOpen: (cardId: number, status: BanlistStatus) => void }) {
   return (
     <li className="min-w-0">
-      <button
-        type="button"
+      <HitArea
+        layout="flow"
         aria-label={t('catalog.banlists.openCard', { name: banlistCardName(entry.cardId) })}
-        className="group grid w-full content-start gap-1.5 rounded-tag text-left focus-visible:outline-none focus-visible:shadow-focus"
+        className="group grid w-full content-start gap-1.5 rounded-tag"
         onClick={() => onOpen(entry.cardId, status)}
       >
         <span className="relative block">
@@ -256,7 +256,7 @@ const BanlistTile = memo(function BanlistTile({ entry, status, onOpen }: { entry
           ) : null}
         </span>
         <span className="line-clamp-2 text-micro font-semibold text-foreground [overflow-wrap:anywhere]">{banlistCardName(entry.cardId)}</span>
-      </button>
+      </HitArea>
     </li>
   )
 })

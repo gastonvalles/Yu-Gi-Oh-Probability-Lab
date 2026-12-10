@@ -177,12 +177,12 @@ describe('Comparar', () => {
     const sheet = screen.getByRole('dialog', { name: 'Mis builds' })
 
     expect(within(sheet).getByText('Tocá una para compararla como B')).toBeInTheDocument()
-    expect(within(sheet).getByRole('button', { name: /^Tu deck actual.*Mi deck · 40 cartas · ya es la A$/ })).toBeDisabled()
-    expect(within(sheet).getByRole('button', { name: /^Con un starter más/ })).toHaveAttribute('aria-current', 'true')
-    expect(within(sheet).getByRole('button', { name: /^Otra build.*importada/ })).toBeInTheDocument()
+    expect(within(sheet).getByRole('radio', { name: /^Tu deck actual.*Mi deck · 40 cartas · ya es la A$/ })).toHaveAttribute('aria-disabled', 'true')
+    expect(within(sheet).getByRole('radio', { name: /^Con un starter más/ })).toHaveAttribute('aria-checked', 'true')
+    expect(within(sheet).getByRole('radio', { name: /^Otra build.*importada/ })).toHaveAttribute('aria-checked', 'false')
     expect(within(sheet).getByRole('button', { name: 'Más opciones de Otra build' })).toBeInTheDocument()
 
-    fireEvent.click(within(sheet).getByRole('button', { name: /^Otra build/ }))
+    fireEvent.click(within(sheet).getByRole('radio', { name: /^Otra build/ }))
 
     expect(screen.queryByRole('dialog', { name: 'Mis builds' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Cambiar la build B: Otra build' })).toBeInTheDocument()

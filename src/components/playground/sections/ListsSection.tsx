@@ -6,6 +6,7 @@ import { Card } from '../../ui/Card'
 import { cx } from '../../ui/cx'
 import { Carousel } from '../../ui/Carousel'
 import { ListGroup, ListRow } from '../../ui/ListRow'
+import { OverflowMenu } from '../../ui/OverflowMenu'
 import { SectionHeader } from '../../ui/SectionHeader'
 import { ShortcutGrid, ShortcutTile } from '../../ui/ShortcutGrid'
 import { overline } from '../../ui/typography'
@@ -100,6 +101,20 @@ export function ListsSection() {
               <ListRow choice media={<CardStub />} title="Ryzeal" subtitle="Necesita el modo automático" disabled onClick={() => setRival('ryzeal')} />
             </ListGroup>
           </div>
+        </Specimen>
+
+        <Specimen title="ListRow trailing (la fila con ⋯ al lado)" layout="column" note={<>Una acción al lado de la fila, fuera de su botón (no se anida un botón en otro): el ⋯ de <Tag>OverflowMenu</Tag>. Ocupa el final, así que no hay flecha; el ⋯ se corre al borde como la fila. Con <Tag>label</Tag>, el nombre para el lector cuando el título solo no dice qué hace tocarla. Tus duelos y «Mis builds» de Comparar. Archivos: <Tag>ui/ListRow.tsx</Tag> <Tag>replays/YourDuels.tsx</Tag> <Tag>comparison/BuildPicker.tsx</Tag></>}>
+          <ListGroup label="Tus duelos guardados">
+            <ListRow
+              icon="play"
+              title="Vos vs Elfnote"
+              label="Ver el replay de Vos vs Elfnote"
+              subtitle={<span className="tabular-nums">9 dic · 48 jugadas · Ganó Vos</span>}
+              onClick={() => setSaid('Ver el replay de Vos vs Elfnote')}
+              trailing={<OverflowMenu label="Más opciones de Vos vs Elfnote" items={[{ label: 'Copiar enlace', icon: 'link', onSelect: () => setSaid('Copiar enlace') }, { label: 'Descargar video', icon: 'download', onSelect: () => setSaid('Descargar video') }, { label: 'Borrar replay', icon: 'trash', tone: 'danger', onSelect: () => setSaid('Borrar replay') }]} />}
+            />
+            <ListRow icon="play" title="Vos vs Ryzeal" label="Ver el replay de Vos vs Ryzeal" subtitle={<span className="tabular-nums">8 dic · 112 jugadas · Sin terminar</span>} onClick={() => setSaid('Ver el replay de Vos vs Ryzeal')} trailing={<OverflowMenu label="Más opciones de Vos vs Ryzeal" items={[{ label: 'Descargar video', icon: 'download', onSelect: () => setSaid('Descargar video') }]} />} />
+          </ListGroup>
         </Specimen>
 
         <Specimen title="ListGroup (ajustes)" layout="column" note={<>Título y apoyo a la izquierda; a la derecha, el interruptor (la fila entera lo cambia) o el valor con la flecha.</>}>
