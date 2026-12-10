@@ -1,6 +1,41 @@
 {
   "entries": [
     {
+      "id": "2026-12-10-3-reparto-baraja-deshacer",
+      "date": "2026-12-10",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "Reparto inicial, barajado del rival y Deshacer",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Al empezar el duelo, las manos arrancan vacías y las 5 cartas se reparten de a una, sin cartas de más ni encimadas.",
+          "Cuando la mano del rival cambia mientras se baraja (por ejemplo, al buscar una carta), el barajado queda centrado en su lugar.",
+          "Deshacer ya no adelanta el duelo al tocarlo mientras la mesa todavía muestra las jugadas del rival, y no se apaga mientras se deshace: podés tocarlo varias veces seguidas para volver varias jugadas.",
+          "Si volvés a un turno anterior, las ventanas de Draw, Standby o End Phase que querías detener se vuelven a mostrar."
+        ],
+        "ojo": [
+          "Mientras hay una pregunta abierta («¿Activás una carta o efecto?»), la hoja tapa el botón Deshacer."
+        ]
+      },
+      "en": {
+        "title": "Opening deal, opponent's shuffle and Undo",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "When the duel starts, both hands begin empty and the 5 cards are dealt one by one, with no extra or overlapping cards.",
+          "When the opponent's hand changes while it shuffles (for example, when searching a card), the shuffle stays centered in its place.",
+          "Undo no longer fast-forwards the duel when you tap it while the table is still showing the opponent's plays, and it no longer turns off while undoing: you can tap it several times in a row to go back several plays.",
+          "If you go back to an earlier turn, the Draw, Standby or End Phase windows you wanted to stop at show up again."
+        ],
+        "ojo": [
+          "While a question is open («Activate a card or effect?»), the sheet covers the Undo button."
+        ]
+      }
+    },
+    {
       "id": "2026-12-10-2-pendulos-boca-arriba-extra",
       "date": "2026-12-10",
       "tags": [
