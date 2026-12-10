@@ -1,6 +1,33 @@
 {
   "entries": [
     {
+      "id": "2026-12-10-2-pendulos-boca-arriba-extra",
+      "date": "2026-12-10",
+      "tags": [
+        "mejora"
+      ],
+      "es": {
+        "title": "Se ven cuántos Péndulos hay boca arriba en el Extra Deck",
+        "novedades": [
+          "La casilla del Extra Deck, la tuya y la del rival, muestra un ojo con la cantidad de Monstruos de Péndulo que están boca arriba.",
+          "En el visor del Extra Deck, el sello «Boca arriba» se lee mejor."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [],
+        "ojo": []
+      },
+      "en": {
+        "title": "See how many Pendulum monsters are face-up in the Extra Deck",
+        "novedades": [
+          "The Extra Deck slot, yours and your opponent's, shows an eye with the number of face-up Pendulum Monsters.",
+          "In the Extra Deck viewer, the «Face-up» tag is easier to read."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [],
+        "ojo": []
+      }
+    },
+    {
       "id": "2026-12-10-1-revelar-en-la-mano",
       "date": "2026-12-10",
       "tags": [
