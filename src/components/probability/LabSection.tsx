@@ -4,6 +4,7 @@ import { useMediaQuery } from '../../app/use-media-query'
 import { Card } from '../ui/Card'
 import { cx } from '../ui/cx'
 import { Icon, type IconName } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 import { sectionTitle, supportText } from '../ui/typography'
 
 interface LabSectionProps {
@@ -37,16 +38,16 @@ export function LabSection({ title, icon, summary, description, actions, default
     <Card className={cx('grid', isOpen ? 'grid-rows-[auto_minmax(0,1fr)] gap-4' : 'gap-0', className)}>
       <header className="flex flex-wrap items-center justify-between gap-2">
         {folds ? (
-          <button
-            type="button"
-            className="flex min-h-10 pointer-coarse:min-h-11 flex-[1_1_100%] items-center justify-between gap-3 rounded-control text-left focus-visible:outline-none focus-visible:shadow-focus"
+          <HitArea
+            layout="flow"
+            className="flex min-h-10 pointer-coarse:min-h-11 flex-[1_1_100%] items-center justify-between gap-3 rounded-control"
             aria-expanded={isOpen}
             aria-controls={contentId}
             onClick={() => setIsOpenOnMobile((current) => !current)}
           >
             <SectionHeading title={title} icon={icon} summary={isOpen ? description : summary} />
-            <Icon name="chevron-down" size={18} className={cx('shrink-0 text-soft transition-transform duration-150', isOpen && 'rotate-180')} />
-          </button>
+            <Icon name="chevron-down" size={18} className={cx('shrink-0 text-soft transition-transform duration-150 motion-reduce:transition-none', isOpen && 'rotate-180')} />
+          </HitArea>
         ) : (
           <SectionHeading title={title} icon={icon} summary={description} />
         )}

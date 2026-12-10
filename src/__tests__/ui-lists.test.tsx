@@ -77,6 +77,55 @@ describe('ListRow y ListGroup', () => {
     expect(screen.getByText('Todavía no hay salas')).toBeInTheDocument()
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
   })
+
+  it('con `trailing`, la acción va al lado y fuera del botón de la fila (sin flecha); `label` le da nombre y el título sigue en el `title`', () => {
+    const open = vi.fn()
+
+    render(
+      <ListGroup label="Tus duelos">
+        <ListRow icon="play" title="Ana vs Beto" subtitle="412 jugadas" label="Ver el replay de Ana vs Beto" onClick={open} trailing={<Button size="sm">Más opciones de Ana vs Beto</Button>} />
+      </ListGroup>,
+    )
+
+    const row = screen.getByRole('button', { name: 'Ver el replay de Ana vs Beto' })
+    expect(row).toHaveAttribute('title', 'Ana vs Beto')
+    expect(row).toHaveClass('min-h-16', '-mx-2', 'focus-visible:shadow-focus', 'motion-reduce:transition-none')
+    // Sin flecha: el único ícono de la fila es el del inicio; el final es la acción de al lado.
+    expect(row.querySelectorAll('svg')).toHaveLength(1)
+
+    const more = screen.getByRole('button', { name: 'Más opciones de Ana vs Beto' })
+    // No se anida un botón en otro: el ⋯ es hermano de la fila, en el mismo renglón y corrido al borde.
+    expect(row.contains(more)).toBe(false)
+    expect(more.parentElement).toHaveClass('-mr-2', 'shrink-0')
+    expect(row.closest('li')).toHaveClass('items-center', 'gap-1')
+    expect(row.closest('li')).toContainElement(more)
+
+    fireEvent.click(row)
+    expect(open).toHaveBeenCalledOnce()
+  })
+
+  it('una opción con `trailing` en un radiogroup: radio con `aria-checked`, apagada con `aria-disabled` y enfocable', () => {
+    const pick = vi.fn()
+
+    render(
+      <div role="radiogroup" aria-label="Mis builds">
+        <ul>
+          <ListRow choice title="Tu deck" selected onClick={pick} />
+          <ListRow choice title="Otra build" disabled onClick={pick} trailing={<Button size="sm">Más opciones de Otra build</Button>} />
+        </ul>
+      </div>,
+    )
+
+    expect(screen.getByRole('radio', { name: 'Tu deck' })).toHaveAttribute('aria-checked', 'true')
+    const other = screen.getByRole('radio', { name: 'Otra build' })
+    expect(other).toHaveAttribute('aria-disabled', 'true')
+    expect(other).not.toBeDisabled()
+    other.focus()
+    expect(other).toHaveFocus()
+    fireEvent.click(other)
+    expect(pick).not.toHaveBeenCalled()
+    expect(other.contains(screen.getByRole('button', { name: 'Más opciones de Otra build' }))).toBe(false)
+  })
 })
 
 describe('ShortcutGrid y ShortcutTile', () => {

@@ -19,6 +19,7 @@ import { Card } from '../ui/Card'
 import { CopiesBadge } from '../ui/CopiesBadge'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 import { ListGroup, ListRow } from '../ui/ListRow'
 import { Modal } from '../ui/Modal'
 import { Segmented } from '../ui/Segmented'
@@ -379,7 +380,7 @@ export function SoloScreen({ deckName, deckSize, minDeck, onOpenBuilder, onPlay,
           <div aria-hidden="true" className="h-16" />
           {/* La barra del pulgar, fija encima de la de navegación (siempre a la vista, también con la lista corta; la página deja su alto abajo): contra quién (abre la ficha) a la izquierda y «Jugar» a la derecha. Va al `body`: la pantalla entra con un `transform` (el barrido) y un `fixed` adentro se correría. */}
           {createPortal(<div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-30 flex items-center gap-3 border-t border-border-subtle bg-background px-gutter py-3">
-            <button type="button" aria-haspopup="dialog" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-control text-left focus-visible:outline-none focus-visible:shadow-focus" onClick={() => setSheetOpen(true)}>
+            <HitArea layout="flow" aria-haspopup="dialog" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-control" onClick={() => setSheetOpen(true)}>
               {lead()}
               <span className="grid min-w-0">
                 <span className="truncate text-body font-semibold text-foreground">{pick.deck ? name : `${name} · ${ownTurn ? t('solo.ownTurnOn') : auto ? t('auto.mode.auto') : t('auto.mode.manual')}`}</span>
@@ -388,7 +389,7 @@ export function SoloScreen({ deckName, deckSize, minDeck, onOpenBuilder, onPlay,
                   <Icon name="chevron-right" size={14} />
                 </span>
               </span>
-            </button>
+            </HitArea>
             <ShineFrame active={deckReady}>
               <Button variant="primary" color="success" icon={canPlay ? 'play' : 'cards'} aria-label={playLabel} aria-busy={loading || undefined} disabled={loading} onClick={play}>
                 {canPlay ? t('solo.playShort') : t('solo.needDeck')}

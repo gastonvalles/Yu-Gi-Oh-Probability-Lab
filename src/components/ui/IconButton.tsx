@@ -105,9 +105,13 @@ export function TileButton({ label, children, className, type = 'button', ...pro
  * - **Usos:** «Ver carta» sobre la miniatura de un cartel y de la ficha (`auto/AutoPanel.tsx`, `probability/CardSheet.tsx`), marcar o abrir una carta del rival (`duel/DuelTable.tsx`) y
  *   reproducir un replay (`replays/VideoPlayer.tsx`) o abrirlo desde su miniatura (`replays/ReplaysScreen.tsx`, `replays/LiveStreams.tsx`: la caja `relative aspect-video` da la forma y el
  *   `HitArea` recorta la imagen con `overflow-hidden`). Muestra: «HitArea · el área tocable invisible» del catálogo.
+ * - **`layout="flow"`:** el mismo botón sin dibujo, pero en el flujo y del tamaño de lo que lleva adentro (alineado a la izquierda): el título y los datos de un replay, contra quién en
+ *   la barra de Solo, el encabezado que pliega una sección del Lab, una carta de una grilla, el «Borrar» de las búsquedas recientes. Su nombre es su texto (el `aria-label`, sólo si el
+ *   texto no alcanza). El acomodo, el radio, el hover y el alto los pone quien lo usa: **44 px con el dedo** (`min-h-11`, o `pointer-coarse:min-h-11` si con el mouse mide menos).
+ *   No es un `Button tertiary`: ése suma alto, aire, hover, radio y el rebote. Muestra: «HitArea flow · el botón de texto sin relleno» del catálogo.
  */
-export function HitArea({ className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type={type} className={cx('absolute inset-0 focus-visible:outline-none focus-visible:shadow-focus', className)} {...props} />
+export function HitArea({ layout = 'cover', className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { layout?: 'cover' | 'flow' }) {
+  return <button type={type} className={cx(layout === 'cover' ? 'absolute inset-0' : 'text-left', 'focus-visible:outline-none focus-visible:shadow-focus', className)} {...props} />
 }
 
 type CloseButtonProps = Omit<IconButtonProps, 'children'>

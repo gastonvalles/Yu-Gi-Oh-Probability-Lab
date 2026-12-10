@@ -8,6 +8,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { Heading } from '../ui/Heading'
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
+import { ListRow } from '../ui/ListRow'
 import { OverflowMenu } from '../ui/OverflowMenu'
 import { surface } from '../ui/surfaces'
 import { cx } from '../ui/cx'
@@ -66,31 +67,24 @@ export function YourDuels({ items, onOpen, onCopyLink, onVideo, onDelete, onImpo
             const facts = [formatDay(item.savedAt), t('meta.duels.plays', { count: item.steps }), replayResultText(item), ...(item.view === 'mine' ? [t('meta.duels.handIncluded')] : [])].join(' · ')
 
             return (
-              <li key={item.id} className="flex min-w-0 items-center gap-1">
-                <button
-                  type="button"
-                  aria-label={t('meta.duels.watch', { title })}
-                  className="-mx-2 flex min-h-16 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-control px-2 py-3 text-left transition-colors duration-150 hover:bg-tint/7 focus-visible:outline-none focus-visible:shadow-focus motion-reduce:transition-none"
-                  onClick={() => onOpen(item)}
-                >
-                  <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-tint/14 text-white">
-                    <Icon name="play" size={20} variant="bulk" />
-                  </span>
-                  <span className="grid min-w-0 flex-1 gap-0.5">
-                    <span className="truncate text-body font-semibold text-foreground">{title}</span>
-                    <span className="line-clamp-2 text-micro text-muted tabular-nums">{facts}</span>
-                  </span>
-                </button>
-                <OverflowMenu
-                  label={t('meta.duels.more', { title })}
-                  className="-mr-2 shrink-0"
-                  items={[
-                    ...(linkFits(item.linkChars ?? item.payload.length, MAX_LINK_LENGTH) ? [{ label: t('meta.duels.copyLink'), icon: 'link' as const, onSelect: () => onCopyLink(item) }] : []),
-                    { label: t('meta.duels.video.download'), icon: 'download', onSelect: () => onVideo(item) },
-                    { label: t('meta.duels.delete'), icon: 'trash', tone: 'danger', onSelect: () => setDeleting(item) },
-                  ]}
-                />
-              </li>
+              <ListRow
+                key={item.id}
+                icon="play"
+                title={title}
+                label={t('meta.duels.watch', { title })}
+                subtitle={<span className="tabular-nums">{facts}</span>}
+                onClick={() => onOpen(item)}
+                trailing={
+                  <OverflowMenu
+                    label={t('meta.duels.more', { title })}
+                    items={[
+                      ...(linkFits(item.linkChars ?? item.payload.length, MAX_LINK_LENGTH) ? [{ label: t('meta.duels.copyLink'), icon: 'link' as const, onSelect: () => onCopyLink(item) }] : []),
+                      { label: t('meta.duels.video.download'), icon: 'download', onSelect: () => onVideo(item) },
+                      { label: t('meta.duels.delete'), icon: 'trash', tone: 'danger', onSelect: () => setDeleting(item) },
+                    ]}
+                  />
+                }
+              />
             )
           })}
         </ul>

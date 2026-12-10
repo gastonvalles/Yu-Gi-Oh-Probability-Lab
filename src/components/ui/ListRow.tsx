@@ -19,7 +19,9 @@ import { TONE, type Tone } from './tone'
  *   `selected` (`aria-current`, el aro lima de `listItemSelected`) · `disabled` · `wrap` (un registro: el título es una frase entera, en varios renglones y sin negrita, como
  *   «Qué hizo el bot y por qué») · `choice` (una opción de una elección única, adentro de un `role="radiogroup"`: la fila es un `radio` con `selected` de `aria-checked`, sin flecha
  *   —elegir no abre nada— y apagada con `aria-disabled`, enfocable y con el porqué en el apoyo; los rivales de Solo) · `below` (algo debajo de la fila, fuera de su botón —no se anida un
- *   botón en otro— y dentro del mismo aro de `selected`, alineado con el título: las cartas y «Elegir…» de Handtraps en Solo).
+ *   botón en otro— y dentro del mismo aro de `selected`, alineado con el título: las cartas y «Elegir…» de Handtraps en Solo) · `trailing` (una acción al lado, fuera del botón
+ *   de la fila: el ⋯ de un `OverflowMenu`, pegado al borde como la fila; ocupa el final, así que no hay flecha; sin `below`) · `label` (el nombre para el lector cuando el título
+ *   solo no dice qué pasa al tocarla, «Ver el replay de …»: va de `aria-label` y el `title` sigue siendo el título).
  * - **`ListGroup`:** `label` (el nombre de la lista para el lector) · `loading` (3 filas de esqueleto y `aria-busy`) · `empty` (lo que se ve sin filas: un `EmptyState`
  *   adentro de la misma tarjeta).
  * - **Estados:** reposo · al pasar el mouse o apretar, el velo `bg-tint/7` de `listItem` · foco `shadow-focus` · elegida · apagada al 40 % · vacía · cargando.
@@ -39,7 +41,7 @@ const LEAD_TINT: Record<Tone, string> = {
 }
 
 const rowStyle = variants({
-  base: 'flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:shadow-focus',
+  base: 'flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:shadow-focus motion-reduce:transition-none',
   variants: {
     kind: {
       action: 'cursor-pointer hover:bg-tint/7 active:bg-tint/7 aria-disabled:pointer-events-none disabled:pointer-events-none disabled:opacity-40 aria-disabled:opacity-40',
@@ -68,11 +70,13 @@ interface ListRowProps {
   wrap?: boolean
   choice?: boolean
   below?: ReactNode
+  trailing?: ReactNode
+  label?: string
 }
 
-export function ListRow({ title, subtitle, icon, initials, media, tone = 'neutral', value, end, toggle, href, onClick, selected = false, disabled = false, wrap = false, choice = false, below }: ListRowProps) {
+export function ListRow({ title, subtitle, icon, initials, media, tone = 'neutral', value, end, toggle, href, onClick, selected = false, disabled = false, wrap = false, choice = false, below, trailing, label }: ListRowProps) {
   const subtitleId = useId()
-  const opens = !toggle && !end && !choice && Boolean(href ?? onClick)
+  const opens = !toggle && !end && !choice && !trailing && Boolean(href ?? onClick)
   const Tag: ElementType = toggle || (onClick && !href) ? 'button' : href ? 'a' : 'div'
   const interactive = Tag !== 'div'
 
@@ -94,6 +98,7 @@ export function ListRow({ title, subtitle, icon, initials, media, tone = 'neutra
   const row = (
       <Tag
         {...props}
+        {...(label && interactive && !toggle ? { 'aria-label': label } : {})}
         title={title}
         aria-current={(selected && !choice) || undefined}
         aria-describedby={toggle && subtitle ? subtitleId : undefined}
@@ -116,7 +121,7 @@ export function ListRow({ title, subtitle, icon, initials, media, tone = 'neutra
   )
 
   return (
-    <li className="flex min-w-0">
+    <li className={cx('flex min-w-0', trailing ? 'items-center gap-1' : null)}>
       {below ? (
         <div className={cx('-mx-2 grid min-w-0 flex-1 rounded-control', selected && listItemSelected)}>
           {row}
@@ -126,6 +131,8 @@ export function ListRow({ title, subtitle, icon, initials, media, tone = 'neutra
       ) : (
         row
       )}
+      {/* Afuera del botón de la fila (no se anida un botón en otro) y corrido al borde como ella (`-mr-2`): el ⋯ queda a la altura del borde del velo al apuntarla. */}
+      {trailing ? <span className="-mr-2 flex shrink-0">{trailing}</span> : null}
     </li>
   )
 }

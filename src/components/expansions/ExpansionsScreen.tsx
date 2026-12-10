@@ -21,6 +21,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { FilterChips, type FilterChip } from '../ui/FilterChips'
 import { Heading } from '../ui/Heading'
 import { Icon } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 import { ListGroup, ListRow } from '../ui/ListRow'
 import { SearchField } from '../ui/SearchField'
 import { SectionHeader } from '../ui/SectionHeader'
@@ -274,18 +275,18 @@ function countBy(cards: readonly ExpansionCard[], key: (card: ExpansionCard) => 
 const PrintTile = memo(function PrintTile({ card, highlighted, liRef, onOpen }: { card: ExpansionCard; highlighted: boolean; liRef?: Ref<HTMLLIElement>; onOpen: (card: ExpansionCard) => void }) {
   return (
     <li ref={liRef} className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2">
-      <button
-        type="button"
+      <HitArea
+        layout="flow"
         aria-label={t('catalog.sets.openCard', { name: card.name })}
         data-highlight={highlighted ? 'true' : undefined}
         // La carta que se pidió desde los precios: con el borde y el brillo verdes de "elegida" (como la miniatura del selector de artes).
-        className="group block rounded-tag text-left focus-visible:outline-none focus-visible:shadow-focus data-[highlight=true]:shadow-[0_0_0_2px_rgb(var(--success-rgb)),0_0_28px_rgb(var(--success-rgb)/0.6)]"
+        className="group block rounded-tag data-[highlight=true]:shadow-[0_0_0_2px_rgb(var(--success-rgb)),0_0_28px_rgb(var(--success-rgb)/0.6)]"
         onClick={() => onOpen(card)}
       >
         <TiltCard className="aspect-[421/614] rounded-tag bg-input shadow-card">
           <PrintingArt productId={card.productId} cardId={card.cardId} className="h-full w-full object-cover" />
         </TiltCard>
-      </button>
+      </HitArea>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
         <span className="line-clamp-2 text-micro font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">{card.name}</span>
         <span className="text-micro text-muted">{card.code}</span>

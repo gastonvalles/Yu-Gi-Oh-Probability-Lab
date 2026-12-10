@@ -5,6 +5,7 @@ import { tRich } from '../../i18n/rich'
 import { ChipButton } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 import { SEARCH_SORT_OPTIONS, type SearchSortOrder } from './search-options'
 
 type FeedbackLayout = 'desktop' | 'mobile'
@@ -156,9 +157,9 @@ export function SearchStart({
         <section className="grid w-full max-w-[30rem] grid-cols-[minmax(0,1fr)] gap-2" aria-label={t('search.start.recentAria')}>
           <div className="flex items-center justify-between text-micro font-semibold uppercase tracking-[0.08em] text-soft">
             <span>{t('search.start.recent')}</span>
-            <button type="button" className="rounded-tag border-0 bg-transparent px-1 text-micro normal-case pointer-coarse:min-h-11 pointer-coarse:px-3 tracking-normal text-muted hover:text-foreground focus-visible:outline-none focus-visible:shadow-focus" onClick={onClearRecent}>
+            <HitArea layout="flow" className="min-h-6 rounded-tag px-1 text-micro normal-case pointer-coarse:min-h-11 pointer-coarse:px-3 tracking-normal text-muted hover:text-foreground" onClick={onClearRecent}>
               {t('search.start.clearRecent')}
-            </button>
+            </HitArea>
           </div>
           <div className="flex flex-wrap justify-center gap-[0.4rem]">
             {recent.map((query) => (

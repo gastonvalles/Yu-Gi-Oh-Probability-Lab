@@ -5,6 +5,7 @@ import { formatInteger } from '../../app/utils'
 import { t } from '../../i18n'
 import { CardArt } from '../CardArt'
 import { cx } from '../ui/cx'
+import { HitArea } from '../ui/IconButton'
 import { TILE_WIDTH, TierStrip } from './TierStrip'
 import { TrendArrow } from './TrendArrow'
 import { TIER_ORDER, TREND_LOOK, percent, tierColor, tierHint, tierLabel, trendPoints } from './meta-format'
@@ -68,9 +69,9 @@ export function CardTile({ stat, share, onOpen }: TileProps<MetaCardStat>) {
   const trend = stat.trend === 'flat' ? '' : ` · ${look.label} ${trendPoints(stat)}`
 
   return (
-    <button
-      type="button"
-      className="group block w-full rounded-none text-left focus-visible:outline-none focus-visible:shadow-focus"
+    <HitArea
+      layout="flow"
+      className="group block w-full rounded-none"
       title={t('meta.tier.itemTitle', { name: stat.name, percent: percent(share) }) + trend}
       onClick={() => onOpen(stat)}
     >
@@ -79,6 +80,6 @@ export function CardTile({ stat, share, onOpen }: TileProps<MetaCardStat>) {
         <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-center text-micro font-bold tabular-nums text-white">{percent(share)}</span>
         <TrendArrow trend={stat.trend} size={32} className="absolute right-0 top-0" />
       </span>
-    </button>
+    </HitArea>
   )
 }
