@@ -126,15 +126,18 @@ export const PRESSABLE =
 
 /**
  * lavender: la tecla de siempre (los dígitos, Borrar, volver, Registro) · primary: la que aplica, en violeta («=», Calcular) · danger y success: el «−» y el «+» llenos de los contadores ·
- * quiet: sin relleno y en lila, se sombrea al apretarla (Reiniciar y Deshacer, entre las dos vidas).
+ * danger-tint y success-tint: la operación elegida del teclado (el «−» y el «+» con `aria-pressed`), teñida con su tono y la letra clara de ese tono · quiet: sin relleno y en lila, se
+ * sombrea al apretarla (Reiniciar y Deshacer, entre las dos vidas). El color va siempre por `fill`, nunca por `className`: dos `bg-*` en la misma tecla los decide el orden de la hoja.
  */
-export type KeyFill = 'lavender' | 'primary' | 'danger' | 'success' | 'quiet'
+export type KeyFill = 'lavender' | 'primary' | 'danger' | 'success' | 'danger-tint' | 'success-tint' | 'quiet'
 
 const KEY_FILL: Record<KeyFill, string> = {
   lavender: 'bg-lavender text-foreground active:bg-lavender-hover',
   primary: 'bg-primary text-primary-foreground active:bg-primary-hover',
   danger: 'bg-danger text-foreground active:bg-danger/80',
   success: 'bg-success-solid text-foreground active:bg-success-solid/80',
+  'danger-tint': 'bg-danger/25 text-danger-soft active:bg-danger/35',
+  'success-tint': 'bg-success/20 text-success-soft active:bg-success/30',
   quiet: 'text-muted active:bg-tint/12',
 }
 

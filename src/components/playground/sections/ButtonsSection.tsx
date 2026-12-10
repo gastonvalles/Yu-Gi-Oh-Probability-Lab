@@ -265,10 +265,10 @@ export function ButtonsSection() {
           </div>
         </Specimen>
 
-        {/* Las teclas de la calculadora de vidas: rectas y llenas, como el teclado de Neuron; el «−» y el «+» de los contadores, llenos de rojo y verde; Reiniciar y Deshacer, sin relleno. */}
+        {/* Las teclas de la calculadora de vidas: rectas y llenas, como el teclado de Neuron; la operación elegida, teñida de rojo o verde; el «−» y el «+» de los contadores, llenos de rojo y verde; Reiniciar y Deshacer, sin relleno. */}
         <Specimen
           title="KeyButton · la calculadora de vidas"
-          note={<>La tecla de la calculadora (<Tag>KeyButton</Tag>): <b>recta</b>, llena y se hunde al apretarla, sin el rebote de <Tag>Button</Tag>. Toma el tamaño de su celda; el alto (44 px), la letra y el acomodo los pone quien la usa. <Tag>fill</Tag>: <Tag>lavender</Tag> (los dígitos), <Tag>primary</Tag> (la que aplica: «=», Calcular), <Tag>danger</Tag> y <Tag>success</Tag> (los contadores) y <Tag>quiet</Tag> (Reiniciar y Deshacer, entre las vidas). Archivo: <Tag>ui/Button.tsx</Tag></>}
+          note={<>La tecla de la calculadora (<Tag>KeyButton</Tag>): <b>recta</b>, llena y se hunde al apretarla, sin el rebote de <Tag>Button</Tag>. Toma el tamaño de su celda; el alto (44 px), la letra y el acomodo los pone quien la usa. <Tag>fill</Tag>: <Tag>lavender</Tag> (los dígitos), <Tag>primary</Tag> (la que aplica: «=», Calcular), <Tag>danger</Tag> y <Tag>success</Tag> (los contadores), <Tag>danger-tint</Tag> y <Tag>success-tint</Tag> (la operación elegida, con <Tag>aria-pressed</Tag>: el color va por <Tag>fill</Tag>, nunca por <Tag>className</Tag>) y <Tag>quiet</Tag> (Reiniciar y Deshacer, entre las vidas). Archivo: <Tag>ui/Button.tsx</Tag></>}
           layout="column"
         >
           <div className="grid w-full max-w-xs grid-cols-4 gap-2">
@@ -280,6 +280,20 @@ export function ButtonsSection() {
             ))}
             <KeyButton fill="primary" className="col-span-4 min-h-11 text-stat" aria-label="Aplicar">
               =
+            </KeyButton>
+          </div>
+          <div className="grid w-full max-w-xs grid-cols-4 gap-2">
+            <KeyButton fill="danger-tint" className="min-h-11 text-title" aria-label="Restar (elegida)" aria-pressed>
+              −
+            </KeyButton>
+            <KeyButton className="min-h-11 text-title" aria-label="Sumar" aria-pressed={false}>
+              +
+            </KeyButton>
+            <KeyButton className="min-h-11 text-title" aria-label="Restar" aria-pressed={false}>
+              −
+            </KeyButton>
+            <KeyButton fill="success-tint" className="min-h-11 text-title" aria-label="Sumar (elegida)" aria-pressed>
+              +
             </KeyButton>
           </div>
           <div className="flex flex-wrap items-center gap-3">

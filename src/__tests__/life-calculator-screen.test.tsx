@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createLifeState } from '../app/life-calculator'
 import { dispatchLife } from '../app/life-store'
 import { LifeCalculatorScreen } from '../components/life/LifeCalculatorScreen'
+import { KeyButton, type KeyFill } from '../components/ui/Button'
 
 beforeEach(() => dispatchLife({ type: 'reset' }))
 afterEach(cleanup)
@@ -121,6 +122,59 @@ describe('la calculadora de LP', () => {
 
     tap('Dejar a Duelista 1 con la mitad')
     expect(duelist(/^Duelista 1: 4000 LP/)).toBeInTheDocument()
+  })
+
+  it('la operación elegida se tiñe por su `fill` (el «−» de rojo, el «+» de verde) y la otra queda lavanda: nunca dos fondos ni dos colores de letra en la misma tecla', () => {
+    renderScreen()
+
+    /** Las utilidades de una propiedad en la tecla (`bg-*` de color o `text-*` de color), sin las de `active:`, `focus-visible:` ni los tamaños de letra. */
+    const utilities = (key: HTMLElement, prefix: 'bg' | 'text') =>
+      key.className.split(/\s+/).filter((name) => name.startsWith(`${prefix}-`) && !/^text-(micro|tag|body|lead|title|stat|display|\[)/.test(name))
+    const minus = () => pad().getByRole('button', { name: 'Restar' })
+    const plus = () => pad().getByRole('button', { name: 'Sumar' })
+    const expectSingleFill = () => {
+      for (const key of pad().getAllByRole('button')) {
+        expect(utilities(key, 'bg')).toHaveLength(1)
+        expect(utilities(key, 'text')).toHaveLength(1)
+      }
+    }
+
+    // Arranca restando: el «−» elegido, en rojo; el «+», lavanda como los dígitos.
+    expect(minus()).toHaveAttribute('aria-pressed', 'true')
+    expect(minus()).toHaveClass('bg-danger/25', 'text-danger-soft')
+    expect(minus()).not.toHaveClass('bg-lavender')
+    expect(plus()).toHaveAttribute('aria-pressed', 'false')
+    expect(plus()).toHaveClass('bg-lavender', 'text-foreground')
+    expectSingleFill()
+
+    tap('Sumar')
+    expect(plus()).toHaveAttribute('aria-pressed', 'true')
+    expect(plus()).toHaveClass('bg-success/20', 'text-success-soft')
+    expect(plus()).not.toHaveClass('bg-lavender')
+    expect(minus()).toHaveAttribute('aria-pressed', 'false')
+    expect(minus()).toHaveClass('bg-lavender', 'text-foreground')
+    expectSingleFill()
+  })
+
+  it('cada `fill` de `KeyButton` pone un solo fondo y un solo color de letra (los tintes de la operación elegida, también)', () => {
+    const fills: Record<KeyFill, [string | null, string]> = {
+      lavender: ['bg-lavender', 'text-foreground'],
+      primary: ['bg-primary', 'text-primary-foreground'],
+      danger: ['bg-danger', 'text-foreground'],
+      success: ['bg-success-solid', 'text-foreground'],
+      'danger-tint': ['bg-danger/25', 'text-danger-soft'],
+      'success-tint': ['bg-success/20', 'text-success-soft'],
+      quiet: [null, 'text-muted'],
+    }
+
+    for (const [fill, [bg, text]] of Object.entries(fills) as [KeyFill, [string | null, string]][]) {
+      render(<KeyButton fill={fill}>{fill}</KeyButton>)
+      const classes = screen.getByRole('button', { name: fill }).className.split(/\s+/)
+
+      expect(classes.filter((name) => name.startsWith('bg-'))).toEqual(bg ? [bg] : [])
+      expect(classes.filter((name) => name.startsWith('text-'))).toEqual([text])
+      cleanup()
+    }
   })
 
   it('Reiniciar está en el medio, entre los dos: pide confirmar y vuelve las dos vidas a 8000 (cancelar no cambia nada)', () => {

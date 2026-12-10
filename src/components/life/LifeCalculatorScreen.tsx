@@ -291,11 +291,8 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
         return (
           <KeyButton
             key={key}
-            className={cx(
-              'min-h-11',
-              key === 'clear' ? 'text-lead' : 'text-[1.75rem]',
-              active && (key === '-' ? 'bg-danger/25 text-danger-soft active:bg-danger/35' : 'bg-success/20 text-success-soft active:bg-success/30'),
-            )}
+            fill={active ? (key === '-' ? 'danger-tint' : 'success-tint') : 'lavender'}
+            className={cx('min-h-11', key === 'clear' ? 'text-lead' : 'text-[1.75rem]')}
             aria-label={key === '÷2' ? t('shell.life.key.half', { name }) : key === '-' ? t('shell.life.key.subtract') : key === '+' ? t('shell.life.key.add') : key === 'clear' ? t('shell.life.key.clearAllLabel') : undefined}
             aria-pressed={isOperator ? active : undefined}
             onClick={() => press(key)}
