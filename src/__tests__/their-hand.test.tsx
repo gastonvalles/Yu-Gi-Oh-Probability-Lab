@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TheirHand } from '../components/duel/DuelTable'
 import { THEIR_HAND, THEIR_HAND_CARDS, TheirHandSize } from '../components/duel/their-hand'
 import { computeHandLayout } from '../app/practice-hand-layout'
+import { HAND_TURN_FADE_MS, HAND_TURN_MS } from '../app/hand-reveal'
+import { EASE_IN_OUT } from '../app/motion'
 import { RivalHandStrip } from '../components/probability/RivalHandStrip'
 import { readFileSync } from 'node:fs'
 import { configureStore } from '@reduxjs/toolkit'
@@ -164,5 +166,100 @@ describe('la mano del rival', () => {
 
     expect(Number.parseFloat((container.firstElementChild as HTMLElement).style.width)).toBeCloseTo(layout.cardWidth + layout.step * 3)
     expect(cardsOf()[0]!.style.transform).toMatch(/^translate\(0px,/)
+  })
+  // Revelar de la mano (`app/hand-reveal.ts`): la carta gira en su lugar, sin carta grande ni visor. Encima va la cara que se va (que gira hasta quedar de canto) y debajo la que llega
+  // (que se abre del otro lado), en el mismo reloj y con una sola curva; varias, una tras otra (80 ms). Con movimiento reducido, un fundido de 150 ms. Su lugar en el abanico no se toca.
+  describe('lo que se revela gira en su lugar', () => {
+    const store = configureStore({ reducer: { settings: (state = { handSize: 5, deckFormat: 'unlimited' as const }) => state } })
+    const wrapper = ({ children }: { children: ReactNode }) => <Provider store={store}>{children}</Provider>
+    const ash = { name: 'Ash Blossom', art: null, public: true }
+    const nibiru = { name: 'Nibiru', art: null, public: true }
+    const media = (reduced: boolean) =>
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') ? reduced : true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined }))
+    const animate = () => {
+      const calls: Array<{ layer: string; frames: Keyframe[]; options: KeyframeAnimationOptions }> = []
+
+      vi.spyOn(HTMLElement.prototype, 'animate').mockImplementation(function (this: HTMLElement, frames, options) {
+        calls.push({ layer: this.hasAttribute('data-turn-over') ? 'over' : this.hasAttribute('data-turn-main') ? 'main' : 'other', frames: frames as Keyframe[], options: options as KeyframeAnimationOptions })
+        return { addEventListener: () => undefined, cancel: () => undefined } as unknown as Animation
+      })
+      return calls
+    }
+
+    // jsdom no trae la Web Animations API: se pone una para espiarla y se saca al terminar.
+    const native = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate')
+
+    beforeEach(() => {
+      if (!native) HTMLElement.prototype.animate = (() => undefined) as never
+    })
+    afterEach(() => {
+      vi.restoreAllMocks()
+      if (!native) delete (HTMLElement.prototype as Partial<HTMLElement>).animate
+    })
+
+    it('hacia la cara: el dorso se va de canto y la cara se abre, escalonadas de izquierda a derecha; la carta no se mueve de su lugar', () => {
+      media(false)
+      const calls = animate()
+
+      render(<TheirHand count={4} cards={[null, ash, null, nibiru]} onCard={() => {}} turn={{ key: 1, to: 'up', indices: [1, 3] }} />, { wrapper })
+      const turned = [...document.querySelectorAll<HTMLElement>(THEIR_HAND_CARDS)].map((card) => card.querySelector('[data-turn-over]')?.getAttribute('data-turn') ?? null)
+
+      expect(turned).toEqual([null, 'up', null, 'up'])
+      expect(calls.map(({ layer, options }) => [layer, options.delay])).toEqual([['over', 0], ['main', 0], ['over', 80], ['main', 80]])
+      for (const { frames, options } of calls) {
+        expect(options).toMatchObject({ duration: HAND_TURN_MS, easing: EASE_IN_OUT, fill: 'backwards' })
+        // Sólo `transform` y `opacity`, con la perspectiva en cada cuadro; pasa por el canto en la mitad.
+        for (const frame of frames) expect(Object.keys(frame).filter((key) => key !== 'offset').sort()).toEqual(['opacity', 'transform'])
+        expect(frames.filter((frame) => frame.offset === 0.5)).toHaveLength(2)
+      }
+      expect(calls[0]!.frames.map((frame) => frame.transform)).toEqual(['perspective(700px) rotateY(0deg)', 'perspective(700px) rotateY(90deg)', 'perspective(700px) rotateY(90deg)', 'perspective(700px) rotateY(90deg)'])
+      expect(calls[1]!.frames.at(-1)).toEqual({ transform: 'perspective(700px) rotateY(0deg)', opacity: 1 })
+      // Encima, el dorso que se va; debajo, la cara (que se toca).
+      const second = document.querySelectorAll<HTMLElement>(THEIR_HAND_CARDS)[1]!
+      // (Sin arte, la cara son sus iniciales.)
+      expect(second.querySelector('[data-turn-over]')!.textContent).toBe('')
+      expect(second.querySelector('[data-turn-main]')!.textContent).toBe('AB')
+      expect(screen.getByRole('button', { name: 'Ash Blossom' })).toBeInTheDocument()
+    })
+
+    it('hacia el dorso: la cara que se va va encima y la carta ya es de dorso (sin aro ni toque); con la misma clave no vuelve a girar', () => {
+      media(false)
+      const calls = animate()
+      const { rerender } = render(<TheirHand count={3} cards={[null, ash, null]} onCard={() => {}} turn={{ key: 1, to: 'down', indices: [1] }} />, { wrapper })
+      const card = document.querySelectorAll<HTMLElement>(THEIR_HAND_CARDS)[1]!
+
+      expect(card.querySelector('[data-turn-over]')).toHaveAttribute('data-turn', 'down')
+      expect(card.querySelector('[data-turn-over]')!.textContent).toBe('AB')
+      expect(card.querySelector('[data-turn-main]')!.textContent).toBe('')
+      expect(card.querySelector('[data-public]')).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Ash Blossom' })).toBeNull()
+      expect(calls).toHaveLength(2)
+      // La mano cambia en el medio (otra carta adelante): el giro no se repite.
+      rerender(<TheirHand count={4} cards={[null, null, ash, null]} onCard={() => {}} turn={{ key: 1, to: 'down', indices: [2] }} />)
+      expect(calls).toHaveLength(2)
+    })
+
+    it('con movimiento reducido, un fundido de 150 ms de la cara que se va, todas juntas', () => {
+      media(true)
+      const calls = animate()
+
+      render(<TheirHand count={3} cards={[ash, nibiru, null]} onCard={() => {}} turn={{ key: 2, to: 'up', indices: [0, 1] }} />, { wrapper })
+      expect(calls.map(({ layer }) => layer)).toEqual(['over', 'over'])
+      for (const { frames, options } of calls) {
+        expect(frames).toEqual([{ opacity: 1 }, { opacity: 0 }])
+        expect(options).toMatchObject({ duration: HAND_TURN_FADE_MS })
+        expect(options.delay).toBeUndefined()
+      }
+    })
+
+    it('con la mano tocable para marcarla, mientras hay cartas a la vista el botón de marcar queda debajo y los dorsos le dejan pasar el toque', () => {
+      media(false)
+      render(<TheirHand count={3} cards={[null, ash, null]} onCard={() => {}} onMark={() => {}} />, { wrapper })
+      const [back, shown] = document.querySelectorAll<HTMLElement>(THEIR_HAND_CARDS)
+
+      expect(back!.className).toContain('pointer-events-none')
+      expect(shown!.className).toContain('pointer-events-auto')
+      expect(screen.getByRole('button', { name: /: marcar$/ }).parentElement!.className).toContain('z-6')
+    })
   })
 })

@@ -24,6 +24,7 @@ import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, DUEL_DETAIL_DOCK_MEDIA_QUERY, useMedi
 import { duelTurnNumber, sharedPhase, whoseTurn } from '../../app/duel-turn'
 import { STARTING_LP } from '../../app/life-calculator'
 import { beginDuel } from '../../app/mascot'
+import { turnIndices, turnsInHand, useHandReveal, type HandReveal } from '../../app/hand-reveal'
 import { matEffects, type LandingTone, type SpotlightKind } from '../../app/mat-effects'
 import { publicIds } from '../../app/mat-public'
 import { firstFreeMonsterZone, foreignOf, opaqueOfForeign, takeOffer, TOKEN_CONTROL_CAP, type TakenKind } from '../../app/mat-control'
@@ -1503,11 +1504,11 @@ function useRivalFieldStats(state: MatState, drawIdOf: (id: string) => string | 
  * cambios de fase tienen lo suyo (la espada, el cartel de la fase) y las cartas que sólo llegan a la mano no se muestran. Cuenta sólo una jugada nueva a la vez: lo que
  * llega de golpe (la mesa repuesta al reconectar) o se deshace no se repite.
  */
-function useRivalEffect(snapshot: DuelSnapshot, cardsById: ReadonlyMap<string, MatCard>): { effect: DuelMatLink['rivalEffect']; flash: DuelSideView['flash']; shuffles: number; captions: ReadonlyArray<{ key: number; caption: string } | undefined> } {
+function useRivalEffect(snapshot: DuelSnapshot, cardsById: ReadonlyMap<string, MatCard>): { effect: DuelMatLink['rivalEffect']; flash: DuelSideView['flash']; shuffles: number; captions: ReadonlyArray<{ key: number; caption: string } | undefined>; handReveal: (HandReveal & { names: ReadonlyArray<string | undefined> }) | null } {
   const { theirs, peerName } = snapshot
   const acts = theirs?.acts
   const seen = useRef(acts?.length ?? 0)
-  const [shown, setShown] = useState<{ effect: NonNullable<DuelMatLink['rivalEffect']>; flashId?: string; /** El número de YGOPRODeck de la carta, si es pública: sirve para ponerle el nombre. */ passcode?: number; /** El lugar del efecto que eligió entre los de la carta (la jugada lo lleva): sirve para decir cuál es. */ effectIndex?: number; /** Ya tiene el nombre (no se vuelve a buscar). */ named?: true } | undefined>(undefined)
+  const [shown, setShown] = useState<{ effect: NonNullable<DuelMatLink['rivalEffect']>; flashId?: string; /** Se revela de su mano: gira en ella (`app/hand-reveal.ts`) y no se agranda. */ hand?: true; /** El número de YGOPRODeck de la carta, si es pública: sirve para ponerle el nombre. */ passcode?: number; /** El lugar del efecto que eligió entre los de la carta (la jugada lo lleva): sirve para decir cuál es. */ effectIndex?: number; /** Ya tiene el nombre (no se vuelve a buscar). */ named?: true } | undefined>(undefined)
   // El efecto se ve un rato (`gone`: el que ya se fue de la mesa), pero su cartel sigue para el registro: el nombre de la carta puede llegar después de que se vaya.
   const [gone, setGone] = useState<number | null>(null)
   // Lo que el rival coloca boca abajo no se anima (no hay nada que mostrar): sólo va al registro, sin la carta.
@@ -1552,10 +1553,12 @@ function useRivalEffect(snapshot: DuelSnapshot, cardsById: ReadonlyMap<string, M
       const real = ids.length > 1 || isToken(spotlight.id) ? undefined : theirs.known[spotlight.id]
       const passcode = readable && real ? passcodeOfDrawId(real) : null
       const said = t(`duel.announce.${spotlight.kind}`, { name: rival, count: ids.length })
+      // Revela de su mano (y la mano se dibuja entera): la carta gira en ella, sin agrandarse (`quiet`); su línea va al registro como siempre.
+      const inHand = spotlight.fromHand === true && turnsInHand(table.hand, ids)
 
       setShown({
-        effect: { key, kind: spotlight.kind, cards, caption: said, brief: said, ...(readable ? { linger: true } : {}) },
-        flashId: spotlight.id,
+        effect: { key, kind: spotlight.kind, cards, caption: said, brief: said, ...(readable ? { linger: true } : {}), ...(inHand ? { quiet: true } : {}) },
+        ...(inHand ? { hand: true } : { flashId: spotlight.id }),
         ...(passcode === null ? {} : { passcode }),
         ...(action.type === 'activate' && action.effect !== undefined ? { effectIndex: action.effect } : {}),
       })
@@ -1631,8 +1634,10 @@ function useRivalEffect(snapshot: DuelSnapshot, cardsById: ReadonlyMap<string, M
   const flash = useMemo(() => (visible?.flashId ? { id: visible.flashId, key: visible.effect.key, kind: visible.effect.kind as SpotlightKind } : undefined), [visible])
   const logged = useMemo(() => shown && { key: shown.effect.key, caption: shown.effect.caption }, [shown])
   const captions = useMemo(() => [logged, placed], [logged, placed])
+  // Lo que reveló de su mano: gira con una clave nueva (que llegue su nombre después no lo repite: `useHandReveal` mira la clave); con el nombre, para leerla.
+  const handReveal = useMemo(() => (shown?.hand ? { key: shown.effect.key, ids: shown.effect.cards.map((card) => card.id), names: shown.effect.cards.map((card) => card.name) } : null), [shown])
 
-  return { effect: visible?.effect, flash, shuffles, captions }
+  return { effect: visible?.effect, flash, shuffles, captions, handReveal }
 }
 
 /** Las invocaciones (cómo llega un monstruo al campo): su cartel puede nombrar la carta. */
@@ -1782,7 +1787,7 @@ function DuelTableScreen({ duel, snapshot, room, status, myName, cardsById, deck
 
   // La mesa espera una "sesión" con la mano inicial y las jugadas; acá no hay combos ni repetición, así que el cursor está siempre al final.
   const session = useMemo<MatSession>(() => ({ initial: initial!, actions: [...actions], cursor: actions.length, names: {}, replay: false }), [initial, actions])
-  const { effect: rivalEffect, flash: rivalFlash, shuffles: rivalShuffle, captions: effectCaptions } = useRivalEffect(snapshot, cardsById)
+  const { effect: rivalEffect, flash: rivalFlash, shuffles: rivalShuffle, captions: effectCaptions, handReveal } = useRivalEffect(snapshot, cardsById)
   // Lo que el rival suma a su mano sin robar (Gastón, 2026-10-20: «la carta añadida debe aparecer en el detalle hasta que se haga click en otra carta»): queda fija en el detalle de la izquierda, como una carta tocada.
   const addedToHand = rivalEffect?.peekId
   const addedKey = rivalEffect?.key
@@ -1913,9 +1918,48 @@ function DuelTableScreen({ duel, snapshot, room, status, myName, cardsById, deck
     },
     [snapshot.ownIds, theirs],
   )
+  // Lo que reveló de su mano gira en ella (`app/hand-reveal.ts`): boca arriba unos 3 s, con su aro, y vuelve a dorso. Tocarla la muestra, como una carta suya a la vista.
+  const handTurn = useHandReveal(handReveal)
+  const revealedHand = useMemo(() => {
+    if (!handTurn || !handReveal) return null
+    const hand = theirs!.state.hand
+    const faces = hand.map((id) => {
+      const drawId = handTurn.ids.includes(id) ? theirs!.known[id] : undefined
+
+      return drawId === undefined ? null : { drawId, name: handReveal.names[handReveal.ids.indexOf(id)] ?? rivalCardName(cardsById, drawId) ?? t('duel.mark.rivalCard'), art: artOfDrawId(drawId), public: true as const }
+    })
+
+    return { cards: faces, turn: { key: handTurn.key, to: handTurn.to, indices: turnIndices(hand, handTurn.ids) } }
+  }, [handTurn, handReveal, theirs, cardsById])
   const link = useMemo<DuelMatLink>(
     () => {
-      const rivalHand = <TheirHand count={opponent.handCount ?? 0} marked={snapshot.marks.theirs.piles.includes('hand')} pointed={pointed.theirs?.pile === 'hand'} onMark={(rect) => openMark({ pile: 'hand' }, rect, PILE_TITLES.hand)} />
+      const showHandCard = (index: number, rect: DOMRect) => {
+        const drawId = revealedHand?.cards[index]?.drawId
+
+        if (drawId === undefined) return
+        if (wide) dockLock({ drawId })
+        else setRivalInspected({ drawId, rect })
+      }
+      const rivalHand = (
+        <TheirHand
+          count={opponent.handCount ?? 0}
+          marked={snapshot.marks.theirs.piles.includes('hand')}
+          pointed={pointed.theirs?.pile === 'hand'}
+          onMark={(rect) => openMark({ pile: 'hand' }, rect, PILE_TITLES.hand)}
+          {...(revealedHand
+            ? {
+                cards: revealedHand.cards,
+                turn: revealedHand.turn,
+                onCard: showHandCard,
+                onCardHover: (index: number) => {
+                  const drawId = revealedHand.cards[index]?.drawId
+
+                  if (drawId !== undefined) dockHover({ drawId })
+                },
+              }
+            : {})}
+        />
+      )
       const chatToggle = <DuelChatToggle snapshot={snapshot} myName={myName} onSendChat={duel.sendChat} feed={feed} open={chatOpen} onOpen={() => setChatOpen(true)} onClose={() => setChatOpen(false)} tile={phone} />
 
       return {
@@ -1981,7 +2025,7 @@ function DuelTableScreen({ duel, snapshot, room, status, myName, cardsById, deck
       header: <DuelBar snapshot={snapshot} status={status} turn={turn} myName={myName} mySignal={signals.mine} mySignalKey={signals.mineKey} onToggleClock={duel.toggleClock} onRematch={onRematch} onLeave={onLeave} onAbandon={onAbandon} onConcede={duel.concede} onReconnect={duel.reconnect} resultOpen={resultOpen} onOpenLife={() => setLifeOpen(true)} rivalSignal={rivalSignal} rivalSignalKey={signals.theirsKey} lane={lane} extraSettings={replaySetting || resume ? (close: () => void) => <>{replaySetting?.(close)}{resume ? <ResumeAutoSetting resume={resume} rivalName={rivalName} /> : null}</> : undefined} />,
       }
     },
-    [opponent, rivalMarked, snapshot, status, myName, turn, duel, onLeave, onAbandon, onRematch, attackTargets, theirs, announcement, rivalEffect, rivalShuffle, notice, rivalName, mine, paused, docked, phone, result, resultOpen, resultClosed, signals, rivalSignal, lane, pointed, openMark, feed, chatOpen, gamesOpen, dockShown, dockHover, dockLock, rivalPeekOf, highlight, wide, respondIds, prompt, lookAt, rivalViewer, resume, onSaveReplay, onWatchReplay, replaySetting],
+    [opponent, rivalMarked, snapshot, status, myName, turn, duel, onLeave, onAbandon, onRematch, attackTargets, theirs, announcement, rivalEffect, revealedHand, rivalShuffle, notice, rivalName, mine, paused, docked, phone, result, resultOpen, resultClosed, signals, rivalSignal, lane, pointed, openMark, feed, chatOpen, gamesOpen, dockShown, dockHover, dockLock, rivalPeekOf, highlight, wide, respondIds, prompt, lookAt, rivalViewer, resume, onSaveReplay, onWatchReplay, replaySetting],
   )
 
   const markTarget = markMenu?.target
@@ -2020,7 +2064,7 @@ function DuelTableScreen({ duel, snapshot, room, status, myName, cardsById, deck
         ...controlItems,
       ]
     : []
-  const rivalCardName = t('duel.mark.rivalCard')
+  const rivalCardLabel = t('duel.mark.rivalCard')
   const markedIsCard = Boolean(markTarget && 'card' in markTarget)
 
   // Tocar una carta del rival la muestra, fija, en el detalle de la izquierda: la que mostró, por su número; una boca abajo, sólo como tal.
@@ -2062,10 +2106,10 @@ function DuelTableScreen({ duel, snapshot, room, status, myName, cardsById, deck
             info={(id) => {
               const art = opponent.artOf(id)
 
-              return { name: rivalCardName, art, faceDown: theirs!.state.facedown.includes(id) || art === null, faceUp: theirs!.state.extraUp.includes(id) }
+              return { name: rivalCardLabel, art, faceDown: theirs!.state.facedown.includes(id) || art === null, faceUp: theirs!.state.extraUp.includes(id) }
             }}
             targeted={viewerTargeted}
-            onPick={(id, rect) => openMark({ card: id }, rect, rivalCardName)}
+            onPick={(id, rect) => openMark({ card: id }, rect, rivalCardLabel)}
             // Tocar o apuntar una carta suya la muestra en el detalle de la izquierda: la que se ve, por su número; una boca abajo (como la dibuja el visor), sólo como tal.
             onPeek={(id) => dockLock(viewerPeekOf(id))}
             onHover={(id) => dockHover(viewerPeekOf(id))}

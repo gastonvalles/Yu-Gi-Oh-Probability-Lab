@@ -14,6 +14,8 @@ import { core, dispatches, renderAuto } from './support/auto-screen-harness'
 // La mano del rival, de dorso salvo lo que es de conocimiento público (`Adapter.publicInHand`): se ve boca arriba con un aro que late, se abre al tocarla y se pierde al barajar su mano.
 
 const HAND = ['c2', 'c3', 'c4']
+// Una mano de 13: no se dibuja entera, así que lo que se revela de ella va al visor, como antes (`HAND_TURN_MAX`).
+const BIG_HAND = [...HAND, ...Array.from({ length: 10 }, (_, index) => `c${20 + index}`)]
 
 describe('auto-screen · la mano del rival', () => {
   it('lo público va boca arriba con su aro y se abre al tocarlo; lo oculto no se ve ni se filtra; al barajar vuelve de dorso', () => {
@@ -50,29 +52,63 @@ describe('auto-screen · la mano del rival', () => {
     expect(dispatches).toBe(0)
   })
 
-  it('lo que un efecto te mostró (`seen`) se abre cara arriba en el visor de su lado, con la carta del efecto, aunque su mano ya se haya barajado; se cierra y no vuelve solo', () => {
+  it('lo que un efecto te mostró de su mano (`seen`) se da vuelta en su abanico, de a una, sin visor; tocarla la muestra; a los 3 s vuelve a dorso lo que ya no es público', () => {
     const fake = fakeSession()
     const shown: WireAct = { action: { type: 'batch', actions: [{ type: 'reveal', id: 'c3' }, { type: 'reveal', id: 'c2' }] }, reveal: {}, seen: { ids: ['c3', 'c2'], codes: [400, 100], by: 700 } }
+    const hand = () => screen.getByLabelText(/^Mano del rival:/)
+    const turning = (to: string) => [...hand().querySelectorAll('[data-their-card]')].map((card) => card.querySelector(`[data-turn="${to}"]`) !== null)
+
+    renderAuto(fake)
+    const start = { ...fake.getSnapshot().theirs, hand: HAND }
+
+    core(() => fake.set({ initial: { ...fake.getSnapshot().initial, theirs: start }, theirs: start }))
+    // Mind Haxorz: mira su mano (y la baraja en la misma tanda: su abanico no la sabe, `publicHand` vacío; c2 sí, de antes).
+    fake.publicHand.set('c2', 100)
+    core(() => fake.set({ theirsActs: [shown], order: ['theirs'], theirs: replayMat(start, [shown.action]) }))
+    for (let ms = 0; ms < 2_000 && !hand().querySelector('[data-turn]'); ms += 50) act(() => vi.advanceTimersByTime(50))
+    expect(screen.queryByRole('heading', { name: /^Cartas reveladas/ })).toBeNull()
+    expect(document.querySelector('[data-prompt="revealed"]')).toBeNull()
+    // Las dos giran en su lugar (de izquierda a derecha), boca arriba con su aro, con el código que tenían al mostrarse.
+    expect(turning('up')).toEqual([true, true, false])
+    expect(hand()).toHaveAccessibleName('Mano del rival: 3, a la vista: Ash Blossom, Nibiru')
+    expect(hand().querySelectorAll('[data-public]')).toHaveLength(2)
+    fireEvent.click(within(hand()).getByRole('button', { name: 'Nibiru' }))
+    expect(screen.getByRole('dialog', { name: /^Detalle de / })).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    // A los 3 s, Nibiru (que no es público) gira de vuelta y queda de dorso; Ash Blossom sigue a la vista, sin girar.
+    act(() => void vi.advanceTimersByTime(3_000))
+    expect(turning('down')).toEqual([false, true, false])
+    act(() => void vi.advanceTimersByTime(1_000))
+    expect(hand().querySelector('[data-turn]')).toBeNull()
+    expect(hand()).toHaveAccessibleName('Mano del rival: 3, a la vista: Ash Blossom')
+    expect(screen.queryByRole('heading', { name: /^Cartas reveladas/ })).toBeNull()
+    expect(dispatches).toBe(0)
+  })
+
+  it('lo que te mostró fuera de su mano (lo colocado, su deck) se abre cara arriba en el visor de su lado, con la carta del efecto; se cierra y no vuelve solo', () => {
+    const fake = fakeSession()
+    const shown: WireAct = { action: { type: 'reveal', id: 'c1' }, reveal: {}, seen: { ids: ['c1'], codes: [400], by: 700 } }
 
     renderAuto(fake)
     core(() => fake.set({ theirs: { ...fake.getSnapshot().theirs, hand: HAND } }))
     expect(screen.queryByRole('heading', { name: /^Cartas reveladas/ })).toBeNull()
-    // Mind Haxorz: mira su mano y la baraja en la misma tanda (su abanico queda de dorso: `publicHand` vacío).
     core(() => fake.set({ theirsActs: [shown], order: ['theirs'] }))
     act(() => void vi.runOnlyPendingTimers())
-    const viewer = screen.getByRole('heading', { name: 'Cartas reveladas · 2' }).closest('section, [role="dialog"], aside') as HTMLElement
+    const viewer = screen.getByRole('heading', { name: 'Cartas reveladas · 1' }).closest('section, [role="dialog"], aside') as HTMLElement
 
     expect(within(viewer).getByText('Blue-Eyes White Dragon')).toBeInTheDocument()
-    expect(within(viewer).getAllByRole('button', { name: /Ash Blossom|Nibiru/ })).toHaveLength(2)
-    expect(screen.getByLabelText(/^Mano del rival:/)).toHaveAccessibleName('Mano del rival: 3')
+    expect(within(viewer).getAllByRole('button', { name: /Nibiru/ })).toHaveLength(1)
+    expect(screen.getByLabelText(/^Mano del rival:/).querySelector('[data-turn]')).toBeNull()
     // Cerrarlo lo cierra; otra tanda sin nada mostrado no lo vuelve a abrir.
     fireEvent.click(within(viewer).getByRole('button', { name: 'Cerrar' }))
     core(() => fake.set({}))
     act(() => void vi.runOnlyPendingTimers())
     expect(screen.queryByRole('heading', { name: /^Cartas reveladas/ })).toBeNull()
-    // Confiscation: la pregunta que sigue elige entre su mano (la bandeja las muestra): el visor no se abre.
+    // Confiscation con su mano de 13 (no se dibuja entera): la pregunta que sigue elige entre su mano (la bandeja las muestra): el visor no se abre.
+    const big: WireAct = { action: { type: 'reveal', id: 'c3' }, reveal: {}, seen: { ids: ['c3'], codes: [400], by: 700 } }
+
     core(() => {
-      fake.set({ theirsActs: [shown, shown], order: ['theirs', 'theirs'] })
+      fake.set({ theirs: { ...fake.getSnapshot().theirs, hand: BIG_HAND }, theirsActs: [shown, big], order: ['theirs', 'theirs'] })
       fake.ask({ type: 'select_card', player: 0, can_cancel: false, min: 1, max: 1, selects: [pos(0, L.HAND, 0, 10, 1), pos(0, L.HAND, 1, 10, 1)] })
     })
     act(() => void vi.runOnlyPendingTimers())
@@ -93,7 +129,8 @@ describe('auto-screen · la mano del rival', () => {
     const viewer = () => screen.queryByRole('heading', { name: /^Cartas reveladas/ })?.closest<HTMLElement>('[role="dialog"]') ?? null
 
     renderAuto(fake)
-    const start = { ...fake.getSnapshot().theirs, hand: HAND }
+    // Con 13 en la mano lo revelado va al visor (no se dibuja entera).
+    const start = { ...fake.getSnapshot().theirs, hand: BIG_HAND }
     const acts = [shown, summon('c2', 1), summon('c4', 2)]
 
     core(() => fake.set({ initial: { ...fake.getSnapshot().initial, theirs: start }, theirs: start }))
@@ -125,7 +162,7 @@ describe('auto-screen · la mano del rival', () => {
       const fake = fakeSession()
       const shown: WireAct = { action: { type: 'reveal', id: 'c3' }, reveal: {}, seen: { ids: ['c3'], codes: [400], by: 700 } }
       const acts = [shown, { action: { type: 'place', id: 'c2', zone: 'mz', index: 1, pos: 'atk', how: 'normal' }, reveal: {} } satisfies WireAct]
-      const start = { ...fake.getSnapshot().theirs, hand: HAND }
+      const start = { ...fake.getSnapshot().theirs, hand: BIG_HAND }
       const panel = () => document.querySelector<HTMLElement>('[data-prompt="revealed"]')
 
       renderAuto(fake)

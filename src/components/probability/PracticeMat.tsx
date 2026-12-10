@@ -579,7 +579,8 @@ const strikeOf = (spec: StrikeSpec): Strike | null => (prefersReducedMotion() ? 
  * de la mano cuando recibe una carta. Cada uno se va solo a su tiempo (`FX_MS`, contado desde que se dibuja).
  */
 interface MatFx {
-  flash: { id: string; key: number; kind: SpotlightKind } | null
+  /** `ids`: las de un lote (revelar varias de la mano: destellan todas en ella). */
+  flash: { id: string; ids?: string[]; key: number; kind: SpotlightKind } | null
   stage: { ids: string[]; kind: SpotlightKind | ShowcaseKind; flip?: true; step: number; key: number } | null
   /** `dropped`: era la carta que esperaba levantada en esa casilla; cae ahí mismo (`dropFrames`) y su golpe espera a que toque. */
   landing: { spot: MatSpot; index: number; tone: LandingTone; flies: boolean; dropped: boolean; key: number; pendulum?: true; more?: true } | null
@@ -643,10 +644,10 @@ function nextFxStep(previous: FxStep, session: MatSession, pendingId: string | n
     shuffles: effects.shuffle ? previous.shuffles + 1 : previous.shuffles,
     fx: {
       flash: effects.spotlight ? { ...effects.spotlight, key } : fx.flash,
-      // Activar, mostrar y declarar agrandan la carta siempre; marcar un objetivo o atacar, nunca; y reproduciendo un combo, cada paso que mueve cartas las muestra.
-      // Un paso que no muestra nada saca las cartas del paso anterior (que seguirían con la línea de éste).
+      // Activar, mostrar y declarar agrandan la carta siempre; marcar un objetivo o atacar, nunca; revelar de la mano tampoco (destella en ella: `fromHand`); y reproduciendo un combo,
+      // cada paso que mueve cartas las muestra. Un paso que no muestra nada saca las cartas del paso anterior (que seguirían con la línea de éste).
       stage:
-        effects.spotlight && effects.spotlight.kind !== 'target' && effects.spotlight.kind !== 'attack'
+        effects.spotlight && effects.spotlight.kind !== 'target' && effects.spotlight.kind !== 'attack' && !effects.spotlight.fromHand
           ? { ids: effects.spotlight.ids ?? [effects.spotlight.id], kind: effects.spotlight.kind, step: session.cursor, key }
           : effects.showcase && session.replay
             ? { ...effects.showcase, step: session.cursor, key }

@@ -14,8 +14,11 @@ export type QuietKind = 'gy' | 'banish'
 
 /** Lo que se ve además del movimiento de las cartas cuando se hace una jugada (los vuelos los dibuja `use-card-flights`). */
 export interface MatEffects {
-  /** La carta que destella. Salvo la que se marca como objetivo, se muestra además grande en el centro de la pantalla. Un lote (`batch`) que destaca varias las trae todas en `ids` (la primera sigue en `id`). */
-  spotlight?: { id: string; kind: SpotlightKind; ids?: string[] }
+  /**
+   * La carta que destella. Salvo la que se marca como objetivo, se muestra además grande en el centro de la pantalla. Un lote (`batch`) que destaca varias las trae todas en `ids` (la primera sigue en `id`).
+   * `fromHand`: se revela y todo sale de la mano; no se agranda: la tuya destella en tu mano y la del rival gira en la suya (`app/hand-reveal.ts`).
+   */
+  spotlight?: { id: string; kind: SpotlightKind; ids?: string[]; fromHand?: true }
   /** Sólo al reproducir un combo: las cartas que cambian de lugar en este paso, grandes en el centro con lo que pasó; `flip` si salen del deck o del Extra (se dan vuelta en 3D desde el dorso). */
   showcase?: { ids: string[]; kind: ShowcaseKind; flip?: true }
   /**
@@ -88,7 +91,9 @@ function batchEffects(before: MatState, actions: readonly MatAction[], hiddenHan
     joined = {
       ...effects,
       ...joined,
-      ...(spotlight && effects.spotlight?.kind === spotlight.kind ? { spotlight: { ...spotlight, ids: [...(spotlight.ids ?? [spotlight.id]), effects.spotlight.id] } } : {}),
+      ...(spotlight && effects.spotlight?.kind === spotlight.kind
+        ? { spotlight: { id: spotlight.id, kind: spotlight.kind, ids: [...(spotlight.ids ?? [spotlight.id]), effects.spotlight.id], ...(spotlight.fromHand && effects.spotlight.fromHand ? { fromHand: true as const } : {}) } }
+        : {}),
       ...(showcase && effects.showcase?.kind === showcase.kind ? { showcase: { ...showcase, ids: [...showcase.ids, ...effects.showcase.ids], ...(effects.showcase.flip ? { flip: true as const } : {}) } } : {}),
       ...(quiet && effects.quiet?.kind === quiet.kind ? { quiet: { ...quiet, ids: [...quiet.ids, ...effects.quiet.ids] } } : {}),
       ...(sacrifice && effects.sacrifice ? { sacrifice: [...sacrifice, ...effects.sacrifice] } : {}),
@@ -119,6 +124,8 @@ function effectsOf(before: MatState, after: MatState, action: MatAction): MatEff
       return exists(action.id) ? { spotlight: { id: action.id, kind: 'activate' } } : {}
 
     case 'reveal':
+      return exists(action.id) ? { spotlight: { id: action.id, kind: 'reveal', ...(before.hand.includes(action.id) ? { fromHand: true as const } : {}) } } : {}
+
     case 'declare':
     case 'attack':
       return exists(action.id) ? { spotlight: { id: action.id, kind: action.type } } : {}

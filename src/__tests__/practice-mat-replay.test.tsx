@@ -56,7 +56,7 @@ describe('la mesa de práctica', () => {
     expect(document.querySelector('[data-fx="banner"]')?.textContent).toBe('Main Phase 1')
   })
 
-  it('mostrar o declarar una carta la pone grande en el centro con una línea de lo que pasó, cada uno con su color', () => {
+  it('activar o declarar una carta la pone grande en el centro, cada uno con su color; revelar de la mano, no: destella en ella', () => {
     render(<Harness actions={[{ type: 'activate', id: 'card-1-1' }, { type: 'reveal', id: 'card-2-1' }, { type: 'declare', id: 'card-3-1' }]} />)
 
     const spotlight = () => document.querySelector('[data-activation]')
@@ -67,12 +67,10 @@ describe('la mesa de práctica', () => {
     expect(spotlight()).toHaveTextContent(/Ash Blossom/)
     expect(spotlight()?.querySelector('[data-fx="frame"]')).toHaveAttribute('data-shine', 'true')
 
+    // Revelar de tu mano no la agranda: destella en tu mano (`app/hand-reveal.ts`).
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
-    expect(spotlight()).toHaveAttribute('data-kind', 'reveal')
-    // Sin cartel (el paso se lee en la barra); sin imagen, la placa con su nombre.
-    expect(spotlight()).not.toHaveTextContent('Revelás')
-    expect(spotlight()?.querySelector('figcaption')).toHaveTextContent('Maxx C')
     expect(within(hand()).getByRole('listitem', { name: 'Maxx C' })).toHaveAttribute('data-flash-kind', 'reveal')
+    expect(document.querySelector('[data-activation][data-kind="reveal"]')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
     expect(spotlight()).toHaveAttribute('data-kind', 'declare')

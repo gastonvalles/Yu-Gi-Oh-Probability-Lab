@@ -14,7 +14,9 @@ const place = (id: string, index: number, pos: 'atk' | 'def' | 'set' = 'atk', ho
 describe('los efectos de una jugada', () => {
   it('activar un efecto destaca la carta; revelar y declarar también, cada uno con su color', () => {
     expect(matEffects(start(), { type: 'activate', id: 'a1' })).toEqual({ spotlight: { id: 'a1', kind: 'activate' } })
-    expect(matEffects(start(), { type: 'reveal', id: 'a1' })).toEqual({ spotlight: { id: 'a1', kind: 'reveal' } })
+    // Revelar de la mano lo dice (`fromHand`): no se agranda, gira en la mano del rival o destella en la tuya (`app/hand-reveal.ts`). Del deck, se agranda como siempre.
+    expect(matEffects(start(), { type: 'reveal', id: 'a1' })).toEqual({ spotlight: { id: 'a1', kind: 'reveal', fromHand: true } })
+    expect(matEffects(start(), { type: 'reveal', id: 'e1' })).toEqual({ spotlight: { id: 'e1', kind: 'reveal' } })
     expect(matEffects(start(), { type: 'declare', id: 'a1' })).toEqual({ spotlight: { id: 'a1', kind: 'declare' } })
     // Una carta que no existe (un combo guardado a mano o viejo) no destella.
     expect(matEffects(start(), { type: 'activate', id: 'zzz' })).toEqual({})
@@ -232,6 +234,9 @@ describe('los efectos de una jugada', () => {
     expect(matEffects(start(), batch(['a1', 'a2'], (id) => ({ type: 'move', id, to: 'deck' }), mix))).toEqual({ showcase: { ids: ['a1', 'a2'], kind: 'deck' }, shuffle: true })
     // Revelar o marcar varias destaca la primera y trae todas en `ids`; una sola, como suelta (sin `ids`); quitarles el target no destaca nada.
     expect(matEffects(start(), batch(['e1', 'f1'], (id) => ({ type: 'reveal', id })))).toEqual({ spotlight: { id: 'e1', kind: 'reveal', ids: ['e1', 'f1'] } })
+    // De la mano, todas: `fromHand`; con una sola que no sale de la mano, ya no.
+    expect(matEffects(start(), batch(['a1', 'c1'], (id) => ({ type: 'reveal', id })))).toEqual({ spotlight: { id: 'a1', kind: 'reveal', ids: ['a1', 'c1'], fromHand: true } })
+    expect(matEffects(start(), batch(['a1', 'e1'], (id) => ({ type: 'reveal', id })))).toEqual({ spotlight: { id: 'a1', kind: 'reveal', ids: ['a1', 'e1'] } })
     expect(matEffects(start(), batch(['a1', 'a2', 'c1'], (id) => ({ type: 'target', id })))).toEqual({ spotlight: { id: 'a1', kind: 'target', ids: ['a1', 'a2', 'c1'] } })
     expect(matEffects(start(), batch(['a1'], (id) => ({ type: 'target', id })))).toEqual({ spotlight: { id: 'a1', kind: 'target' } })
     expect(matEffects(after([{ type: 'target', id: 'a1' }, { type: 'target', id: 'a2' }]), batch(['a1', 'a2'], (id) => ({ type: 'target', id })))).toEqual({})

@@ -1,6 +1,47 @@
 {
   "entries": [
     {
+      "id": "2026-12-10-1-revelar-en-la-mano",
+      "date": "2026-12-10",
+      "tags": [
+        "mejora"
+      ],
+      "es": {
+        "title": "Las cartas reveladas se dan vuelta en la mano del rival",
+        "novedades": [
+          "Cuando el rival revela cartas de su mano, esas cartas se dan vuelta en su lugar, sin carteles ni menús que tapen el campo.",
+          "Al revelar una carta de tu propia mano, ya no aparece grande: destella en tu mano."
+        ],
+        "comoSeUsa": [
+          "Tocá una carta revelada para ver su detalle."
+        ],
+        "arreglos": [
+          "En el duelo automático ya no se abre solo el panel «Cartas reveladas» cuando se muestra la mano del rival."
+        ],
+        "ojo": [
+          "Las cartas del mazo o del Extra Deck, las colocadas y las manos de más de 12 cartas se siguen mostrando como antes.",
+          "En el duelo manual la carta queda boca arriba unos 3 segundos y vuelve a dorso."
+        ]
+      },
+      "en": {
+        "title": "Revealed cards flip over in the opponent's hand",
+        "novedades": [
+          "When the opponent reveals cards from their hand, those cards flip in place, with no banners or menus covering the field.",
+          "When you reveal a card from your own hand, it no longer appears large: it flashes in your hand."
+        ],
+        "comoSeUsa": [
+          "Tap a revealed card to see its detail."
+        ],
+        "arreglos": [
+          "In the automatic duel the «Revealed cards» panel no longer opens by itself when the opponent's hand is shown."
+        ],
+        "ojo": [
+          "Cards from the deck or the Extra Deck, placed cards and hands of more than 12 cards are still shown as before.",
+          "In the manual duel the card stays face-up for about 3 seconds and then turns back."
+        ]
+      }
+    },
+    {
       "id": "2026-12-09-6-baraja-del-rival",
       "date": "2026-12-09",
       "tags": [
