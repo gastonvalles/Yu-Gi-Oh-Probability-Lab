@@ -131,6 +131,41 @@ function slotIn(hand: HTMLElement, size: Size): Box {
 /** El rectángulo de un lugar de la mesa: el de su pila o su Xyz, y en la mano el de una carta en su medio (ver `slotIn`). */
 const boxOf = (home: HTMLElement, side: Side, size: Size): Box => (isHand(home, side) ? slotIn(home, size) : home.getBoundingClientRect())
 
+/**
+ * La caja de una carta del abanico a donde llega un fantasma: centrada en la que se ve (`rect`, la de la carta girada), derecha y de su tamaño de layout (`width`, `height`) por lo que
+ * la agranda o achica la mano (`scale`: la del rival se endereza con una escala en la vista 3D). Con el `rect` de la carta girada, el fantasma llegaba un 10 % más grande.
+ */
+export function seatBox(rect: Box, width: number, height: number, scale: number): Box {
+  const [w, h] = [(width || rect.width) * scale, (height || rect.height) * scale]
+
+  return { left: centerX(rect) - w / 2, top: centerY(rect) - h / 2, width: w, height: h }
+}
+
+/**
+ * A qué carta de una mano de dorsos (`[data-their-card]`: la del rival, y en el replay también la de abajo, que no tienen una carta por id) llega cada fantasma que entra a ella: a las últimas
+ * que dibuja, en el orden de la mano (las nuevas, ya en su lugar: no corren su transición), y no a su medio. Sin esto el reparto del rival llegaba todo al centro, encima de los dorsos
+ * que ya se veían (Gastón, 2026-12-10: «terminan superponiéndose a esas 5 que tiene en la mano»). `ghosts`, ya ordenados como quedan en la mesa.
+ */
+function fanSeats(ghosts: readonly Ghost[], side: Side): Map<Ghost, { element: HTMLElement; box: Box }> {
+  const seats = new Map<Ghost, { element: HTMLElement; box: Box }>()
+  const byHand = new Map<HTMLElement, Ghost[]>()
+
+  for (const ghost of ghosts) if (ghost.home && ghost.to && isHand(ghost.home, side)) byHand.set(ghost.home, [...(byHand.get(ghost.home) ?? []), ghost])
+  for (const [hand, arriving] of byHand) {
+    const backs = [...hand.querySelectorAll<HTMLElement>('[data-their-card]')]
+    const scale = hand.offsetWidth > 0 ? hand.getBoundingClientRect().width / hand.offsetWidth : 1
+    const first = Math.max(0, backs.length - arriving.length)
+
+    arriving.forEach((ghost, index) => {
+      const element = backs[first + index]
+
+      if (element) seats.set(ghost, { element, box: seatBox(element.getBoundingClientRect(), element.offsetWidth, element.offsetHeight, scale) })
+    })
+  }
+
+  return seats
+}
+
 /** En qué pila está una carta o debajo de qué Xyz; null en una zona del campo (ahí siempre tiene elemento propio) o fuera de la mesa. */
 function placeOf(state: MatState, id: string): string | null {
   const where = locateCard(state, id)
@@ -948,7 +983,8 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
     if (sameState && ![...current.keys()].some(returning)) return
 
     // Los fantasmas se miden antes de que arranquen los vuelos de las cartas a la vista: el Xyz que recibe a sus materiales se mediría saliendo del Extra Deck.
-    const ghosts = sameState ? [] : [...leavingGhosts(root, side, state, previous.cards, current, seen), ...pileGhosts(root, side, previous.state, state, previous.cards, current, artOf)]
+    // Lo que entra a una mano que se está repartiendo (`TheirHand` con `data-dealing`) lo trae ella del mazo, carta por carta: un fantasma más llegaría encima.
+    const ghosts = sameState ? [] : [...leavingGhosts(root, side, state, previous.cards, current, seen), ...pileGhosts(root, side, previous.state, state, previous.cards, current, artOf)].filter((ghost) => !(ghost.home && 'dealing' in ghost.home.dataset))
     // Las cartas a la vista que cambiaron de lugar, leídas todas antes de animar ninguna.
     const moves: Array<{ id: string; element: HTMLElement; rect: DOMRect; before: Box; style: CSSStyleDeclaration }> = []
 
@@ -1027,7 +1063,10 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
 
     ghosts.sort((a, b) => (order.get(a.id) ?? -1) - (order.get(b.id) ?? -1))
 
-    const launches = ghosts.map((ghost) => {
+    // Lo que entra a una mano de dorsos va a su carta del abanico (`fanSeats`), que no se ve hasta que la toca.
+    const seats = fanSeats(ghosts, side)
+    const launches = ghosts.map((seated) => {
+      const ghost = seats.has(seated) ? { ...seated, to: seats.get(seated)!.box } : seated
       const from = `${Math.round(centerX(ghost.from))}:${Math.round(centerY(ghost.from))}`
       const ahead = waiting.get(from) ?? 0
       const delay = Math.min(ahead, STAGGER_LIMIT - 1) * FLIGHT_STAGGER_MS
@@ -1035,7 +1074,7 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
 
       waiting.set(from, ahead + 1)
 
-      return { ghost, delay, duration, touch: delay + Math.round(duration * LANDING_AT) }
+      return { ghost, seat: seats.get(seated)?.element ?? null, delay, duration, touch: delay + Math.round(duration * LANDING_AT) }
     })
 
     // Cada lugar que recibe cartas: cuándo lo toca la primera (da un solo golpe, con su color) y cuándo la última (ahí se pone al día y los fantasmas se funden con él).
@@ -1048,10 +1087,13 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
       landings.set(ghost.home, landing ? { id: touch < landing.first ? ghost.id : landing.id, first: Math.min(landing.first, touch), last: Math.max(landing.last, touch) } : { id: ghost.id, first: touch, last: touch })
     }
 
-    for (const { ghost, delay, duration, touch } of launches) {
+    for (const { ghost, seat, delay, duration, touch } of launches) {
       const lifted = lifting && ghost.art !== null && !ghost.startsHidden && !ghost.endsHidden && ghost.to !== null && far(ghost.from, ghost.to)
 
-      fly(ghost, side, root, originAt(), { delay, duration, release: (ghost.home && landings.get(ghost.home)?.last) || touch }, lifted)
+      // La carta del abanico se ve cuando su fantasma la toca, y él se funde con ella ahí (no espera a las otras: cada una tiene su lugar). Mientras, la mano no se baraja con ella
+      // en el aire: `shuffleHand` espera a que termine esta animación.
+      if (seat) cancelWhenDone(seat.animate([{ opacity: 0 }, { opacity: 0 }], { duration: touch }))
+      fly(ghost, side, root, originAt(), { delay, duration, release: seat ? touch : (ghost.home && landings.get(ghost.home)?.last) || touch }, lifted)
     }
 
     // El estallido (un flipbook) donde estaba el monstruo que se va al Cementerio, destruido o mandado (`burstsOf`), cuando sale volando.

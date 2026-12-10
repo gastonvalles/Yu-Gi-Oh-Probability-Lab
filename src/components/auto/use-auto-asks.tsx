@@ -23,7 +23,9 @@ import { useEndReveal, type LethalHit } from '../../app/end-reveal'
 import { useHeldValue } from '../../app/life-effects'
 import { prefersReducedMotion } from '../../app/motion'
 import { turnIndices, turnsInHand, useHandReveal, type HandReveal } from '../../app/hand-reveal'
+import { useRivalDeal } from '../../app/rival-deal'
 import { useRises, useRivalShuffle } from '../../app/rival-shuffle'
+import { shuffleDeck } from '../../app/shuffle-fx'
 import { parseDerivedCardId } from '../../app/calculator-state'
 import type { CardTextHighlight } from '../../app/card-text'
 import type { Activity } from '../../app/duel-protocol'
@@ -1151,12 +1153,18 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
 
     return { codes, turn: { key: turning.key, to: turning.to, indices: turnIndices(hand, ids) } }
   }, [turning, handSeen, theirs.hand, publicHand])
+  // Su primera mano se reparte como la tuya: vacía hasta que llega cada carta del mazo, de a una (`useRivalDeal`; el vuelo, `TheirHand` con `dealFrom`). Antes ya se dibujaban sus 5
+  // dorsos y los vuelos de su robo llegaban encima (Gastón, 2026-12-10).
+  const rivalDealt = useRivalDeal(rivalHandCount, snap.status === 'loading', shuffleRivalDeck)
+  const rivalShown = Math.min(rivalDealt, rivalHandCount)
+  const rivalDealing = rivalDealt !== Infinity
   const rivalHandNode = useMemo(() => {
-    const open = shownHand ?? turned?.codes ?? publicHand
+    const open = (shownHand ?? turned?.codes ?? publicHand)?.slice(0, rivalShown)
 
     return (
       <TheirHand
-        count={rivalHandCount}
+        count={rivalShown}
+        {...(rivalDealing ? { dealFrom: rivalDeckRect } : {})}
         medals={medals.theirs.get('hand') ?? null}
         {...(turned ? { turn: turned.turn } : {})}
         {...(open
@@ -1168,7 +1176,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
           : {})}
       />
     )
-  }, [rivalHandCount, medals.theirs, shownHand, turned, publicHand, nameOf, artOf, showRival, hoverDock])
+  }, [rivalShown, rivalDealing, medals.theirs, shownHand, turned, publicHand, nameOf, artOf, showRival, hoverDock])
   const onRivalHover = useCallback((id: string) => hoverDock(rivalPeekOf(id)), [hoverDock, rivalPeekOf])
   // Abrir una pila tuya cierra la del rival: van en el mismo lugar.
   const onActivity = useCallback((activity: Activity | null) => {
@@ -1743,6 +1751,10 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
 const NO_RIVAL: DuelSideView = { state: createMatState([], [], 0), artOf: () => null, handCount: 0 }
 const NO_RIVAL_CELLS = <SideCells side={NO_RIVAL} owner="theirs" />
 const NO_RIVAL_HAND = <TheirHand count={0} />
+/** El deck del rival en la mesa (hay una sola): de ahí sale cada carta de su primera mano, y se baraja antes de repartirla, como el tuyo. */
+const rivalDeck = () => document.querySelector<HTMLElement>('[data-rival-drop="deck"]')
+const rivalDeckRect = () => rivalDeck()?.getBoundingClientRect() ?? null
+const shuffleRivalDeck = () => shuffleDeck(rivalDeck()?.querySelectorAll('[data-layer]') ?? [])
 const NO_SHARED_ZONE = () => null
 const NO_TARGETS: DuelMatLink['attackTargets'] = []
 /** La ficha de una carta y las fases del automático (`AutoPanel`): la mesa las dibuja en lugar de las de la manual. */
