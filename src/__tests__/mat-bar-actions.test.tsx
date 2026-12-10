@@ -197,7 +197,9 @@ describe('la barra de la mesa es una sola', () => {
     expect(undo()).toBeEnabled()
     fireEvent.click(undo())
     expect(fake.undos).toBe(1)
-    // Mientras el núcleo vuelve atrás, apagado.
+    // Mientras el núcleo vuelve atrás, sigue a mano: otro toque vuelve una jugada más (Gastón, 2026-12-10: «volver varias jugadas»); sin ninguna que deshacer, se apaga.
+    expect(undo()).toBeEnabled()
+    core(() => fake.set({ answers: [] }))
     expect(undo()).toBeDisabled()
     cleanup()
 

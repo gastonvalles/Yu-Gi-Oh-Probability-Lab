@@ -264,6 +264,20 @@ describe('auto-screen · tu DP y tu SP pasan solas; desde la Main Phase 1, las f
     expect(phaseButton()).toBeEnabled()
   })
 
+  it('deshacer hasta la ventana de una fase que ya habías dejado la vuelve a mostrar: lo pedido antes no la pasa sola (el duelo no adelanta)', () => {
+    const fake = renderAuto(drawPhaseSession())
+
+    rearm(fake, [], windowAt(0x1))
+    goTo('Main Phase 1')
+    expect(fake.answers).toEqual([PASS])
+    // Deshacer re-simula hasta esa misma ventana de la DP (una mesa rearmada): se muestra otra vez, con la Rápida brillando, y nadie la contesta.
+    core(() => fake.undo())
+    rearm(fake, [], windowAt(0x1))
+    phaseIs('Draw Phase')
+    expect(fake.answers).toEqual([PASS])
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'can')
+  })
+
   it('la ventana de la End Phase: «Terminar turno» la pasa; con «Respuestas: Nunca» las ventanas no se muestran', () => {
     const fake = renderAuto(drawPhaseSession())
 

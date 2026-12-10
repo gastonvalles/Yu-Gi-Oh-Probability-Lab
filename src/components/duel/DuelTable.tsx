@@ -354,7 +354,8 @@ export function TheirHand({
 
   return (
     // Sólo el abanico recibe el toque (como cuando la caja medía eso): el resto de la caja deja pasar.
-    <div ref={boxRef} {...(below ? { 'data-drop': 'hand' } : { 'data-rival-drop': 'hand' })} data-targeted={marked ? 'true' : 'false'} className="pointer-events-none relative isolate shrink-0" style={{ width, height: room }}>
+    // Repartiendo (`data-dealing`), las cartas que entran las trae ella del mazo: los vuelos de la mesa (`useCardFlights`) no mandan otra encima.
+    <div ref={boxRef} {...(below ? { 'data-drop': 'hand' } : { 'data-rival-drop': 'hand' })} {...(dealFrom ? { 'data-dealing': '' } : {})} data-targeted={marked ? 'true' : 'false'} className="pointer-events-none relative isolate shrink-0" style={{ width, height: room }}>
       {/* Debajo de las cartas, como la caja de antes: el aro de lo que se señala (que la sube a z 6: las cartas van en z 7). */}
       <div data-pointed={pointed ? 'true' : undefined} className="pointer-events-auto absolute inset-y-0" style={fanBox} />
       <div role={open ? 'group' : 'img'} aria-label={label ?? (cards ? (cards.includes(null) ? (cards.some(Boolean) ? t('duel.hand.theirsPublic', { count: cards.length, cards: cards.flatMap((card) => (card ? [card.name] : [])).join(', ') }) : t('duel.hand.theirs', { count })) : t('duel.hand.theirsShown', { cards: cards.map((card) => card!.name).join(', ') })) : t('duel.hand.theirs', { count }))} className="absolute inset-0 z-7">

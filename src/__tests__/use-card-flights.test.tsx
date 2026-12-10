@@ -9,7 +9,7 @@ import { createMatState, matReducer, type MatAction, type MatState } from '../ap
 import { DuelTable } from '../components/duel/DuelTable'
 import { EASE_IN_OUT, easeInOut } from '../app/motion'
 import { DUST_MS, LIFT_FADE_MS, LIFT_PX, liftAt, liftPathFrames, liftTiltFrames } from '../app/card-lift'
-import { FLIGHT_MS, FLIGHT_STAGGER_MS, LANDING_AT, PILE_POP, cardPose, flightMs, poseIn, tiltedOffset, useCardFlights, type Plane } from '../app/use-card-flights'
+import { FLIGHT_MS, FLIGHT_STAGGER_MS, LANDING_AT, PILE_POP, cardPose, flightMs, poseIn, seatBox, tiltedOffset, useCardFlights, type Plane } from '../app/use-card-flights'
 import { css, expectClose } from './support/css-value'
 
 interface Box {
@@ -555,6 +555,26 @@ function RivalPiles({ state }: { state: MatState }) {
   )
 }
 
+/** La mano del rival como la dibuja `TheirHand`: un dorso por carta (`data-their-card`, sin id), cada uno medido como `back-<lugar>`; su deck, para que salgan de ahí. */
+function RivalFan({ state, dealing = false }: { state: MatState; dealing?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useCardFlights(ref, state, () => null, 'fijo', 'theirs')
+
+  return (
+    <div ref={ref}>
+      <div data-rival-drop="hand" {...(dealing ? { 'data-dealing': '' } : {})}>
+        <div role="img">
+          {state.hand.map((_, index) => (
+            <span key={index} data-their-card="" data-box={`back-${index}`} />
+          ))}
+        </div>
+      </div>
+      <div data-rival-drop="deck" />
+    </div>
+  )
+}
+
 /** Los fantasmas, en el orden en que salieron: de dónde, a dónde, cuánto esperan y su elemento. */
 const ghosts = () =>
   calls
@@ -973,6 +993,72 @@ describe('las cartas que van de una pila a otra vuelan (no tienen elemento propi
     rerender(<RivalPiles state={play(start, { type: 'move', id: 'a', to: 'hand' })} />)
 
     expect(ghosts().map((ghost) => ghost.to)).toEqual(['translate(380px, 17px) scale(0.75) rotate(180deg)'])
+  })
+
+  // Gastón, 2026-12-10: «las que salen desde el mazo hacen la animación y terminan superponiéndose a esas 5 que tiene en la mano». La mano ya dibujaba los dorsos nuevos y
+  // los fantasmas llegaban todos a su medio, encima de ellos (medido en la app: 5 fantasmas apilados en el mismo punto).
+  /** La mano del rival en una fila: el dorso `index` a 50 px del anterior, de 60 × 88, y su deck a la izquierda. */
+  const fan = (count: number) => {
+    boxes.set('rival-hand', { left: 300, top: 20, width: 240, height: 110 })
+    boxes.set('rival-deck', { left: 20, top: 200, width: 60, height: 88 })
+    for (let index = 0; index < count; index++) boxes.set(`back-${index}`, { left: 300 + index * 50, top: 30, width: 60, height: 88 })
+  }
+  const backs = () => [...document.querySelectorAll<HTMLElement>('[data-their-card]')]
+  /** Cuánto se esconde cada dorso (la duración de su opacidad en 0) o null si se ve. */
+  const hidden = (element: Element) => {
+    const call = calls.find((entry) => entry.element === element && entry.keyframes.length === 2 && entry.keyframes.every((frame) => frame.opacity === 0))
+
+    return call ? Number(call.options.duration) : null
+  }
+  /** Cuándo se funde cada fantasma con su lugar. */
+  const fadeOf = (ghost: HTMLElement) => calls.find((entry) => entry.element === ghost && entry.keyframes[0]?.opacity === 1 && entry.keyframes.at(-1)?.opacity === 0 && entry.keyframes[0]?.transform === undefined)?.options.delay
+
+  it('el reparto del rival: cada carta llega a su dorso del abanico (no al medio de la mano), y ese dorso no se ve hasta que lo toca', () => {
+    fan(5)
+    const start = createMatState(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'], [], 0)
+    const { rerender } = render(<RivalFan state={start} />)
+
+    rerender(<RivalFan state={play(start, { type: 'draw', count: 5 })} />)
+
+    const flown = ghosts()
+    // Un fantasma por carta, cada uno al centro de su dorso (330 + 50 × lugar, 74), del tamaño del dorso (el del deck: escala 1) y de cabeza como las cartas del rival.
+    expect(flown.map((ghost) => ghost.to)).toEqual([0, 1, 2, 3, 4].map((index) => `translate(${300 + index * 50}px, 30px) scale(1) rotate(180deg)`))
+    // Escalonados (salen del mismo deck) y cada dorso escondido hasta que su fantasma lo toca: ahí se ve y el fantasma se funde con él (no espera a los otros).
+    expect(flown.map((ghost) => ghost.delay)).toEqual([0, 1, 2, 3, 4].map((index) => index * FLIGHT_STAGGER_MS))
+    const touches = flown.map((ghost) => ghost.delay + Math.round(ghost.duration * LANDING_AT))
+    expect(backs().map(hidden)).toEqual(touches)
+    expect(flown.map((ghost) => fadeOf(ghost.element))).toEqual(touches)
+  })
+
+  it('una carta que se suma a una mano con dorsos (una búsqueda) llega al último, el nuevo: los que ya se veían ni se esconden ni se tapan', () => {
+    fan(4)
+    const start = createMatState(['c1', 'c2', 'c3', 'c4', 'c5', 'c6'], [], 3)
+    const { rerender } = render(<RivalFan state={start} />)
+
+    rerender(<RivalFan state={play(start, { type: 'draw', count: 1 })} />)
+
+    expect(ghosts().map((ghost) => ghost.to)).toEqual(['translate(450px, 30px) scale(1) rotate(180deg)'])
+    expect(backs().map((back) => hidden(back) !== null)).toEqual([false, false, false, true])
+  })
+
+  it('a una mano que se está repartiendo (`data-dealing`: la trae ella del mazo, de a una) no vuela ningún fantasma', () => {
+    fan(5)
+    const start = createMatState(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'], [], 0)
+    const { rerender } = render(<RivalFan state={start} dealing />)
+
+    rerender(<RivalFan state={play(start, { type: 'draw', count: 5 })} dealing />)
+
+    expect(ghosts()).toHaveLength(0)
+    expect(backs().map(hidden)).toEqual([null, null, null, null, null])
+  })
+
+  it('la caja a la que llega: centrada en la carta que se ve (girada en el abanico) y de su tamaño de layout por la escala de la mano', () => {
+    // Una carta de 62 × 90 girada mide más de lo que es: el fantasma no llega más grande.
+    expect(seatBox({ left: 100, top: 50, width: 68, height: 94 }, 62, 90, 1)).toEqual({ left: 103, top: 52, width: 62, height: 90 })
+    // La mano enderezada con una escala (vista 3D): del tamaño que se ve.
+    expect(seatBox({ left: 0, top: 0, width: 50, height: 50 }, 40, 60, 0.5)).toEqual({ left: 15, top: 10, width: 20, height: 30 })
+    // Sin tamaño de layout (todavía sin dibujar), el de lo que se ve.
+    expect(seatBox({ left: 10, top: 10, width: 60, height: 88 }, 0, 0, 1)).toEqual({ left: 10, top: 10, width: 60, height: 88 })
   })
 })
 
