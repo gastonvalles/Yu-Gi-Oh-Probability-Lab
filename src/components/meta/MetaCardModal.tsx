@@ -8,9 +8,7 @@ import { fetchCardsByIds, type ApiCardSearchResult } from '../../ygoprodeck'
 import { CardOverlay, CardPanelBody, CardPanelFooter, CardPanelHeader } from '../card-detail/CardOverlay'
 import { buildCardSummary } from '../card-detail/card-summary'
 import { Badge } from '../ui/Badge'
-import { Button } from '../ui/Button'
-import { cx } from '../ui/cx'
-import { choiceChip } from '../ui/surfaces'
+import { Button, ChipButton } from '../ui/Button'
 import { overline } from '../ui/typography'
 import { TREND_LOOK, percent, tierLabel, trendText, usageText, weeklyText } from './meta-format'
 import { TrendArrow } from './TrendArrow'
@@ -97,10 +95,9 @@ function MetaCardOverlay({ stat, onClose, onPickArchetype, onShowDecks }: MetaCa
             <span className={overline}>{t('meta.card.archetypes')}</span>
             <div className="flex flex-wrap items-center gap-1.5">
               {stat.archetypes.slice(0, MAX_ARCHETYPE_CHIPS).map((archetype) => (
-                <button
+                <ChipButton
                   key={archetype.name}
-                  type="button"
-                  className={cx(choiceChip, 'min-h-7 gap-1.5 px-2.5 py-1 text-micro pointer-coarse:min-h-11')}
+                  className="min-h-7 gap-1.5 px-2.5 py-1 text-micro pointer-coarse:min-h-11"
                   title={t('meta.card.onlyArchetype', { name: archetype.name })}
                   onClick={() => onPickArchetype(archetype.name)}
                 >
@@ -108,7 +105,7 @@ function MetaCardOverlay({ stat, onClose, onPickArchetype, onShowDecks }: MetaCa
                   <span className="font-medium text-soft tabular-nums">
                     {formatInteger(archetype.decks)}/{formatInteger(archetype.total)}
                   </span>
-                </button>
+                </ChipButton>
               ))}
               {stat.archetypes.length > MAX_ARCHETYPE_CHIPS ? (
                 <span className="text-micro text-white/66">{t('meta.card.moreArchetypes', { count: formatInteger(stat.archetypes.length - MAX_ARCHETYPE_CHIPS) })}</span>

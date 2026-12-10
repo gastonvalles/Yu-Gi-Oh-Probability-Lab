@@ -10,9 +10,8 @@ import { CardArt } from '../CardArt'
 import { AskWhy } from '../duel/AskWhy'
 import { Options } from '../probability/CardSheet'
 import { CARD_BACK } from '../probability/practice-styles'
-import { Button } from '../ui/Button'
+import { Button, ChipButton } from '../ui/Button'
 import { cx } from '../ui/cx'
-import { choiceChip } from '../ui/surfaces'
 import { AutoPanel, PANEL_PRIMARY } from './AutoPanel'
 import { PickCount } from './CardPicker'
 
@@ -151,9 +150,9 @@ export function AskOptions({ title, kicker, why, options, mode, onPick, onCancel
             const on = chosen.includes(option.id)
 
             return (
-              <button key={option.id} type="button" aria-pressed={on} disabled={option.disabled || (full && !on && count > 1)} className={cx(choiceChip, 'min-h-11 whitespace-nowrap px-4 text-body disabled:pointer-events-none disabled:opacity-40')} onClick={() => toggle(option.id)}>
+              <ChipButton key={option.id} aria-pressed={on} disabled={option.disabled || (full && !on && count > 1)} className="min-h-11 whitespace-nowrap px-4 text-body disabled:pointer-events-none disabled:opacity-40" onClick={() => toggle(option.id)}>
                 {option.label}
-              </button>
+              </ChipButton>
             )
           })}
         </div>

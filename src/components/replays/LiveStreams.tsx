@@ -11,6 +11,7 @@ import { Carousel } from '../ui/Carousel'
 import { cx } from '../ui/cx'
 import { textLink } from '../ui/typography'
 import { Icon } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 import { Modal } from '../ui/Modal'
 import { SectionHeader } from '../ui/SectionHeader'
 import { surface } from '../ui/surfaces'
@@ -101,18 +102,21 @@ function LiveCard({ stream, onOpen }: { stream: LiveStream; onOpen: () => void }
 
   return (
     <article className={cx(surface.card, 'group flex min-w-0 flex-col overflow-hidden transition-colors duration-150 hover:border-info/60 has-focus-visible:border-info/60')}>
-      <button type="button" className="relative block aspect-video w-full overflow-hidden bg-input focus-visible:outline-none focus-visible:shadow-focus" aria-label={t('meta.live.watchLabel', { title: stream.title })} onClick={onOpen}>
-        <LiveThumbnail id={stream.id} className="size-full object-cover" />
-        <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/15 transition-colors duration-150 group-hover:bg-black/35">
-          <span className="grid size-11 place-items-center rounded-full bg-primary text-white">
-            <Icon name="play" size={20} variant="bold" />
+      {/* La caja da el 16:9; el botón la cubre entero y recorta la miniatura. */}
+      <div className="relative aspect-video w-full">
+        <HitArea className="block overflow-hidden bg-input" aria-label={t('meta.live.watchLabel', { title: stream.title })} onClick={onOpen}>
+          <LiveThumbnail id={stream.id} className="size-full object-cover" />
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/15 transition-colors duration-150 group-hover:bg-black/35">
+            <span className="grid size-11 place-items-center rounded-full bg-primary text-white">
+              <Icon name="play" size={20} variant="bold" />
+            </span>
           </span>
-        </span>
-        <LiveBadge className="absolute left-1.5 top-1.5" />
-        <span className="absolute right-1.5 top-1.5 rounded-full bg-black/75 px-2 py-0.5 text-micro font-semibold text-white" title={REPLAYS.channels[stream.channel].name}>
-          {CHANNEL_BADGE[stream.channel]}
-        </span>
-      </button>
+          <LiveBadge className="absolute left-1.5 top-1.5" />
+          <span className="absolute right-1.5 top-1.5 rounded-full bg-black/75 px-2 py-0.5 text-micro font-semibold text-white" title={REPLAYS.channels[stream.channel].name}>
+            {CHANNEL_BADGE[stream.channel]}
+          </span>
+        </HitArea>
+      </div>
 
       <div className="grid flex-1 grid-rows-[1fr_auto] gap-3 p-3">
         <strong className="text-body font-semibold text-foreground">{stream.title}</strong>
@@ -134,18 +138,20 @@ function PastCard({ stream, onOpen }: { stream: PastStream; onOpen: () => void }
 
   return (
     <article className={cx(surface.card, 'group flex min-w-0 flex-col overflow-hidden transition-colors duration-150 hover:border-info/60 has-focus-visible:border-info/60')}>
-      <button type="button" className="relative block aspect-video w-full overflow-hidden bg-input focus-visible:outline-none focus-visible:shadow-focus" aria-label={t('meta.live.past.watchLabel', { title: stream.title })} onClick={onOpen}>
-        <img src={thumbnailUrl(stream.id)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
-        <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/15 transition-colors duration-150 group-hover:bg-black/35">
-          <span className="grid size-11 place-items-center rounded-full bg-primary text-white">
-            <Icon name="play" size={20} variant="bold" />
+      <div className="relative aspect-video w-full">
+        <HitArea className="block overflow-hidden bg-input" aria-label={t('meta.live.past.watchLabel', { title: stream.title })} onClick={onOpen}>
+          <img src={thumbnailUrl(stream.id)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/15 transition-colors duration-150 group-hover:bg-black/35">
+            <span className="grid size-11 place-items-center rounded-full bg-primary text-white">
+              <Icon name="play" size={20} variant="bold" />
+            </span>
           </span>
-        </span>
-        <span className="absolute right-1.5 top-1.5 rounded-full bg-black/75 px-2 py-0.5 text-micro font-semibold text-white" title={REPLAYS.channels[stream.channel].name}>
-          {CHANNEL_BADGE[stream.channel]}
-        </span>
-        {stream.duration ? <span className="absolute bottom-1.5 right-1.5 rounded-tag bg-black/80 px-1.5 py-0.5 text-micro font-semibold tabular-nums text-white">{stream.duration}</span> : null}
-      </button>
+          <span className="absolute right-1.5 top-1.5 rounded-full bg-black/75 px-2 py-0.5 text-micro font-semibold text-white" title={REPLAYS.channels[stream.channel].name}>
+            {CHANNEL_BADGE[stream.channel]}
+          </span>
+          {stream.duration ? <span className="absolute bottom-1.5 right-1.5 rounded-tag bg-black/80 px-1.5 py-0.5 text-micro font-semibold tabular-nums text-white">{stream.duration}</span> : null}
+        </HitArea>
+      </div>
 
       <div className="grid flex-1 grid-rows-[1fr_auto] gap-3 p-3">
         <strong className="text-body font-semibold text-foreground">{stream.title}</strong>

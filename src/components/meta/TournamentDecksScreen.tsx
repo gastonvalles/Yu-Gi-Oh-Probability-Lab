@@ -11,8 +11,7 @@ import { useToastMessage } from '../../app/use-toast-message'
 import { formatInteger } from '../../app/utils'
 import { t } from '../../i18n'
 import { StepHero } from '../StepHero'
-import { Button } from '../ui/Button'
-import { cx } from '../ui/cx'
+import { Button, ChipButton } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
 import { FilterChips } from '../ui/FilterChips'
 import { Heading } from '../ui/Heading'
@@ -21,7 +20,6 @@ import { ListGroup } from '../ui/ListRow'
 import { ScrollRow } from '../ui/ScrollRow'
 import { SearchField } from '../ui/SearchField'
 import { StepPage } from '../ui/StepPage'
-import { filterChip } from '../ui/surfaces'
 import { MetaDeckModal } from './MetaDeckModal'
 import { MetaDeckSkeleton, MetaDeckTile } from './MetaDeckTile'
 import { MetaHeroSide } from './MetaHeroSide'
@@ -162,10 +160,10 @@ export function TournamentDecksScreen() {
         <div className="grid gap-3 min-[1101px]:grid-cols-[minmax(0,1fr)_auto] min-[1101px]:items-center min-[1101px]:gap-4">
           <ScrollRow>
             {filterLabel ? (
-              <button type="button" className={cx(filterChip, 'shrink-0')} onClick={clearFilter} aria-label={t('meta.filter.clear', { name: filterLabel })}>
+              <ChipButton kind="filter" className="shrink-0" onClick={clearFilter} aria-label={t('meta.filter.clear', { name: filterLabel })}>
                 <span className="truncate">{filterLabel}</span>
                 <Icon name="x" size={12} strokeWidth={2.2} />
-              </button>
+              </ChipButton>
             ) : null}
             {allPlacements.length > 0 ? (
               <FilterChips

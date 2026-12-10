@@ -42,18 +42,18 @@ import { MetaDeckModal } from '../meta/MetaDeckModal'
 import { formatMetaDate, formatMetaDateFull } from '../meta/meta-format'
 import { StepHero } from '../StepHero'
 import { Badge } from '../ui/Badge'
-import { Button } from '../ui/Button'
+import { Button, ChipButton } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { EmptyState } from '../ui/EmptyState'
 import { Heading } from '../ui/Heading'
 import { Icon } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 import { OverflowMenu, type OverflowItem } from '../ui/OverflowMenu'
 import { ScrollRow } from '../ui/ScrollRow'
 import { SearchField } from '../ui/SearchField'
 import { Segmented } from '../ui/Segmented'
 import { Skeleton } from '../ui/Skeleton'
 import { StepPage } from '../ui/StepPage'
-import { filterChip } from '../ui/surfaces'
 import { LiveStreamsSection } from './LiveStreams'
 import { ReplayModal } from './ReplayModal'
 import { textLink } from '../ui/typography'
@@ -285,10 +285,10 @@ export function ReplaysScreen(props: ReplaysScreenProps = {}) {
         <div className="grid gap-3 min-[1101px]:grid-cols-[minmax(0,1fr)_auto] min-[1101px]:items-center min-[1101px]:gap-4">
           {filterDeck ? (
             <div className="flex">
-              <button type="button" className={filterChip} onClick={() => navigate({ deck: null })} aria-label={t('meta.filter.clear', { name: filterDeck.name })}>
+              <ChipButton kind="filter" onClick={() => navigate({ deck: null })} aria-label={t('meta.filter.clear', { name: filterDeck.name })}>
                 <span className="truncate">{filterDeck.name}</span>
                 <Icon name="x" size={12} strokeWidth={2.2} />
-              </button>
+              </ChipButton>
             </div>
           ) : (
             <ScrollRow>
@@ -412,21 +412,23 @@ function ReplayCard({ entry, onOpen, onOpenDeck }: { entry: ReplayEntry; onOpen:
 
   return (
     <article className="group relative isolate grid min-w-0 content-start gap-3 before:absolute before:-inset-3 before:-z-10 before:rounded-panel before:bg-tint/10 before:opacity-0 before:transition-opacity before:duration-150 hover:before:opacity-100 focus-within:before:opacity-100 motion-reduce:before:transition-none">
-      <button
-        type="button"
-        className="relative block aspect-video w-full overflow-hidden rounded-card bg-input focus-visible:outline-none focus-visible:shadow-focus"
-        aria-label={heading ? t('meta.replays.watchWithHeading', { label, heading }) : t('meta.replays.watch', { label })}
-        onClick={onOpen}
-      >
-        {/* La miniatura de YouTube es 4:3 con barras negras arriba y abajo: `object-cover` en 16:9 las recorta. */}
-        <img src={thumbnailUrl(video.id)} alt="" loading="lazy" decoding="async" className="parallax-media size-full object-cover" />
-        <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/0 transition-colors duration-200 group-hover:bg-black/25">
-          <span className="grid size-12 scale-90 place-items-center rounded-full bg-primary text-white opacity-0 transition-[opacity,transform] duration-200 group-hover:scale-100 group-hover:opacity-100 motion-reduce:transition-none">
-            <Icon name="play" size={22} variant="bold" />
+      {/* La caja da el 16:9; el botón la cubre entero y recorta la miniatura. */}
+      <div className="relative aspect-video w-full">
+        <HitArea
+          className="block overflow-hidden rounded-card bg-input"
+          aria-label={heading ? t('meta.replays.watchWithHeading', { label, heading }) : t('meta.replays.watch', { label })}
+          onClick={onOpen}
+        >
+          {/* La miniatura de YouTube es 4:3 con barras negras arriba y abajo: `object-cover` en 16:9 las recorta. */}
+          <img src={thumbnailUrl(video.id)} alt="" loading="lazy" decoding="async" className="parallax-media size-full object-cover" />
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-black/0 transition-colors duration-200 group-hover:bg-black/25">
+            <span className="grid size-12 scale-90 place-items-center rounded-full bg-primary text-white opacity-0 transition-[opacity,transform] duration-200 group-hover:scale-100 group-hover:opacity-100 motion-reduce:transition-none">
+              <Icon name="play" size={22} variant="bold" />
+            </span>
           </span>
-        </span>
-        <span className="absolute bottom-2 right-2 rounded-tag bg-black/80 px-1.5 py-0.5 text-micro font-semibold tabular-nums text-white">{video.duration}</span>
-      </button>
+          <span className="absolute bottom-2 right-2 rounded-tag bg-black/80 px-1.5 py-0.5 text-micro font-semibold tabular-nums text-white">{video.duration}</span>
+        </HitArea>
+      </div>
 
       <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-3">
         <span aria-hidden="true" title={REPLAYS.channels[video.channel].name} className={cx('grid size-9 place-items-center rounded-full text-micro font-extrabold', CHANNEL_AVATAR[video.channel])}>
