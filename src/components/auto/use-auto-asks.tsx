@@ -22,6 +22,7 @@ import { useAutoPrefs } from '../../app/auto-prefs'
 import { useEndReveal, type LethalHit } from '../../app/end-reveal'
 import { useHeldValue } from '../../app/life-effects'
 import { prefersReducedMotion } from '../../app/motion'
+import { turnIndices, turnsInHand, useHandReveal, type HandReveal } from '../../app/hand-reveal'
 import { useRises, useRivalShuffle } from '../../app/rival-shuffle'
 import { parseDerivedCardId } from '../../app/calculator-state'
 import type { CardTextHighlight } from '../../app/card-text'
@@ -1049,17 +1050,23 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
   // Con «Menús flotantes» en el celular, lo que te mostró un efecto va en la ventana que se mueve y se agranda, como los demás carteles (TI-321); el visor de la mesa queda libre.
   const menus = useMatMenus()
   const revealFloats = menus === 'floating' && !desktop && rivalPile === 'hand'
-  // Lo que un efecto te mostró del rival (su mano, lo colocado: `WireAct.seen`), cuando la mesa llega a esa jugada: cara arriba en el visor de su lado (`'hand'`), con la carta del
-  // efecto arriba, hasta que lo cierres (su abanico lo pierde al barajar, como en el núcleo). Si la pregunta que sigue elige entre su mano, no: la bandeja y su abanico ya las muestran.
+  // Lo que un efecto te mostró del rival (su mano, lo colocado: `WireAct.seen`), cuando la mesa llega a esa jugada. Si es todo de su mano (y se dibuja entera), gira en su abanico
+  // (`handSeen`, `app/hand-reveal.ts`): boca arriba un rato y, si deja de ser público, de vuelta al dorso. Si no (su deck, lo colocado, una mano de más de 12), cara arriba en el visor de su
+  // lado (`'hand'`), con la carta del efecto arriba, hasta que lo cierres. Si la pregunta que sigue elige entre su mano, tampoco: la bandeja y su abanico ya las muestran.
   const seenAt = useMemo(() => snap.theirsActs.findLastIndex((wire, i) => i < theirsShown && wire.seen !== undefined), [snap.theirsActs, theirsShown])
   const [revealedAt, setRevealedAt] = useState(seenAt)
+  const [handSeen, setHandSeen] = useState<(HandReveal & { codes: readonly number[] }) | null>(null)
   const revealed = snap.theirsActs[revealedAt]?.seen
   const picksRivalHand = Object.values(snap.ask?.ask ?? {}).some((value) => Array.isArray(value) && value.some((card: { controller?: number; location?: number }) => card?.controller === 1 - seat && card.location === LOCATION.HAND))
 
   if (revealedAt !== seenAt) {
+    const arrived = seenAt > revealedAt && !reviewing ? snap.theirsActs[seenAt]?.seen : undefined
+
     setRevealedAt(seenAt)
-    if (seenAt > revealedAt && !reviewing && !picksRivalHand) setRivalPile('hand')
+    if (arrived && turnsInHand(theirs.hand, arrived.ids)) setHandSeen({ key: seenAt, ids: arrived.ids, codes: arrived.codes })
+    else if (arrived && !picksRivalHand) setRivalPile('hand')
   }
+  const handTurn = useHandReveal(handSeen)
   if (rivalPileOpen === 'hand' && (!revealed || choosing)) setRivalPile(null)
   const opponent = useMemo<DuelSideView>(
     () => ({
@@ -1134,13 +1141,24 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
     return codes.some(Boolean) ? codes : null
     // eslint-disable-next-line react-hooks/exhaustive-deps -- el adaptador cambia en el lugar: `snap` es lo que avisa que llegó algo
   }, [shownHand, theirs.hand, session, snap])
+  // Lo que se revela de su mano gira en su lugar (`handTurn`): mientras dura, con el código que tenía al mostrarse; al volver, sólo lo que dejó de ser público vuelve a su dorso.
+  const turning = !shownHand && handTurn && handSeen?.key === handTurn.key ? handTurn : null
+  const turned = useMemo(() => {
+    if (!turning || !handSeen) return null
+    const hand = theirs.hand
+    const ids = turning.to === 'up' ? turning.ids : turning.ids.filter((id) => !publicHand?.[hand.indexOf(id)])
+    const codes = hand.map((id, index) => (ids.includes(id) ? (handSeen.codes[handSeen.ids.indexOf(id)] ?? 0) : (publicHand?.[index] ?? 0)))
+
+    return { codes, turn: { key: turning.key, to: turning.to, indices: turnIndices(hand, ids) } }
+  }, [turning, handSeen, theirs.hand, publicHand])
   const rivalHandNode = useMemo(() => {
-    const open = shownHand ?? publicHand
+    const open = shownHand ?? turned?.codes ?? publicHand
 
     return (
       <TheirHand
         count={rivalHandCount}
         medals={medals.theirs.get('hand') ?? null}
+        {...(turned ? { turn: turned.turn } : {})}
         {...(open
           ? {
               cards: open.map((code) => (code !== 0 || shownHand ? { name: nameOf(null, code), art: artOf(null, code), ...(shownHand ? {} : { public: true }) } : null)),
@@ -1150,7 +1168,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
           : {})}
       />
     )
-  }, [rivalHandCount, medals.theirs, shownHand, publicHand, nameOf, artOf, showRival, hoverDock])
+  }, [rivalHandCount, medals.theirs, shownHand, turned, publicHand, nameOf, artOf, showRival, hoverDock])
   const onRivalHover = useCallback((id: string) => hoverDock(rivalPeekOf(id)), [hoverDock, rivalPeekOf])
   // Abrir una pila tuya cierra la del rival: van en el mismo lugar.
   const onActivity = useCallback((activity: Activity | null) => {

@@ -456,7 +456,7 @@ export function DialogsSection() {
         </Button>
       </Specimen>
 
-      <Specimen title="Cartas reveladas" note={<>El duelo automático: lo que un efecto te mostró del rival (su mano con Mind Haxorz, Confiscation o Dragged Down into the Grave; lo colocado), cara arriba y con la carta del efecto arriba. Se abre solo cuando la mesa llega a esa jugada y se cierra tocando afuera, con la X o Escape; si la pregunta que sigue elige entre su mano, no se abre (la bandeja ya las muestra). Archivo: <Tag>auto/use-auto-asks.tsx</Tag></>}>
+      <Specimen title="Cartas reveladas" note={<>El duelo automático: lo que un efecto te mostró del rival que no se ve en su abanico (lo colocado, su deck, o su mano si tiene más de 12), cara arriba y con la carta del efecto arriba. Lo que muestra de su mano (Mind Haxorz, Confiscation) ya no abre esto: gira en su mano (muestra «TheirHand · revelar dando vuelta la carta»). Se abre solo cuando la mesa llega a esa jugada y se cierra tocando afuera, con la X o Escape; si la pregunta que sigue elige entre su mano, no se abre (la bandeja ya las muestra). Archivo: <Tag>auto/use-auto-asks.tsx</Tag></>}>
         <Button size="sm" onClick={() => setPileSample('revealed')}>
           Abrir las reveladas
         </Button>

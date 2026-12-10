@@ -148,7 +148,7 @@ describe('la pantalla del duelo', () => {
     }
   })
 
-  it('lo que el rival activa, revela o marca como objetivo se ve igual que lo tuyo: su carta grande en el centro y el aro en su campo, y el objetivo queda marcado', () => {
+  it('lo que el rival activa o marca como objetivo se ve igual que lo tuyo: su carta grande en el centro y el aro en su campo, y el objetivo queda marcado; lo que revela de su mano se da vuelta en ella', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const { host, guest } = startDuel({ cardsById: monsters })
     openTable(host, guest)
@@ -190,15 +190,38 @@ describe('la pantalla del duelo', () => {
     expect(stage()).toBeNull()
     expect(ring()).toBe('false')
 
-    // Revelar una carta de la mano: otro color y otro cartel (la mano del rival no se ve, así que no hay aro, sólo la carta en el centro).
+    // Revelar una carta de la mano: no sale grande en ninguna de las dos mesas (`app/hand-reveal.ts`). En la de Beto se da vuelta en la mano de Ana, con su aro, y se toca para verla;
+    // a los 3 s vuelve a dorso. En la de Ana destella en su mano. La línea queda en el registro.
+    const rivalHand = () => guest.container.querySelector<HTMLElement>('[data-rival-drop="hand"]')!
+    const faceUp = () => rivalHand().querySelectorAll('[data-public]').length
+
+    expect(faceUp()).toBe(0)
     tap(handOf(host).getAllByRole('listitem')[0]!)
     fireEvent.click(screen.getByRole('menuitem', { name: 'Revelar' }))
     flush()
-    expect(stage()).toHaveAttribute('data-kind', 'reveal')
-    expect(guest.container.querySelector('[data-activation]')).toHaveTextContent('Ana revela una carta')
+    expect(stage()).toBeNull()
+    expect(host.container.querySelector('[data-activation]')).toBeNull()
+    expect(handOf(host).getAllByRole('listitem')[0]).toHaveAttribute('data-flash-kind', 'reveal')
+    expect(faceUp()).toBe(1)
+    expect(rivalHand().querySelector('[data-turn="up"]')).not.toBeNull()
+    // Tocarla la muestra (el detalle de una carta suya a la vista); el botón de marcar la mano queda debajo.
+    const shownCard = rivalHand().querySelector<HTMLElement>('[data-public]')!.closest('[data-their-card]')!
+    fireEvent.click(within(shownCard as HTMLElement).getByRole('button'))
+    expect(screen.getByRole('dialog', { name: /^Detalle de / })).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    act(() => {
+      vi.advanceTimersByTime(3000)
+    })
+    expect(rivalHand().querySelector('[data-turn="down"]')).not.toBeNull()
+    expect(faceUp()).toBe(0)
     act(() => {
       vi.advanceTimersByTime(1000)
     })
+    expect(rivalHand().querySelector('[data-turn]')).toBeNull()
+    expect(faceUp()).toBe(0)
+    click(guest, /^Chat/)
+    expect(within(within(screen.getByRole('dialog')).getByRole('log')).getByText('Ana revela una carta')).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
 
     // Marcar un objetivo: la carta sale en el centro con su cartel, le queda el aro, y la mira se queda mientras esté marcada.
     myMonster()

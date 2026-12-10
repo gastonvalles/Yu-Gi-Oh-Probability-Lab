@@ -7,7 +7,8 @@ import type { MarkTarget, Marks } from '../../app/duel-protocol'
 import type { SpotlightKind } from '../../app/mat-effects'
 import { DEAL_EDGE_AT, DEAL_MS, dealFrames } from '../../app/deal-flight'
 import { flatTransform, type Point } from '../../app/flat-quad'
-import { cancelWhenDone, prefersReducedMotion } from '../../app/motion'
+import { HAND_TURN_FADE_MS, HAND_TURN_MS, HAND_TURN_STAGGER_MS } from '../../app/hand-reveal'
+import { EASE_IN_OUT, EASE_OUT, cancelWhenDone, prefersReducedMotion } from '../../app/motion'
 import { useMatView } from '../../app/mat-view'
 import { computeHandLayout, fanAngle } from '../../app/practice-hand-layout'
 import { PHASES, type MatPile, type MatSpot, type MatState, type Placed } from '../../app/practice-mat'
@@ -185,7 +186,7 @@ const THEIR_HAND_BACK_MOTION = '[transition:transform_var(--motion-duration)_var
  * La mano del rival: sólo se ve cuántas cartas tiene, de dorso, en abanico y encimadas como las nuestras (ascendente: el centro más alto y los extremos más cerca del campo). `shrink-0` es lo que la deja verse: va dentro de una columna que scrollea y,
  * como la mano reserva su alto, sin él la columna la aplastaba a 0 px y sólo quedaban sus sombras, como puntitos. Con `cards` (el rival de handtraps del duelo automático) va boca arriba, en el mismo lugar y del mismo tamaño.
  * Con `null` en un lugar de `cards`, esa carta sigue de dorso: las que son de conocimiento público (se mostraron, o vinieron a la mano de una zona a la vista: `public`) van boca arriba con un aro naranja que late (el del aviso) y se abren al
- * tocarlas, y las demás no se ven ni por el lector de pantalla.
+ * tocarlas, y las demás no se ven ni por el lector de pantalla. Lo que se revela gira en su lugar (`turn`, `app/hand-reveal.ts`): sin carta grande ni visor.
  */
 export function TheirHand({
   count,
@@ -200,8 +201,15 @@ export function TheirHand({
   below = false,
   label,
   dealFrom,
+  turn,
 }: {
   count: number
+  /**
+   * Las cartas que giran ahora (`app/hand-reveal.ts`), por su lugar en el abanico y en el orden del escalonado: hacia la cara (`up`: en `cards` ya va su cara) o hacia el dorso (`down`: en
+   * `cards` va todavía la cara que se va, y se dibuja de dorso). La cara que se va gira hasta quedar de canto y la que llega se abre del otro lado, con una sola curva; con movimiento
+   * reducido, un fundido. Una `key` nueva vuelve a girar; si la mano cambia en el medio, no se repite.
+   */
+  turn?: { key: number; to: 'up' | 'down'; indices: readonly number[] } | null
   /**
    * Repartiendo (el replay de un duelo al empezar): de dónde sale cada carta que se suma (el deck de ese lado). Vuela a su lugar en el abanico con el vuelo del reparto de la mesa
    * (`dealFrames`, `DEAL_MS`), de dorso y dándose vuelta en el camino si va boca arriba. Sin esto (o con movimiento reducido) la carta aparece en su lugar.
@@ -277,6 +285,36 @@ export function TheirHand({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown])
 
+  // El giro de lo que se revela: la capa de encima (la cara que se va) gira hasta quedar de canto y la de abajo (la que llega) se abre del otro lado, en el mismo reloj
+  // (como dar vuelta una carta en la mesa: una sola curva, así no se frena de canto). Sólo `transform` y `opacity`, adentro de la carta: su lugar en el abanico no se toca.
+  const turnAt = turn ? `${turn.key}:${turn.to}` : null
+
+  useLayoutEffect(() => {
+    const box = boxRef.current
+
+    if (!turn || !box) return
+    const cards = box.querySelectorAll<HTMLElement>('[data-their-card]')
+    const reduced = prefersReducedMotion()
+
+    turn.indices.forEach((index, order) => {
+      const main = cards[index]?.querySelector<HTMLElement>('[data-turn-main]')
+      const over = cards[index]?.querySelector<HTMLElement>('[data-turn-over]')
+
+      if (!main || !over || typeof over.animate !== 'function') return
+      if (reduced) {
+        cancelWhenDone(over.animate([{ opacity: 1 }, { opacity: 0 }], { duration: HAND_TURN_FADE_MS, easing: EASE_OUT }))
+        return
+      }
+      const timing = { duration: HAND_TURN_MS, delay: order * HAND_TURN_STAGGER_MS, easing: EASE_IN_OUT, fill: 'backwards' as const }
+      const at = (angle: number) => `perspective(700px) rotateY(${angle}deg)`
+
+      cancelWhenDone(over.animate([{ transform: at(0), opacity: 1 }, { transform: at(90), opacity: 1, offset: 0.5 }, { transform: at(90), opacity: 0, offset: 0.5 }, { transform: at(90), opacity: 0 }], timing))
+      cancelWhenDone(main.animate([{ transform: at(-90), opacity: 0 }, { transform: at(-90), opacity: 0, offset: 0.5 }, { transform: at(-90), opacity: 1, offset: 0.5 }, { transform: at(0), opacity: 1 }], timing))
+    })
+    // Sólo cuando empieza un giro: si la mano cambia en el medio, no se repite.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turnAt])
+
   // Cuelga del borde de arriba del campo, que en la vista 3D se inclina: la perspectiva la aplastaba (medido: de 0,686 a 1,1 de ancho sobre alto). Se la endereza
   // (`flatTransform`): apoyada en el mismo punto, del ancho de su borde de abajo y con su proporción. Se rehace si cambia de tamaño ella, la mesa o la pantalla, o la vista.
   useLayoutEffect(() => {
@@ -322,7 +360,10 @@ export function TheirHand({
       <div role={open ? 'group' : 'img'} aria-label={label ?? (cards ? (cards.includes(null) ? (cards.some(Boolean) ? t('duel.hand.theirsPublic', { count: cards.length, cards: cards.flatMap((card) => (card ? [card.name] : [])).join(', ') }) : t('duel.hand.theirs', { count })) : t('duel.hand.theirsShown', { cards: cards.map((card) => card!.name).join(', ') })) : t('duel.hand.theirs', { count }))} className="absolute inset-0 z-7">
         {Array.from({ length: shown }, (_, index) => {
           const pose = poseAt(index)
-          const card = cards?.[index]
+          const turning = turn?.indices.includes(index) ? turn : null
+          // Girando hacia el dorso, la cara que llega en `cards` es la que se va: va encima y la carta ya es de dorso.
+          const leaving = turning?.to === 'down' ? (cards?.[index] ?? null) : null
+          const card = leaving ? null : cards?.[index]
 
           return (
             <span
@@ -331,16 +372,26 @@ export function TheirHand({
               // La marca que busca el barajado del rival: no depende del rol del abanico (`img` o `group`, según se pueda tocar).
               data-their-card=""
               // El ancho manda y el alto sale de la proporción de la carta (nunca los dos fijos).
-              className={cx('pointer-events-auto absolute left-0 block aspect-[421/614] overflow-hidden', below ? 'top-0' : 'bottom-0', CARD_SHADOW, THEIR_HAND_BACK_MOTION)}
+              // Con la mano tocable para marcarla, lo que está de dorso deja pasar el toque al botón de marcar, que queda debajo mientras haya cartas que se abren.
+              // La que gira queda encima de sus vecinas mientras se muestra: encimadas en el abanico, de ella se veía una franja.
+              className={cx('absolute left-0 block aspect-[421/614] overflow-hidden', open && onMark && !card ? 'pointer-events-none' : 'pointer-events-auto', turning && 'z-1', below ? 'top-0' : 'bottom-0', CARD_SHADOW, THEIR_HAND_BACK_MOTION)}
               style={{ width: layout.cardWidth, transform: `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rotate}deg)` }}
             >
-              {card ? <CardArt remoteUrl={card.art} name={card.name} className="block h-full w-full object-cover" /> : <CardBack className="h-full" />}
+              {/* La cara (o el dorso) con su aro: giran juntos. */}
+              <span data-turn-main="" className="relative block h-full w-full">
+                {card ? <CardArt remoteUrl={card.art} name={card.name} className="block h-full w-full object-cover" /> : <CardBack className="h-full" />}
+                {card?.public ? <i aria-hidden="true" data-public="" className="pointer-events-none absolute inset-0 border-2 border-warning motion-safe:animate-pulse-twice" /> : null}
+              </span>
+              {turning ? (
+                <span key={turnAt} aria-hidden="true" data-turn-over="" data-turn={turning.to} className="pointer-events-none absolute inset-0 opacity-0">
+                  {leaving ? <CardArt remoteUrl={leaving.art} name={leaving.name} className="block h-full w-full object-cover" /> : <CardBack className="h-full" />}
+                </span>
+              ) : null}
               {card && dealFrom ? (
                 <span aria-hidden="true" data-deal-back="" className="pointer-events-none absolute inset-0 opacity-0">
                   <CardBack className="h-full" />
                 </span>
               ) : null}
-              {card?.public ? <i aria-hidden="true" data-public="" className="pointer-events-none absolute inset-0 border-2 border-warning motion-safe:animate-pulse-twice" /> : null}
               {card && open ? (
                 <HitArea
                   aria-label={card.name}
@@ -360,7 +411,7 @@ export function TheirHand({
         ) : null}
       </Presence>
       {marked || onMark ? (
-        <div className="absolute inset-y-0 z-8" style={fanBox}>
+        <div className={cx('absolute inset-y-0', open ? 'z-6' : 'z-8')} style={fanBox}>
           {marked ? <TargetMark /> : null}
           {onMark ? <MarkButton label={t('duel.mark.label', { place: PILE_TITLES.hand })} onMark={onMark} className="pointer-events-auto" /> : null}
         </div>

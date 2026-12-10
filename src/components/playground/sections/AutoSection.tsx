@@ -5,6 +5,7 @@ import { ELFNOTE, ELFNOTE_DECK, SKY_STRIKER_DECK } from '../../../app/bot-deck-l
 import { DuelRailsContext } from '../../../app/duel-rails'
 import { buildLoanerDecks, loanerPasscodes, pickLoaner, type LoanerDeck } from '../../../app/loaner-deck'
 import { BOT_DECK_MENU, DEFAULT_HANDTRAP_CONFIG, rivalKindOf, withRival, type BotDeckInfo } from '../../../app/handtraps'
+import { turnIndices, useHandReveal, type HandReveal } from '../../../app/hand-reveal'
 import { PHASES } from '../../../app/practice-mat'
 import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, useMediaQuery } from '../../../app/use-media-query'
 import { Presence } from '../../../app/use-presence'
@@ -174,6 +175,7 @@ export function AutoSection() {
       <UnselectSample onAnswer={setAnswer} />
       <RespondSample onAnswer={setAnswer} />
       <PublicHandSample />
+      <RevealHandSample />
       <LongTextSample />
       <UndoSample onAnswer={setAnswer} />
 
@@ -708,6 +710,40 @@ function ForcedSample({ onAnswer }: { onAnswer: (answer: string) => void }) {
       <Button variant="secondary" size="sm" className="w-fit" icon="refresh" disabled={shown} onClick={() => setShown(true)}>
         Volver a preguntar
       </Button>
+    </Specimen>
+  )
+}
+
+/** Revelar de la mano del rival: las cartas giran en su lugar, de a una, se quedan unos 3 s con su aro y vuelven a dorso. Sin carta grande ni visor. */
+function RevealHandSample() {
+  const hand = ['h0', 'h1', 'h2', 'h3', 'h4']
+  const faces: Record<string, { name: string; art: string | null }> = { h1: ASH, h3: { name: 'Effect Veiler', art: art(97268402) } }
+  const [reveal, setReveal] = useState<HandReveal | null>(null)
+  const [read, setRead] = useState<string | null>(null)
+  const turn = useHandReveal(reveal)
+  const cards = hand.map((id) => (turn?.ids.includes(id) ? { ...faces[id]!, public: true } : null))
+
+  return (
+    <Specimen
+      title="TheirHand · revelar dando vuelta la carta"
+      layout="column"
+      note={<>Lo que el rival revela de su mano (Mind Haxorz, Confiscation, un costo de «revelar») gira en su lugar, sin carta grande ni visor: el dorso se va de canto y la cara se abre del otro lado, con una sola curva (380 ms); varias, una tras otra (80 ms). Se queda unos 3 s con su aro y vuelve a dorso (en el automático, lo que sigue siendo público se queda boca arriba hasta que baraje o la juegue). Se toca para ver su detalle. <Tag>motion-reduce</Tag>: un fundido de 150 ms. El deck, lo colocado o una mano de más de 12 siguen como antes (la carta grande o el visor). Archivos: <Tag>app/hand-reveal.ts</Tag>, <Tag>duel/DuelTable.tsx</Tag></>}
+    >
+      <div className="relative isolate flex h-40 items-start justify-center overflow-hidden rounded-card border border-border-subtle pt-2">
+        <MatScene className="absolute inset-0 -z-10" />
+        <TheirHand
+          count={hand.length}
+          cards={cards.some(Boolean) ? cards : undefined}
+          onCard={(index) => setRead(cards[index]?.name ?? null)}
+          turn={turn ? { key: turn.key, to: turn.to, indices: turnIndices(hand, turn.ids) } : null}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="secondary" size="sm" icon="refresh" disabled={turn !== null} onClick={() => setReveal((current) => ({ key: (current?.key ?? 0) + 1, ids: ['h1', 'h3'] }))}>
+          El rival revela dos
+        </Button>
+        {read ? <Tag>{`Tocaste: ${read}`}</Tag> : null}
+      </div>
     </Specimen>
   )
 }

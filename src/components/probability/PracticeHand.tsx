@@ -108,8 +108,8 @@ interface PracticeHandProps {
   dimUnlit: boolean
   /** Mano no jugable: las cartas se ven grises. */
   muted: boolean
-  /** Carta que acaba de destacarse (destella), una clave que cambia en cada destaque y para qué fue. */
-  flash: { id: string; key: number; kind: SpotlightKind } | null
+  /** Carta que acaba de destacarse (destella), una clave que cambia en cada destaque y para qué fue; con `ids`, varias a la vez (revelar varias de la mano). */
+  flash: { id: string; ids?: readonly string[]; key: number; kind: SpotlightKind } | null
   /** Cartas marcadas como objetivo: llevan una mira. */
   targeted: ReadonlySet<string>
   /** La carta de la que se está viendo el menú: lleva un marco celeste y sube sobre las vecinas. */
@@ -395,7 +395,7 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
     >
       {cards.map((card, index) => {
         const isDragged = draggedId === card.id
-        const flashing = flash?.id === card.id
+        const flashing = flash?.id === card.id || flash?.ids?.includes(card.id) === true
         const selected = selectedId === card.id
         // El lugar que le toca en el abanico; la carta arrastrada lo ignora (ver `HandCard`) y vuelve a él al soltarse. La del menú se levanta: sube como al pasar el mouse
         // (`data-selected`, en `HAND_CARD`) y crece un 15 % (`card-weight.ts`) dentro de su `transform`, desde su centro (la propiedad `scale` la correría hacia el costado).
