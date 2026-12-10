@@ -2,7 +2,7 @@
 ["ZTIN-EN001","Super Rare","1st Edition",0.21,67758,83274244,"Dododo Warrior"],
 ["ZTIN-EN002","Ultra Rare","1st Edition",0.98,67759,29669359,"Number 61: Volcasaurus"],
 ["ZTIN-EN003","Ultra Rare","1st Edition",0.99,67760,55067058,"Number 19: Freezadon"],
-["ZTIN-EN004","Super Rare","1st Edition",0.23,67761,82052602,"Gagagaback"],
+["ZTIN-EN004","Super Rare","1st Edition",0.22,67761,82052602,"Gagagaback"],
 ["ZTIN-EN005","Ultra Rare","1st Edition",0.25,67762,18446701,"Gagagashield"],
 ["ZTIN-EN006","Super Rare","1st Edition",0.16,67763,36834155,"Photon Pirate"],
 ["ZTIN-EN007","Super Rare","1st Edition",0.23,67764,63223260,"Photon Satellite"],
@@ -12,7 +12,7 @@
 ["ZTIN-EN011","Ultra Rare","1st Edition",2.82,67768,98555327,"Galaxy Wizard"],
 ["ZTIN-EN012","Ultra Rare","1st Edition",0.51,67769,35950025,"Galaxy Knight"],
 ["ZTIN-EN013","Super Rare","1st Edition",0.36,67770,55935416,"Number 56: Gold Rat"],
-["ZTIN-EN014","Ultra Rare","1st Edition",0.64,67771,61344030,"Starliege Paladynamo"],
+["ZTIN-EN014","Ultra Rare","1st Edition",0.65,67771,61344030,"Starliege Paladynamo"],
 ["ZTIN-EN015","Super Rare","1st Edition",0.28,67772,97433739,"Message in a Bottle"],
 ["ZTIN-EN016","Ultra Rare","1st Edition",0.35,67773,34838437,"Accellight"],
 ["ZTIN-EN017","Ultra Rare","1st Edition",1.89,67774,60222582,"Galaxy Expedition"],
@@ -21,6 +21,6 @@
 ["ZTIN-EN020","Super Rare","1st Edition",0.25,67777,57036718,"Zubaba Buster"],
 ["ZTIN-EN021","Super Rare","1st Edition",0.13,67778,83021423,"Chachaka Archer"],
 ["ZTIN-ENV01","Ultimate Rare","Limited",0.63,67755,26082117,"Gagaga Magician"],
-["ZTIN-ENV02","Ultimate Rare","Limited",2.1,67756,47805931,"Number 20: Giga-Brilliant"],
-["ZTIN-ENV03","Ultimate Rare","Limited",0.4,67757,17494901,"Gagagabolt"]
+["ZTIN-ENV02","Ultimate Rare","Limited",1.94,67756,47805931,"Number 20: Giga-Brilliant"],
+["ZTIN-ENV03","Ultimate Rare","Limited",0.38,67757,17494901,"Gagagabolt"]
 ]

@@ -1,6 +1,6 @@
 [
 ["SDP-001","Ultra Rare","1st Edition",15.38,23034,64631466,"Relinquished"],
-["SDP-001","Ultra Rare","Unlimited",1.8,23034,64631466,"Relinquished"],
+["SDP-001","Ultra Rare","Unlimited",1.71,23034,64631466,"Relinquished"],
 ["SDP-002","Common","1st Edition",0.64,23035,65570596,"Red Archery Girl"],
 ["SDP-002","Common","Unlimited",0.22,23035,65570596,"Red Archery Girl"],
 ["SDP-003","Common","1st Edition",0.58,23036,2964201,"Ryu-Ran"],
@@ -16,10 +16,10 @@
 ["SDP-008","Common","1st Edition",0.61,23041,85639257,"Aqua Madoor"],
 ["SDP-008","Common","Unlimited",0.32,23041,85639257,"Aqua Madoor"],
 ["SDP-009","Common","1st Edition",1.21,23042,59383041,"Toon Alligator"],
-["SDP-009","Common","Unlimited",0.38,23042,59383041,"Toon Alligator"],
+["SDP-009","Common","Unlimited",0.36,23042,59383041,"Toon Alligator"],
 ["SDP-010","Common","1st Edition",0.6,23043,7089711,"Hane-Hane"],
 ["SDP-010","Common","Unlimited",0.2,23043,7089711,"Hane-Hane"],
-["SDP-011","Common","1st Edition",0.53,23044,57617178,"Sonic Bird"],
+["SDP-011","Common","1st Edition",0.55,23044,57617178,"Sonic Bird"],
 ["SDP-011","Common","Unlimited",0.33,23044,57617178,"Sonic Bird"],
 ["SDP-012","Common","1st Edition",0.61,23045,90020065,"Jigen Bakudan"],
 ["SDP-012","Common","Unlimited",0.33,23045,90020065,"Jigen Bakudan"],
@@ -98,5 +98,5 @@
 ["SDP-049","Common","1st Edition",0.72,23082,96355986,"Enchanted Javelin"],
 ["SDP-049","Common","Unlimited",0.19,23082,96355986,"Enchanted Javelin"],
 ["SDP-050","Super Rare","1st Edition",0.49,23083,55608151,"Gryphon Wing"],
-["SDP-050","Super Rare","Unlimited",0.23,23083,55608151,"Gryphon Wing"]
+["SDP-050","Super Rare","Unlimited",0.27,23083,55608151,"Gryphon Wing"]
 ]

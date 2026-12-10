@@ -29,7 +29,7 @@
 ["DCR-EN035","Rare","Unlimited",null,476843,68427465,"Wicked-Breaking Flamberge - Baou"],
 ["DCR-EN036","Common","Unlimited",null,476844,95515060,"Rod of Silence - Kay'est"],
 ["DCR-EN037","Common","Unlimited",null,476845,21900719,"Twin Swords of Flashing Light - Tryce"],
-["DCR-EN038","Common","Unlimited",null,476846,68304813,"Precious Cards from Beyond"],
+["DCR-EN038","Common","Unlimited",0.45,476846,68304813,"Precious Cards from Beyond"],
 ["DCR-EN039","Common","Unlimited",null,476847,94793422,"Rod of the Mind's Eye"],
 ["DCR-EN040","Common","Unlimited",null,476849,20188127,"Fairy of the Spring"],
 ["DCR-EN041","Common","Unlimited",null,476850,57182235,"Token Thanksgiving"],
