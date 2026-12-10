@@ -103,7 +103,8 @@ export function TileButton({ label, children, className, type = 'button', ...pro
  * - **Props:** las de un `<button>` (`type="button"` de fábrica). Sin texto propio: siempre con `aria-label` (y `title`, si al apuntarlo conviene decir qué hace).
  * - **Hacer:** ponerlo adentro de una caja `relative` del tamaño de lo que se toca. **No hacer:** usarlo para un botón que se ve (va `Button` o `IconButton`).
  * - **Usos:** «Ver carta» sobre la miniatura de un cartel y de la ficha (`auto/AutoPanel.tsx`, `probability/CardSheet.tsx`), marcar o abrir una carta del rival (`duel/DuelTable.tsx`) y
- *   reproducir un replay (`replays/VideoPlayer.tsx`). Muestra: «HitArea · el área tocable invisible» del catálogo.
+ *   reproducir un replay (`replays/VideoPlayer.tsx`) o abrirlo desde su miniatura (`replays/ReplaysScreen.tsx`, `replays/LiveStreams.tsx`: la caja `relative aspect-video` da la forma y el
+ *   `HitArea` recorta la imagen con `overflow-hidden`). Muestra: «HitArea · el área tocable invisible» del catálogo.
  */
 export function HitArea({ className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type={type} className={cx('absolute inset-0 focus-visible:outline-none focus-visible:shadow-focus', className)} {...props} />

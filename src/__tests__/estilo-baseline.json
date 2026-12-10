@@ -4,9 +4,6 @@
     "app/summon-entrance.ts": {
       "bgWhite": 1
     },
-    "components/auto/AskOptions.tsx": {
-      "button": 1
-    },
     "components/auto/AutoPanel.tsx": {
       "button": 3
     },
@@ -109,9 +106,6 @@
     "components/mascot/Mascot.tsx": {
       "button": 2
     },
-    "components/meta/MetaCardModal.tsx": {
-      "button": 1
-    },
     "components/meta/MetaDeckModal.tsx": {
       "button": 1
     },
@@ -128,9 +122,6 @@
       "button": 2
     },
     "components/meta/TierStrip.tsx": {
-      "button": 1
-    },
-    "components/meta/TournamentDecksScreen.tsx": {
       "button": 1
     },
     "components/probability/LabFailureBreakdown.tsx": {
@@ -194,11 +185,8 @@
     "components/probability/RulesPill.tsx": {
       "button": 1
     },
-    "components/replays/LiveStreams.tsx": {
-      "button": 2
-    },
     "components/replays/ReplaysScreen.tsx": {
-      "button": 3
+      "button": 1
     },
     "components/replays/YourDuels.tsx": {
       "button": 1
