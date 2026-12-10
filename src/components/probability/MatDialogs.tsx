@@ -854,7 +854,13 @@ export function PileViewer({ pile, hidden = false, ids, info, targeted, glow, on
                   >
                     {card.faceDown ? <span className={CARD_BACK} /> : arts ? <CardArt tilt remoteUrl={card.art} name={card.name} className="block h-full w-full object-cover" /> : <Skeleton radius="none" still className="absolute inset-0" />}
                     {targeted.has(card.id) ? <TargetMark /> : null}
-                    {card.faceUp ? <span className="absolute inset-x-0 bottom-0 z-2 bg-background/85 px-1 py-px text-center text-micro font-bold leading-tight text-white">{t('practice.dialog.faceUpTag')}</span> : null}
+                    {/* El sello de las boca arriba: el ojo lima del chip de la casilla del Extra (`PileBadge up`), sobre el carbón opaco; el nombre del botón ya dice «(boca arriba)». */}
+                    {card.faceUp ? (
+                      <span aria-hidden="true" data-face-up="" className="absolute inset-x-0 bottom-0 z-2 flex items-center justify-center gap-1 bg-background px-1 py-0.5 text-micro font-bold leading-tight text-info-soft">
+                        <Icon name="eye" size={12} variant="bold" className="shrink-0 [--icon-cut:var(--background)]" />
+                        <span className="min-w-0 text-center">{t('practice.dialog.faceUpTag')}</span>
+                      </span>
+                    ) : null}
                     {order >= 0 ? <FxFrame tone="cyan" /> : null}
                     {order >= 0 ? <span aria-hidden="true" className={PICK_ORDER}>{order + 1}</span> : null}
                     {count > 1 ? <span aria-hidden="true" data-pile-copies="" className={COPIES}>×{count}</span> : null}

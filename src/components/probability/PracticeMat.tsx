@@ -2829,7 +2829,7 @@ function PracticeMatBody({
         {/* El recorte va en un contenedor aparte: el botón no recorta, así el área que se toca (`before` de `CELL`) puede salirse 4 px de la casilla. */}
         <span className="absolute inset-0 overflow-hidden">
           {back ? <span key={shown} className={cx(CARD_BACK, swapped && 'animate-pop motion-reduce:animate-none', link?.voided && VOIDED_ART)} /> : shown ? <CardArt key={shown} remoteUrl={artOf(cardOf(shown))} name={cardOf(shown).name} frame={frameKindOf(cardOf(shown).apiCard?.frameType, cardOf(shown).apiCard?.cardType)} className={cx('block h-full w-full object-cover', swapped && 'animate-pop motion-reduce:animate-none', link?.voided && VOIDED_ART)} /> : null}
-          <PileBadge count={count} />
+          <PileBadge count={count} up={up.length} />
           {/* La mira vuelve a caer cuando cambia la carta que se ve; su clave no puede ser la de la carta, que es su hermana (React las confundía). */}
           {marked ? <TargetMark key={`mira:${shown}`} /> : null}
         </span>
@@ -3998,14 +3998,23 @@ function activate(event: ReactKeyboardEvent<HTMLElement>, run: () => void) {
 }
 
 /**
- * La cantidad, grande en el centro de la pila, y nada más (pieza P-05 del kit: qué pila es lo dice el dorso o la carta de arriba, y su nombre para el lector de pantalla). En una pila angosta
- * (menos de 2 rem) el número baja un paso. Sólo el número, blanco y sin cuadro ni color de dueño (Gastón, 2026-11-12: «deberían ser sólo un número»; el dueño lo dice el lado del campo), con la
+ * La cantidad, grande en el centro de la pila (pieza P-05 del kit: qué pila es lo dice el dorso o la carta de arriba, y su nombre para el lector de pantalla). En una pila angosta
+ * (menos de 2 rem) el número baja un paso. El número va blanco y sin cuadro ni color de dueño (Gastón, 2026-11-12: «deberían ser sólo un número»; el dueño lo dice el lado del campo), con la
  * sombra de texto de la casa para leerse sobre el dorso y sobre la casilla vacía.
+ * `up`: los Monstruos de Péndulo boca arriba del Extra (Gastón, 2026-12-10: «dale con el chip»). Debajo del total va un chip con el ojo y cuántas son, en lima (`info`: el dato que se
+ * destaca, el único de la casilla) sobre el carbón opaco, para leerse también sobre el arte; con 0 no hay chip. Es sólo para mirar (`aria-hidden`, sin toques): el «N boca arriba» lo
+ * dice el nombre de la casilla. No gira con la carta del rival (va fuera del arte) ni se anima.
  */
-export const PileBadge = memo(function PileBadge({ count }: { count: number }) {
+export const PileBadge = memo(function PileBadge({ count, up = 0 }: { count: number; up?: number }) {
   return (
-    <span className="pointer-events-none absolute inset-0 z-2 grid place-content-center text-center leading-none @container">
+    <span className="pointer-events-none absolute inset-0 z-2 grid place-content-center justify-items-center gap-0.5 text-center leading-none @container">
       <span className="text-lead font-extrabold tabular-nums text-foreground text-shadow-lg text-shadow-background min-[1101px]:text-title @max-[2rem]:text-body">{count}</span>
+      {up > 0 ? (
+        <span aria-hidden="true" data-pile-up={up} className="flex h-4 items-center gap-0.5 rounded-tag bg-background/90 px-1 text-micro font-bold tabular-nums text-info-soft @max-[2rem]:h-3.5 @max-[2rem]:gap-px @max-[2rem]:px-px">
+          <Icon name="eye" size={12} variant="bold" className="shrink-0 [--icon-cut:var(--background)] @max-[2rem]:size-2.5" />
+          {up}
+        </span>
+      ) : null}
     </span>
   )
 })
