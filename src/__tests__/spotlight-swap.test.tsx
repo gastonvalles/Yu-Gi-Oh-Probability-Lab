@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-// La carta grande que llega con otra a la vista no la reemplaza en seco: la anterior sale (se funde) y recién después entra la nueva. jsdom no anima: un `animate` falso anota la salida y deja
-// terminarla a mano, y `getAnimations` dice si la anterior todavía se ve.
+// La carta grande que llega con otra a la vista no la reemplaza en seco: la anterior sale (se funde, con `motion`) y recién después entra la nueva. jsdom no anima: un `animate` falso anota la
+// salida y deja terminarla a mano (`motion` la da por terminada cuando avisa `onfinish`), y `getAnimations` dice si la anterior todavía se ve.
 import { configureStore } from '@reduxjs/toolkit'
 import { act, cleanup, render as renderBare } from '@testing-library/react'
 import '@testing-library/jest-dom'
@@ -9,6 +9,7 @@ import { Provider } from 'react-redux'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { Spotlight, SpotlightSwap } from '../components/probability/MatFx'
+import { fakeAnimation, framesOf } from './support/motion-calls'
 
 const original = { animate: Element.prototype.animate, getAnimations: Element.prototype.getAnimations, matchMedia: window.matchMedia }
 let fades: Array<{ keyframes: Keyframe[]; finish: () => Promise<void> }> = []
@@ -20,13 +21,16 @@ beforeEach(() => {
   running = true
   window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
   Element.prototype.animate = function (keyframes: Keyframe[] | PropertyIndexedKeyframes | null) {
-    let resolve = () => {}
-    const finished = new Promise<void>((done) => {
-      resolve = () => done()
-    })
+    const animation = fakeAnimation()
 
-    fades.push({ keyframes: keyframes as Keyframe[], finish: async () => { resolve(); await finished } })
-    return { finished, cancel: () => {}, addEventListener: () => {} } as unknown as Animation
+    fades.push({
+      keyframes: framesOf(keyframes),
+      finish: async () => {
+        animation.onfinish?.({} as AnimationPlaybackEvent)
+        await Promise.resolve()
+      },
+    })
+    return animation
   }
   Element.prototype.getAnimations = function () {
     return running ? [{ playState: 'running', effect: { getComputedTiming: () => ({ endTime: 950 }) } } as unknown as Animation] : []
@@ -51,7 +55,7 @@ describe('SpotlightSwap', () => {
 
     view.rerender(<SpotlightSwap>{stage('b')}</SpotlightSwap>)
     expect(shown()).toEqual(['a'])
-    expect(fades.at(-1)!.keyframes).toEqual([{ opacity: 0 }])
+    expect(fades.at(-1)!.keyframes.at(-1)).toMatchObject({ opacity: 0 })
     await act(fades.at(-1)!.finish)
     expect(shown()).toEqual(['b'])
   })

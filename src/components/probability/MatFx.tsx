@@ -7,6 +7,7 @@ import { printedBadge, statShift } from '../../app/field-stats'
 import { CUT } from '../../app/flipbooks'
 import type { LandingTone, ShowcaseKind, SpotlightKind } from '../../app/mat-effects'
 import { EASE_IN_OUT, EASE_OUT, prefersReducedMotion } from '../../app/motion'
+import { playFrames } from '../../app/play-frames'
 import { FLIGHT_MS, LANDING_AT, type CardPose } from '../../app/use-card-flights'
 import { DROP_HIT_MS } from '../../app/card-weight'
 import { EXIT_MS, useLeaving } from '../../app/use-presence'
@@ -537,19 +538,20 @@ function useStageTravel(rootRef: RefObject<HTMLDivElement | null>, origin: Spotl
       return
     }
 
-    const appear = { duration: SPOTLIGHT_TRAVEL_MS / 2, delay: SPOTLIGHT_TRAVEL_MS / 2, easing: EASE_OUT, fill: 'backwards' as const }
+    // Espera escondido (`motion` muestra el primer cuadro durante la espera) y aparece cuando la carta llega a la mitad.
+    const appear = { delay: SPOTLIGHT_TRAVEL_MS / 2, easing: EASE_OUT }
     const glows = [...root.querySelectorAll<HTMLElement>('[data-stage-glow]')]
     const restores: Array<() => void> = []
     const animations = faces.map(({ face, pose, end }) => {
-      if (!pose) return face.animate([{ opacity: 0 }, { opacity: 1 }], appear)
+      if (!pose) return playFrames(face, [{ opacity: 0 }, { opacity: 1 }], SPOTLIGHT_TRAVEL_MS / 2, appear)
 
       restores.push(showArtAtOnce(face))
       const start = `translate(${pose.x - (end.left + end.width / 2)}px, ${pose.y - (end.top + end.height / 2)}px) rotate(${shortTurn(pose.angle)}deg) scale(${pose.width / end.width}, ${pose.height / end.height})`
 
-      return face.animate([{ transform: start }, { transform: 'translate(0px, 0px) rotate(0deg) scale(1, 1)' }], { duration: SPOTLIGHT_TRAVEL_MS, easing: EASE_IN_OUT })
+      return playFrames(face, [{ transform: start }, { transform: 'translate(0px, 0px) rotate(0deg) scale(1, 1)' }], SPOTLIGHT_TRAVEL_MS, { easing: EASE_IN_OUT })
     })
 
-    for (const text of root.querySelectorAll<HTMLElement>('[data-stage-text]')) animations.push(text.animate([{ opacity: 0 }, { opacity: 1 }], appear))
+    for (const text of root.querySelectorAll<HTMLElement>('[data-stage-text]')) animations.push(playFrames(text, [{ opacity: 0 }, { opacity: 1 }], SPOTLIGHT_TRAVEL_MS / 2, appear))
     // El resplandor y la onda del centro, cuando la carta llega (con relleno hacia atrás o de base transparentes: no se ven mientras esperan).
     for (const glow of glows) glow.style.animationDelay = `${SPOTLIGHT_TRAVEL_MS}ms`
 
@@ -694,7 +696,9 @@ export function SpotlightSwap({ children }: { children: ReactElement<SpotlightPr
       over = true
       setShown(latest.current)
     }
-    const fade = root.animate([{ opacity: 0 }], { duration: EXIT_MS, easing: EASE_OUT, fill: 'forwards' })
+    // Termina transparente y así queda (el último cuadro) hasta que se va; si en cambio vuelve la misma, se le devuelve lo que tenía.
+    const before = root.style.opacity
+    const fade = playFrames(root, [{ opacity: 0 }], EXIT_MS, { easing: EASE_OUT, back: () => null })
     // Si la pestaña quedó atrás y la salida no avisa, igual entra la nueva.
     const net = window.setTimeout(end, EXIT_MS + 100)
 
@@ -704,6 +708,7 @@ export function SpotlightSwap({ children }: { children: ReactElement<SpotlightPr
       over = true
       window.clearTimeout(net)
       fade.cancel()
+      root.style.opacity = before
     }
   }, [changing])
 

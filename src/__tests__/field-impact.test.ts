@@ -10,6 +10,7 @@ import { EASE_ASENTAR, EASE_GOLPE } from '../app/motion'
 import { FLIGHT_MS } from '../app/use-card-flights'
 import { TOKEN_KIND, type MatState } from '../app/practice-mat'
 import { arrivalToneOf, landingToneOf, type SummonCard } from '../app/summon-entrance'
+import { fakeAnimation, pushWaapi, type WaapiCall } from './support/motion-calls'
 
 const state = (over: Partial<MatState>): MatState => ({ ...({ deck: [], extra: [], hand: [], gy: [], banished: [], mz: [null, null, null, null, null], emz: [null, null], st: [null, null, null, null, null], field: null } as unknown as MatState), ...over })
 
@@ -30,15 +31,16 @@ describe('el impacto en la mesa (field-impact)', () => {
 
   it('la sacudida mueve sólo `translate`, a lo sumo 5 px, y termina exacta en su lugar; con «Livianos» no se sacude', () => {
     const field = document.createElement('div')
-    const animate = vi.fn(() => ({ addEventListener: vi.fn() }) as unknown as Animation)
-    Object.assign(field, { animate, getAnimations: () => [] })
+    const calls: WaapiCall[] = []
+    const animate = vi.fn((frames: unknown, options?: number | KeyframeAnimationOptions) => (pushWaapi(calls, field, frames, options), fakeAnimation()))
+    Object.assign(field, { animate })
 
     shakeField(field, 'strong', 120)
-    const [frames, options] = animate.mock.calls[0] as unknown as [Keyframe[], KeyframeAnimationOptions]
-    expect(frames.every((frame) => Object.keys(frame).filter((key) => key !== 'easing').join() === 'translate')).toBe(true)
+    const [{ frames, options }] = calls
+    expect(frames.every((frame) => Object.keys(frame).filter((key) => key !== 'easing' && key !== 'offset').join() === 'translate')).toBe(true)
     expect(Math.max(...frames.flatMap((frame) => String(frame.translate).split(' ').map((px) => Math.abs(parseFloat(px)))))).toBe(5)
     expect([frames[0]!.translate, frames.at(-1)!.translate]).toEqual(['0px 0px', '0px 0px'])
-    expect(options).toMatchObject({ delay: 120, id: 'field-shake' })
+    expect(options).toMatchObject({ delay: 120 })
     expect(field.hasAttribute('data-shaking')).toBe(true)
 
     expect(shakeField(field, 'none')).toBeNull()
@@ -51,21 +53,22 @@ describe('el impacto en la mesa (field-impact)', () => {
     const root = document.createElement('section')
     const field = document.createElement('div')
     const finish = vi.fn()
-    field.dataset.shaking = ''
-    Object.assign(field, { getAnimations: () => [{ id: 'field-shake', finish }, { id: 'otra', finish }] })
+    Object.assign(field, { animate: () => Object.assign(fakeAnimation(), { finish }) })
     root.append(field)
 
+    shakeField(field, 'light')
+    expect(field.hasAttribute('data-shaking')).toBe(true)
     settleShake(root)
     expect(finish).toHaveBeenCalledTimes(1)
   })
 
   describe('el golpe («puñetazo» de Master Duel) y la carga del ataque', () => {
-    /** jsdom no anima: cada `animate` se anota con su elemento. */
+    /** jsdom no anima: cada animación de `motion` se anota con su elemento, junta como la pedía `element.animate`. */
     function stubAnimate() {
-      const calls: Array<{ el: Element; frames: Keyframe[]; options: KeyframeAnimationOptions }> = []
+      const calls: WaapiCall[] = []
       Element.prototype.animate = function (this: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
-        calls.push({ el: this, frames: frames as Keyframe[], options: options as KeyframeAnimationOptions })
-        return { addEventListener: vi.fn(), cancel: vi.fn() } as unknown as Animation
+        pushWaapi(calls, this, frames, options)
+        return fakeAnimation()
       }
       return calls
     }

@@ -1,12 +1,13 @@
 import { frameKindOf } from './card-frame'
-import { EASE_ASENTAR, EASE_GOLPE, EASE_IN_OUT, EASE_LLEGADA, EASE_OUT, bezierEase, cancelWhenDone, prefersReducedMotion } from './motion'
+import { EASE_ASENTAR, EASE_GOLPE, EASE_IN_OUT, EASE_LLEGADA, EASE_OUT, bezierEase, prefersReducedMotion } from './motion'
 import type { LandingTone } from './mat-effects'
+import { playFrames, type Playing } from './play-frames'
 import { locateCard, type MatState } from './practice-mat'
 
 /**
  * El impacto en la mesa («Impacto Ligero»): cuando una carta queda en el campo por una Invocación se abre un anillo de energía desde ella (el cian `fx-energia`) con un destello dorado
  * aditivo (`fx-destello`, sólo con «Efectos completos»); cuando conecta un ataque, el golpe dorado con los tiempos de Master Duel (`PUNCH`); y el campo se sacude a propósito (Gastón, 2026-11-13: «el campo si se mueve si es a proposito, si no lo es es un bug»).
- * Todo por el DOM y la Web Animations API, sin pasar por React (no redibuja la mesa con los vuelos en el aire), sólo `scale`, `translate` y `opacity`. Con «Livianos» no hay sacudida ni
+ * Todo por el DOM y `motion` (`playFrames`, Motion 4/5), sin pasar por React (no redibuja la mesa con los vuelos en el aire), sólo `scale`, `translate` y `opacity`. Con «Livianos» no hay sacudida ni
  * destello aditivo (queda el anillo); con movimiento reducido, nada.
  */
 
@@ -30,8 +31,8 @@ export const SHAKES: Record<Exclude<Shake, 'none'>, { path: ReadonlyArray<readon
   strong: { path: [[0, 0], [5, -3], [-5, 2], [4, 2], [-2, -1.5], [1, 0.5], [0, 0]], ms: 240 },
 }
 
-/** El id de la animación de la sacudida, para encontrarla. */
-const SHAKE_ID = 'field-shake'
+/** La sacudida que corre en cada campo, para cortarla o terminarla. */
+const shaking = new WeakMap<HTMLElement, Playing>()
 
 const lite = () => typeof document !== 'undefined' && document.documentElement.dataset.effects === 'lite'
 
@@ -39,18 +40,23 @@ const lite = () => typeof document !== 'undefined' && document.documentElement.d
  * Sacude el campo (`translate`, la propiedad suelta: no pisa su `transform` de la vista 3D) después de `delay` ms. Una sacudida nueva reemplaza a la que hubiera. Con «Livianos» o con
  * movimiento reducido, no. Mientras dura, el campo lleva `data-shaking` (ver `settleShake`).
  */
-export function shakeField(field: HTMLElement | null, shake: Shake, delay = 0): Animation | null {
+export function shakeField(field: HTMLElement | null, shake: Shake, delay = 0): Playing | null {
   if (!field || shake === 'none' || typeof field.animate !== 'function' || prefersReducedMotion() || lite()) return null
 
-  for (const running of field.getAnimations()) if (running.id === SHAKE_ID) running.cancel()
+  shaking.get(field)?.cancel()
   const { path, ms } = SHAKES[shake]
   // Cada vaivén con su curva (de ida y vuelta): una sola curva para toda la sacudida apretaba los golpes grandes en los primeros cuadros. La amortiguación es la amplitud que baja.
-  const animation = cancelWhenDone(field.animate(path.map(([x, y]) => ({ translate: `${x}px ${y}px`, easing: EASE_IN_OUT })), { id: SHAKE_ID, duration: ms, delay }))
-  const done = () => delete field.dataset.shaking
+  const animation = playFrames(field, path.map(([x, y]) => ({ translate: `${x}px ${y}px`, easing: EASE_IN_OUT })), ms, {
+    delay,
+    done: () => {
+      if (shaking.get(field) !== animation) return
+      shaking.delete(field)
+      delete field.dataset.shaking
+    },
+  })
 
   field.dataset.shaking = ''
-  animation.addEventListener?.('finish', done)
-  animation.addEventListener?.('cancel', done)
+  shaking.set(field, animation)
 
   return animation
 }
@@ -62,7 +68,7 @@ export function shakeField(field: HTMLElement | null, shake: Shake, delay = 0): 
 export function settleShake(root: HTMLElement | null): void {
   const field = root?.querySelector<HTMLElement>('[data-shaking]')
 
-  for (const running of field?.getAnimations?.() ?? []) if (running.id === SHAKE_ID) running.finish()
+  if (field) shaking.get(field)?.complete()
 }
 
 /**
@@ -130,17 +136,16 @@ export function overFrameAt(x: number, y: number, w: number, h: number, delay: n
   const frame = spanIn(layer, `${OVER_FRAME_CLASS} ${tone === 'spell' || tone === 'trap' ? SPELL_TRAP_RING[tone] : ARRIVAL_CLASS[tone].ring}`)
   const [fw, fh] = [Math.round(w * OVER_FRAME.size), Math.round(h * OVER_FRAME.size)]
   Object.assign(frame.style, { width: `${fw}px`, height: `${fh}px`, marginLeft: `${-fw / 2}px`, marginTop: `${-fh / 2}px` })
-  const animation = cancelWhenDone(
-    frame.animate(
-      [
-        { scale: `${OVER_FRAME.from}`, opacity: 0 },
-        { opacity: 1, offset: OVER_FRAME.in },
-        { scale: `${OVER_FRAME.fast}`, offset: OVER_FRAME.fastAt, easing: EASE_OUT },
-        { opacity: 0.8, offset: 0.5 },
-        { scale: '1', opacity: 0 },
-      ],
-      { duration: ms, delay },
-    ),
+  const animation = play(
+    frame,
+    [
+      { scale: `${OVER_FRAME.from}`, opacity: 0 },
+      { opacity: 1, offset: OVER_FRAME.in },
+      { scale: `${OVER_FRAME.fast}`, offset: OVER_FRAME.fastAt, easing: EASE_OUT },
+      { opacity: 0.8, offset: 0.5 },
+      { scale: '1', opacity: 0 },
+    ],
+    { duration: ms, delay },
   )
   removeAfter(layer, [[animation, delay + ms]])
 }
@@ -176,7 +181,7 @@ export function activateAt(cell: Element | null, delay = 0, frame: 'spell' | 'tr
   const px = Math.round(size * rect.width)
   Object.assign(glow.style, { width: `${px}px`, height: `${px}px`, marginLeft: `${-px / 2}px`, marginTop: `${-px / 2}px` })
   const frames = [{ opacity: 0 }, { opacity: 1, offset: r3(rise / ms) }, { opacity: 1, offset: r3(hold / ms) }, { opacity: tailAlpha, offset: r3(tail / ms) }, { opacity: 0 }]
-  removeAfter(layer, [[cancelWhenDone(glow.animate(frames, { duration: ms, delay })), delay + ms]])
+  removeAfter(layer, [[play(glow, frames, { duration: ms, delay }), delay + ms]])
 }
 
 /** Lo mismo en `p` (0 a 1 de `ARRIVAL.ms`), para el video. */
@@ -197,14 +202,14 @@ export function arriveAt(x: number, y: number, delay = 0, { tone = 'special', st
   const layer = layerAt(x, y)
   const full = !lite()
   const colors = ARRIVAL_CLASS[tone]
-  const parts: Array<readonly [Animation, number]> = []
+  const parts: Array<readonly [Playing, number]> = []
   const sized = (span: HTMLSpanElement, size: number) => {
     const px = Math.round(size)
     Object.assign(span.style, { width: `${px}px`, height: `${px}px`, marginLeft: `${-px / 2}px`, marginTop: `${-px / 2}px` })
     return span
   }
   const add = (span: HTMLSpanElement, frames: Keyframe[], duration: number, at: number, easing?: string) =>
-    parts.push([cancelWhenDone(span.animate(frames, { duration, delay: at, ...(easing ? { easing } : {}) })), at + duration])
+    parts.push([play(span, frames, { duration, delay: at, ...(easing ? { easing } : {}) }), at + duration])
 
   const grow = strong && full ? ARRIVAL.strong.grow : 1
   const rings = strong && full ? ARRIVAL.strong.rings : 1
@@ -307,12 +312,12 @@ const waveFrames = (): Keyframe[] => [
   { scale: '1', opacity: 0 },
 ]
 
-function addWave(layer: Element, delay: number): readonly [Animation, number] {
+function addWave(layer: Element, delay: number): readonly [Playing, number] {
   const wave = spanIn(layer, WAVE)
   const size = Math.round(Math.hypot(window.innerWidth, window.innerHeight))
   wave.dataset.fx = 'wave'
   Object.assign(wave.style, { width: `${size}px`, height: `${size}px`, marginLeft: `${-size / 2}px`, marginTop: `${-size / 2}px` })
-  return [cancelWhenDone(wave.animate(waveFrames(), { duration: WAVE_MS, delay })), delay + WAVE_MS]
+  return [play(wave, waveFrames(), { duration: WAVE_MS, delay }), delay + WAVE_MS]
 }
 
 /** La segunda onda del golpe letal: en Master Duel, el puño final lanza dos ondas y la segunda sale 100 ms después (termina a los 400 ms: dentro de `LETHAL_MS`). */
@@ -353,12 +358,17 @@ function spanIn(parent: Element, className: string): HTMLSpanElement {
   return span
 }
 
+/**
+ * Corre `frames` en una pieza de una capa con `motion` (`duration` y `delay` en ms, `easing` la curva de toda la animación): la pieza se va con su capa, así queda en su último cuadro.
+ */
+function play(element: Element, frames: Keyframe[], { duration, delay = 0, easing }: { duration: number; delay?: number; easing?: string }): Playing {
+  return playFrames(element, frames, duration, { delay, easing, back: () => null })
+}
+
 /** Las animaciones de una capa con su final; la capa se quita cuando termina la última. */
-function removeAfter(layer: Element, parts: ReadonlyArray<readonly [Animation, number]>) {
+function removeAfter(layer: Element, parts: ReadonlyArray<readonly [Playing, number]>) {
   const [last] = parts.reduce((a, b) => (b[1] > a[1] ? b : a))
-  const remove = () => layer.remove()
-  last.addEventListener?.('finish', remove)
-  last.addEventListener?.('cancel', remove)
+  last.finished.then(() => layer.remove(), () => {})
 }
 
 /**
@@ -371,9 +381,9 @@ export function ringAt(x: number, y: number, delay = 0, { strong = false }: { st
 
   const layer = layerAt(x, y)
   const full = !lite()
-  const parts: Array<readonly [Animation, number]> = []
+  const parts: Array<readonly [Playing, number]> = []
   const add = (parent: Element, className: string, frames: Keyframe[], options: KeyframeAnimationOptions & { duration: number; delay: number }) =>
-    parts.push([cancelWhenDone(spanIn(parent, className).animate(frames, options)), options.delay + options.duration])
+    parts.push([play(spanIn(parent, className), frames, options), options.delay + options.duration])
 
   const timing = { duration: HIT_MS, delay }
   if (full) add(layer, HIT_TWIN, punchFrames(1), timing)
@@ -381,8 +391,8 @@ export function ringAt(x: number, y: number, delay = 0, { strong = false }: { st
   if (full) {
     add(layer, HIT_FLASH, punchFrames(1), timing)
     const second = { duration: SECOND_MS, delay: delay + SECOND_AT, easing: EASE_OUT }
-    parts.push([cancelWhenDone(ringOf(layer, LINE, LINE_ANGLES, LINE_RADIUS).animate(LINES_FRAMES, second)), second.delay + SECOND_MS])
-    parts.push([cancelWhenDone(ringOf(layer, DUST, DUST_ANGLES, DUST_RADIUS).animate(DUST_FRAMES, second)), second.delay + SECOND_MS])
+    parts.push([play(ringOf(layer, LINE, LINE_ANGLES, LINE_RADIUS), LINES_FRAMES, second), second.delay + SECOND_MS])
+    parts.push([play(ringOf(layer, DUST, DUST_ANGLES, DUST_RADIUS), DUST_FRAMES, second), second.delay + SECOND_MS])
     if (strong) parts.push(addWave(layer, delay))
   }
 
@@ -407,17 +417,17 @@ export function chargeOn(card: Element | null, dx: number, dy: number, ms: numbe
   const layer = layerAt(rect.left + rect.width / 2, rect.top + rect.height / 2)
   const follow = spanIn(layer, 'absolute left-0 top-0')
   follow.dataset.fx = 'charge'
-  const moving = cancelWhenDone(follow.animate([{ translate: '0px 0px', easing: EASE_IN_OUT }, { translate: `${Math.round(dx * 100) / 100}px ${Math.round(dy * 100) / 100}px` }], { duration: ms }))
+  const moving = play(follow, [{ translate: '0px 0px', easing: EASE_IN_OUT }, { translate: `${Math.round(dx * 100) / 100}px ${Math.round(dy * 100) / 100}px` }], { duration: ms })
   const glow = spanIn(follow, CHARGE_GLOW)
   const [w, h] = [Math.round(rect.width * CHARGE_SIZE.w), Math.round(rect.height * CHARGE_SIZE.h)]
 
   Object.assign(glow.style, { width: `${w}px`, height: `${h}px`, marginLeft: `${-w / 2}px`, marginTop: `${-h / 2}px` })
-  cancelWhenDone(glow.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: ms }))
+  play(glow, [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: ms })
   if (!lite()) {
     for (const angle of CHARGE_ANGLES) {
       const reach = rect.width * DUST_FROM
       const [x, y] = [Math.round(Math.cos((angle * Math.PI) / 180) * reach), Math.round(Math.sin((angle * Math.PI) / 180) * reach)]
-      cancelWhenDone(spanIn(follow, CHARGE_DUST).animate([{ translate: `${x}px ${y}px`, opacity: 0 }, { opacity: 0.9, offset: 0.2 }, { opacity: 0.9, offset: 0.6 }, { translate: '0px 0px', opacity: 0 }], { duration: ms, easing: EASE_OUT }))
+      play(spanIn(follow, CHARGE_DUST), [{ translate: `${x}px ${y}px`, opacity: 0 }, { opacity: 0.9, offset: 0.2 }, { opacity: 0.9, offset: 0.6 }, { translate: '0px 0px', opacity: 0 }], { duration: ms, easing: EASE_OUT })
     }
   }
   removeAfter(layer, [[moving, ms]])
@@ -438,12 +448,12 @@ export function sacrificeAt(x: number, y: number, unit = 48): void {
 
   const layer = layerAt(x, y)
   layer.dataset.fx = 'sacrifice'
-  const parts: Array<readonly [Animation, number]> = []
+  const parts: Array<readonly [Playing, number]> = []
   const add = (className: string, [w, h]: readonly [number, number], frames: Keyframe[], duration: number, easing?: string) => {
     const span = spanIn(layer, className)
     const [pw, ph] = [Math.round(w * unit), Math.round(h * unit)]
     Object.assign(span.style, { width: `${pw}px`, height: `${ph}px`, marginLeft: `${-pw / 2}px`, marginTop: `${-ph / 2}px` })
-    parts.push([cancelWhenDone(span.animate(frames, { duration, ...(easing ? { easing } : {}) })), duration])
+    parts.push([play(span, frames, { duration, ...(easing ? { easing } : {}) }), duration])
   }
   const { disc, maru, column } = SACRIFICE
 
@@ -475,7 +485,7 @@ export function leaveAt(x: number, y: number, unit: number, rgb: string, delay =
   const px = Math.round(Math.min(LEAVE.size * unit, Math.hypot(window.innerWidth, window.innerHeight)))
   Object.assign(wave.style, { width: `${px}px`, height: `${px}px`, marginLeft: `${-px / 2}px`, marginTop: `${-px / 2}px` })
   const frames = [{ scale: `${LEAVE.from}`, opacity: LEAVE.alpha }, { opacity: 1, offset: r3(LEAVE.peak) }, { scale: '1', opacity: 0 }]
-  removeAfter(layer, [[cancelWhenDone(wave.animate(frames, { duration: LEAVE.ms, delay })), delay + LEAVE.ms]])
+  removeAfter(layer, [[play(wave, frames, { duration: LEAVE.ms, delay }), delay + LEAVE.ms]])
 }
 
 /** El rebote de la pila que suelta una carta (`popPile` de `use-card-flights.ts`): 1 → `scale` → 1 en `ms`, con `EASE_OUT` a lo largo de todo el rebote. */
