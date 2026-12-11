@@ -111,12 +111,17 @@ export function readSavedCombos(): SavedCombo[] {
 /** Una mano del rival que no se entiende se descarta (el combo queda sin rival), y una nota que no se entiende, también (las demás se quedan). */
 export function migrateSavedCombo(combo: SavedCombo): SavedCombo {
   const { notes: rawNotes, theirs, chain, sure, ...rest } = combo
-  const { rival, ...table } = combo.initial
-  const initial: MatState = { ...table, ...(isRivalHand(rival) ? { rival } : {}) }
+  const initial = migrateMatTable(combo.initial)
   const notes = storedNotes(rawNotes, combo.actions.length)
   // El rival y la cadena (sólo los de «Jugar solo automático»): si no se entienden, el combo se abre como uno de antes.
   // `sure`, sólo `true`: lo demás es un combo de antes (sin escena de Péndulo).
   return { ...rest, initial, ...(notes ? { notes } : {}), ...(isTheirs(theirs) ? { theirs } : {}), ...(Array.isArray(chain) && chain.length > 0 && chain.every(isRecord) ? { chain } : {}), ...(sure === true ? { sure } : {}) }
+}
+
+/** Una mesa leída del almacenamiento (un combo, la práctica en curso de `practice-session-store.ts`): una mano del rival que no se entiende se descarta. */
+export function migrateMatTable(initial: MatState): MatState {
+  const { rival, ...table } = initial
+  return { ...table, ...(isRivalHand(rival) ? { rival } : {}) }
 }
 
 const isRivalHand = (value: unknown): value is RivalHand => isRecord(value) && isStringList(value.hand) && isStringList(value.used)
@@ -138,14 +143,20 @@ function isSavedCombo(value: unknown): value is SavedCombo {
     return false
   }
 
-  const initial = value.initial
-
   return (
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.deckName === 'string' &&
     typeof value.savedAt === 'string' &&
     Array.isArray(value.actions) &&
+    isMatTable(value.initial)
+  )
+}
+
+/** La forma mínima de una mesa guardada (la de un combo o la de la práctica en curso): las pilas, las zonas, la fase y el turno. Una de antes de las fases no la cumple. */
+export function isMatTable(initial: unknown): initial is MatState {
+  return (
+    isRecord(initial) &&
     (['deck', 'extra', 'hand', 'gy', 'banished'] as const).every((pile) => isStringList(initial[pile])) &&
     (['mz', 'emz', 'st'] as const).every((zone) => Array.isArray(initial[zone])) &&
     typeof initial.tokens === 'number' &&
