@@ -1,6 +1,7 @@
 import { arriveAt, overFrameAt, shakeField, type ArrivalTone } from './field-impact'
 import type { LandingTone } from './mat-effects'
-import { EASE_IN_OUT, EASE_OUT, EASE_REVELAR, EASE_SNAP, cancelWhenDone, prefersReducedMotion } from './motion'
+import { EASE_IN_OUT, EASE_OUT, EASE_REVELAR, EASE_SNAP, prefersReducedMotion } from './motion'
+import { playFrames } from './play-frames'
 import { TOKEN_KIND, type MatCardKind } from './practice-mat'
 
 /**
@@ -290,7 +291,7 @@ function materialsOf(kind: EntranceKind, root: HTMLElement, t: EntranceTiming, c
  * onda y la sacudida) y el brillo del marco. La carta de verdad no se ve hasta el golpe. Devuelve la animación del velo (dura hasta que el duelo sigue: su final es `onDone`), o `null` si
  * no va (`entranceAllowed`).
  */
-export function playEntrance({ kind, cell, art, materials, hide, field, onDone }: EntranceInput): Animation | null {
+export function playEntrance({ kind, cell, art, materials, hide, field, onDone }: EntranceInput): Scene | null {
   if (!entranceAllowed()) return null
 
   const t = ENTRANCE
@@ -302,7 +303,7 @@ export function playEntrance({ kind, cell, art, materials, hide, field, onDone }
   root.setAttribute('aria-hidden', 'true')
   document.body.append(root)
   const add: Add = (element, frames, duration, delay, easing) => {
-    cancelWhenDone(element.animate(frames, { duration: Math.max(1, Math.round(duration)), delay: Math.round(delay), ...(easing ? { easing } : {}) }))
+    playFrames(element, frames, Math.max(1, Math.round(duration)), { delay: Math.round(delay), easing })
   }
   // El campo a lo ancho (sin los paneles laterales) y la ventana a lo alto: de ahí el centro, el radio y la carta grande.
   const box = stageOf(field)
@@ -310,7 +311,7 @@ export function playEntrance({ kind, cell, art, materials, hide, field, onDone }
   const r = Math.min(vw, vh) * 0.36
 
   // La carta de la mesa y el fantasma de su vuelo, escondidos hasta que la de la entrada toca la casilla.
-  for (const element of hide) cancelWhenDone(element.animate([{ opacity: 0 }, { opacity: 0 }], { duration: t.hit + c.settle }))
+  for (const element of hide) playFrames(element, [{ opacity: 0 }, { opacity: 0 }], t.hit + c.settle)
 
   const veil = el(root, VEIL)
   const band = bandOf(root, box)
@@ -361,31 +362,58 @@ export function playEntrance({ kind, cell, art, materials, hide, field, onDone }
   shakeField(field, 'strong', t.hit)
   overFrameAt(x, y, cell.width, cell.height, t.hit + c.overFrame, kind)
 
-  const master = veil.animate(
-    [
-      { offset: 0, opacity: 0, easing: EASE_OUT },
-      { offset: c.veilIn / t.end, opacity: c.veil },
-      { offset: 1 - c.veilOut / t.end, opacity: c.veil },
-      { offset: 1, opacity: 0 },
-    ],
-    { duration: t.end },
-  )
-  let done = false
-  const finish = () => {
-    if (done) return
-    done = true
+  return veilFor(veil, t.end, () => {
     root.remove()
     onDone()
-  }
-  master.addEventListener('finish', () => {
-    master.cancel()
-    finish()
   })
-  master.addEventListener('cancel', finish)
-  return master
 }
 
 const r2 = (value: number) => Math.round(value * 100) / 100
+
+/**
+ * Una entrada en curso: cortarla (`cancel`) la saca y avisa que el duelo sigue, como al terminar (después de lo que esté corriendo, como el aviso de la Web Animations API).
+ * `finished` se cumple sólo si llegó al final; cortada, se rechaza.
+ */
+export interface Scene {
+  cancel(): void
+  readonly finished: Promise<void>
+}
+
+/** El velo de una entrada (`motion`): sube, se queda y se va en `ms`; al terminar o al cortarse, `end`, una sola vez. */
+function veilFor(veil: Element, ms: number, end: () => void): Scene {
+  const c = ENTRANCE_COMMON
+  let done = false
+  let settle = (_whole: boolean) => {}
+  const finished = new Promise<void>((resolve, reject) => {
+    settle = (whole) => (whole ? resolve() : reject(new DOMException(undefined, 'AbortError')))
+  })
+  finished.catch(() => {})
+  const finish = (whole: boolean) => {
+    if (done) return
+    done = true
+    end()
+    settle(whole)
+  }
+  const master = playFrames(
+    veil,
+    [
+      { offset: 0, opacity: 0, easing: EASE_OUT },
+      { offset: c.veilIn / ms, opacity: c.veil },
+      { offset: 1 - c.veilOut / ms, opacity: c.veil },
+      { offset: 1, opacity: 0 },
+    ],
+    ms,
+    { back: () => null, done: () => finish(true) },
+  )
+
+  return {
+    finished,
+    cancel: () => {
+      master.cancel()
+      queueMicrotask(() => finish(false))
+    },
+  }
+}
 
 /**
  * La Invocación por Péndulo (`SummonPendulum01TL` de Master Duel, ≈3700 ms). La referencia no trae las marcas de golpe ni de «sigue el duelo» (StrongSummon / StartCard): sólo sus piezas:
@@ -418,7 +446,7 @@ const GEM = 'absolute -ml-2 -mt-2 size-4 rotate-45 border-2 border-white outline
  * oscila colgado del medio y las cartas que bajan derechas (nada en diagonal) hasta su casilla; cada una con la llegada fuerte blanca y su brillo de marco, y una sola sacudida. Nadie juega
  * mientras dura (el velo, como en `playEntrance`). Devuelve la animación del velo, o `null` si no va (`entranceAllowed`: con «Livianos», la llegada blanca de siempre).
  */
-export function playPendulum({ cards, field, onDone }: { cards: readonly PendulumCard[]; field: HTMLElement | null; onDone: () => void }): Animation | null {
+export function playPendulum({ cards, field, onDone }: { cards: readonly PendulumCard[]; field: HTMLElement | null; onDone: () => void }): Scene | null {
   if (!entranceAllowed() || cards.length === 0) return null
 
   const c = ENTRANCE_COMMON
@@ -430,7 +458,7 @@ export function playPendulum({ cards, field, onDone }: { cards: readonly Pendulu
   root.setAttribute('aria-hidden', 'true')
   document.body.append(root)
   const add: Add = (element, frames, duration, delay, easing) => {
-    cancelWhenDone(element.animate(frames, { duration: Math.max(1, Math.round(duration)), delay: Math.round(delay), ...(easing ? { easing } : {}) }))
+    playFrames(element, frames, Math.max(1, Math.round(duration)), { delay: Math.round(delay), easing })
   }
   // Como en `playEntrance`: las escalas, la luz y el péndulo, en la franja del campo; las cartas caen derechas a su casilla.
   const box = stageOf(field)
@@ -474,7 +502,7 @@ export function playPendulum({ cards, field, onDone }: { cards: readonly Pendulu
   const at = (ms: number) => Math.round((ms / total) * 1000) / 1000
   cards.forEach((card, index) => {
     const hit = pendulumHit(index)
-    for (const element of card.hide) cancelWhenDone(element.animate([{ opacity: 0 }, { opacity: 0 }], { duration: hit + c.settle }))
+    for (const element of card.hide) playFrames(element, [{ opacity: 0 }, { opacity: 0 }], hit + c.settle)
     const path = el(root, CARD_PATH)
     Object.assign(path.style, { left: `${Math.round(card.cell.left)}px`, top: `${Math.round(card.cell.top)}px`, width: `${Math.round(card.cell.width)}px`, height: `${Math.round(card.cell.height)}px` })
     const face = el(path, 'block size-full')
@@ -507,26 +535,8 @@ export function playPendulum({ cards, field, onDone }: { cards: readonly Pendulu
   })
   shakeField(field, 'strong', pendulumHit())
 
-  const master = veil.animate(
-    [
-      { offset: 0, opacity: 0, easing: EASE_OUT },
-      { offset: c.veilIn / ENTRANCE.end, opacity: c.veil },
-      { offset: 1 - c.veilOut / ENTRANCE.end, opacity: c.veil },
-      { offset: 1, opacity: 0 },
-    ],
-    { duration: ENTRANCE.end },
-  )
-  let done = false
-  const finish = () => {
-    if (done) return
-    done = true
+  return veilFor(veil, ENTRANCE.end, () => {
     root.remove()
     onDone()
-  }
-  master.addEventListener('finish', () => {
-    master.cancel()
-    finish()
   })
-  master.addEventListener('cancel', finish)
-  return master
 }

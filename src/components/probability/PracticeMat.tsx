@@ -66,7 +66,7 @@ import { FIRST_DEAL_MS, NEXT_DEAL_MS } from '../../app/deal-flight'
 import { FLIGHT_MS, LANDING_AT, cardPose, useCardFlights } from '../../app/use-card-flights'
 import { activateAt, arrivals, impactOn, leaveAt, sacrificeAt, shakeOf, spellTrapOf, type ArrivalTone } from '../../app/field-impact'
 import { burstReplaces, playSummonArt, summonArtFits, summonArtOn } from '../../app/summon-art'
-import { PENDULUM_HOLD_MS, arrivalToneOf, entranceAllowed, entranceOf, landingToneOf, playEntrance, playPendulum, surePendulum, type SummonCard } from '../../app/summon-entrance'
+import { PENDULUM_HOLD_MS, arrivalToneOf, entranceAllowed, entranceOf, landingToneOf, playEntrance, playPendulum, surePendulum, type Scene, type SummonCard } from '../../app/summon-entrance'
 import { useMatView } from '../../app/mat-view'
 import { useMatPanels } from '../../app/mat-panels'
 import { useElementFits } from '../../app/use-element-width'
@@ -962,7 +962,7 @@ function PracticeMatBody({
   // La entrada larga de una Invocación del Extra Deck o Ritual en curso (`summon-entrance.ts`): dura lo que su velo, que es quien dice que terminó (no un reloj aparte). Mientras tanto,
   // como con un cartel, las cartas no responden (`openCard`) y la pantalla no pregunta ni muestra la jugada siguiente (`onEntering`). Es una referencia, no estado: un estado redibujaba la
   // mesa entera al entrar y al salir (dos tareas largas con la CPU frenada).
-  const entrance = useRef<Animation | null>(null)
+  const entrance = useRef<Scene | null>(null)
   const onEnteringRef = useRef(duel?.onEntering)
   onEnteringRef.current = duel?.onEntering
   // Lo leen los toques (no la dibuja de nuevo: un cambio de la banda no rehace los oyentes de las cartas).

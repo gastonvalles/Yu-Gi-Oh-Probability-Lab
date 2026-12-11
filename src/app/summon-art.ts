@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react'
 
 import { cardImageSrc } from './card-image-source'
 import type { ArrivalTone } from './field-impact'
-import { EASE_IN_OUT, EASE_OUT, EASE_SNAP, cancelWhenDone } from './motion'
+import { EASE_IN_OUT, EASE_OUT, EASE_SNAP } from './motion'
+import { playFrames, type Playing } from './play-frames'
 import { entranceAllowed, stageOf } from './summon-entrance'
 
 /**
@@ -72,10 +73,10 @@ const LEAVE_MS = 150
  * izquierda, con `ease` (la pasada); el destello aditivo, quieto, sólo cambia su opacidad. Sólo `translate`, `scale` y `opacity`.
  */
 export function burstLayers([back, mid, front]: readonly [Element, Element, Element], flash: Element | null, ease: string): void {
-  cancelWhenDone(back.animate([{ translate: '-30% 0' }, { translate: '0 0' }], { duration: 260, easing: ease, fill: 'backwards' }))
-  cancelWhenDone(mid.animate([{ translate: '45% 0', scale: '1.2' }, { translate: '0 0', scale: '1' }], { duration: 260, delay: 40, easing: ease, fill: 'backwards' }))
-  cancelWhenDone(front.animate([{ translate: '-70% 0' }, { translate: '0 0' }], { duration: 240, delay: 80, easing: ease, fill: 'backwards' }))
-  if (flash) cancelWhenDone(flash.animate([{ opacity: 0, scale: '0.8' }, { opacity: 0.9, offset: 0.3 }, { opacity: 0, scale: '1.3' }], { duration: 260, delay: 60, easing: EASE_IN_OUT }))
+  playFrames(back, [{ translate: '-30% 0' }, { translate: '0 0' }], 260, { easing: ease })
+  playFrames(mid, [{ translate: '45% 0', scale: '1.2' }, { translate: '0 0', scale: '1' }], 260, { delay: 40, easing: ease })
+  playFrames(front, [{ translate: '-70% 0' }, { translate: '0 0' }], 240, { delay: 80, easing: ease })
+  if (flash) playFrames(flash, [{ opacity: 0, scale: '0.8' }, { opacity: 0.9, offset: 0.3 }, { opacity: 0, scale: '1.3' }], 260, { delay: 60, easing: EASE_IN_OUT })
 }
 
 /** La pasada de lo que entra entero (`--ease-out-back` de index.css, leído en el momento: la Web Animations API no resuelve `var()`). */
@@ -91,7 +92,7 @@ const LAYERS = `<div class="absolute -inset-8"><svg viewBox="0 0 100 60" preserv
  * movimiento reducido no va (`entranceAllowed`, lo mismo que las entradas largas). Centrada en el campo (`field`, sin los paneles laterales: `stageOf`), con el mismo ancho. Devuelve la animación de
  * la franja (su final la saca), o `null` si no va.
  */
-export function playSummonArt(art: string, field: Element | null = null): Animation | null {
+export function playSummonArt(art: string, field: Element | null = null): Playing | null {
   if (!entranceAllowed()) return null
   const root = document.createElement('div')
   root.className = ROOT
@@ -109,20 +110,15 @@ export function playSummonArt(art: string, field: Element | null = null): Animat
   image.src = cardImageSrc(art)
   document.body.append(root)
   burstLayers([back!, mid!, front!], flash!, easeOutBack())
-  const master = root.animate(
+  return playFrames(
+    root,
     [
       { opacity: 0, translate: '0 0', easing: EASE_OUT },
       { opacity: 1, translate: '0 0', offset: 80 / SUMMON_ART_MS },
       { opacity: 1, translate: '0 0', offset: 1 - LEAVE_MS / SUMMON_ART_MS, easing: EASE_IN_OUT },
       { opacity: 0, translate: '3rem 0' },
     ],
-    { duration: SUMMON_ART_MS },
+    SUMMON_ART_MS,
+    { back: () => null, done: () => root.remove() },
   )
-  const finish = () => root.remove()
-  master.addEventListener('finish', () => {
-    master.cancel()
-    finish()
-  })
-  master.addEventListener('cancel', finish)
-  return master
 }
