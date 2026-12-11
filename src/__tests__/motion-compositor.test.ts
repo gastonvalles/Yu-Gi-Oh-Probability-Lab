@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 
 import { DEAL_EDGE_AT, DEAL_LAND_AT, dealFrames, type DealPose } from '../app/deal-flight'
 import { EASE_IN_OUT, bezierEase } from '../app/motion'
-import { HAND_SHUFFLE_MS, SHUFFLE_ID, shuffleDeck, shuffleHand } from '../app/shuffle-fx'
+import { HAND_SHUFFLE_MS, shuffleDeck, shuffleHand } from '../app/shuffle-fx'
+import { framesOf, isShuffle } from './support/motion-calls'
 
 // Lo que se mueve en la mesa va en la GPU (el compositor) sólo si anima `transform`/`translate`/`rotate`/`scale` y `opacity`, en `replace`: con `composite: 'add'`, o con
 // una sombra en los mismos cuadros, Chromium la corre en el hilo principal y cualquier render de React la traba (los «tirones» del celular).
@@ -30,11 +31,12 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
     const card = (arriving: boolean) => {
       let flying = arriving
 
-      return {
+      // Un `EventTarget`: `motion` sólo anima eso (o lo que encuentra con un selector).
+      return Object.assign(new EventTarget(), {
         isConnected: true,
-        animate: (frames: Keyframe[], options: KeyframeAnimationOptions) => calls.push({ frames, options }),
+        animate: (frames: unknown, options: KeyframeAnimationOptions) => (calls.push({ frames: framesOf(frames), options }), {}),
         getAnimations: () => (flying ? ((flying = false), [flight]) : []),
-      } as unknown as Element
+      }) as unknown as Element
     }
     const style = globalThis.getComputedStyle
     globalThis.getComputedStyle = (() => ({ transform: 'matrix(1, 0, 0, 1, 40, 3)' })) as unknown as typeof getComputedStyle
@@ -51,7 +53,10 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
 
     expect(calls).toHaveLength(2)
     for (const { frames, options } of calls) {
-      expect(options).toEqual({ id: SHUFFLE_ID, duration: HAND_SHUFFLE_MS })
+      // Con `motion`: la duración del barajado, de corrido afuera (la curva va por tramo) y sin `composite`.
+      expect(Math.round(Number(options.duration))).toBe(HAND_SHUFFLE_MS)
+      expect(options).toMatchObject({ easing: 'linear' })
+      expect(options).not.toHaveProperty('composite')
       expect(frames[0]!.transform).toBe('translate(0px, 0px) matrix(1, 0, 0, 1, 40, 3) rotate(0deg)')
       expect(frames.at(-1)).toMatchObject({ offset: 1, transform: frames[0]!.transform })
       for (const frame of frames) expect(String(frame.transform)).toMatch(/^translate\([^)]*\) matrix\(1, 0, 0, 1, 40, 3\) rotate\([^)]*\)$/)
@@ -70,11 +75,11 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
     const first = flight(new Promise<void>((_, reject) => (cancel = () => reject(new DOMException('cancelado', 'AbortError')))))
     const second = flight(new Promise<void>((resolve) => (land = resolve)))
     const passes = [[first], [second]]
-    const card = {
+    const card = Object.assign(new EventTarget(), {
       isConnected: true,
-      animate: (_frames: Keyframe[], options: KeyframeAnimationOptions) => calls.push({ options }),
+      animate: (frames: unknown, options: KeyframeAnimationOptions) => (isShuffle(frames, options) && calls.push({ options }), {}),
       getAnimations: () => passes.shift() ?? [],
-    } as unknown as Element
+    }) as unknown as Element
     const style = globalThis.getComputedStyle
     globalThis.getComputedStyle = (() => ({ transform: 'none' })) as unknown as typeof getComputedStyle
 
@@ -92,7 +97,7 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
     }
 
     expect(calls).toHaveLength(1)
-    expect(calls[0]!.options).toEqual({ id: SHUFFLE_ID, duration: HAND_SHUFFLE_MS })
+    expect(Math.round(Number(calls[0]!.options.duration))).toBe(HAND_SHUFFLE_MS)
   })
 
   // Lo que el dedo toca al arrastrar y lo que cambia con cada pregunta: un borde o una sombra que transiciona corre en el hilo principal en cada cuadro.
@@ -107,10 +112,15 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
   })
 
   // Una Web Animation terminada que sigue en el elemento le saca a la GPU toda transición de `transform` que venga después («incompatible»): el abanico se abría en el hilo principal.
+  // Con `motion` (Motion 3/5): al terminar deja el último cuadro escrito, corta la animación y la carta vuelve a la `transform` que tenía.
   it('el reparto y el barajado se cancelan al terminar', () => {
-    let finish = () => {}
-    const animation = { cancelled: false, cancel: () => void (animation.cancelled = true), addEventListener: (_: string, done: () => void) => void (finish = done) }
-    const card = { animate: () => animation, getAnimations: () => [] } as unknown as Element
+    const animation = { cancelled: false, onfinish: null as (() => void) | null, cancel: () => void (animation.cancelled = true) }
+    const written: Record<string, string> = { transform: 'translate(4px, 0px)' }
+    const card = Object.assign(new EventTarget(), {
+      animate: () => animation,
+      getAnimations: () => [],
+      style: Object.assign(written, { getPropertyValue: (name: string) => written[name] ?? '', setProperty: (name: string, value: string) => void (written[name] = value) }),
+    }) as unknown as Element
     const style = globalThis.getComputedStyle
     globalThis.getComputedStyle = (() => ({ transform: 'none' })) as unknown as typeof getComputedStyle
 
@@ -121,18 +131,19 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
     }
 
     expect(animation.cancelled).toBe(false)
-    finish()
+    animation.onfinish?.()
     expect(animation.cancelled).toBe(true)
-    expect(read('components', 'probability', 'PracticeHand.tsx')).toMatch(/const flight = cancelWhenDone\(element\.animate\(/)
+    expect(written.transform).toBe('translate(4px, 0px)')
+    expect(read('components', 'probability', 'PracticeHand.tsx')).toMatch(/const flight = playFrames\(/)
   })
 
   // Una sola fase de lectura y después las escrituras (Gastón, 2026-10-27: tirones en el celular): leer una carta después de escribir en otra recalcula los estilos carta por carta.
   it('barajar lee las animaciones de todas las cartas antes de cortar o animar ninguna', () => {
     const log: string[] = []
     const card = (name: string) =>
-      ({
+      Object.assign(new EventTarget(), {
         animate: () => { log.push(`animate:${name}`); return {} },
-        getAnimations: () => { log.push(`read:${name}`); return [{ id: 'riffle', cancel: () => log.push(`cancel:${name}`), effect: { getKeyframes: () => [{ transform: 'none' }] } }] },
+        getAnimations: () => { log.push(`read:${name}`); return [] },
       }) as unknown as Element
     const style = globalThis.getComputedStyle
     globalThis.getComputedStyle = (() => ({ transform: 'none' })) as unknown as typeof getComputedStyle
@@ -144,7 +155,7 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
     }
 
     expect(log.slice(0, 3)).toEqual(['read:a', 'read:b', 'read:c'])
-    expect(log.slice(3)).toEqual(['cancel:a', 'cancel:b', 'cancel:c', 'animate:a', 'animate:b', 'animate:c'])
+    expect(log.slice(3)).toEqual(['animate:a', 'animate:b', 'animate:c'])
   })
 
   // Lo mismo para una Web Animation terminada de un vuelo entre zonas, del golpe de una pila o del giro de una carta del campo: terminadas, se cancelan.

@@ -4,7 +4,7 @@ Cómo se anima sin trabar la app (la mesa, en un celular); la regla, en `CLAUDE.
 
 ## Con `motion`
 
-`animate` de `motion/mini` (`motion-liviana.test.ts`): corre en el compositor y pesa ~3 KB; `m.*` de `motion/react` suma ~37 KB y anima `x`/`scale` en el hilo principal, así que no se usa sin medirlo y sin el sí de Gastón. Duración en segundos y curvas como arreglo (`bezier()` de `app/motion.ts`). Lo de abajo vale igual.
+`animate` de `motion/mini` (`motion-liviana.test.ts`): corre en el compositor y pesa ~3 KB; `m.*` de `motion/react` suma ~37 KB y anima `x`/`scale` en el hilo principal, así que no se usa sin medirlo y sin el sí de Gastón. Duración en segundos y curvas como arreglo (`bezier()` de `app/motion.ts`); cuadros armados, con `playFrames`.
 
 ## Curvas
 
@@ -23,7 +23,7 @@ Nada va en `linear`, salvo el reloj, un anillo que se barre, lo que gira sin fin
 - Sólo se anima `transform`/`translate`/`scale`/`rotate` y `opacity`, en `replace`: `composite: 'add'` no se compone. Dos movimientos, en dos elementos (afuera vuela, adentro gira).
 - Un aro, sombra o destello es una capa dibujada que anima `opacity`/`scale` (`fx-ring`); ninguna carta ni casilla anima `box-shadow` ni el color del borde (`filter` sí: gris y atenuado, `CARD_TRANSITION`).
 - Una sola carta a la vista que cruza la mesa vuela en 3D (`app/card-lift.ts`): afuera el camino y la subida, adentro la inclinación; brillo, sombra y polvo, capas. Derechos: reparto, barajado, mano, lotes, ocultas y la que llega con dos en el aire. Reducido: fundido.
-- Ningún vuelo se corta: una jugada con cartas en el aire las retoma. Una animación que termina se cancela (`cancelWhenDone`): si no, la GPU no compone las transiciones siguientes.
+- Ningún vuelo se corta: una jugada con cartas en el aire las retoma. Una animación que termina se cancela (`motion` solo; si no, `cancelWhenDone`): si no, la GPU no compone lo que sigue.
 - Una marca no late para siempre (dos o tres veces y queda quieta); la cadena, hasta resolver; un material elegido, mientras se elige (a 1,25 Hz).
 - Lo que se mueve sin parar anima `transform` en su propio elemento, nunca una `@property` ni una variable (repinta). La estela de un ataque (`ChevronTrail`): un halo dibujado que corre con `translate`.
 

@@ -1,7 +1,9 @@
-import { EASE_IN_OUT, EASE_OUT, EASE_SNAP, animationsOf, cancelWhenDone, ownTransform, prefersReducedMotion, transformTransition } from './motion'
+import { EASE_IN_OUT, EASE_OUT, EASE_SNAP, animationsOf, ownTransform, prefersReducedMotion, transformTransition } from './motion'
+import { playFrames, type Playing } from './play-frames'
 
-/** El id de las animaciones del barajado: uno nuevo corta el que siga en curso en esa carta (y las pruebas las cuentan por él). */
-export const SHUFFLE_ID = 'riffle'
+/** El barajado que corre en cada carta (con `motion`, Motion 3/5): uno nuevo corta el que siga en curso en esa carta, y `shuffling` lo mira. */
+const shuffles = new WeakMap<Element, Playing>()
+const playing = (card: Element) => shuffles.get(card)?.state === 'running'
 
 /**
  * El barajado del mazo, en ms: sus capas se parten en dos paquetes (las pares a un lado, las impares al otro), caen al centro de a una alternando lado (la de más abajo primero,
@@ -154,7 +156,7 @@ const isCss = (animation: Animation) =>
   (typeof CSSTransition === 'function' && animation instanceof CSSTransition) || (typeof CSSAnimation === 'function' && animation instanceof CSSAnimation)
 /** Lo que todavía trae a la carta (el reparto, un vuelo entre zonas): se baraja cuando aterriza, no en el aire. Las transiciones y las animaciones de CSS no se esperan. */
 const arriving = (animations: readonly Animation[]) =>
-  animations.filter((animation) => animation.id !== SHUFFLE_ID && !isCss(animation) && animation.finished !== undefined && Number.isFinite(Number(animation.effect?.getComputedTiming?.().endTime)))
+  animations.filter((animation) => !isCss(animation) && animation.finished !== undefined && Number.isFinite(Number(animation.effect?.getComputedTiming?.().endTime)))
 
 const n = (value: number) => Math.round(value * 100) / 100
 
@@ -170,9 +172,11 @@ function shuffle(cards: Iterable<Element>, kind: 'deck' | 'hand'): void {
 
   // La carta que se arrastra va con el dedo: no se baraja.
   const list = [...cards].filter((card) => typeof card.animate === 'function' && (card as HTMLElement).dataset?.state !== 'dragging')
-  const animations = list.map((card) => animationsOf(card))
   // Dos barajados de la mano que se pisan (el del paso y el del núcleo, o uno detrás del otro) no vuelven a empezar: el que corre sigue y el segundo se funde con él.
-  if (gather && animations.some((own) => own.some((animation) => animation.id === SHUFFLE_ID && animation.playState === 'running'))) return
+  if (gather && list.some(playing)) return
+  // El mazo que se vuelve a barajar corta el que corre (antes de leer sus animaciones: las de `motion` no tienen un id que las separe de un vuelo).
+  for (const card of list) shuffles.get(card)?.cancel()
+  const animations = list.map((card) => animationsOf(card))
   const pending = animations.flatMap(arriving)
 
   if (pending.length > 0) {
@@ -183,20 +187,18 @@ function shuffle(cards: Iterable<Element>, kind: 'deck' | 'hand'): void {
     return
   }
 
-  for (const own of animations) for (const animation of own) if (animation.id === SHUFFLE_ID) animation.cancel()
-  const rest = animations.map((own) => own.filter((animation) => animation.id !== SHUFFLE_ID))
-  const bases = list.map((card, index) => ownTransform(card, rest[index]))
-  const transitions = list.map((card, index) => transformTransition(card, rest[index]))
+  const bases = list.map((card, index) => ownTransform(card, animations[index]))
+  const transitions = list.map((card, index) => transformTransition(card, animations[index]))
   const total = gather ? HAND_SHUFFLE_MS : DECK_SHUFFLE_MS
   // La mano del rival está arriba de todo: sus paquetes se levantan hacia el campo (hacia arriba se saldrían de la pantalla).
   const rise = list.some((card) => card.closest?.('[data-rival-drop="hand"]')) ? 1 : -1
-  const group: Riffle = { list, owns: bases, kind, rise, total, animations: [] }
+  const group: Riffle = { list, owns: bases, inline: list.map((card) => (card as HTMLElement).style?.transform ?? ''), kind, rise, total, animations: [] }
   const frames = riffleFrames(group, list.map(sizeOf))
 
   list.forEach((card, index) => {
     // Sale del fin de su transición (al robar, la mano que se abre): la tapa, así que se corta, y la del barajado queda sola y va en la GPU (con las dos, Chromium sacaba a la transición).
     transitions[index]?.cancel()
-    group.animations[index] = cancelWhenDone(card.animate(frames[index]!, { id: SHUFFLE_ID, duration: total }))
+    play(group, index, frames[index]!)
 
     if (gather && riffles && typeof Element === 'function' && card instanceof Element) {
       riffles.map.set(card, group)
@@ -223,14 +225,37 @@ export function riffleCenter(places: ReadonlyArray<{ x: number; y: number }>, ri
   return { x: mean('x'), y: mean('y') + rise * 12 }
 }
 
-/** Un barajado en curso: sus cartas, el lugar de cada una (`owns`, su `transform` lista para ir delante), hacia dónde se levanta, su duración y sus animaciones. */
+/**
+ * Un barajado en curso: sus cartas, el lugar de cada una (`owns`, su `transform` lista para ir delante; `inline`, la que React le escribió), hacia dónde se levanta, su duración y
+ * sus animaciones.
+ */
 interface Riffle {
   list: readonly Element[]
   owns: string[]
+  inline: string[]
   kind: 'deck' | 'hand'
   rise: 1 | -1
   total: number
-  animations: Animation[]
+  animations: Playing[]
+}
+
+/**
+ * Baraja la carta `index` con sus cuadros, desde `time` segundos (rehecho a mitad, sigue con el mismo reloj). Al terminar queda con la `transform` que React le escribió (`motion` deja
+ * escrito el último cuadro: sería el mismo lugar, pero escrito de otra forma).
+ */
+function play(riffle: Riffle, index: number, frames: Keyframe[], time = 0): void {
+  const card = riffle.list[index]!
+  const animation = playFrames(card, frames, riffle.total, {
+    back: () => riffle.inline[index]!,
+    done: () => {
+      riffles?.map.delete(card)
+      shuffles.delete(card)
+    },
+  })
+
+  if (time) animation.time = time
+  riffle.animations[index] = animation
+  shuffles.set(card, animation)
 }
 
 /** Los cuadros de cada carta, desde su lugar: en la mano, a la pila de en medio de las que siguen en la mesa (`riffleCenter`). El mazo ya está apilado. */
@@ -269,21 +294,27 @@ const riffles = typeof MutationObserver === 'function'
           const index = riffle ? riffle.list.indexOf(card) : -1
           const animation = riffle?.animations[index]
 
-          if (!riffle || !animation || animation.playState !== 'running') continue
+          if (!riffle || !animation || animation.state !== 'running') continue
           if (card.dataset.state === 'dragging') {
             animation.cancel()
             continue
           }
           transformTransition(card)?.cancel()
+          riffle.inline[index] = card.style.transform
           riffle.owns[index] = card.style.transform ? `${card.style.transform} ` : ''
           changed.add(riffle)
         }
-        // Todas las cartas del barajado a la vez: una lectura (los tamaños) y después las escrituras.
+        // Todas las cartas del barajado a la vez: una lectura (los tamaños) y después las escrituras. `motion` no cambia los cuadros de una animación en marcha: se corta y
+        // arranca otra con los nuevos en el mismo momento del barajado.
         for (const riffle of changed) {
           const frames = riffleFrames(riffle, riffle.list.map(sizeOf))
 
           riffle.animations.forEach((animation, index) => {
-            if (animation.playState === 'running') (animation.effect as KeyframeEffect).setKeyframes(frames[index]!)
+            if (animation.state !== 'running') return
+            const time = animation.time
+
+            animation.cancel()
+            play(riffle, index, frames[index]!, time)
           })
         }
       }),
@@ -297,4 +328,4 @@ export const shuffleDeck = (layers: Iterable<Element>) => shuffle(layers, 'deck'
 export const shuffleHand = (cards: Iterable<Element>) => shuffle(cards, 'hand')
 
 /** ¿Alguna de estas cartas se está barajando? Un barajado del núcleo que llega junto con el de la jugada (buscar en el deck baraja la mano) no lo vuelve a empezar. */
-export const shuffling = (cards: Iterable<Element>) => [...cards].some((card) => animationsOf(card).some((animation) => animation.id === SHUFFLE_ID && animation.playState === 'running'))
+export const shuffling = (cards: Iterable<Element>) => [...cards].some(playing)
