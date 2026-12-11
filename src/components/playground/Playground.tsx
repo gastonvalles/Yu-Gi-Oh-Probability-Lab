@@ -128,7 +128,9 @@ export default function Playground() {
         </nav>
       </header>
 
-      <main className="mx-auto grid w-full min-w-0 max-w-content gap-12 px-gutter pb-16 pt-6 min-[1101px]:px-6">
+      {/* Una columna `minmax(0,1fr)` y no la `auto` implícita, acá y en cada sección: la `auto` mide el ancho intrínseco de todo lo de adentro y, debajo de 1101 px, cada mesa
+          del duelo (columnas en `fr`) se volvía a armar para medirse: «Duelo por enlace» tardaba 1,8 s de layout a 390 px en vez de 0,2. */}
+      <main className="mx-auto grid w-full min-w-0 max-w-content grid-cols-[minmax(0,1fr)] gap-12 px-gutter pb-16 pt-6 min-[1101px]:px-6">
         <p className={`${supportText} max-w-prose`}>
           Cada muestra es el componente real, no una copia: lo que cambies en <code>src/components/</code> se ve acá y en toda la app a la vez. Probá primero
           acá, y recién después llevalo a las pantallas.
@@ -136,7 +138,7 @@ export default function Playground() {
         {/* En el celular las preguntas de la mesa son la hoja de abajo: acá van dentro del marco de su muestra, no sobre la página. */}
         <SheetHost phone={!desktop}>
           {SECTIONS.filter(({ id }) => id === active).map(({ id, title, icon, description, Component }) => (
-            <section key={id} id={id} aria-labelledby={`${id}-title`} className="grid min-w-0 scroll-mt-28 gap-4">
+            <section key={id} id={id} aria-labelledby={`${id}-title`} className="grid min-w-0 scroll-mt-28 grid-cols-[minmax(0,1fr)] gap-4">
               <SectionHeader as="h2" icon={icon} title={<span id={`${id}-title`}>{title}</span>} description={description} />
               <Component />
             </section>

@@ -54,6 +54,14 @@ describe('el catálogo /playground', () => {
     expect(document.title).toBe('Playground · YGOUltraLab')
   })
 
+  it('la página y cada sección son una columna minmax(0,1fr), no la auto implícita: la auto mide el ancho intrínseco de las mesas del duelo y a 390 px el layout tardaba 1,8 s', () => {
+    window.history.pushState({}, '', '/playground#duelo')
+    renderInStore(<Playground />)
+
+    expect(screen.getByRole('main')).toHaveClass('grid', 'grid-cols-[minmax(0,1fr)]')
+    expect(document.getElementById('duelo')).toHaveClass('grid', 'grid-cols-[minmax(0,1fr)]')
+  })
+
   it('un enlace con ancla abre su sección, también la que vive dentro de otra (#sensacion, la del prototipo, sin las muestras del duelo)', () => {
     window.history.pushState({}, '', '/playground#sensacion')
     renderInStore(<Playground />)
