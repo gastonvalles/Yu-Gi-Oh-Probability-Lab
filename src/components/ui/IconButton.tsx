@@ -109,9 +109,14 @@ export function TileButton({ label, children, className, type = 'button', ...pro
  *   la barra de Solo, el encabezado que pliega una sección del Lab, una carta de una grilla, el «Borrar» de las búsquedas recientes. Su nombre es su texto (el `aria-label`, sólo si el
  *   texto no alcanza). El acomodo, el radio, el hover y el alto los pone quien lo usa: **44 px con el dedo** (`min-h-11`, o `pointer-coarse:min-h-11` si con el mouse mide menos).
  *   No es un `Button tertiary`: ése suma alto, aire, hover, radio y el rebote. Muestra: «HitArea flow · el botón de texto sin relleno» del catálogo.
+ * - **`layout="bare"`:** el mismo botón sin dibujo y sin acomodo (ni `absolute inset-0` ni `text-left`): el texto queda centrado, como en todo `<button>`, y la posición, el alto y el
+ *   dibujo los pone quien lo usa. Para lo que tiene su forma propia y no es ni una capa que cubre ni un texto a la izquierda: los lugares de la barra de abajo del celular
+ *   (`shell/MobileTabBar.tsx`), las filas de los menús de la mesa (`probability/MatDialogs.tsx`, centradas o a la izquierda), el asa que minimiza el panel del duelo automático
+ *   (`auto/AutoPanel.tsx`), la «Ayuda» de la clasificación. Con el dedo, también 44 px. **No hacer:** usarlo para una acción con caja (va `Button`) ni para un ícono suelto (va
+ *   `IconButton`). Muestra: «HitArea bare · el botón sin acomodo» del catálogo.
  */
-export function HitArea({ layout = 'cover', className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { layout?: 'cover' | 'flow' }) {
-  return <button type={type} className={cx(layout === 'cover' ? 'absolute inset-0' : 'text-left', 'focus-visible:outline-none focus-visible:shadow-focus', className)} {...props} />
+export function HitArea({ layout = 'cover', className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { layout?: 'cover' | 'flow' | 'bare' }) {
+  return <button type={type} className={cx(layout === 'cover' ? 'absolute inset-0' : layout === 'flow' && 'text-left', 'focus-visible:outline-none focus-visible:shadow-focus', className)} {...props} />
 }
 
 type CloseButtonProps = Omit<IconButtonProps, 'children'>

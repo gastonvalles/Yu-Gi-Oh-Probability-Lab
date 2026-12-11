@@ -4,6 +4,7 @@ import type { CardOrigin, CardRole } from '../../types'
 import { ROLE_REFERENCE_MARK, originOption, roleOptionButton } from '../classification-styles'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 import { overline } from '../ui/typography'
 import { ORIGIN_BLURB_TEXT, ORIGIN_HELP_TEXT, ROLE_EDITOR_SECTIONS, ROLE_HELP_TEXT } from './classification-copy'
 import { getClassificationStyle } from './classification-model'
@@ -31,14 +32,14 @@ export function ClassificationFields({ origin, roles, onSetOrigin, onToggleRole,
             const muted = origin !== null && !active
 
             return (
-              <button
+              <HitArea
                 key={serializeGroupKey(definition.key)}
-                type="button"
+                layout="flow"
                 aria-pressed={active}
                 title={ORIGIN_HELP_TEXT[definition.key.value]}
                 className={cx(
                   originOption({ active, muted }),
-                  'grid min-h-12 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-0.5 rounded-card px-3 py-2 text-left min-[560px]:min-h-[4.25rem] min-[560px]:grid-cols-[auto_minmax(0,1fr)] min-[560px]:gap-x-3',
+                  'grid min-h-12 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-0.5 rounded-card px-3 py-2 min-[560px]:min-h-[4.25rem] min-[560px]:grid-cols-[auto_minmax(0,1fr)] min-[560px]:gap-x-3',
                 )}
                 style={getClassificationStyle(definition.key)}
                 onClick={() => onSetOrigin(definition.key.value)}
@@ -48,7 +49,7 @@ export function ClassificationFields({ origin, roles, onSetOrigin, onToggleRole,
                   <strong className={cx('truncate text-body font-semibold leading-none min-[560px]:col-start-2 min-[560px]:row-start-1', muted ? 'text-muted' : 'text-foreground')}>{definition.shortLabel ?? definition.label}</strong>
                 </span>
                 <span className={cx('min-w-0 text-micro max-[560px]:text-right min-[560px]:col-start-2 min-[560px]:row-start-2', muted ? 'text-soft' : 'text-muted')}>{ORIGIN_BLURB_TEXT[definition.key.value]}</span>
-              </button>
+              </HitArea>
             )
           })}
         </div>
@@ -59,14 +60,14 @@ export function ClassificationFields({ origin, roles, onSetOrigin, onToggleRole,
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <p className={KICKER}>{t('roles.fields.roleQuestion')}</p>
           {onOpenHelp ? (
-            <button
-              type="button"
-              className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-micro pointer-coarse:min-h-11 font-semibold text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:shadow-focus"
+            <HitArea
+              layout="bare"
+              className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 text-micro pointer-coarse:min-h-11 font-semibold text-muted transition-colors hover:text-foreground"
               onClick={onOpenHelp}
             >
               <Icon name="info" size={14} />
               {t('roles.fields.help')}
-            </button>
+            </HitArea>
           ) : null}
         </div>
 
@@ -79,9 +80,9 @@ export function ClassificationFields({ origin, roles, onSetOrigin, onToggleRole,
                 const active = roles.includes(role)
 
                 return (
-                  <button
+                  <HitArea
                     key={serializeGroupKey(definition.key)}
-                    type="button"
+                    layout="flow"
                     aria-pressed={active}
                     title={ROLE_HELP_TEXT[role]}
                     className={cx(roleOptionButton(active), 'min-h-9 px-3 py-1.5 text-body leading-none min-[1101px]:min-h-8 pointer-coarse:min-h-11')}
@@ -89,7 +90,7 @@ export function ClassificationFields({ origin, roles, onSetOrigin, onToggleRole,
                     onClick={() => onToggleRole(role)}
                   >
                     {definition.label}
-                  </button>
+                  </HitArea>
                 )
               })}
             </div>

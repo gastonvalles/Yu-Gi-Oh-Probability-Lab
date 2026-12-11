@@ -7,6 +7,7 @@ import { CardArt } from '../CardArt'
 import { Heading } from '../ui/Heading'
 import { CopiesBadge } from '../ui/CopiesBadge'
 import { cx } from '../ui/cx'
+import { HitArea } from '../ui/IconButton'
 import { queueArt, queueCard, statusChip } from '../classification-styles'
 import {
   CARD_TYPE_LABEL,
@@ -83,13 +84,13 @@ const QueueTile = memo(function QueueTile({
   const missingBoth = card.origin === null && roles.length === 0
 
   return (
-    <button
-      type="button"
+    <HitArea
+      layout="flow"
       aria-pressed={active}
       onClick={() => onSelect(card.id)}
       className={cx(
         queueCard(active),
-        'grid h-full w-full min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-3 rounded-card p-2 text-left',
+        'grid h-full w-full min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-3 rounded-card p-2',
       )}
     >
       <div className={cx(queueArt(active), 'aspect-[268/391] w-11 bg-input')}>
@@ -132,7 +133,7 @@ const QueueTile = memo(function QueueTile({
           ) : null}
         </div>
       </div>
-    </button>
+    </HitArea>
   )
 })
 

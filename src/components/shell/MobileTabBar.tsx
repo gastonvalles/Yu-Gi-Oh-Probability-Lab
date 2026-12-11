@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { t } from '../../i18n'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
+import { HitArea } from '../ui/IconButton'
 import { PLAY_GROUP_KEY, type NavGroup } from './nav-model'
 
 interface MobileTabBarProps {
@@ -25,7 +26,7 @@ interface MobileTabBarProps {
  * Con el celular acostado (la variante `[@media(…)]` es `PHONE_LANDSCAPE_MEDIA_QUERY`) la barra baja a 2,75 rem con el borde: sólo íconos (el rótulo queda para el lector de
  * pantalla, que sigue nombrando cada lugar) y el círculo de Jugar adentro, sin asomar. Cada lugar mide un quinto de 568 px o más de ancho.
  */
-const TAB = 'relative flex h-[calc(4rem-1px)] min-w-0 flex-1 flex-col items-center text-micro font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:shadow-focus active:opacity-70 motion-reduce:transition-none [@media(width<1101px)_and_(orientation:landscape)_and_(height<=500px)]:h-[calc(2.75rem-1px)]'
+const TAB = 'relative flex h-[calc(4rem-1px)] min-w-0 flex-1 flex-col items-center text-micro font-semibold transition-colors duration-150 active:opacity-70 motion-reduce:transition-none [@media(width<1101px)_and_(orientation:landscape)_and_(height<=500px)]:h-[calc(2.75rem-1px)]'
 
 /** El rótulo de un lugar: en 320 px cada lugar mide 64 y «Descubrir» o «Your deck» no entraban (salían con «…»); por eso el relleno es mínimo y, debajo de 360 px, las letras se juntan un poco. */
 const LABEL = 'max-w-full truncate px-0.5 max-[359px]:tracking-tight [@media(width<1101px)_and_(orientation:landscape)_and_(height<=500px)]:sr-only'
@@ -60,9 +61,9 @@ export function MobileTabBar({ groups, activeKey, openKey, onOpen, onSearch, sea
       const hasActive = openKey === null ? group.items.some((item) => item.key === activeKey) : open
 
       return (
-        <button
+        <HitArea
           key={group.key}
-          type="button"
+          layout="bare"
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-current={group.items.some((item) => item.key === activeKey) ? 'true' : undefined}
@@ -73,17 +74,17 @@ export function MobileTabBar({ groups, activeKey, openKey, onOpen, onSearch, sea
           {hasActive ? <Indicator /> : null}
           <Icon name={group.icon} size={22} variant={hasActive ? 'bold' : 'bulk'} className="[--icon-cut:var(--nav)]" />
           <span className={LABEL}>{group.label}</span>
-        </button>
+        </HitArea>
       )
     })
 
   if (onSearch) {
     slots.push(
-      <button key="search" type="button" aria-label={t('shell.find.open')} aria-haspopup="dialog" aria-expanded={searchOpen} className={cx(TAB, 'justify-center gap-1', searchOpen ? 'text-nav-active' : 'text-foreground')} onClick={onSearch}>
+      <HitArea key="search" layout="bare" aria-label={t('shell.find.open')} aria-haspopup="dialog" aria-expanded={searchOpen} className={cx(TAB, 'justify-center gap-1', searchOpen ? 'text-nav-active' : 'text-foreground')} onClick={onSearch}>
         {searchOpen ? <Indicator /> : null}
         <Icon name="search" size={22} strokeWidth={searchOpen ? 2.1 : 1.75} />
         <span className={LABEL}>{t('shell.nav.searchShort')}</span>
-      </button>,
+      </HitArea>,
     )
   }
 
@@ -96,9 +97,9 @@ export function MobileTabBar({ groups, activeKey, openKey, onOpen, onSearch, sea
     slots.splice(
       Math.ceil(slots.length / 2),
       0,
-      <button
+      <HitArea
         key={play.key}
-        type="button"
+        layout="bare"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-current={current ? 'true' : undefined}
@@ -119,7 +120,7 @@ export function MobileTabBar({ groups, activeKey, openKey, onOpen, onSearch, sea
           <Icon name={play.icon} size={26} strokeWidth={2} />
         </span>
         <span className={LABEL}>{play.label}</span>
-      </button>,
+      </HitArea>,
     )
   }
 

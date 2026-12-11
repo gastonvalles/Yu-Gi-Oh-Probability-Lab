@@ -4,9 +4,6 @@
     "app/summon-entrance.ts": {
       "bgWhite": 1
     },
-    "components/auto/AutoPanel.tsx": {
-      "button": 3
-    },
     "components/auto/LimitsChip.tsx": {
       "button": 1
     },
@@ -18,12 +15,6 @@
     },
     "components/card-detail/PrintingMenu.tsx": {
       "button": 2
-    },
-    "components/classification/ClassificationFields.tsx": {
-      "button": 3
-    },
-    "components/classification/ClassificationQueue.tsx": {
-      "button": 1
     },
     "components/comparison/BuildDeckView.tsx": {
       "button": 1
@@ -124,9 +115,6 @@
     "components/probability/LabScoreSheet.tsx": {
       "button": 1
     },
-    "components/probability/MatDialogs.tsx": {
-      "button": 3
-    },
     "components/probability/MatSnapshot.tsx": {
       "textSize": 3
     },
@@ -151,9 +139,6 @@
     },
     "components/probability/RivalHandStrip.tsx": {
       "button": 1
-    },
-    "components/probability/rule-builder/CategoryPicker.tsx": {
-      "button": 3
     },
     "components/probability/rule-builder/ConditionBlock.tsx": {
       "button": 2
@@ -190,9 +175,6 @@
     },
     "components/shell/MiniGuide.tsx": {
       "button": 1
-    },
-    "components/shell/MobileTabBar.tsx": {
-      "button": 3
     },
     "components/shell/MobileTopBar.tsx": {
       "button": 1

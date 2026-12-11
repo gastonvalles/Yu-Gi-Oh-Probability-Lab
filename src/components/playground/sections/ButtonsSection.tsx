@@ -437,6 +437,21 @@ export function ButtonsSection() {
           </span>
         </Specimen>
 
+        <Specimen title="HitArea bare · el botón sin acomodo" layout="column" note={<>El mismo botón sin dibujo y sin acomodo (<Tag>layout="bare"</Tag>): ni capa que cubre ni texto a la izquierda; el texto queda centrado, como en todo botón, y la forma, la posición y el alto los pone quien lo usa (<b>44 px con el dedo</b>). Los lugares de la barra de abajo, las filas centradas de un menú de la mesa, el asa que minimiza el panel del duelo automático. Probá con Tab. Archivo: <Tag>ui/IconButton.tsx</Tag></>}>
+          <span className="grid w-56 gap-0.5 rounded-control border border-border bg-surface-raised p-1">
+            {['Invocar de modo normal', 'Colocar'].map((label) => (
+              <HitArea key={label} layout="bare" className="block min-h-11 w-full rounded-tag px-2 py-1.5 text-body font-medium text-foreground text-balance transition-[background-color,box-shadow] duration-100 hover:bg-tint/12 focus-visible:bg-tint/12" onClick={() => setHit(label)}>
+                {label}
+              </HitArea>
+            ))}
+          </span>
+          <span className="relative block h-11 w-56 rounded-control bg-surface-raised">
+            <HitArea layout="bare" aria-label="Minimizar" title="Minimizar" className="absolute left-1/2 top-0 grid h-11 w-16 -translate-x-1/2 content-start justify-items-center pt-0.5" onClick={() => setHit('Minimizar')}>
+              <span aria-hidden="true" className="h-1 w-10 bg-muted/50" />
+            </HitArea>
+          </span>
+        </Specimen>
+
         <Specimen title="Fila elegida y «+» por fila" layout="column" note={<>Clases de <Tag>ui/surfaces.ts</Tag> para las listas de resultados: <Tag>listItemSelected</Tag> (la fila elegida —el resultado que se ve en la vista previa del builder, la impresión del zoom—: un aro ámbar por dentro sobre el velo violeta) y <Tag>rowAddButton</Tag> (el «+» que se repite en cada fila: no es la principal, así que va oscuro con el ícono blanco y se enciende en ámbar al apuntarlo o con el foco; recién agregada, verde). Archivos: <Tag>search/DesktopSearchPanel.tsx</Tag> <Tag>search/MobileCardSearch.tsx</Tag> <Tag>card-detail/PrintingMenu.tsx</Tag></>}>
           <div className="grid w-full max-w-sm gap-1">
             {SEARCH_ROWS.map(({ name, note, state }) => (
