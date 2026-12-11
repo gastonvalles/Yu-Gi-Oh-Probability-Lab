@@ -57,6 +57,13 @@ export function bezierEase(curve: string): (time: number) => number {
   }
 }
 
+/** Una curva (`EASE_*`) como la pide `animate` de `motion/mini` (`docs/movimiento.md`): los cuatro números del `cubic-bezier`; la cadena la toma por nombre de curva. */
+export function bezier(curve: string): [number, number, number, number] {
+  const [x1 = 0, y1 = 0, x2 = 1, y2 = 1] = curve.match(/-?[\d.]+/g)?.map(Number) ?? []
+
+  return [x1, y1, x2, y2]
+}
+
 /** `EASE_SNAP` en JS: el número que cuenta un anillo va con la misma curva que su arco (la transición CSS). */
 export const easeSnap = bezierEase(EASE_SNAP)
 /** `EASE_IN_OUT` en JS: dónde va una carta en pleno vuelo, sin medirla (la que se fue de la mesa a mitad de camino sale de ahí). */

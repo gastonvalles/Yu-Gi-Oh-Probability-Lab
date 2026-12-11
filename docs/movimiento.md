@@ -4,7 +4,7 @@ Cómo se anima sin trabar la app (la mesa, en un celular); la regla, en `CLAUDE.
 
 ## Con `motion`
 
-`m.*` adentro de `MotionRoot` (`LazyMotion` `strict`), nunca `motion.*`: `domAnimation` baja con `import()` tras el primer pintado (`motion-lazy.test.ts`); arrastre o `layout` piden `domMax` (medirlo). Reducido: `reducedMotion="user"`, sólo opacidad. Hasta cerrar las tandas, lo de abajo vale para lo que sigue con la API del navegador.
+`animate` de `motion/mini` (`motion-liviana.test.ts`): corre en el compositor y pesa ~3 KB; `m.*` de `motion/react` suma ~37 KB y anima `x`/`scale` en el hilo principal, así que no se usa sin medirlo y sin el sí de Gastón. Duración en segundos y curvas como arreglo (`bezier()` de `app/motion.ts`). Lo de abajo vale igual.
 
 ## Curvas
 

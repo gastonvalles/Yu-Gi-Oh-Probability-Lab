@@ -12,7 +12,7 @@ Gastón (2026-10-30): todo se estila con utilidades de Tailwind v4 en el TSX; lo
 
 ## Animaciones: con `motion`
 
-Gastón (2026-12-11): «Motion debe ser instalada porque CSS no es suficiente. De hecho no deberíamos usar CSS pelado». Se anima con la librería `motion` (`m.*` de `motion/react` adentro de `MotionRoot`; cómo, en `docs/movimiento.md`), no con `@keyframes` ni con la API de animaciones del navegador; lo que todavía anima así (las `--animate-*` de `src/index.css`, `src/foil.css` y los `.animate(`) se pasa por tandas. Sigue valiendo: sólo `transform`/`translate`/`opacity` (compositor, sin repintar; nada de `@property` animada) y todo respeta el movimiento reducido.
+Gastón (2026-12-11): «Motion debe ser instalada porque CSS no es suficiente. De hecho no deberíamos usar CSS pelado». Se anima con la librería `motion` (`animate` de `motion/mini`; cómo, en `docs/movimiento.md`), no con `@keyframes` ni con la API de animaciones del navegador; lo que todavía anima así (las `--animate-*` de `src/index.css`, `src/foil.css` y los `.animate(`) se pasa por tandas. Sigue valiendo: sólo `transform`/`translate`/`opacity` (compositor, sin repintar; nada de `@property` animada) y todo respeta el movimiento reducido.
 
 ## Repo público y AGPL
 
