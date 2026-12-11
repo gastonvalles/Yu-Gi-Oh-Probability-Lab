@@ -31,7 +31,7 @@ import { loadFormatData } from '../../app/format-data'
 import type { DeckBuilderState } from '../../app/model'
 import { useFocusTrap } from '../../app/use-focus-trap'
 import { useBodyScrollLock, useEscapeKey } from '../../app/use-overlay'
-import { usePresence } from '../../app/use-presence'
+import { enter, useEnter, usePresence } from '../../app/use-presence'
 import { formatInteger } from '../../app/utils'
 import { t } from '../../i18n'
 import type { DeckFormat } from '../../types'
@@ -203,6 +203,7 @@ export function DeckImportDrawer({
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const asideRef = useRef<HTMLElement | null>(null)
+  const asideEnter = useEnter('side-drawer', asideRef)
   const currentDeckCardCount =
     deckBuilder.main.length + deckBuilder.extra.length + deckBuilder.side.length
   const hasExistingDeck = target === 'builder' && currentDeckCardCount > 0
@@ -460,17 +461,18 @@ export function DeckImportDrawer({
         <button
           type="button"
           aria-label={t('deck.import.close')}
-          className="absolute inset-0 h-full w-full animate-nav-scrim bg-background/80 motion-reduce:animate-none"
+          ref={enter('nav-scrim')}
+          className="absolute inset-0 h-full w-full bg-background/80"
           onClick={handleClose}
         />
 
         <aside
-          ref={asideRef}
+          ref={asideEnter}
           tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={t('deck.import.dialog')}
-          className="absolute right-0 top-0 flex h-full w-full max-w-136 animate-side-drawer flex-col border-l outline-none border-border-subtle bg-card-background p-0 shadow-overlay motion-reduce:animate-none"
+          className="absolute right-0 top-0 flex h-full w-full max-w-136 flex-col border-l outline-none border-border-subtle bg-card-background p-0 shadow-overlay"
         >
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border-subtle px-4 py-3.5">
             <div className="flex min-w-0 items-center gap-3">

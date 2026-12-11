@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, Ref } from 'react'
 
 import { cx, variants } from './cx'
 import { Icon, type IconName } from './Icon'
@@ -15,6 +15,7 @@ type ButtonSize = 'sm' | 'md' | 'lg'
 export type ButtonColor = 'brand' | 'danger' | 'success' | 'confirm'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  ref?: Ref<HTMLButtonElement>
   variant?: ButtonVariant
   size?: ButtonSize
   color?: ButtonColor

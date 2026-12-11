@@ -1,7 +1,7 @@
 import { Fragment, memo, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 
 import { useEscapeKey } from '../../app/use-overlay'
-import { usePresence } from '../../app/use-presence'
+import { useEnter, usePresence } from '../../app/use-presence'
 import { numberLocale, t } from '../../i18n'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
@@ -154,6 +154,7 @@ function SpeedMenu({ speed, onSpeed, tall = false }: { speed: ReplaySpeed; onSpe
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
+  const menuEnter = useEnter('menu-in', menuRef)
   const menuId = useId()
 
   useEscapeKey(() => setOpen(false), open)
@@ -173,7 +174,7 @@ function SpeedMenu({ speed, onSpeed, tall = false }: { speed: ReplaySpeed; onSpe
   const menu = usePresence(
     open,
     open ? (
-      <div ref={menuRef} id={menuId} role="menu" aria-label={t('practice.replay.speed')} className="absolute bottom-full right-0 z-30 mb-2 grid min-w-32 origin-bottom-right gap-0.5 rounded-card border border-border-subtle bg-card-background p-1 shadow-overlay animate-menu-in motion-reduce:animate-none">
+      <div ref={menuEnter} id={menuId} role="menu" aria-label={t('practice.replay.speed')} className="absolute bottom-full right-0 z-30 mb-2 grid min-w-32 origin-bottom-right gap-0.5 rounded-card border border-border-subtle bg-card-background p-1 shadow-overlay">
         {REPLAY_SPEEDS.map((value) => (
           <button
             key={value}

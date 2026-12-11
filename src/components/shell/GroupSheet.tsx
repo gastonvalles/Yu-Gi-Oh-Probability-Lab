@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
 import { useBodyScrollLock, useEscapeKey } from '../../app/use-overlay'
-import { usePresence } from '../../app/use-presence'
+import { useEnter, usePresence } from '../../app/use-presence'
 import { t } from '../../i18n'
 import { Button } from '../ui/Button'
 import { cx } from '../ui/cx'
@@ -85,6 +85,7 @@ function SheetCard({ item, active, onSelect }: { item: NavItem; active: boolean;
 export function GroupSheet({ group, activeKey, onSelect, onClose }: GroupSheetProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
+  const panelEnter = useEnter('sheet-up', panelRef)
   // En escritorio la hoja no existe (está el menú lateral): abierta y oculta bloquearía el scroll sin que se vea nada.
   const desktop = useMediaQuery(DESKTOP_DECK_BUILDER_MEDIA_QUERY)
   const isOpen = group !== null && !desktop
@@ -105,11 +106,11 @@ export function GroupSheet({ group, activeKey, onSelect, onClose }: GroupSheetPr
     <div ref={rootRef} className="fixed inset-0 z-150 data-leaving:z-39 min-[1101px]:hidden">
       <div aria-hidden="true" className="absolute inset-0" onClick={onClose} />
       <div
-        ref={panelRef}
+        ref={panelEnter}
         role="dialog"
         aria-label={group.label}
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 grid max-h-full animate-sheet-up gap-1 overflow-y-auto overscroll-contain rounded-t-panel border-t border-nav-raised bg-nav px-4 pb-[calc(4rem+env(safe-area-inset-bottom,0px)+0.875rem)] pt-2.5 outline-none motion-reduce:animate-none"
+        className="absolute inset-x-0 bottom-0 grid max-h-full gap-1 overflow-y-auto overscroll-contain rounded-t-panel border-t border-nav-raised bg-nav px-4 pb-[calc(4rem+env(safe-area-inset-bottom,0px)+0.875rem)] pt-2.5 outline-none"
       >
         <span aria-hidden="true" className="mx-auto mb-1.5 block h-1 w-9 rounded-full bg-nav-raised" />
         {notice ? (

@@ -7,7 +7,7 @@ import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, useMediaQuery } from '../../app/use-m
 import { useFoldMotion } from '../../app/use-fold-motion'
 import { useSwipeFold } from '../../app/use-swipe-fold'
 import { useBodyScrollLock, useEscapeKey } from '../../app/use-overlay'
-import { usePresence } from '../../app/use-presence'
+import { useEnter, usePresence } from '../../app/use-presence'
 import { t } from '../../i18n'
 import { cx } from './cx'
 import { Icon, type IconName } from './Icon'
@@ -152,6 +152,8 @@ export function Modal({
   const lowered = minimizable && minimized
   // Minimizar y abrir sin saltos (`useFoldMotion`): se funde bajando hasta el asa y recién ahí se minimiza; abierta, sube desde el asa apareciendo (el asa es una píldora, no la hoja).
   const fold = useFoldMotion(panelRef, lowered, true)
+  // Entra con `motion` (`enter`): la hoja del celular sube desde abajo y, desde 40 rem, crece como un modal.
+  const panelEnter = useEnter(sheet && !mat ? 'sheet-up sm:dialog-enter' : 'dialog-enter', panelRef)
   const dragged = useRef(0)
   // Hasta el asa: apoyada sobre la fila de las Zonas Extra (`--mat-extra`) o, sin mesa, sobre el borde de abajo.
   const minimize = (from = 0) =>
@@ -292,7 +294,7 @@ export function Modal({
           pantalla entera); su entrada no se queda en su último cuadro (`animate-veil-in`), si no taparía la transición. */}
       {veil ? <div aria-hidden="true" className={cx('pointer-events-none absolute inset-0 animate-veil-in bg-background/80 transition-opacity duration-200 motion-reduce:animate-none motion-reduce:transition-none', lowered && 'opacity-0')} /> : null}
       <div
-        ref={panelRef}
+        ref={panelEnter}
         tabIndex={-1}
         role={role}
         aria-modal="true"
@@ -301,16 +303,16 @@ export function Modal({
         data-minimized={lowered ? '' : undefined}
         {...move.root}
         className={cx(
-          'flex min-h-0 flex-col p-0 outline-none motion-reduce:animate-none',
+          'flex min-h-0 flex-col p-0 outline-none',
           mat
             ? // En el centro de la fila Extra (con el teclado, en el de lo visible) o, minimizada, el asa apoyada sobre esa fila; más lo que la persona lo corrió (`--drag-*`).
               cx(
                 'absolute left-[var(--mat-x,50%)] translate-x-[calc(var(--drag-x,0px)-50%)]',
                 lowered ? 'top-[var(--mat-extra,calc(100%-1rem))] translate-y-[calc(var(--drag-y,0px)-100%)]' : cx('top-[var(--mat-y,50%)] translate-y-[calc(var(--drag-y,0px)-50%)]', size !== 'fit' && 'max-h-[var(--mat-room,calc(100dvh-1rem))]'),
               )
-            : cx('relative max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)]', sheet ? 'max-sm:animate-sheet-up sm:animate-dialog-enter' : 'animate-dialog-enter'),
+            : 'relative max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)]',
           // Minimizada, el fondo deja pasar los toques; el asa, no.
-          lowered ? 'pointer-events-auto max-w-[calc(100vw-2rem)]' : cx('overflow-hidden', mat && 'animate-dialog-enter', veil ? surface.panel : surface.floating, mat ? MAT_SIZE_CLASS[size] : SIZE_CLASS[size]),
+          lowered ? 'pointer-events-auto max-w-[calc(100vw-2rem)]' : cx('overflow-hidden', veil ? surface.panel : surface.floating, mat ? MAT_SIZE_CLASS[size] : SIZE_CLASS[size]),
         )}
         onClick={(event) => event.stopPropagation()}
       >
