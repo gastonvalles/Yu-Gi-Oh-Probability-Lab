@@ -8,6 +8,7 @@ import { duelReplayAt, replayChainSteps, walkReplay, type DuelReplay, type Repla
 import { activateAt, impactOn, leaveAt, sacrificeAt, shakeOf } from '../../app/field-impact'
 import { matEffects, type MatEffects } from '../../app/mat-effects'
 import { prefersReducedMotion } from '../../app/motion'
+import { playFrames, type Playing } from '../../app/play-frames'
 import { isToken, locateCard } from '../../app/practice-mat'
 import { growHand } from '../../app/practice-hand-layout'
 import { shuffleDeck } from '../../app/shuffle-fx'
@@ -235,7 +236,7 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
   const [entering, setEntering] = useState(false)
   const entrance = useRef<Scene | null>(null)
   // Las cartas de una Invocación por Péndulo que esperan a las demás, escondidas (`held`), para caer todas en una sola escena.
-  const pendulumWait = useRef<{ card: PendulumCard; held: Animation[] }[]>([])
+  const pendulumWait = useRef<{ card: PendulumCard; held: Playing[] }[]>([])
   const releasePendulum = () => {
     const waiting = pendulumWait.current
     pendulumWait.current = []
@@ -368,7 +369,7 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
       pendulumWait.current.push({ card: { cell: new DOMRect(box.left + (box.width - w) / 2, box.top + (box.height - h) / 2, w, h), art: artOfDrawId(realOf(replay, frame, side, impact.id) ?? impact.id), hide }, held: [] })
       const next = replay.steps[impact.key]
       if (next && next[0] === side && next[1].type === 'place' && next[1].how === 'pendulum') {
-        pendulumWait.current.at(-1)!.held = hide.map((element) => element.animate([{ opacity: 0 }, { opacity: 0 }], { duration: PENDULUM_HOLD_MS }))
+        pendulumWait.current.at(-1)!.held = hide.map((element) => playFrames(element, [{ opacity: 0 }, { opacity: 0 }], PENDULUM_HOLD_MS))
         return
       }
       const cards = releasePendulum().map(({ card }) => card)

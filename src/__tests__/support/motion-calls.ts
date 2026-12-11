@@ -78,16 +78,22 @@ const ms = (value: unknown) => Math.round(Number(value ?? 0) * 1000) / 1000
 
 /** Los cuadros de las propiedades de una animación, juntos como los pedía `element.animate`: un cuadro por momento, sin el `offset` de los extremos ni la curva `linear`. */
 function rebuild(properties: Record<string, Track>): Keyframe[] {
-  const at = [...new Set(Object.values(properties).flatMap(({ offsets }) => offsets))].sort((a, b) => a - b)
+  const tracks = Object.entries(properties)
+  // Un salto (dos cuadros con el mismo `offset`) queda en dos cuadros: cada offset, tantas veces como lo repite la propiedad que más lo repite.
+  const repeats = (track: Track, offset: number) => track.offsets.filter((each) => each === offset).length
+  const at = [...new Set(tracks.flatMap(([, { offsets }]) => offsets))]
+    .sort((a, b) => a - b)
+    .flatMap((offset) => Array.from({ length: Math.max(...tracks.map(([, track]) => repeats(track, offset))) }, (_, nth) => ({ offset, nth })))
 
-  return at.map((offset, index) => {
+  return at.map(({ offset, nth }, index) => {
     const frame: Keyframe = {}
     let easing: unknown
 
-    for (const [name, track] of Object.entries(properties)) {
-      const own = track.offsets.indexOf(offset)
+    for (const [name, track] of tracks) {
+      const first = track.offsets.indexOf(offset)
 
-      if (own < 0) continue
+      if (first < 0) continue
+      const own = first + Math.min(nth, repeats(track, offset) - 1)
       frame[name] = track.values[own] as string | number
       easing ??= track.easings[own]
     }

@@ -164,7 +164,7 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
     expect(flights).toContain('animation: cancelWhenDone(element.animate(keyframes, timing))')
     expect(flights).toContain('const animation = cancelWhenDone(flight.element.animate(')
     expect(flights).toContain("cancelWhenDone(element.animate([{ scale: '1' }")
-    expect(read('components', 'probability', 'PracticeMat.tsx')).toContain('cancelWhenDone(card.animate(flipFrames')
+    expect(read('components', 'probability', 'PracticeMat.tsx')).toContain('playFrames(card, flipFrames(')
   })
 
   // La copia que vuela por encima de la mano se ubica con el plano del campo (`planeOf`): escribirle al campo `transform: none` para medir y devolvérselo recalculaba estilos dos veces en el toque.
