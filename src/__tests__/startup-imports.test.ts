@@ -42,6 +42,8 @@ const NOT_AT_STARTUP = [
   'src/components/replays/video/video-scene.ts',
   'src/components/replays/video/video-combo.ts',
   'src/components/replays/video/mp4-mux.ts',
+  // Las funciones de animación de `motion` (~21 KB con gzip): `MotionRoot` las pide con `import()` después del primer pintado (`motion-lazy.test.ts`).
+  'src/app/motion-features.ts',
 ]
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')

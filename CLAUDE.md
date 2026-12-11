@@ -8,7 +8,11 @@ Reglas visuales y tokens: `docs/design-system.md`; cómo se critica una pantalla
 
 ## Estilos: Tailwind, nunca CSS puro
 
-Gastón (2026-10-30): todo se estila con utilidades de Tailwind v4 en el TSX; los tokens, las utilidades propias (`@utility`) y las animaciones (`--animate-*` con su `@keyframes` adentro de `@theme`) viven en `src/index.css`. **No se suma CSS propio**: ni selectores, ni archivos `.css` (`tailwind-only.test.ts`; la excepción heredada es `src/foil.css`, los efectos de rareza). Después, libertad, **priorizando el rendimiento al máximo**: se anima sólo `transform`/`translate`/`opacity` (compositor, sin repintar; nada de `@property` animada), todo con `motion-reduce:`, y JavaScript para animar sólo si hace falta orquestar (la librería `motion` no está instalada).
+Gastón (2026-10-30): todo se estila con utilidades de Tailwind v4 en el TSX; los tokens y las utilidades propias (`@utility`) viven en `src/index.css`. **No se suma CSS propio**: ni selectores, ni archivos `.css` (`tailwind-only.test.ts`; la excepción heredada es `src/foil.css`, los efectos de rareza). Después, libertad, **priorizando el rendimiento al máximo**.
+
+## Animaciones: con `motion`
+
+Gastón (2026-12-11): «Motion debe ser instalada porque CSS no es suficiente. De hecho no deberíamos usar CSS pelado». Se anima con la librería `motion` (`m.*` de `motion/react` adentro de `MotionRoot`; cómo, en `docs/movimiento.md`), no con `@keyframes` ni con la API de animaciones del navegador; lo que todavía anima así (las `--animate-*` de `src/index.css`, `src/foil.css` y los `.animate(`) se pasa por tandas. Sigue valiendo: sólo `transform`/`translate`/`opacity` (compositor, sin repintar; nada de `@property` animada) y todo respeta el movimiento reducido.
 
 ## Repo público y AGPL
 
