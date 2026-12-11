@@ -18,6 +18,7 @@
 ["SDMA-EN010","Common","1st Edition",0.63,38462,63695531,"Gravekeeper's Spear Soldier"],
 ["SDMA-EN010","Common","Unlimited",0.2,38462,63695531,"Gravekeeper's Spear Soldier"],
 ["SDMA-EN011","Common","1st Edition",0.28,38463,62473983,"Gravekeeper's Chief"],
+["SDMA-EN011","Common","Unlimited",null,38463,62473983,"Gravekeeper's Chief"],
 ["SDMA-EN012","Common","1st Edition",0.24,38464,99877698,"Gravekeeper's Cannonholder"],
 ["SDMA-EN013","Common","1st Edition",0.24,38465,25262697,"Gravekeeper's Assailant"],
 ["SDMA-EN013","Common","Unlimited",null,38465,25262697,"Gravekeeper's Assailant"],
@@ -64,6 +65,6 @@
 ["SDMA-EN036","Common","1st Edition",1.98,38488,5562461,"Dark Illusion"],
 ["SDMA-EN037","Ultra Rare","1st Edition",0.62,38489,89194033,"Mystical Beast of Serket"],
 ["SDMA-EN037","Ultra Rare","Unlimited",0.36,38489,89194033,"Mystical Beast of Serket"],
-["SDMA-EN038","Ultra Rare","1st Edition",0.43,38490,29762407,"Temple of the Kings"],
+["SDMA-EN038","Ultra Rare","1st Edition",0.42,38490,29762407,"Temple of the Kings"],
 ["SDMA-EN038","Ultra Rare","Unlimited",null,38490,29762407,"Temple of the Kings"]
 ]
