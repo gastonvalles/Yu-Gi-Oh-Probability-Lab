@@ -8,6 +8,7 @@ import { THEIR_HAND, THEIR_HAND_CARDS, TheirHandSize } from '../components/duel/
 import { computeHandLayout } from '../app/practice-hand-layout'
 import { HAND_TURN_FADE_MS, HAND_TURN_MS } from '../app/hand-reveal'
 import { EASE_IN_OUT } from '../app/motion'
+import { fakeAnimation, pushWaapi, type WaapiCall } from './support/motion-calls'
 import { RivalHandStrip } from '../components/probability/RivalHandStrip'
 import { readFileSync } from 'node:fs'
 import { configureStore } from '@reduxjs/toolkit'
@@ -177,13 +178,14 @@ describe('la mano del rival', () => {
     const media = (reduced: boolean) =>
       vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') ? reduced : true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined }))
     const animate = () => {
-      const calls: Array<{ layer: string; frames: Keyframe[]; options: KeyframeAnimationOptions }> = []
+      // `motion` pide una animación por propiedad: se juntan las de cada capa, como una sola de la Web Animations API.
+      const waapi: WaapiCall[] = []
 
       vi.spyOn(HTMLElement.prototype, 'animate').mockImplementation(function (this: HTMLElement, frames, options) {
-        calls.push({ layer: this.hasAttribute('data-turn-over') ? 'over' : this.hasAttribute('data-turn-main') ? 'main' : 'other', frames: frames as Keyframe[], options: options as KeyframeAnimationOptions })
-        return { addEventListener: () => undefined, cancel: () => undefined } as unknown as Animation
+        pushWaapi(waapi, this, frames, options)
+        return fakeAnimation()
       })
-      return calls
+      return () => waapi.map((call) => ({ layer: call.el.hasAttribute('data-turn-over') ? 'over' : call.el.hasAttribute('data-turn-main') ? 'main' : 'other', frames: call.frames, options: call.options }))
     }
 
     // jsdom no trae la Web Animations API: se pone una para espiarla y se saca al terminar.
@@ -199,15 +201,16 @@ describe('la mano del rival', () => {
 
     it('hacia la cara: el dorso se va de canto y la cara se abre, escalonadas de izquierda a derecha; la carta no se mueve de su lugar', () => {
       media(false)
-      const calls = animate()
+      const plays = animate()
 
       render(<TheirHand count={4} cards={[null, ash, null, nibiru]} onCard={() => {}} turn={{ key: 1, to: 'up', indices: [1, 3] }} />, { wrapper })
+      const calls = plays()
       const turned = [...document.querySelectorAll<HTMLElement>(THEIR_HAND_CARDS)].map((card) => card.querySelector('[data-turn-over]')?.getAttribute('data-turn') ?? null)
 
       expect(turned).toEqual([null, 'up', null, 'up'])
       expect(calls.map(({ layer, options }) => [layer, options.delay])).toEqual([['over', 0], ['main', 0], ['over', 80], ['main', 80]])
       for (const { frames, options } of calls) {
-        expect(options).toMatchObject({ duration: HAND_TURN_MS, easing: EASE_IN_OUT, fill: 'backwards' })
+        expect(options).toMatchObject({ duration: HAND_TURN_MS, easing: EASE_IN_OUT })
         // Sólo `transform` y `opacity`, con la perspectiva en cada cuadro; pasa por el canto en la mitad.
         for (const frame of frames) expect(Object.keys(frame).filter((key) => key !== 'offset').sort()).toEqual(['opacity', 'transform'])
         expect(frames.filter((frame) => frame.offset === 0.5)).toHaveLength(2)
@@ -233,22 +236,23 @@ describe('la mano del rival', () => {
       expect(card.querySelector('[data-turn-main]')!.textContent).toBe('')
       expect(card.querySelector('[data-public]')).toBeNull()
       expect(screen.queryByRole('button', { name: 'Ash Blossom' })).toBeNull()
-      expect(calls).toHaveLength(2)
+      expect(calls()).toHaveLength(2)
       // La mano cambia en el medio (otra carta adelante): el giro no se repite.
       rerender(<TheirHand count={4} cards={[null, null, ash, null]} onCard={() => {}} turn={{ key: 1, to: 'down', indices: [2] }} />)
-      expect(calls).toHaveLength(2)
+      expect(calls()).toHaveLength(2)
     })
 
     it('con movimiento reducido, un fundido de 150 ms de la cara que se va, todas juntas', () => {
       media(true)
-      const calls = animate()
+      const plays = animate()
 
       render(<TheirHand count={3} cards={[ash, nibiru, null]} onCard={() => {}} turn={{ key: 2, to: 'up', indices: [0, 1] }} />, { wrapper })
+      const calls = plays()
       expect(calls.map(({ layer }) => layer)).toEqual(['over', 'over'])
       for (const { frames, options } of calls) {
         expect(frames).toEqual([{ opacity: 1 }, { opacity: 0 }])
         expect(options).toMatchObject({ duration: HAND_TURN_FADE_MS })
-        expect(options.delay).toBeUndefined()
+        expect(options.delay ?? 0).toBe(0)
       }
     })
 

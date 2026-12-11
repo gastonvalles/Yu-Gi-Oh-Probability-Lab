@@ -161,10 +161,10 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
   // Lo mismo para una Web Animation terminada de un vuelo entre zonas, del golpe de una pila o del giro de una carta del campo: terminadas, se cancelan.
   it('los vuelos entre zonas, el golpe de la pila y el giro de una carta del campo se cancelan al terminar', () => {
     const flights = read('app', 'use-card-flights.ts')
-    expect(flights).toContain('animation: cancelWhenDone(element.animate(keyframes, timing))')
-    expect(flights).toContain('const animation = cancelWhenDone(flight.element.animate(')
-    expect(flights).toContain("cancelWhenDone(element.animate([{ scale: '1' }")
-    expect(read('components', 'probability', 'PracticeMat.tsx')).toContain('cancelWhenDone(card.animate(flipFrames')
+    expect(flights).toContain('animation: playFrames(element, keyframes, timing.duration')
+    expect(flights).toContain('const animation = playFrames(flight.element, flight.keyframes')
+    expect(flights).toContain("playFrames(element, [{ scale: '1' }")
+    expect(read('components', 'probability', 'PracticeMat.tsx')).toContain('playFrames(card, flipFrames(')
   })
 
   // La copia que vuela por encima de la mano se ubica con el plano del campo (`planeOf`): escribirle al campo `transform: none` para medir y devolvérselo recalculaba estilos dos veces en el toque.

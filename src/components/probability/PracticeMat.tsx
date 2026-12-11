@@ -49,7 +49,8 @@ import {
   type Placed,
 } from '../../app/practice-mat'
 import { growHand, handFloor, handInset, mergeHandOrder } from '../../app/practice-hand-layout'
-import { animationsOf, cancelWhenDone, flying, ownTransform, supportsAdditiveAnimation } from '../../app/motion'
+import { animationsOf, flying, ownTransform } from '../../app/motion'
+import { playFrames, type Playing } from '../../app/play-frames'
 import { comboBranches, comboCardIds, createSavedCombo, normalizeNote, readSavedCombos, renameSavedCombo, setComboNote, stepBranchesOf, writeSavedCombos, type ComboExtras, type SavedCombo } from '../../app/saved-combos'
 import { shareComboLink, toSavedCombo, type SharedCombo, type ShareResult } from '../../app/combo-share'
 import { DESKTOP_AUTO_CHROME_REM, DuelRailsContext, RAILS_CHROME_REM, RAILS_SIDE_RESERVE_PX, fieldZoom, matSpot, railsFit } from '../../app/duel-rails'
@@ -66,7 +67,7 @@ import { FIRST_DEAL_MS, NEXT_DEAL_MS } from '../../app/deal-flight'
 import { FLIGHT_MS, LANDING_AT, cardPose, useCardFlights } from '../../app/use-card-flights'
 import { activateAt, arrivals, impactOn, leaveAt, sacrificeAt, shakeOf, spellTrapOf, type ArrivalTone } from '../../app/field-impact'
 import { burstReplaces, playSummonArt, summonArtFits, summonArtOn } from '../../app/summon-art'
-import { PENDULUM_HOLD_MS, arrivalToneOf, entranceAllowed, entranceOf, landingToneOf, playEntrance, playPendulum, surePendulum, type SummonCard } from '../../app/summon-entrance'
+import { PENDULUM_HOLD_MS, arrivalToneOf, entranceAllowed, entranceOf, landingToneOf, playEntrance, playPendulum, surePendulum, type Scene, type SummonCard } from '../../app/summon-entrance'
 import { useMatView } from '../../app/mat-view'
 import { useMatPanels } from '../../app/mat-panels'
 import { useElementFits } from '../../app/use-element-width'
@@ -502,7 +503,7 @@ const HAND_FLASH_MS = 900
  * Dar vuelta una carta (boca abajo ↔ boca arriba), en 3D: gira hasta quedar de canto y se abre del otro lado. Todo el giro va con una sola curva
  * (`EASE_IN_OUT`, en la llamada, de punta a punta): así pasa por el canto a velocidad y no se queda ahí (con una curva por mitad frenaba en el canto,
  * unos 115 ms de «rayita»). Sin pisar la `transform` de la carta: sus cuadros la llevan delante (su rotación de costado; si se acuesta o se para, la de cómo queda:
- * `ownTransform`), en `replace`, que la GPU compone sola; si vuela entre zonas, se suma al vuelo (`composite: 'add'`), como siempre.
+ * `ownTransform`), en `replace`, que la GPU compone sola; si vuela entre zonas, gira al llegar.
  */
 const FLIP_TURNS = ['0deg', '90deg', '-90deg', '0deg']
 const flipFrames = (turn: (angle: string) => Keyframe) => FLIP_TURNS.map((angle, index) => ({ ...turn(angle), ...(index === 1 || index === 2 ? { offset: 0.5 } : null) }))
@@ -962,7 +963,7 @@ function PracticeMatBody({
   // La entrada larga de una Invocación del Extra Deck o Ritual en curso (`summon-entrance.ts`): dura lo que su velo, que es quien dice que terminó (no un reloj aparte). Mientras tanto,
   // como con un cartel, las cartas no responden (`openCard`) y la pantalla no pregunta ni muestra la jugada siguiente (`onEntering`). Es una referencia, no estado: un estado redibujaba la
   // mesa entera al entrar y al salir (dos tareas largas con la CPU frenada).
-  const entrance = useRef<Animation | null>(null)
+  const entrance = useRef<Scene | null>(null)
   const onEnteringRef = useRef(duel?.onEntering)
   onEnteringRef.current = duel?.onEntering
   // Lo leen los toques (no la dibuja de nuevo: un cambio de la banda no rehace los oyentes de las cartas).
@@ -1184,7 +1185,7 @@ function PracticeMatBody({
    * La Invocación por Péndulo es una sola escena con todas sus cartas (`playPendulum`), pero la mesa las coloca de a una (la cola de «Invocar varias por Péndulo»): mientras falte alguna de la misma Invocación, la que llega espera escondida (`pendulumWait`, sin anillo); con la última, la escena. Cortar la cola la lanza con las que hay;
    * saltar o deshacer, no (vuelven a verse).
    */
-  const pendulumWait = useRef<{ id: string; cell: Element; held: Animation[]; mine: boolean }[]>([])
+  const pendulumWait = useRef<{ id: string; cell: Element; held: Playing[]; mine: boolean }[]>([])
   const pendulumHidden = (id: string, mine: boolean) => {
     const escaped = CSS.escape(id)
     return [...(sectionRef.current?.querySelectorAll(mine ? `[data-card-id="${escaped}"]` : `[data-rival-card-id="${escaped}"]`) ?? []), ...document.querySelectorAll(`[data-flight-ghost="${escaped}"]`)]
@@ -1198,7 +1199,7 @@ function PracticeMatBody({
       return true
     }
     const wait = pendulumWait.current.at(-1)!
-    wait.held = pendulumHidden(id, mine).map((element) => element.animate([{ opacity: 0 }, { opacity: 0 }], { duration: PENDULUM_HOLD_MS }))
+    wait.held = pendulumHidden(id, mine).map((element) => playFrames(element, [{ opacity: 0 }, { opacity: 0 }], PENDULUM_HOLD_MS))
     return true
   }
   const releasePendulum = () => {
@@ -4089,7 +4090,7 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
     wasPending.current = pending
     const card = cardRef.current
 
-    if (dropped && card && typeof card.animate === 'function' && !prefersReducedMotion()) cancelWhenDone(card.animate(dropFrames(4), { duration: DROP_MS }))
+    if (dropped && card && typeof card.animate === 'function' && !prefersReducedMotion()) playFrames(card, dropFrames(4), DROP_MS)
   }, [pending])
 
   useEffect(() => {
@@ -4099,13 +4100,20 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
     const card = cardRef.current
     if (wasFaceDown === (placed.pos === 'set') || prefersReducedMotion() || typeof card?.animate !== 'function') return
 
-    // Sus animaciones se leen una vez (el giro y la base salen de ahí) y el giro terminado se cancela: una Web Animation terminada le sacaba a la GPU la transición de acostarse que viniera después.
-    const timing = { duration: FLIP_MS, easing: EASE_IN_OUT }
+    // Sus animaciones se leen una vez (el giro y la base salen de ahí); el giro terminado deja la carta como estaba (una Web Animation terminada le sacaba a la GPU la
+    // transición de acostarse que viniera después). Si vuela, gira al llegar: dos animaciones de `transform` sumadas no se componen en la GPU.
+    let live = true
+    const turn = () => {
+      if (!live) return
+      const own = ownTransform(card)
+      playFrames(card, flipFrames((angle) => ({ transform: `${own}perspective(700px) rotateY(${angle})` })), FLIP_MS, { easing: EASE_IN_OUT })
+    }
     const animations = animationsOf(card)
-    if (!flying(card, animations)) {
-      const own = ownTransform(card, animations)
-      cancelWhenDone(card.animate(flipFrames((angle) => ({ transform: `${own}perspective(700px) rotateY(${angle})` })), timing))
-    } else if (supportsAdditiveAnimation()) cancelWhenDone(card.animate(flipFrames((angle) => ({ transform: `perspective(700px) rotateY(${angle})` })), { ...timing, composite: 'add' }))
+    if (!flying(card, animations)) turn()
+    else void Promise.allSettled(animations.map((animation) => animation.finished)).then(turn)
+    return () => {
+      live = false
+    }
   }, [placed.pos])
 
   return (

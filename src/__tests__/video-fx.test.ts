@@ -123,11 +123,11 @@ describe('el video anima con los tiempos y los colores de la mesa', () => {
   })
 
   it('la escena del Péndulo: cada pieza del video entra y se va cuando la anima la mesa (`playPendulum`), y cada carta toca en su golpe', () => {
-    // La mesa en jsdom: cada `animate` se anota con su elemento y sus tiempos.
-    const calls: Array<{ el: Element; options: KeyframeAnimationOptions }> = []
-    Element.prototype.animate = function (this: Element, _frames: unknown, options?: number | KeyframeAnimationOptions) {
-      calls.push({ el: this, options: options as KeyframeAnimationOptions })
-      return { addEventListener: () => {}, cancel: () => {} } as unknown as Animation
+    // La mesa en jsdom: cada pieza se anota una vez, con su elemento y sus tiempos (`motion` pide una animación por propiedad, con los mismos).
+    const calls: WaapiCall[] = []
+    Element.prototype.animate = function (this: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
+      pushWaapi(calls, this, frames, options)
+      return fakeAnimation()
     }
     const cards = [0, 1, 2].map((index) => ({ cell: new DOMRect(60 + index * 52, 300, 48, 70), art: null, hide: [] }))
     playPendulum({ cards, field: null, onDone: () => {} })

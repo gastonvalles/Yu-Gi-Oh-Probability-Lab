@@ -5,23 +5,32 @@ import { ENTRANCE, ENTRANCE_COMMON, ENTRANCE_FIGURE, PENDULUM, UNKNOWN_SUMMON, e
 import { css } from './support/css-value'
 import { fakeAnimation, pushWaapi, type WaapiCall } from './support/motion-calls'
 
-/** jsdom no anima: cada `animate` se anota con su elemento y devuelve una animación que se termina a mano. Lo que anima `motion` (el impacto de la mesa), junto como antes. */
+/**
+ * jsdom no anima: cada pedido de `motion` (una animación por propiedad) se anota junto, con su elemento, como una animación de la Web Animations API; `finish` la termina a mano
+ * (`motion` la da por terminada cuando avisa `onfinish`, y lo que sigue corre después: hay que esperarlo).
+ */
 function stubAnimate() {
-  const calls: Array<{ el: Element; frames: Keyframe[]; options: KeyframeAnimationOptions; fire: (type: string) => void; waapi?: WaapiCall }> = []
+  const calls: Array<{ el: Element; frames: Keyframe[]; options: KeyframeAnimationOptions; finish: () => Promise<void> }> = []
   const waapi: WaapiCall[] = []
+  const running = new Map<WaapiCall, Animation[]>()
   Element.prototype.animate = function (this: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
-    if (!Array.isArray(frames)) {
-      const merged = pushWaapi(waapi, this, frames, options)
-      const found = calls.find((entry) => entry.waapi === merged)
+    const merged = pushWaapi(waapi, this, frames, options)
+    const animation = fakeAnimation()
+    const found = calls.find((entry) => running.has(merged) && entry.el === merged.el && entry.options === merged.options)
 
-      if (found) found.frames = merged.frames
-      else calls.push({ el: this, frames: merged.frames, options: merged.options, fire: () => {}, waapi: merged })
-      return fakeAnimation()
-    }
-    const listeners: Record<string, Array<() => void>> = {}
-    const call = { el: this, frames: frames as Keyframe[], options: options as KeyframeAnimationOptions, fire: (type: string) => listeners[type]?.forEach((listener) => listener()) }
-    calls.push(call)
-    return { addEventListener: (type: string, listener: () => void) => (listeners[type] = [...(listeners[type] ?? []), listener]), cancel: () => call.fire('cancel') } as unknown as Animation
+    running.set(merged, [...(running.get(merged) ?? []), animation])
+    if (found) found.frames = merged.frames
+    else
+      calls.push({
+        el: this,
+        frames: merged.frames,
+        options: merged.options,
+        finish: async () => {
+          for (const each of running.get(merged)!) each.onfinish?.({} as AnimationPlaybackEvent)
+          await new Promise((resolve) => setTimeout(resolve))
+        },
+      })
+    return animation
   }
   return calls
 }
@@ -137,7 +146,7 @@ describe('la entrada larga de la invocación (Master Duel)', () => {
     window.matchMedia = matchMedia
   })
 
-  it('el velo manda: dura hasta que el duelo sigue y su final avisa (`onDone`) y saca la capa; la carta de verdad no se ve hasta el golpe; todo en el compositor', () => {
+  it('el velo manda: dura hasta que el duelo sigue y su final avisa (`onDone`) y saca la capa; la carta de verdad no se ve hasta el golpe; todo en el compositor', async () => {
     const calls = stubAnimate()
     const card = document.body.appendChild(document.createElement('div'))
     const onDone = vi.fn()
@@ -155,15 +164,30 @@ describe('la entrada larga de la invocación (Master Duel)', () => {
     for (const { frames } of calls) for (const frame of frames) expect(Object.keys(frame).filter((key) => !['scale', 'opacity', 'translate', 'rotate', 'offset', 'easing'].includes(key))).toEqual([])
 
     expect(onDone).not.toHaveBeenCalled()
-    veil.fire('finish')
+    await veil.finish()
     expect(onDone).toHaveBeenCalledTimes(1)
     expect(document.querySelector('[data-fx="entrance"]')).toBeNull()
-    // Cortarla (saltar, deshacer) también avisa, una sola vez.
+    await expect(master.finished).resolves.toBeUndefined()
+    // Ya terminada, cortarla (saltar, deshacer) no avisa otra vez.
     master.cancel()
+    await Promise.resolve()
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 
-  it('la Invocación por Péndulo: sólo la que eligió quien juega (en el automático el adaptador la deduce y queda Especial); una sola escena con todas sus cartas, con las piezas de Master Duel a su tiempo', () => {
+  it('cortar la entrada en curso la saca y avisa una vez, después de lo que esté corriendo; su `finished` se rechaza (lo que esperaba el final no sigue)', async () => {
+    stubAnimate()
+    const onDone = vi.fn()
+    const scene = playEntrance({ kind: 'xyz', cell: new DOMRect(100, 500, 48, 70), art: null, materials: 2, hide: [], field: null, onDone })!
+
+    scene.cancel()
+    scene.cancel()
+    expect(onDone).not.toHaveBeenCalled()
+    await expect(scene.finished).rejects.toThrow()
+    expect(onDone).toHaveBeenCalledTimes(1)
+    expect(document.querySelector('[data-fx="entrance"]')).toBeNull()
+  })
+
+  it('la Invocación por Péndulo: sólo la que eligió quien juega (en el automático el adaptador la deduce y queda Especial); una sola escena con todas sus cartas, con las piezas de Master Duel a su tiempo', async () => {
     expect(landingToneOf({ tone: 'special', pendulum: true }, UNKNOWN_SUMMON)).toBe('pendulum')
     expect(landingToneOf(surePendulum({ tone: 'special' as const, pendulum: true as const }, true), UNKNOWN_SUMMON)).toBe('special')
     expect(entranceOf('pendulum')).toBeNull()
@@ -198,7 +222,7 @@ describe('la entrada larga de la invocación (Master Duel)', () => {
       expect(Object.keys(frame).filter((key) => !['scale', 'opacity', 'translate', 'rotate', 'offset', 'easing'].includes(key))).toEqual([])
       if (typeof frame.translate === 'string' && frame.translate !== '0px 0px') expect(frame.translate.startsWith('0px ')).toBe(true)
     }
-    veil.fire('finish')
+    await veil.finish()
     expect(onDone).toHaveBeenCalledTimes(1)
     document.documentElement.setAttribute('data-effects', 'lite')
     expect(playPendulum({ cards, field: null, onDone })).toBeNull()

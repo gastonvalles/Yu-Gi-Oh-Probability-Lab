@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildDuelReplay } from '../app/duel-replay'
 import { impactOn, sacrificeAt } from '../app/field-impact'
 import { createMatState } from '../app/practice-mat'
-import { entranceAllowed, playEntrance, playPendulum } from '../app/summon-entrance'
+import { entranceAllowed, playEntrance, playPendulum, type Scene } from '../app/summon-entrance'
 import type { Strike } from '../components/probability/AttackFx'
 import { landingDelay } from '../components/probability/MatFx'
 import { DuelReplayScreen } from '../components/replays/DuelReplayScreen'
@@ -97,7 +97,7 @@ describe('los impactos de la mesa en el replay de un duelo', () => {
   it('lo que sale del Extra Deck lleva la entrada larga de la mesa (no el anillo de siempre); saltar la corta', () => {
     const cancel = vi.fn()
     vi.mocked(entranceAllowed).mockReturnValue(true)
-    vi.mocked(playEntrance).mockReturnValue({ cancel } as unknown as Animation)
+    vi.mocked(playEntrance).mockReturnValue({ cancel } as unknown as Scene)
     const extra = createMatState(Array.from({ length: 20 }, (_, i) => `card-${14558127 + (i % 4)}-${Math.floor(i / 4) + 1}`), ['card-84013237-1'], 5)
     const xyz = buildDuelReplay({
       mode: 'link-auto',
@@ -123,7 +123,7 @@ describe('los impactos de la mesa en el replay de un duelo', () => {
   it('la Invocación por Péndulo del duelo manual: una sola escena con todas sus cartas (la primera espera escondida a la siguiente); en el automático, la llegada Especial de siempre; el Sacrificio sale de las cartas que se sacrifican', () => {
     const cancel = vi.fn()
     vi.mocked(entranceAllowed).mockReturnValue(true)
-    vi.mocked(playPendulum).mockReturnValue({ cancel } as unknown as Animation)
+    vi.mocked(playPendulum).mockReturnValue({ cancel } as unknown as Scene)
     Element.prototype.animate = () => ({ cancel: vi.fn() }) as unknown as Animation
     const [a, b, c, d] = mine.hand as [string, string, string, string]
     const build = (mode: 'link' | 'link-auto') =>

@@ -20,10 +20,10 @@ Nada va en `linear`, salvo el reloj, un anillo que se barre, lo que gira sin fin
 
 ## Cartas en el compositor
 
-- Sólo se anima `transform`/`translate`/`scale`/`rotate` y `opacity`, en `replace`: `composite: 'add'` no se compone. Dos movimientos, en dos elementos (afuera vuela, adentro gira).
+- Sólo se anima `transform`/`translate`/`scale`/`rotate` y `opacity`, en `replace`: `motion` no suma. Dos movimientos, en dos elementos (afuera vuela, adentro gira).
 - Un aro, sombra o destello es una capa dibujada que anima `opacity`/`scale` (`fx-ring`); ninguna carta ni casilla anima `box-shadow` ni el color del borde (`filter` sí: gris y atenuado, `CARD_TRANSITION`).
 - Una sola carta a la vista que cruza la mesa vuela en 3D (`app/card-lift.ts`): afuera el camino y la subida, adentro la inclinación; brillo, sombra y polvo, capas. Derechos: reparto, barajado, mano, lotes, ocultas y la que llega con dos en el aire. Reducido: fundido.
-- Ningún vuelo se corta: una jugada con cartas en el aire las retoma. Una animación que termina se cancela (`motion` solo; si no, `cancelWhenDone`): si no, la GPU no compone lo que sigue.
+- Ningún vuelo se corta: una jugada con cartas en el aire las retoma. Una animación que termina se cancela (`motion` lo hace solo): si no, la GPU no compone lo que sigue.
 - Una marca no late para siempre (dos o tres veces y queda quieta); la cadena, hasta resolver; un material elegido, mientras se elige (a 1,25 Hz).
 - Lo que se mueve sin parar anima `transform` en su propio elemento, nunca una `@property` ni una variable (repinta). La estela de un ataque (`ChevronTrail`): un halo dibujado que corre con `translate`.
 

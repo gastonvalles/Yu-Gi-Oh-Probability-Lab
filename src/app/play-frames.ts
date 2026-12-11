@@ -30,11 +30,15 @@ const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.to
 /** Una curva de la Web Animations API (`linear` o una de Bézier) como la pide `motion`. Otra (`steps(…)`, `ease-out`) no tiene equivalente exacto: se arma con cuadros. */
 const easeOf = (easing = 'linear') => (easing.startsWith('cubic-bezier') ? bezier(easing) : 'linear')
 
-/** Lo que `element.animate` pedía aparte de la duración: la espera (`delay`, ms), la curva de toda la animación (`easing`) y las vueltas (`iterations`). */
+/**
+ * Lo que `element.animate` pedía aparte de la duración: la espera (`delay`, ms), la curva de toda la animación (`easing`), las vueltas (`iterations`) y si en la espera ya
+ * muestra el primer cuadro (`fill: 'backwards'`; si no, se ve lo de antes, como sin `fill`).
+ */
 export interface FrameTiming {
   delay?: number
   easing?: string
   iterations?: number
+  fill?: 'backwards'
 }
 
 export interface PlayOptions extends FrameTiming {
@@ -47,9 +51,10 @@ export interface PlayOptions extends FrameTiming {
 /**
  * Corre `frames` en `element` durante `ms` (cada vuelta). Al terminar, `motion` deja el último cuadro escrito en el `style` del elemento; acá se vuelve a lo que tenía antes
  * (`back`: otra cosa, o `null` para dejar el último cuadro), así una carta que React ubica con su `style` queda donde React la puso, como con la Web Animations API sin
- * `fill`. Cortada (`cancel`), no escribe nada. Durante la espera (`delay`) muestra el primer cuadro: `motion` rellena para los dos lados. `done`, al terminar.
+ * `fill`. Cortada (`cancel`), no escribe nada. Durante la espera (`delay`) se ve lo de antes, como sin `fill` (`motion` rellena para los dos lados: se le saca el de atrás),
+ * salvo con `fill: 'backwards'`. `done`, al terminar. Ojo: otra animación de `motion` de la misma propiedad en el mismo elemento corta esta (la deja donde iba, sin `done`).
  */
-export function playFrames(element: Element, frames: readonly Keyframe[], ms: number, { back, done, delay = 0, easing, iterations = 1 }: PlayOptions = {}): Playing {
+export function playFrames(element: Element, frames: readonly Keyframe[], ms: number, { back, done, delay = 0, easing, iterations = 1, fill }: PlayOptions = {}): Playing {
   const style = (element as Partial<HTMLElement>).style
   const properties = [...new Set(frames.flatMap(Object.keys))].filter((key) => key !== 'offset' && key !== 'easing' && key !== 'composite')
   const before = properties.map((property) => style?.getPropertyValue(kebab(property)) ?? '')
@@ -88,5 +93,16 @@ export function playFrames(element: Element, frames: readonly Keyframe[], ms: nu
     }
   }
 
-  return animate(element, values, timing)
+  const playing = animate(element, values, timing)
+
+  if (delay > 0 && fill !== 'backwards') for (const each of nativeOf(playing)) each.effect?.updateTiming?.({ fill: 'forwards' })
+
+  return playing
+}
+
+/** Las animaciones de la Web Animations API que corre `motion` (una por propiedad). */
+function nativeOf(playing: Playing): Animation[] {
+  const group = playing as unknown as { animations?: Array<{ animation?: Animation }> }
+
+  return (group.animations ?? []).flatMap(({ animation }) => (animation ? [animation] : []))
 }

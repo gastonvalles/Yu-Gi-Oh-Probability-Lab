@@ -8,7 +8,8 @@ import type { SpotlightKind } from '../../app/mat-effects'
 import { DEAL_EDGE_AT, DEAL_MS, dealFrames } from '../../app/deal-flight'
 import { flatTransform, type Point } from '../../app/flat-quad'
 import { HAND_TURN_FADE_MS, HAND_TURN_MS, HAND_TURN_STAGGER_MS } from '../../app/hand-reveal'
-import { EASE_IN_OUT, EASE_OUT, cancelWhenDone, prefersReducedMotion } from '../../app/motion'
+import { EASE_IN_OUT, EASE_OUT, prefersReducedMotion } from '../../app/motion'
+import { playFrames } from '../../app/play-frames'
 import { useMatView } from '../../app/mat-view'
 import { computeHandLayout, fanAngle } from '../../app/practice-hand-layout'
 import { PHASES, type MatPile, type MatSpot, type MatState, type Placed } from '../../app/practice-mat'
@@ -277,9 +278,11 @@ export function TheirHand({
       if (typeof card?.animate !== 'function') continue
       const to = poseAt(index)
       const start = { x: deck.left + deck.width / 2 - area.left - layout.cardWidth / 2, y: deck.top + deck.height / 2 - area.top - (below ? 0 : room - height) - height / 2 }
-      cancelWhenDone(card.animate(dealFrames({ ...start, rotate: -10, scale: Math.max(0.3, deck.width / layout.cardWidth), opacity: 0.9 }, { ...to, scale: 1, opacity: 1 }, 24), { duration: DEAL_MS, fill: 'backwards' }))
+      playFrames(card, dealFrames({ ...start, rotate: -10, scale: Math.max(0.3, deck.width / layout.cardWidth), opacity: 0.9 }, { ...to, scale: 1, opacity: 1 }, 24), DEAL_MS)
       // Boca arriba: el dorso se ve hasta quedar de canto, con el mismo reloj que el giro.
-      card.querySelector('[data-deal-back]')?.animate([{ opacity: 1 }, { opacity: 1, offset: DEAL_EDGE_AT }, { opacity: 0, offset: DEAL_EDGE_AT }, { opacity: 0 }], { duration: DEAL_MS })
+      const back = card.querySelector('[data-deal-back]')
+
+      if (back) playFrames(back, [{ opacity: 1 }, { opacity: 1, offset: DEAL_EDGE_AT }, { opacity: 0, offset: DEAL_EDGE_AT }, { opacity: 0 }], DEAL_MS)
     }
     // Sólo cuando se suman cartas; la medida es la de ese dibujo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -302,14 +305,14 @@ export function TheirHand({
 
       if (!main || !over || typeof over.animate !== 'function') return
       if (reduced) {
-        cancelWhenDone(over.animate([{ opacity: 1 }, { opacity: 0 }], { duration: HAND_TURN_FADE_MS, easing: EASE_OUT }))
+        playFrames(over, [{ opacity: 1 }, { opacity: 0 }], HAND_TURN_FADE_MS, { easing: EASE_OUT })
         return
       }
-      const timing = { duration: HAND_TURN_MS, delay: order * HAND_TURN_STAGGER_MS, easing: EASE_IN_OUT, fill: 'backwards' as const }
+      const timing = { delay: order * HAND_TURN_STAGGER_MS, easing: EASE_IN_OUT, fill: 'backwards' as const }
       const at = (angle: number) => `perspective(700px) rotateY(${angle}deg)`
 
-      cancelWhenDone(over.animate([{ transform: at(0), opacity: 1 }, { transform: at(90), opacity: 1, offset: 0.5 }, { transform: at(90), opacity: 0, offset: 0.5 }, { transform: at(90), opacity: 0 }], timing))
-      cancelWhenDone(main.animate([{ transform: at(-90), opacity: 0 }, { transform: at(-90), opacity: 0, offset: 0.5 }, { transform: at(-90), opacity: 1, offset: 0.5 }, { transform: at(0), opacity: 1 }], timing))
+      playFrames(over, [{ transform: at(0), opacity: 1 }, { transform: at(90), opacity: 1, offset: 0.5 }, { transform: at(90), opacity: 0, offset: 0.5 }, { transform: at(90), opacity: 0 }], HAND_TURN_MS, timing)
+      playFrames(main, [{ transform: at(-90), opacity: 0 }, { transform: at(-90), opacity: 0, offset: 0.5 }, { transform: at(-90), opacity: 1, offset: 0.5 }, { transform: at(0), opacity: 1 }], HAND_TURN_MS, timing)
     })
     // Sólo cuando empieza un giro: si la mano cambia en el medio, no se repite.
     // eslint-disable-next-line react-hooks/exhaustive-deps
