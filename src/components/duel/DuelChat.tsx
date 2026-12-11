@@ -16,7 +16,7 @@ import { isEmojiSignal } from '../../app/duel-signals'
 import type { FeedEntry } from './use-duel-feed'
 
 /** Lo que llega al chat sube un poco y se asienta (con movimiento reducido, aparece sin más). */
-const ENTER = 'motion-safe:animate-message-in'
+const ENTER = 'motion-safe:anim-message-in'
 
 /** Un mensaje que es sólo emojis se ve grande, como una reacción. */
 const onlyEmoji = (text: string) => /^[\p{Extended_Pictographic}\s]+$/u.test(text)
@@ -90,7 +90,7 @@ export function DuelChat({ snapshot, myName, onSend, fill = false, feed, quiet =
             const line = entry.line
 
             return (
-              <li key={line.id} data-from={line.from === me ? 'mine' : 'theirs'} className={cx('max-w-[88%] break-words rounded-card px-2.5 py-1 text-body text-foreground', onlyEmoji(line.text) && 'text-display leading-tight', line.from === me ? 'ml-auto origin-bottom-right' : 'mr-auto origin-bottom-left', PLAYER_COLOR[line.from === me ? 'mine' : 'theirs'].bubble, enters(entry.id) && (onlyEmoji(line.text) ? 'motion-safe:animate-pop' : ENTER))}>
+              <li key={line.id} data-from={line.from === me ? 'mine' : 'theirs'} className={cx('max-w-[88%] break-words rounded-card px-2.5 py-1 text-body text-foreground', onlyEmoji(line.text) && 'text-display leading-tight', line.from === me ? 'ml-auto origin-bottom-right' : 'mr-auto origin-bottom-left', PLAYER_COLOR[line.from === me ? 'mine' : 'theirs'].bubble, enters(entry.id) && (onlyEmoji(line.text) ? 'motion-safe:anim-pop' : ENTER))}>
                 <span className={cx('block text-micro font-semibold', PLAYER_COLOR[line.from === me ? 'mine' : 'theirs'].text)}>{line.from === me ? myName : rival}</span>
                 {line.text}
               </li>

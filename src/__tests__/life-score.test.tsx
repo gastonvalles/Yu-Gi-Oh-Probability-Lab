@@ -60,7 +60,7 @@ describe('las vidas del marcador', () => {
 
     expect(score).toHaveTextContent('−1000')
     expect(score.querySelector('.text-title')).toHaveClass('text-foreground')
-    expect(score.innerHTML).not.toMatch(/transition-colors|animate-linger/)
+    expect(score.innerHTML).not.toMatch(/transition-colors|anim-linger/)
     rerender(<LifeScore name="Rival" label="Rival" life={0} />)
     act(() => {
       vi.advanceTimersByTime(5000)

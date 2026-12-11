@@ -84,7 +84,7 @@ describe('el aviso de «Deshacer»', () => {
     core(() => fake.ask(IDLE))
     activateSpell()
     core(() => fake.ask(IDLE))
-    expect(chip()).toHaveClass('min-[1101px]:motion-safe:animate-step-in', 'motion-reduce:animate-none')
+    expect(chip()).toHaveClass('min-[1101px]:motion-safe:anim-step-in', 'motion-reduce:anim-none')
     // La columna scrollea en el celular y en una pantalla baja (menos de 40 rem, donde la mano no entra); si no, recorta lo que asoma un instante.
     const column = chip()!.closest('.overflow-x-hidden')
 

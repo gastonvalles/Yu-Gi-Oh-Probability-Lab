@@ -384,7 +384,7 @@ export function TheirHand({
               {/* La cara (o el dorso) con su aro: giran juntos. */}
               <span data-turn-main="" className="relative block h-full w-full">
                 {card ? <CardArt remoteUrl={card.art} name={card.name} className="block h-full w-full object-cover" /> : <CardBack className="h-full" />}
-                {card?.public ? <i aria-hidden="true" data-public="" className="pointer-events-none absolute inset-0 border-2 border-warning motion-safe:animate-pulse-twice" /> : null}
+                {card?.public ? <i aria-hidden="true" data-public="" className="pointer-events-none absolute inset-0 border-2 border-warning motion-safe:anim-pulse-twice" /> : null}
               </span>
               {turning ? (
                 <span key={turnAt} aria-hidden="true" data-turn-over="" data-turn={turning.to} className="pointer-events-none absolute inset-0 opacity-0">
@@ -619,7 +619,7 @@ function Pile({ area, pile, side, owner }: { area: string; pile: Exclude<MatPile
       {/* El recorte va en un contenedor aparte: la casilla no recorta, así el área que se toca (`before` de `CELL` y del botón de marcar) puede salirse 4 px de ella. */}
       <span className="absolute inset-0 overflow-hidden">
       {/* La carta de arriba del rival, como las de su campo, mira hacia él. */}
-      {!rivalDeck && cards.length > 0 ? (art ? <CardArt key={shown} remoteUrl={art} name={PILE_TITLES[pile]} className={cx('block h-full w-full object-cover', owner === 'theirs' && 'rotate-180', swapped && 'animate-pop motion-reduce:animate-none', link?.voided && VOIDED_ART)} /> : <CardBack key={shown} className={cx('h-full', owner === 'theirs' && 'rotate-180', swapped && 'animate-pop motion-reduce:animate-none', link?.voided && VOIDED_ART)} />) : null}
+      {!rivalDeck && cards.length > 0 ? (art ? <CardArt key={shown} remoteUrl={art} name={PILE_TITLES[pile]} className={cx('block h-full w-full object-cover', owner === 'theirs' && 'rotate-180', swapped && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)} /> : <CardBack key={shown} className={cx('h-full', owner === 'theirs' && 'rotate-180', swapped && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)} />) : null}
       {/* El chip de las boca arriba va fuera del arte: no gira con la carta del rival. */}
       <PileBadge count={cards.length} up={up.length} />
       {flash && flash.kind !== 'target' ? <FxFrame key={flash.key} tone={SPOTLIGHT_TONE[flash.kind]} shine /> : null}

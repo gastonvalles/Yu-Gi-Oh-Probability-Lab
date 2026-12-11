@@ -139,7 +139,7 @@ export function RivalEmoji({ burst, name, onDismiss }: { burst: { emoji: string;
 
   return (
     <div key={burst.key} data-testid="rival-emoji" aria-live="polite" className="pointer-events-none fixed inset-0 z-60 grid place-items-center">
-      <button type="button" aria-label={t('duel.emoji.close', { name, emoji: burst.emoji })} className="pointer-events-auto grid cursor-pointer justify-items-center gap-1 rounded-card animate-linger focus-visible:outline-none focus-visible:shadow-focus motion-reduce:animate-none" style={{ animationDuration: `${BURST_MS}ms` }} onClick={onDismiss}>
+      <button type="button" aria-label={t('duel.emoji.close', { name, emoji: burst.emoji })} className="pointer-events-auto grid cursor-pointer justify-items-center gap-1 rounded-card anim-linger focus-visible:outline-none focus-visible:shadow-focus motion-reduce:anim-none" data-anim-ms={BURST_MS} onClick={onDismiss}>
         <span aria-hidden="true" style={{ fontSize: 'clamp(7rem, 38vw, 12rem)' }} className="leading-none drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
           {burst.emoji}
         </span>

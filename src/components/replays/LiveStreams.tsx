@@ -28,7 +28,7 @@ function viewersText(viewers: number | null): string | null {
 function LiveBadge({ className }: { className?: string }) {
   return (
     <span className={cx('inline-flex items-center gap-1.5 rounded-full bg-black/80 px-2 py-0.5 text-micro font-semibold text-white', className)}>
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-success motion-safe:animate-pulse" />
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-success motion-safe:anim-pulse" />
       {t('meta.live.badge')}
     </span>
   )

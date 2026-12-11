@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
+import { NAMED } from '../app/named-frames'
 import type { DuelConnect } from '../app/use-duel'
 import { DuelLine, type LaneNotice } from '../components/duel/DuelBar'
 import { LifeBadge } from '../components/duel/LifeScore'
@@ -156,7 +157,7 @@ describe('las chapas de vidas', () => {
     const delta = (badge: HTMLElement) => badge.querySelector<HTMLElement>('[data-life-delta]')!
 
     expect(delta(mine)).toHaveTextContent(/^−1100$/)
-    expect(delta(mine)).toHaveClass('animate-linger', 'motion-reduce:animate-none', 'text-danger-soft', 'font-extrabold')
+    expect(delta(mine)).toHaveClass('anim-linger', 'motion-reduce:anim-none', 'text-danger-soft', 'font-extrabold')
     expect(delta(mine).className).not.toMatch(/text-hit|text-stat/)
     expect(delta(rival)).toHaveTextContent(/^−1000$/)
     expect(delta(rival)).toHaveClass('text-success')
@@ -167,16 +168,15 @@ describe('las chapas de vidas', () => {
     expect(mine).toHaveClass('bg-background/82')
     expect(mine.className).not.toMatch(/backdrop-blur|rounded/)
 
-    // El «−N» sólo toca `transform` y `opacity` (lo registra `index.css`); el golpe del número es `scale` por Web Animations (`BUMP_FRAMES`).
-    const css = readFileSync(path.resolve(__dirname, '..', 'index.css'), 'utf8')
+    // El «−N» sólo toca `transform` y `opacity` (`linger`, de `named-frames.ts`); el golpe del número es `scale` por Web Animations (`BUMP_FRAMES`).
     for (const name of ['linger']) {
-      const body = new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n  \\}`).exec(css)![1]!
-      const props = [...body.matchAll(/([a-z-]+):/g)].map(([, prop]) => prop).filter((prop) => prop !== 'animation-timing-function')
+      const props = NAMED[name]!.frames.flatMap(Object.keys).filter((prop) => prop !== 'offset' && prop !== 'easing')
 
       expect(props.every((prop) => prop === 'transform' || prop === 'opacity')).toBe(true)
     }
     // El «−N» grande de afuera ya no existe.
-    expect(css).not.toMatch(/life-delta/)
+    expect(readFileSync(path.resolve(__dirname, '..', 'index.css'), 'utf8')).not.toMatch(/life-delta/)
+    expect(Object.keys(NAMED).filter((name) => name.includes('life-delta'))).toEqual([])
   })
 
   it('el turno lo dice el borde (3 px en la de quien juega, tenue y de 1 px en la otra) y la chapa no dice «turno» ni cambia de medida', () => {

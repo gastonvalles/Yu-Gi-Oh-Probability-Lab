@@ -138,30 +138,30 @@ describe('AttackFx', () => {
     expect(fx.style.getPropertyValue('--fx-rgb')).toBe('255 74 94')
 
     // El rayo y la espada salen del atacante, girados hacia el objetivo, y miden lo que hay hasta él.
-    const origin = fx.querySelector('.animate-fx-beam')!.parentElement as HTMLElement
+    const origin = fx.querySelector('.anim-fx-beam')!.parentElement as HTMLElement
     expect(origin.style.left).toBe('40px')
     expect(origin.style.top).toBe('70px')
     expect(origin.style.transform).toBe('rotate(0.0767rad)')
     expect(origin.style.getPropertyValue('--len')).toBe('260.8px')
-    expect(origin.querySelector('svg.animate-fx-blade')).not.toBeNull()
+    expect(origin.querySelector('svg.anim-fx-blade')).not.toBeNull()
 
     // El impacto está en el objetivo y espera a que la espada llegue.
-    const impact = fx.querySelector('.animate-fx-shock')!.parentElement as HTMLElement
+    const impact = fx.querySelector('.anim-fx-shock')!.parentElement as HTMLElement
     expect(impact.style.left).toBe('300px')
     expect(impact.style.top).toBe('90px')
-    expect(impact.querySelectorAll('.animate-fx-flash')).toHaveLength(1)
-    expect(impact.querySelectorAll('.animate-fx-spark')).toHaveLength(6)
+    expect(impact.querySelectorAll('.anim-fx-flash')).toHaveLength(1)
+    expect(impact.querySelectorAll('.anim-fx-spark')).toHaveLength(6)
 
-    for (const part of impact.querySelectorAll<HTMLElement>('.animate-fx-flash, .animate-fx-shock, .animate-fx-spark')) {
-      expect(part.style.animationDelay).toBe('300ms')
+    for (const part of impact.querySelectorAll<HTMLElement>('.anim-fx-flash, .anim-fx-shock, .anim-fx-spark')) {
+      expect(part).toHaveAttribute('data-anim-delay', '300')
       expect(part).toHaveClass('opacity-0')
     }
 
     // Cada chispa sale para un lado distinto, y con reducir el movimiento ninguna pieza se ve.
-    const aims = [...impact.querySelectorAll<HTMLElement>('.animate-fx-spark')].map((spark) => `${spark.style.getPropertyValue('--dx')} ${spark.style.getPropertyValue('--dy')}`)
+    const aims = [...impact.querySelectorAll<HTMLElement>('.anim-fx-spark')].map((spark) => `${spark.style.getPropertyValue('--dx')} ${spark.style.getPropertyValue('--dy')}`)
     expect(new Set(aims).size).toBe(6)
 
-    for (const part of fx.querySelectorAll('.animate-fx-beam, .animate-fx-blade, .animate-fx-flash, .animate-fx-shock, .animate-fx-spark')) {
+    for (const part of fx.querySelectorAll('.anim-fx-beam, .anim-fx-blade, .anim-fx-flash, .anim-fx-shock, .anim-fx-spark')) {
       expect(part).toHaveClass('motion-reduce:hidden')
     }
   })
@@ -330,8 +330,8 @@ describe('AttackFx', () => {
       const split = document.querySelector<HTMLElement>('[data-fx="split"]')!
       expect(split.style).toMatchObject({ left: '30px', top: '40px', width: '57px', height: '83px' })
       const halves = [...split.children]
-      expect(halves[0]).toHaveClass('animate-card-split-a', 'motion-reduce:hidden')
-      expect(halves[1]).toHaveClass('animate-card-split-b', 'motion-reduce:hidden')
+      expect(halves[0]).toHaveClass('anim-card-split-a', 'motion-reduce:hidden')
+      expect(halves[1]).toHaveClass('anim-card-split-b', 'motion-reduce:hidden')
       for (const half of halves) {
         expect(half.querySelector('img')).toHaveAttribute('src', 'https://example.invalid/c7.jpg')
         expect(half.querySelector('[data-rival-card-id]')).toBeNull()
@@ -444,14 +444,14 @@ describe('la estela del ataque', () => {
     // Dos nodos, mida lo que mida: el renglón es el fondo de uno.
     expect(box.querySelectorAll('*')).toHaveLength(1)
     const run = box.firstElementChild as HTMLElement
-    expect(run).toHaveClass('animate-chevrons', 'motion-reduce:animate-none')
+    expect(run).toHaveClass('anim-chevrons', 'motion-reduce:anim-none')
     expect(run.style.backgroundImage).toContain('data:image/svg+xml')
     // El rojo del ataque, el mismo del rayo.
     expect(decodeURIComponent(run.style.backgroundImage)).toContain('rgb(255 74 94)')
 
     rerender(<ChevronTrail x={10} y={20} len={150} ang={0.5} still />)
-    expect(container.querySelector('[data-fx="trail"] > span')).toHaveClass('animate-none')
-    expect(container.querySelector('[data-fx="trail"] > span')).not.toHaveClass('animate-chevrons')
+    expect(container.querySelector('[data-fx="trail"] > span')).toHaveClass('anim-none')
+    expect(container.querySelector('[data-fx="trail"] > span')).not.toHaveClass('anim-chevrons')
   })
 
   it('`AttackTrail` la mide en la mesa y la dibuja en su capa, debajo de la pregunta del medio; si falta el objetivo, nada; se vuelve a medir si la ventana cambia de tamaño', async () => {

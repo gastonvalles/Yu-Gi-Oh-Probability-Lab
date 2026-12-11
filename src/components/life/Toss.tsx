@@ -21,8 +21,8 @@ function Toss({ kind, still, children }: { kind: keyof typeof TOSS; still: boole
       {still ? null : (
         <>
           {/* El resultado se marca una sola vez al quedar quieto (de 1,08 a 1,4 s): el aro dorado que se abre y un destello. Sin «Efectos completos» o con movimiento reducido, no va. */}
-          <span aria-hidden="true" data-toss-mark="" className={cx('pointer-events-none absolute inset-x-0 top-0 mx-auto border-2 border-fx-destello opacity-0 animate-toss-mark fx-lite:hidden motion-reduce:hidden', toss.mark)} />
-          <span aria-hidden="true" className={cx('pointer-events-none absolute inset-x-0 top-0 mx-auto bg-radial from-fx-destello/90 to-transparent to-70% opacity-0 mix-blend-plus-lighter animate-toss-flash fx-lite:hidden motion-reduce:hidden', toss.mark)} />
+          <span aria-hidden="true" data-toss-mark="" className={cx('pointer-events-none absolute inset-x-0 top-0 mx-auto border-2 border-fx-destello opacity-0 anim-toss-mark fx-lite:hidden motion-reduce:hidden', toss.mark)} />
+          <span aria-hidden="true" className={cx('pointer-events-none absolute inset-x-0 top-0 mx-auto bg-radial from-fx-destello/90 to-transparent to-70% opacity-0 mix-blend-plus-lighter anim-toss-flash fx-lite:hidden motion-reduce:hidden', toss.mark)} />
         </>
       )}
     </div>
@@ -35,16 +35,16 @@ function Toss({ kind, still, children }: { kind: keyof typeof TOSS; still: boole
  */
 const TOSS = {
   coin: {
-    hop: 'animate-toss-hop-mark fx-lite:motion-safe:animate-toss-hop motion-reduce:animate-none',
-    shadow: 'animate-toss-shadow-mark fx-lite:motion-safe:animate-toss-shadow motion-reduce:animate-none',
-    spin: 'animate-coin-spin-mark fx-lite:motion-safe:animate-coin-spin motion-reduce:animate-none',
+    hop: 'anim-toss-hop-mark fx-lite:motion-safe:anim-toss-hop motion-reduce:anim-none',
+    shadow: 'anim-toss-shadow-mark fx-lite:motion-safe:anim-toss-shadow motion-reduce:anim-none',
+    spin: 'anim-coin-spin-mark fx-lite:motion-safe:anim-coin-spin motion-reduce:anim-none',
     shadowWidth: 'w-20',
     mark: 'size-[var(--coin,7rem)] rounded-full',
   },
   die: {
-    hop: 'animate-toss-bounce fx-lite:motion-safe:animate-toss-hop motion-reduce:animate-none',
-    shadow: 'animate-toss-bounce-shadow fx-lite:motion-safe:animate-toss-shadow motion-reduce:animate-none',
-    spin: 'animate-die-spin-mark fx-lite:motion-safe:animate-die-spin motion-reduce:animate-none',
+    hop: 'anim-toss-bounce fx-lite:motion-safe:anim-toss-hop motion-reduce:anim-none',
+    shadow: 'anim-toss-bounce-shadow fx-lite:motion-safe:anim-toss-shadow motion-reduce:anim-none',
+    spin: 'anim-die-spin-mark fx-lite:motion-safe:anim-die-spin motion-reduce:anim-none',
     shadowWidth: 'w-16',
     mark: 'size-[var(--die,5rem)]',
   },

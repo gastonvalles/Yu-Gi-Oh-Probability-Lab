@@ -109,7 +109,7 @@ export function TierMakerBoard({ list, selectedId, onSelect, onMove, onRemoveCar
           title={card.name}
           className={cx(
             // Sin el menú del toque largo (guardar imagen…) ni la selección de texto. Con el dedo, al quedar levantada late una vez, como en el builder (con movimiento reducido, no).
-            'relative block aspect-[421/614] w-full cursor-grab select-none overflow-hidden rounded-none bg-input [-webkit-touch-callout:none] focus-visible:outline-none focus-visible:shadow-focus active:cursor-grabbing motion-safe:data-[drag-armed=true]:animate-card-armed',
+            'relative block aspect-[421/614] w-full cursor-grab select-none overflow-hidden rounded-none bg-input [-webkit-touch-callout:none] focus-visible:outline-none focus-visible:shadow-focus active:cursor-grabbing motion-safe:data-[drag-armed=true]:anim-card-armed',
             isSelected && 'shadow-focus',
             // La que se arrastra queda atenuada en su lugar (el fantasma va con el puntero).
             cardDrag.ghost?.card.id === card.id && 'opacity-40',
@@ -150,7 +150,7 @@ export function TierMakerBoard({ list, selectedId, onSelect, onMove, onRemoveCar
     // Cada fila va en su caja (`data-tier-row`): es lo que se levanta al arrastrarla y lo que vuela a su lugar al reordenarlas; los botones de abajo y la bandeja también. Donde se puede soltar una carta
     // (`data-tier-drop`) es la caja entera de cada fila y la de la bandeja, con el recuadro de color y la columna del final.
     // Una columna `minmax(0,1fr)`: con la columna `auto`, el nombre largo de la carta elegida (en la barra de abajo) ensanchaba el tablero y la página se corría de costado.
-    <div ref={boardRef} className={cx('relative grid grid-cols-[minmax(0,1fr)] gap-0.5', !reordered && 'stagger [--stagger-step:60ms]', (rowDrag.draggingId || cardDrag.ghost) && 'select-none')}>
+    <div ref={boardRef} data-anim-step={60} className={cx('relative grid grid-cols-[minmax(0,1fr)] gap-0.5', !reordered && 'anim-stagger', (rowDrag.draggingId || cardDrag.ghost) && 'select-none')}>
       {list.tiers.map((tier, index) => {
         const to: Place = { kind: 'tier', id: tier.id }
 

@@ -22,8 +22,8 @@ describe('ShineFrame', () => {
       expect(layer).toHaveClass('pointer-events-none', 'motion-reduce:hidden')
       expect(layer.className).not.toContain('animate-')
     }
-    expect(container.querySelector('.animate-spin')).not.toBeNull()
-    expect(container.querySelector('.animate-shine')).not.toBeNull()
+    expect(container.querySelector('.anim-spin')).not.toBeNull()
+    expect(container.querySelector('.anim-shine')).not.toBeNull()
     // El marco no recorta el foco del botón: lo recortan sus capas.
     expect(container.firstElementChild?.className).not.toContain('overflow-hidden')
   })

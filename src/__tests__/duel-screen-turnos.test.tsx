@@ -294,13 +294,13 @@ describe('la pantalla del duelo', () => {
     expect(within(second.guest.container).getByText('Ana ya tiró: te toca.')).toBeInTheDocument()
     expect(within(second.host.container).getByRole('button', { name: 'Tirar el dado' })).toBeDisabled()
     // El dado de Ana gira también en la pantalla de Beto, y el de Beto sigue vacío hasta que tire.
-    expect(dice(second.guest)?.querySelectorAll('[class*="animate-die-spin"]')).toHaveLength(1)
+    expect(dice(second.guest)?.querySelectorAll('[class*="anim-die-spin"]')).toHaveLength(1)
     expect(dice(second.guest)?.textContent).toContain('?')
     click(second.guest, 'Tirar el dado')
     flush()
     // Ya tiraron los dos: cada uno ve los dos dados (sin lugares vacíos) y, sin empate, quién elige.
     for (const view of [second.host, second.guest]) {
-      expect(dice(view)?.querySelectorAll('[class*="animate-die-spin"]')).toHaveLength(2)
+      expect(dice(view)?.querySelectorAll('[class*="anim-die-spin"]')).toHaveLength(2)
       expect(dice(view)?.textContent).not.toContain('?')
     }
     const tied = within(second.host.container).queryByText(/^Empate en [1-6]: tiren de nuevo.$/) !== null
@@ -329,7 +329,7 @@ describe('la pantalla del duelo', () => {
     for (const view of [host, guest]) {
       expect(hands(view)?.textContent).toContain('✊')
       expect(hands(view)?.textContent).toContain('✌')
-      expect(hands(view)?.querySelectorAll('[class*="animate-rps-reveal"]')).toHaveLength(2)
+      expect(hands(view)?.querySelectorAll('[class*="anim-rps-reveal"]')).toHaveLength(2)
     }
   })
 
@@ -502,12 +502,12 @@ describe('la pantalla del duelo', () => {
     // Al abrir el chat, lo escrito antes está quieto; lo que se escribe con él abierto entra con su animación.
     click(host, 'Chat')
     const hostChat = within(screen.getByRole('dialog', { name: 'Chat' }))
-    expect(bubble(hostChat, 'Primero')).not.toHaveClass('motion-safe:animate-message-in')
+    expect(bubble(hostChat, 'Primero')).not.toHaveClass('motion-safe:anim-message-in')
     fireEvent.change(hostChat.getByLabelText('Escribí un mensaje'), { target: { value: 'Segundo' } })
     fireEvent.click(hostChat.getByRole('button', { name: 'Enviar' }))
     flush()
-    expect(bubble(hostChat, 'Segundo')).toHaveClass('motion-safe:animate-message-in', 'origin-bottom-right')
-    expect(bubble(hostChat, 'Primero')).not.toHaveClass('motion-safe:animate-message-in')
+    expect(bubble(hostChat, 'Segundo')).toHaveClass('motion-safe:anim-message-in', 'origin-bottom-right')
+    expect(bubble(hostChat, 'Primero')).not.toHaveClass('motion-safe:anim-message-in')
   })
 
   it('las fases y el turno: los dos ven en qué fase va quien juega, cada fase cruza el campo en una banda del color de quien juega (sin turno ni nombre) y, al terminar el turno, "Tu turno" para el lector', () => {

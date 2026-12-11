@@ -503,7 +503,7 @@ function HoldSample() {
       layout="column"
       note={
         <>
-          Mantener apretada una carta del campo de la práctica (450 ms, con el mouse, el dedo o el lápiz) la cambia de posición sin abrir el menú: de ataque a defensa y al revés, y boca abajo la Invoca por Volteo; un Link, una Mágica o una Trampa no hacen nada (al soltarlas se abre su menú). En un duelo, no. El deck se mantiene para su menú, se toca para buscar y se arrastra para robar. Mientras se espera, la carta o el deck se hunden de a poco (<Tag>data-holding</Tag>, <Tag>animate-hold-press</Tag>: arranca a los 120 ms, así un toque no los mueve; con el movimiento reducido, nada). Archivos: <Tag>app/use-mat-drag.ts</Tag> (<Tag>onHold</Tag>, <Tag>HOLD_MS</Tag>) y <Tag>probability/MatFx.tsx</Tag> (<Tag>HOLD_PRESS</Tag>).
+          Mantener apretada una carta del campo de la práctica (450 ms, con el mouse, el dedo o el lápiz) la cambia de posición sin abrir el menú: de ataque a defensa y al revés, y boca abajo la Invoca por Volteo; un Link, una Mágica o una Trampa no hacen nada (al soltarlas se abre su menú). En un duelo, no. El deck se mantiene para su menú, se toca para buscar y se arrastra para robar. Mientras se espera, la carta o el deck se hunden de a poco (<Tag>data-holding</Tag>, <Tag>anim-hold-press</Tag>: arranca a los 120 ms, así un toque no los mueve; con el movimiento reducido, nada). Archivos: <Tag>app/use-mat-drag.ts</Tag> (<Tag>onHold</Tag>, <Tag>HOLD_MS</Tag>) y <Tag>probability/MatFx.tsx</Tag> (<Tag>HOLD_PRESS</Tag>).
         </>
       }
     >
@@ -681,8 +681,8 @@ function TrailSample() {
         <>
           Mientras elegís a quién atacar, tu monstruo lleva el aro rojo quieto y, con el mouse sobre un objetivo, la estela va hasta él (en el celular, sólo el aro). Cuando ataca el rival, la estela queda de su
           monstruo a tu carta o a tus vidas mientras le podés responder y se va con el daño. Es un solo renglón de chevrones con su halo de fondo (dos nodos) y sólo se anima <Tag>translate</Tag>
-          (<Tag>animate-chevrons</Tag>); con el movimiento reducido queda quieta. Sin estela en la mesa manual, los replays ni el video. «Probar el ataque»: el atacante embiste (28 px), la espada golpea y el objetivo,
-          que sale del campo, se parte en dos (<Tag>animate-card-split-a/b</Tag>, sólo el objetivo de un ataque: el núcleo no dice otras destrucciones). Archivos: <Tag>probability/AttackFx.tsx</Tag> (<Tag>ChevronTrail</Tag>,{' '}
+          (<Tag>anim-chevrons</Tag>); con el movimiento reducido queda quieta. Sin estela en la mesa manual, los replays ni el video. «Probar el ataque»: el atacante embiste (28 px), la espada golpea y el objetivo,
+          que sale del campo, se parte en dos (<Tag>anim-card-split-a/b</Tag>, sólo el objetivo de un ataque: el núcleo no dice otras destrucciones). Archivos: <Tag>probability/AttackFx.tsx</Tag> (<Tag>ChevronTrail</Tag>,{' '}
           <Tag>AttackTrail</Tag>, <Tag>AttackFx</Tag>) y <Tag>app/attack-trail.ts</Tag>.
         </>
       }

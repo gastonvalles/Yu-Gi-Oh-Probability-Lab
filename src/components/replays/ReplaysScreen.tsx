@@ -373,7 +373,7 @@ export function ReplaysScreen(props: ReplaysScreenProps = {}) {
 }
 
 /** La grilla de videos (y la de lugares vacíos de abajo): una columna en el celular, dos y tres después (`xl`, no `min-[1101px]`: con `sm:grid-cols-2` el arbitrario queda antes en el CSS y pierde). */
-const GRID = 'stagger m-0 grid list-none gap-x-4 gap-y-8 p-0 sm:grid-cols-2 xl:grid-cols-3'
+const GRID = 'anim-stagger m-0 grid list-none gap-x-4 gap-y-8 p-0 sm:grid-cols-2 xl:grid-cols-3'
 
 /** El lugar vacío de un video (la miniatura, el círculo y las dos líneas): lo que se ve al traer más y al cambiar de pestaña. */
 function ReplaySkeleton({ className }: { className?: string }) {

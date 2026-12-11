@@ -160,7 +160,7 @@ export function MobileCardSearch({
               className={`${field} h-11 w-full pl-9 pr-11 text-base [-webkit-appearance:none] [appearance:none] [&::-webkit-search-cancel-button]:hidden`}
             />
             {status === 'loading' ? (
-              <span className="pointer-events-none absolute right-11 top-1/2 -mt-2 size-4 animate-spin rounded-full border-2 border-foreground/20 border-t-info" />
+              <span className="pointer-events-none absolute right-11 top-1/2 -mt-2 size-4 anim-spin rounded-full border-2 border-foreground/20 border-t-info" />
             ) : null}
             {query.length > 0 ? (
               <button

@@ -60,7 +60,7 @@ export function LabFailureBreakdown({ result }: LabFailureBreakdownProps) {
               <Icon name={isOpen ? 'chevron-down' : 'chevron-right'} size={18} className="text-soft" />
             </button>
             {isOpen ? (
-              <div id={panelId} className="grid gap-2.5 pb-3.5 pl-6.5 pr-1 pt-1 motion-safe:animate-step-in">
+              <div id={panelId} className="grid gap-2.5 pb-3.5 pl-6.5 pr-1 pt-1 motion-safe:anim-step-in">
                 {rules.length === 0 ? (
                   <p className="m-0 text-body text-muted">{t(row.empty)}</p>
                 ) : (

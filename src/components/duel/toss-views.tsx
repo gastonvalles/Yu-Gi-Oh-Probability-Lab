@@ -39,7 +39,7 @@ export function DieSeat({ snapshot, side }: { snapshot: DuelSnapshot; side: 'min
 /** La mano de piedra-papel-tijera de uno de los dos, debajo de su tarjeta de la sala (se sacude y aparece; con otra jugada, otra `key`: vuelve a aparecer). */
 export function RpsSeat({ pick }: { pick: RpsPick }) {
   return (
-    <span aria-hidden="true" className="animate-rps-reveal text-[3.5rem] leading-none motion-reduce:animate-none">
+    <span aria-hidden="true" className="anim-rps-reveal text-[3.5rem] leading-none motion-reduce:anim-none">
       {RPS_GLYPH[pick]}
     </span>
   )
@@ -66,7 +66,7 @@ export function RpsStage({ mine, theirs, myName, rival }: { mine: RpsPick; their
     <div className="grid grid-cols-2 gap-2" data-stage="rps">
       {hands.map((hand, index) => (
         <div key={`${index}-${hand.pick}`} className="grid justify-items-center gap-1">
-          <span aria-hidden="true" className="animate-rps-reveal text-[3.5rem] leading-none motion-reduce:animate-none">
+          <span aria-hidden="true" className="anim-rps-reveal text-[3.5rem] leading-none motion-reduce:anim-none">
             {RPS_GLYPH[hand.pick]}
           </span>
           <span className="max-w-full truncate text-micro font-semibold text-muted">{hand.name}</span>

@@ -1071,7 +1071,7 @@ function deltaOverlay(side: 0 | 1, delta: number, scene: Scene, theme: VideoAsse
     start,
     duration: MESA.delta / speed,
     draw: (ctx, p) => {
-      // Como `animate-linger`: entra, se queda y en el último 15 % sube un poco y se funde.
+      // Como `anim-linger`: entra, se queda y en el último 15 % sube un poco y se funde.
       ctx.globalAlpha = keyed(p, [[0, 0], [0.1, 1], [0.85, 1], [1, 0]])
       ctx.fillStyle = delta < 0 ? theme.danger : theme.success
       ctx.font = `800 ${20 * s}px ${FONT}`
