@@ -20,7 +20,7 @@ import { Button } from '../../ui/Button'
 import { cx } from '../../ui/cx'
 import { Heading } from '../../ui/Heading'
 import { Icon } from '../../ui/Icon'
-import { CloseButton, IconButton } from '../../ui/IconButton'
+import { CloseButton, HitArea, IconButton } from '../../ui/IconButton'
 import { SearchField } from '../../ui/SearchField'
 import { Segmented } from '../../ui/Segmented'
 import { overline } from '../../ui/typography'
@@ -69,7 +69,7 @@ const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 /** Chip de un rol o de un criterio de «Más»: elegido, el aro lima por dentro y el texto lima (no corre nada de lugar). De a dos por fila desde 360 px; en 320, de a uno (de a dos, «Disruption» se cortaba). */
 const CHIP =
-  'flex min-h-13 w-full items-center gap-2.5 rounded-control bg-input px-3 text-left text-body font-semibold text-foreground transition-[background-color,color,box-shadow] duration-150 hover:bg-input-hover focus-visible:outline-none focus-visible:shadow-focus aria-pressed:text-info-soft aria-pressed:inset-ring-2 aria-pressed:inset-ring-info disabled:pointer-events-none disabled:opacity-45'
+  'flex min-h-13 w-full items-center gap-2.5 rounded-control bg-input px-3 text-body font-semibold text-foreground transition-[background-color,color,box-shadow] duration-150 hover:bg-input-hover aria-pressed:text-info-soft aria-pressed:inset-ring-2 aria-pressed:inset-ring-info disabled:pointer-events-none disabled:opacity-45'
 
 function initialTabOf(matcher: Matcher | null, fallback: PickerTab): PickerTab {
   if (!matcher) return fallback
@@ -190,9 +190,9 @@ export function CategoryPicker({ index, currentMatcher, derivedMainCards: allCar
               ) : (
                 <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                   {visibleRoles.map((option) => (
-                    <button
+                    <HitArea
                       key={option.key}
-                      type="button"
+                      layout="flow"
                       className={CHIP}
                       aria-pressed={isPicked(option)}
                       disabled={option.copies === 0}
@@ -203,7 +203,7 @@ export function CategoryPicker({ index, currentMatcher, derivedMainCards: allCar
                       <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-[rgb(var(--role-rgb))]" />
                       <span className="min-w-0 flex-1 truncate">{option.label}</span>
                       <span className="shrink-0 font-normal tabular-nums text-muted">{formatCopies(option.copies)}</span>
-                    </button>
+                    </HitArea>
                   ))}
                 </div>
               )}
@@ -223,11 +223,11 @@ export function CategoryPicker({ index, currentMatcher, derivedMainCards: allCar
 
                     return (
                       <li key={card.id} className="[contain-intrinsic-size:auto_60px] [content-visibility:auto]">
-                        <button
-                          type="button"
+                        <HitArea
+                          layout="flow"
                           aria-pressed={selected}
                           aria-label={t('builder.picker.option', { label: card.name, copies: copiesText(getRemainingCopies(card, usedCopies)) })}
-                          className="flex min-h-15 w-full items-center gap-3 rounded-control px-2 py-1.5 text-left text-body font-semibold text-foreground transition-[background-color,color,box-shadow] duration-150 hover:bg-tint/7 focus-visible:outline-none focus-visible:shadow-focus aria-pressed:bg-tint/8 aria-pressed:text-info-soft aria-pressed:inset-ring-2 aria-pressed:inset-ring-info"
+                          className="flex min-h-15 w-full items-center gap-3 rounded-control px-2 py-1.5 text-body font-semibold text-foreground transition-[background-color,color,box-shadow] duration-150 hover:bg-tint/7 aria-pressed:bg-tint/8 aria-pressed:text-info-soft aria-pressed:inset-ring-2 aria-pressed:inset-ring-info"
                           onClick={() => toggleCard(card.id)}
                         >
                           <span className="block aspect-[421/614] w-8 shrink-0 overflow-hidden bg-input">
@@ -241,7 +241,7 @@ export function CategoryPicker({ index, currentMatcher, derivedMainCards: allCar
                           >
                             {selected ? <Icon name="check" size={12} strokeWidth={3} /> : null}
                           </span>
-                        </button>
+                        </HitArea>
                       </li>
                     )
                   })}
@@ -257,9 +257,9 @@ export function CategoryPicker({ index, currentMatcher, derivedMainCards: allCar
               {visibleMore.map((group) => (
                 <MoreSection key={group.key} title={group.label}>
                   {group.options.map((option) => (
-                    <button
+                    <HitArea
                       key={option.key}
-                      type="button"
+                      layout="flow"
                       className={CHIP}
                       aria-pressed={isPicked(option)}
                       aria-label={t('builder.picker.option', { label: option.label, copies: copiesText(option.copies) })}
@@ -267,7 +267,7 @@ export function CategoryPicker({ index, currentMatcher, derivedMainCards: allCar
                     >
                       <span className="min-w-0 flex-1 truncate">{option.label}</span>
                       <span className="shrink-0 font-normal tabular-nums text-muted">{formatCopies(option.copies)}</span>
-                    </button>
+                    </HitArea>
                   ))}
                 </MoreSection>
               ))}
