@@ -89,7 +89,7 @@ describe('la mesa de práctica', () => {
     expect(spotlight()).not.toHaveTextContent('Robás')
     expect(spotlight()?.querySelector('figcaption')).toHaveTextContent('Imperm')
     // Sale del deck: aparece de dorso y se da vuelta en 3D; la mano se enmarca porque recibió una carta.
-    expect(spotlight()?.querySelector('.animate-fx-flip-in')).not.toBeNull()
+    expect(spotlight()?.querySelector('.anim-fx-flip-in')).not.toBeNull()
     expect(document.querySelector('[data-fx="hand"]')).not.toBeNull()
 
     // De la mano al cementerio es la única jugada que no se muestra grande: la carta viaja a su pila, el paso queda en el registro y el centro se despeja.
@@ -153,7 +153,7 @@ describe('la mesa de práctica', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Zona de monstruo 1: elegir' }))
       const burst = zone('Zona de monstruo 1').querySelector('[data-fx="landing"]')
       expect(burst).toHaveAttribute('data-tone', 'normal')
-      expect(burst?.querySelector('span')?.style.animationDelay).toBe(`${Math.round(FLIGHT_MS * LANDING_AT)}ms`)
+      expect(burst?.querySelector('span')).toHaveAttribute('data-anim-delay', String(Math.round(FLIGHT_MS * LANDING_AT)))
       expect(zone('Zona de monstruo 2').querySelector('[data-fx="landing"]')).toBeNull()
 
       // Una fase nueva: la banda con su nombre y nada más, también de la End Phase a la Draw Phase (el turno nuevo no se escribe); en la práctica, siempre la tuya.

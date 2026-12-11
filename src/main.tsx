@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import { UI_ANIMATION_MS } from './app/motion'
 import { applyEffects } from './app/effects'
+import { startNamedMotion } from './app/named-motion'
 import { applyPalette } from './app/palette'
 import { getLocale, loadLocale, syncSiteMeta } from './i18n'
 import { ErrorBoundary } from './components/ui/ErrorBoundary'
@@ -19,6 +20,8 @@ document.documentElement.style.setProperty('--motion-duration', `${UI_ANIMATION_
 
 applyPalette()
 applyEffects()
+// Las animaciones con nombre (`anim-…`): las mueve `motion`, no CSS (Motion 5/5).
+startNamedMotion()
 
 const root = createRoot(appRoot)
 

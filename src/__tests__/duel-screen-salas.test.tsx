@@ -1061,7 +1061,7 @@ describe('la pantalla del duelo', () => {
     // El cartel del ataque (role=status) es pasajero; la línea del registro, en cambio, se queda: se busca el cartel.
     const attackBanner = (view: RenderResult, text = 'Ana te ataca directo') => within(view.container).queryAllByText(text).find((element) => element.getAttribute('role') === 'status')
     /** De dónde salen las espadas (en la mesa de cada uno) y adónde llegan. */
-    const flights = () => ({ from: centers('.animate-fx-beam'), to: centers('.animate-fx-shock') })
+    const flights = () => ({ from: centers('.anim-fx-beam'), to: centers('.anim-fx-shock') })
 
     // Ataque directo: Beto lo lee en un cartel y ve la espada cruzar su mesa (la de Ana también la ve cruzar la suya); nadie ve una carta grande en el centro.
     tap(zoneOf(host, 'Zona de monstruo 1').getAllByRole('button')[0]!)

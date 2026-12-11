@@ -18,7 +18,7 @@ describe('esqueleto de carga', () => {
     const skeleton = container.querySelector('[aria-hidden="true"]')
 
     expect(skeleton).not.toBeNull()
-    expect(skeleton?.className).not.toContain('animate-shimmer')
+    expect(skeleton?.className).not.toContain('anim-shimmer')
   })
 
   // El `relative` del esqueleto va después de `absolute` en el CSS y le ganaba: el esqueleto quedaba en el flujo y empujaba la imagen (transparente) una carta más abajo.
@@ -49,6 +49,6 @@ describe('esqueleto de carga', () => {
   it('el de siempre sí lo lleva', () => {
     const { container } = render(<Skeleton />)
 
-    expect(container.firstElementChild?.className).toContain('before:animate-shimmer')
+    expect(container.firstElementChild?.className).toContain('before:anim-shimmer')
   })
 })

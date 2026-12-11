@@ -123,1043 +123,66 @@
   /* Sin curva con nombre, a propósito: los bucles (respiran, van y vienen) usan la palabra `ease-in-out` de CSS, que es simétrica (el token no lo es).
      `linear` queda para el reloj (la cuenta del turno, la moneda como tiempo base, el anillo que se barre), para lo que gira sin fin y para el parallax (ahí el avance lo marca el scroll). */
 
-  --animate-shimmer: shimmer 1.2s ease-in-out infinite;
-  --animate-shine: shine 3.6s var(--ease-out) infinite;
-  /* El pulso de Tailwind (`animate-pulse`: los puntos en vivo y los esqueletos de carga) trae su propia curva: se pasa a la palabra `ease-in-out`, como los demás bucles. */
-  --animate-pulse: pulse 2s ease-in-out infinite;
-  /* Lo que se marca (una carta pública del rival): late dos veces y queda con su borde quieto; un bucle sin fin deja una capa animada por carta. */
-  --animate-pulse-twice: pulse 2s ease-in-out 2;
-  /* Lo que entra y sale (un aviso, una pantalla; los modales, hojas, cajones y menús, con `motion`: `ENTRIES` de `app/use-presence.ts`): su curva y sus duraciones, en «Entrar y salir», más abajo. */
-  --animate-toast-in: toast-in var(--duracion-rapida) var(--ease-entrada) both;
-  --animate-toast-out: toast-out var(--duracion-salida) var(--ease-out) both;
-  --animate-fab-pulse: fab-pulse 700ms var(--ease-out);
-  --animate-mascot-drop: mascot-drop 420ms var(--ease-snap) both;
-  --animate-marching-ants: marching-ants var(--motion-duration) linear infinite;
-  --animate-card-armed: card-armed 160ms var(--ease-out);
-  --animate-step-in: step-in 150ms var(--ease-out) both;
-  /* El velo del `Modal`: la entrada de los velos (`nav-scrim`), sin quedarse en su último cuadro, así al minimizar transiciona su `opacity` (una animación que se queda la tapa). */
-  --animate-veil-in: nav-scrim 200ms var(--ease-out) backwards;
-  --animate-pop: pop var(--motion-duration) var(--ease-snap) both;
-  /* Lo pasajero (el −N de las vidas, el globo de una señal, el emoji del rival): entra como un pop, se queda y se funde al final. La duración la pone cada uso con `style` (animationDuration). */
-  --animate-linger: linger 1600ms var(--ease-out) both;
-  /* Una carta que se suma a una zona del deck: sube un poco y se asienta (sin relleno hacia adelante: no deja un contexto de apilado detrás). */
-  --animate-card-in: card-in 240ms var(--ease-out) backwards;
-  /* La pista de «deslizá para dar vuelta»: entra, se queda un rato y se va sola. */
-  --animate-flip-hint: flip-hint 3600ms var(--ease-out) 700ms both;
-  /* El resultado de la moneda o el dado aparece cuando terminan de girar. */
-  --animate-reveal: pop var(--motion-duration) var(--ease-snap) 1.4s both;
-  --animate-toss-hop: toss-hop 1.4s linear both;
-  --animate-toss-shadow: toss-shadow 1.4s linear both;
-  --animate-coin-spin: coin-spin 1.4s var(--ease-snap) both;
-  /* Piedra, papel o tijera: las dos manos se sacuden tres veces y aparece lo que eligió cada uno. */
-  --animate-rps-reveal: rps-reveal 1.2s var(--ease-out) both;
-  --animate-die-spin: die-spin 1.4s var(--ease-snap) both;
-  /* Con «Efectos completos» (Master Duel, sin alargar: ver `Toss.tsx`), la tirada termina en 1,08 s (la moneda, el mismo salto; el dado, cuatro botes que se achican) y de 1,08 a 1,4 s
-     el resultado queda quieto y se marca: un aro dorado que se abre y un destello, una sola vez. Antes del aro no se ve (sólo `forwards`: la clase lo deja en opacidad 0). */
-  --animate-toss-hop-mark: toss-hop 1.08s linear both;
-  --animate-toss-shadow-mark: toss-shadow 1.08s linear both;
-  --animate-coin-spin-mark: coin-spin 1.08s var(--ease-snap) both;
-  --animate-toss-bounce: toss-bounce 1.08s linear both;
-  --animate-toss-bounce-shadow: toss-bounce-shadow 1.08s linear both;
-  --animate-die-spin-mark: die-spin 1.08s var(--ease-snap) both;
-  --animate-toss-mark: feel-ring 320ms var(--ease-out) 1.08s forwards;
-  --animate-toss-flash: feel-flash 320ms var(--ease-out) 1.08s forwards;
-  /* El final (`ResultHero`, Master Duel sin alargar): «Victoria» cae como un golpe (×3 → ×0,9 al 47 %, 283 ms, y se asienta en 1) y «Derrota» / «Empate» entran letra por letra
-     deslizándose desde la izquierda; todo termina a los 600 ms, cuando llegan los botones, como antes. */
-  --animate-result-slam: result-slam 600ms var(--ease-golpe) both;
-  --animate-letter-slide: letter-slide 300ms var(--ease-out) both;
-  --animate-rule-in: rule-in var(--motion-duration) var(--ease-snap) both;
-  /* Los mensajes rápidos del duelo (🤔 y 👍): el botón rebota al apretarlo y su emoji sube y se desvanece. */
-  --animate-reaction-press: reaction-press 350ms var(--ease-snap);
-  --animate-reaction-rise: reaction-rise 800ms var(--ease-out) forwards;
-  /* El número del reloj de turnos parpadea en rojo cuando falta poco. */
-  --animate-turn-blink: turn-blink 1s ease-in-out infinite;
-  /* Un mensaje que llega al chat (o una jugada en el registro): sube un poco desde su lado y se asienta. */
-  --animate-message-in: message-in 240ms var(--ease-snap) both;
-  --animate-sheet-in: sheet-in var(--duracion-entrada) var(--ease-entrada) both;
-  --animate-card-glow: card-glow var(--motion-duration) var(--ease-out);
-  /* Activar una carta o efecto en la mesa de práctica: la carta aparece grande en el centro de la pantalla, con brillo amarillo, y se desvanece (como en DuelingBook). */
-  --animate-card-activate-center: card-activate-center 950ms var(--ease-out) both;
-  /* Lo que el rival activa, revela o declara y es público: la carta entra rápido y se queda 3 s para leerla (y su nombre) antes de irse; no ataja toques. */
-  --animate-card-activate-linger: card-activate-linger 3000ms var(--ease-out) both;
-  /* Lo mismo, con el efecto que activó escrito debajo de la carta: 7 s, lo que lleva leer una frase de una carta (y decidir si se responde). */
-  --animate-card-activate-read: card-activate-linger 7000ms var(--ease-out) both;
-  /* El mazo de la mesa: tirón de la carta de arriba al repartir (el barajado va en `app/shuffle-fx.ts`, carta por carta). */
-  --animate-pile-draw: pile-draw 200ms var(--ease-out);
-  /* Mantener apretada una carta del campo o el deck: se hunde de a poco mientras se espera la retención (`HOLD_MS` de use-mat-drag.ts: 120 ms de espera, así un toque no la mueve, y 330 de hundirse). */
-  --animate-hold-press: hold-press 330ms var(--ease-out) 120ms both;
-  /* Efectos de la mesa de práctica (MatFx.tsx): marcos de colores con una luz que les da la vuelta, mira de objetivo, destello de invocación, cartel de fase y zonas que se ofrecen. `--fx-rgb` (r g b) es el color de cada uno. */
-  --animate-fx-frame-in: fx-frame-in 200ms var(--ease-out) both;
-  /* Las fichas de un monstruo que llega a su casilla (`StatTag`): el Nivel, Rango o LINK baja desde arriba y el ATK/DEF sube desde abajo, con un pop corto (la espera la pone cada uso). */
-  --animate-chip-drop: chip-drop 380ms var(--ease-snap) backwards;
-  --animate-chip-rise: chip-rise 380ms var(--ease-snap) backwards;
-  --animate-fx-orbit: fx-orbit 1.2s linear 3;
-  --animate-fx-shine: fx-shine 850ms var(--ease-out) 100ms both;
-  --animate-fx-lock: fx-lock 480ms var(--ease-snap) both;
-  --animate-fx-ping: fx-ping 750ms var(--ease-out) both;
-  --animate-fx-spin: fx-spin 6s linear infinite;
-  /* Una carta negada (`VOIDED_ART`): el pulso de Tailwind a un ciclo por segundo, para que se vea latir en lo que dura el aviso (1,2 s; WCAG 2.3.1 pide menos de 3 destellos por segundo). */
-  --animate-fx-void: pulse 1s ease-in-out infinite;
-  /* El destello de una invocación espera (`animation-delay` en línea) a que la carta aterrice: una variable con `var()` en el token se resolvería en la raíz, no en el elemento. Las ondas y las chispas empiezan en `opacity: 1`, así que van sin relleno hacia atrás (`forwards`) y con `opacity-0` de base: no se ven durante la espera. */
-  --animate-fx-flash: fx-flash 560ms var(--ease-out) both;
-  --animate-fx-shock: fx-shock 720ms var(--ease-snap) forwards;
-  --animate-fx-spark: fx-spark 680ms var(--ease-snap) forwards;
-  /* Un ataque (AttackFx.tsx): el rayo y la espada salen del atacante hacia el objetivo (la distancia, `--len`, la pone el componente) y el impacto, con las ondas y chispas de arriba, empieza cuando llegan. */
-  --animate-fx-beam: fx-beam 900ms var(--ease-out) both;
-  --animate-fx-blade: fx-blade 900ms var(--ease-out) both;
-  /* La estela de un ataque (`ChevronTrail`): el renglón de chevrones avanza un dibujo (30 px, dos chevrones) por vuelta, en bucle; sólo `translate`. */
-  --animate-chevrons: chevrons 700ms linear infinite;
-  --animate-fx-stage: fx-stage 950ms var(--ease-out) both;
-  /* Una carta que sale del deck o del Extra aparece de dorso y se da vuelta en 3D. */
-  --animate-fx-flip-in: fx-flip-in 520ms var(--ease-snap) 60ms both;
-  /* El marco de la mano cuando recibe una carta. */
-  --animate-fx-zone: fx-zone 900ms var(--ease-out) both;
-  /* El rombo del medio de una zona que se puede elegir (`mat-pick-diamond`): late despacio. */
-  --animate-mat-diamond: mat-diamond 1.6s ease-in-out infinite;
-  /* La placa de los carteles del duelo (DuelMedal): entra una vez y se queda quieta (nada gira sin fin). */
-  --animate-plate-in: plate-in 700ms var(--ease-snap) both;
-  --animate-banner-veil: banner-veil 2.8s var(--ease-out) both;
-  /* La cadena en grande: el campo baja de más mientras entra un eslabón (lo que dura su `CHAIN_LINK_MS`). */
-  --animate-chain-veil: banner-veil 700ms var(--ease-out) both;
-  --animate-banner-rise: banner-rise 600ms var(--ease-out) 350ms both;
-  /* El golpe letal en cámara lenta (`LethalBlow`, 1500 ms = `LETHAL_MS`): el destello, los rayos desde el punto del golpe y el daño en grande. */
-  --animate-lethal-flash: lethal-flash 1500ms var(--ease-out) both;
-  --animate-lethal-ray: lethal-ray 1500ms var(--ease-out) both;
-  --animate-lethal-number: lethal-number 1500ms var(--ease-out) both;
-  /* La carta que un ataque saca del campo se parte en dos (`AttackFx`): las mitades del eslabón, más lentas. */
-  --animate-card-split-a: split-a 520ms var(--ease-out) forwards;
-  --animate-card-split-b: split-b 520ms var(--ease-out) forwards;
-
-  /* Brillo de carga: sólo se mueve un degradé con transform (compuesto en la GPU, sin repintar). */
-  @keyframes shimmer {
-    from {
-      transform: translateX(-100%);
-    }
-
-    to {
-      transform: translateX(100%);
-    }
-  }
-
-  /* El brillo de `ShineFrame`: una pausa y un cruce. Mueve la propiedad `translate` (la de las utilidades `-translate-*`, que no pisa el `skew` de la barra): compuesto, sin repintar. */
-  @keyframes shine {
-    0%,
-    60% {
-      translate: -130% 0;
-    }
-
-    100% {
-      translate: 430% 0;
-    }
-  }
-
-  @keyframes flip-hint {
-    0% {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-
-    10%,
-    80% {
-      opacity: 1;
-      transform: none;
-    }
-
-    100% {
-      opacity: 0;
-      transform: none;
-    }
-  }
-
-  @keyframes card-in {
-    from {
-      opacity: 0;
-      transform: translateY(6px) scale(0.9);
-    }
-  }
-
-  @keyframes pop {
-    from {
-      opacity: 0;
-      transform: scale(0.7);
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  /* Lo pasajero: entra como `pop` (10 % de su vida), se queda y en el último 15 % sube 4 px y se funde. En un @keyframes el navegador ignora var() en la curva de cada cuadro: aquí van los
-     valores de `--ease-snap` (la entrada) y `--ease-out` (la salida), y `__tests__/motion-curves.test.ts` verifica que sean esos y que al 95 % la opacidad quede bajo 0,3. */
-  @keyframes linger {
-    0% {
-      opacity: 0;
-      transform: translateY(0) scale(0.7);
-      animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
-    }
-
-    10% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    85% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-    }
-
-    100% {
-      opacity: 0;
-      transform: translateY(-4px) scale(1);
-    }
-  }
-
-  /* Moneda y dado: el salto va aparte del giro. Sube rápido y baja acelerando, con un segundo pique corto. */
-  @keyframes rps-reveal {
-    0% {
-      opacity: 0;
-      transform: translateY(0) scale(0.5);
-    }
-
-    12% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    24% {
-      transform: translateY(-14px) rotate(-8deg);
-    }
-
-    36% {
-      transform: translateY(0) rotate(0deg);
-    }
-
-    48% {
-      transform: translateY(-14px) rotate(8deg);
-    }
-
-    60% {
-      transform: translateY(0) rotate(0deg);
-    }
-
-    72% {
-      transform: translateY(-14px) rotate(-8deg);
-    }
-
-    86% {
-      transform: translateY(0) rotate(0deg) scale(1.18);
-    }
-
-    100% {
-      transform: translateY(0) rotate(0deg) scale(1);
-    }
-  }
-
-  /* En un @keyframes el navegador ignora var() en la curva de cada cuadro: aquí van los valores de sus tokens (`--ease-gravedad-*`, `--ease-in-out`), y `__tests__/motion-curves.test.ts` verifica que sean esos. */
-  @keyframes toss-hop {
-    0% {
-      transform: translateY(0);
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    45% {
-      transform: translateY(-4rem);
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    72% {
-      transform: translateY(0);
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    86% {
-      transform: translateY(-0.9rem);
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    100% {
-      transform: translateY(0);
-    }
-  }
-
-  /* La sombra en el piso se achica mientras la moneda o el dado están en el aire. */
-  @keyframes toss-shadow {
-    0% {
-      transform: scale(1);
-      opacity: 0.55;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    45% {
-      transform: scale(0.5);
-      opacity: 0.2;
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    72% {
-      transform: scale(1);
-      opacity: 0.55;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    86% {
-      transform: scale(0.85);
-      opacity: 0.4;
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    100% {
-      transform: scale(1);
-      opacity: 0.55;
-    }
-  }
-
-  /* Los botes del dado (Master Duel: cuatro, cada uno más bajo, 1 → 0,26 → 0,17 → 0,07 del primero) y su sombra, con la gravedad de la moneda. */
-  @keyframes toss-bounce {
-    0% {
-      transform: translateY(0);
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    20% {
-      transform: translateY(-4rem);
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    35% {
-      transform: translateY(0);
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    45% {
-      transform: translateY(-1.04rem);
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    52% {
-      transform: translateY(0);
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    61% {
-      transform: translateY(-0.68rem);
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    66% {
-      transform: translateY(0);
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    75% {
-      transform: translateY(-0.28rem);
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    85%,
-    100% {
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes toss-bounce-shadow {
-    0% {
-      transform: scale(1);
-      opacity: 0.55;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    20% {
-      transform: scale(0.5);
-      opacity: 0.2;
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    35% {
-      transform: scale(1);
-      opacity: 0.55;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    45% {
-      transform: scale(0.87);
-      opacity: 0.46;
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    52% {
-      transform: scale(1);
-      opacity: 0.55;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    61% {
-      transform: scale(0.92);
-      opacity: 0.49;
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    66% {
-      transform: scale(1);
-      opacity: 0.55;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    75% {
-      transform: scale(0.97);
-      opacity: 0.53;
-      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
-    }
-
-    85%,
-    100% {
-      transform: scale(1);
-      opacity: 0.55;
-    }
-  }
-
-  /* «Victoria» cae como un golpe (la curva va en la animación: `--ease-golpe` en cada tramo). */
-  @keyframes result-slam {
-    0% {
-      scale: 3;
-      opacity: 0;
-    }
-
-    47% {
-      scale: 0.9;
-      opacity: 1;
-    }
-
-    100% {
-      scale: 1;
-      opacity: 1;
-    }
-  }
-
-  /* Cada letra de «Derrota» o «Empate» se desliza desde la izquierda, frenando, sin parpadeo. */
-  @keyframes letter-slide {
-    from {
-      translate: -0.5em 0;
-      opacity: 0;
-    }
-
-    to {
-      translate: 0 0;
-      opacity: 1;
-    }
-  }
-
-  /* El giro es un solo tramo que frena suave hasta el resultado (--coin-turns, --die-x y --die-y los pone cada tirada). */
-  @keyframes coin-spin {
-    from {
-      transform: rotateY(0deg);
-    }
-
-    to {
-      transform: rotateY(var(--coin-turns));
-    }
-  }
-
-  @keyframes die-spin {
-    from {
-      transform: rotateX(0deg) rotateY(0deg);
-    }
-
-    to {
-      transform: rotateX(var(--die-x)) rotateY(var(--die-y));
-    }
-  }
-
-  @keyframes rule-in {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.8);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes reaction-press {
-    0% {
-      transform: scale(1);
-    }
-
-    40% {
-      transform: scale(1.28) rotate(-8deg);
-    }
-
-    100% {
-      transform: scale(1);
-    }
-  }
-
-  @keyframes message-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.94);
-    }
-
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes turn-blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-
-    50% {
-      opacity: 0.2;
-    }
-  }
-
-  @keyframes reaction-rise {
-    0% {
-      opacity: 1;
-      transform: translate(-50%, 0) scale(1);
-    }
-
-    100% {
-      opacity: 0;
-      transform: translate(-50%, -4.5rem) scale(1.8);
-    }
-  }
-
-  /* Sube 1,5 rem desde abajo (lo que no se apoya en el borde: el visor de una pila en escritorio, el buscador del celular, «Deshacer»); la opacidad, sólo el primer tercio. */
-  @keyframes sheet-in {
-    from {
-      opacity: 0;
-      transform: translateY(1.5rem);
-    }
-
-    30% {
-      opacity: 1;
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes card-glow {
-    0%,
-    35% {
-      filter: brightness(1.35);
-    }
-
-    100% {
-      filter: brightness(1);
-    }
-  }
-
-  @keyframes pile-draw {
-    0% {
-      transform: translate(0, 0) rotate(0deg);
-    }
-
-    40% {
-      transform: translate(-8px, -12px) rotate(-8deg);
-    }
-
-    100% {
-      transform: translate(0, 0) rotate(0deg);
-    }
-  }
-
-  /* La carta grande del centro entra al 55 % y se funde; si sale de su carta en la mesa (`Spotlight` le pone `--stage-entered: 1`), el viaje es la entrada y acá queda sólo la espera y la salida. */
-  @keyframes card-activate-linger {
-    0% {
-      opacity: var(--stage-entered, 0);
-      transform: scale(calc(0.55 + 0.45 * var(--stage-entered, 0)));
-    }
-
-    8% {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    88% {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(1.04);
-    }
-  }
-
-  @keyframes card-activate-center {
-    0% {
-      opacity: var(--stage-entered, 0);
-      transform: scale(calc(0.55 + 0.45 * var(--stage-entered, 0)));
-    }
-
-    22% {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    72% {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(1.1);
-    }
-  }
-
-  @keyframes fx-frame-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @keyframes chip-drop {
-    0% {
-      opacity: 0;
-      transform: translateY(-10px) scale(0.6);
-    }
-
-    55% {
-      opacity: 1;
-      transform: translateY(1px) scale(1.1);
-    }
-  }
-
-  @keyframes chip-rise {
-    0% {
-      opacity: 0;
-      transform: translateY(10px) scale(0.6);
-    }
-
-    55% {
-      opacity: 1;
-      transform: translateY(-1px) scale(1.1);
-    }
-  }
-
-  /* La luz que le da la vuelta al marco: gira el degradé cónico entero con `rotate`, que lo mueve el compositor (girar su ángulo, una propiedad registrada, recalculaba estilos y repintaba en cada cuadro). */
-  @keyframes fx-orbit {
-    to {
-      rotate: 360deg;
-    }
-  }
-
-  @keyframes fx-shine {
-    from {
-      transform: translateX(-140%) skewX(-20deg);
-    }
-
-    to {
-      transform: translateX(140%) skewX(-20deg);
-    }
-  }
-
-  /* La mira cae sobre la carta: llega grande y girada y se cierra sobre ella (rebota un poco al fijarse). */
-  @keyframes fx-lock {
-    0% {
-      opacity: 0;
-      transform: scale(2.3) rotate(-80deg);
-    }
-
-    55% {
-      opacity: 1;
-      transform: scale(0.92) rotate(8deg);
-    }
-
-    100% {
-      opacity: 1;
-      transform: scale(1) rotate(0deg);
-    }
-  }
-
-  @keyframes fx-ping {
-    from {
-      opacity: 0.95;
-      transform: scale(0.5);
-    }
-
-    to {
-      opacity: 0;
-      transform: scale(2.4);
-    }
-  }
-
-  @keyframes fx-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  /* Invocación: un fogonazo en la zona, una onda que se expande y chispas que salen disparadas. */
-  @keyframes fx-flash {
-    0% {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-
-    28% {
-      opacity: 1;
-      transform: scale(1.05);
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(1.5);
-    }
-  }
-
-  @keyframes fx-shock {
-    0% {
-      opacity: 1;
-      transform: scale(0.85);
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(2.2);
-    }
-  }
-
-  @keyframes fx-spark {
-    0% {
-      opacity: 1;
-      transform: translate(0, 0) scale(1) rotate(45deg);
-    }
-
-    100% {
-      opacity: 0;
-      transform: translate(var(--dx), var(--dy)) scale(0.2) rotate(225deg);
-    }
-  }
-
-  /* Un ataque: el rayo crece desde el atacante (origen a la izquierda) hasta tocar al objetivo y se afina hasta apagarse. */
-  @keyframes fx-beam {
-    0% {
-      opacity: 1;
-      transform: scaleX(0);
-    }
-
-    35% {
-      opacity: 1;
-      transform: scaleX(1);
-    }
-
-    100% {
-      opacity: 0;
-      transform: scaleX(1) scaleY(0.25);
-    }
-  }
-
-  /* La espada sale del atacante, acelera hasta el objetivo (el 33 % es el instante del impacto: lo que dura el viaje) y ahí se agranda y se apaga. */
-  @keyframes fx-blade {
-    0% {
-      opacity: 0;
-      transform: translateX(0) scale(0.7);
-    }
-
-    6% {
-      opacity: 1;
-      transform: translateX(0) scale(1);
-      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    33% {
-      opacity: 1;
-      transform: translateX(var(--len)) scale(1.1);
-    }
-
-    100% {
-      opacity: 0;
-      transform: translateX(var(--len)) scale(1.9);
-    }
-  }
-
-  @keyframes chevrons {
-    to {
-      translate: 30px 0;
-    }
-  }
-
-  /* Una carta que sale del deck o del Extra aparece de dorso y se da vuelta en 3D (las dos caras ocultan su revés con `backface-visibility`). */
-  @keyframes fx-flip-in {
-    from {
-      transform: rotateY(180deg);
-    }
-
-    to {
-      transform: rotateY(0deg);
-    }
-  }
-
-  /* El marco de la mano cuando recibe una carta: se enciende y se apaga. */
-  @keyframes fx-zone {
-    0% {
-      opacity: 0;
-    }
-
-    15%,
-    70% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-    }
-  }
-
-  /* El resplandor y la onda detrás de la carta grande del centro. */
-  @keyframes fx-stage {
-    0% {
-      opacity: 0;
-      transform: scale(0.4);
-    }
-
-    25% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(2);
-    }
-  }
-
-  @keyframes mat-diamond {
-    0%,
-    100% {
-      opacity: 0.55;
-      scale: 0.85;
-    }
-
-    50% {
-      opacity: 1;
-      scale: 1.1;
-    }
-  }
-
-  /* La placa de un cartel del duelo (DuelMedal): crece desde un poco ladeada, se pasa apenas y se asienta derecha. */
-  @keyframes plate-in {
-    0% {
-      opacity: 0;
-      transform: scale(0.7) rotate(-8deg);
-    }
-
-    60% {
-      opacity: 1;
-      transform: scale(1.05) rotate(0deg);
-    }
-
-    100% {
-      opacity: 1;
-      transform: scale(1) rotate(0deg);
-    }
-  }
-
-  /* El telón del cartel de inicio: se oscurece el fondo un momento, y se va. */
-  @keyframes banner-veil {
-    0% {
-      opacity: 0;
-    }
-
-    12%,
-    78% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-    }
-  }
-
-  @keyframes banner-rise {
-    from {
-      opacity: 0;
-      transform: translateY(0.75rem) scale(0.96);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes lethal-flash {
-    0% {
-      opacity: 0;
-      transform: scale(0.2);
-    }
-
-    14% {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(1.7);
-    }
-  }
-
-  @keyframes lethal-ray {
-    0% {
-      opacity: 1;
-      transform: scaleY(0);
-    }
-
-    35% {
-      opacity: 1;
-      transform: scaleY(1);
-    }
-
-    100% {
-      opacity: 0;
-      transform: scaleY(1.15);
-    }
-  }
-
-  @keyframes lethal-number {
-    0% {
-      opacity: 0;
-      transform: scale(2.4);
-    }
-
-    16% {
-      opacity: 1;
-      transform: scale(1.6);
-    }
-
-    82% {
-      opacity: 1;
-      transform: scale(1.45);
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(1.4);
-    }
-  }
-
-  /* Cambiar de pestaña: la pantalla nueva aparece con un fundido, sin deslizarse (todo queda donde va a estar). */
-  @keyframes step-in {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes nav-scrim {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes marching-ants {
-    to {
-      background-position:
-        9px 0,
-        -9px 100%,
-        0 -9px,
-        100% 9px;
-    }
-  }
-
-  @keyframes card-armed {
-    50% {
-      transform: scale(1.06);
-    }
-  }
-
-  /* Con `scale` (no `transform`): la carta en defensa sigue acostada y el vuelo entre zonas no se pisa. Arranca de la escala que tenga (la del hover, con el mouse). */
-  @keyframes hold-press {
-    to {
-      scale: 0.93;
-    }
-  }
-
-  /* Un latido del aro del botón flotante: `DraggableFab` lo repite cada 5 s (ver ahí por qué no es una animación infinita). */
-  @keyframes fab-pulse {
-    from {
-      opacity: 0.35;
-      transform: scale(1);
-    }
-
-    to {
-      opacity: 0;
-      transform: scale(1.4);
-    }
-  }
-
-  /* La mascota al soltarla: cae, se aplasta un poco y vuelve a su forma. */
-  @keyframes mascot-drop {
-    0% {
-      transform: translateY(-10px) scale(1.06, 0.94);
-    }
-
-    45% {
-      transform: translateY(3px) scale(0.94, 1.06);
-    }
-
-    75% {
-      transform: translateY(-2px) scale(1.02, 0.98);
-    }
-
-    100% {
-      transform: none;
-    }
-  }
-
-  /* El aviso sube desde abajo (sale abajo de todo) y baja al irse. */
-  @keyframes toast-in {
-    from {
-      opacity: 0;
-      transform: translateY(1.5rem);
-    }
-
-    30% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes toast-out {
-    to {
-      opacity: 0;
-      transform: translateY(1.5rem);
-    }
-  }
-
-  @keyframes split-a {
-    to {
-      opacity: 0;
-      transform: translate(-22px, 6px) rotate(-10deg);
-    }
-  }
-
-  @keyframes split-b {
-    to {
-      opacity: 0;
-      transform: translate(22px, 6px) rotate(10deg);
-    }
-  }
+
+  
+  
+
+
+
+  
+  
+  
+  
+  
+
+  
+  
+  
+
+
+
+
+
+
+  
+
+
+  
+
+
+
+
+  
+
+  
+
+
+  
+
+
+  
+  
+
+  
+  
+  
+
+  
+  
+
+
+
+
+  
+
+
+
+  
+  
+  
+  
+
+
 
 }
 
@@ -1173,61 +196,6 @@
  * mientras el mouse está encima (o hay foco adentro) y se aclara al tocarlo. La barra ocupa siempre su lugar (12 px, `scrollbar-gutter`): al aparecer no corre nada. Las dos propiedades estándar
  * vuelven a `auto` para que Chrome y Safari dibujen el pulgar con `::-webkit-scrollbar` (si no lo ignoran); Firefox, que no los tiene, usa la barra fina con los mismos colores.
  */
-/*
- * Offset y delay: los hijos de un contenedor entran uno tras otro (70 ms entre cada uno, hasta el 12.º: de ahí en adelante entran enseguida, así lo que se agrega al scrollear no espera).
- * Sube un poco mientras se aclara. Sin movimiento, aparecen ya.
- */
-@utility stagger {
-  & > * {
-    animation: stagger-in 380ms var(--ease-out) backwards;
-  }
-  & > :nth-child(2) {
-    animation-delay: calc(1 * var(--stagger-step));
-  }
-  & > :nth-child(3) {
-    animation-delay: calc(2 * var(--stagger-step));
-  }
-  & > :nth-child(4) {
-    animation-delay: calc(3 * var(--stagger-step));
-  }
-  & > :nth-child(5) {
-    animation-delay: calc(4 * var(--stagger-step));
-  }
-  & > :nth-child(6) {
-    animation-delay: calc(5 * var(--stagger-step));
-  }
-  & > :nth-child(7) {
-    animation-delay: calc(6 * var(--stagger-step));
-  }
-  & > :nth-child(8) {
-    animation-delay: calc(7 * var(--stagger-step));
-  }
-  & > :nth-child(9) {
-    animation-delay: calc(8 * var(--stagger-step));
-  }
-  & > :nth-child(10) {
-    animation-delay: calc(9 * var(--stagger-step));
-  }
-  & > :nth-child(11) {
-    animation-delay: calc(10 * var(--stagger-step));
-  }
-  & > :nth-child(12) {
-    animation-delay: calc(11 * var(--stagger-step));
-  }
-  @media (prefers-reduced-motion: reduce) {
-    & > * {
-      animation: none;
-    }
-  }
-}
-
-@keyframes stagger-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-}
-
 /*
  * Parallax: `parallax-media` mueve la imagen dentro de su marco mientras la tarjeta cruza la pantalla (una miniatura). Va con la línea de tiempo del scroll (corre en el compositor, sin JavaScript); donde el navegador no la tiene,
  * o con el movimiento reducido, todo queda quieto.
@@ -1324,7 +292,6 @@
     &::after {
       box-shadow: 0 0 0 2px rgb(var(--fx-rgb)), 0 0 28px 7px rgb(var(--fx-rgb) / 0.7);
       opacity: 0.3;
-      animation: fx-ring-breathe 1.5s ease-in-out 2;
     }
   }
 
@@ -1334,7 +301,6 @@
 
     &::after {
       box-shadow: 0 0 34px 8px rgb(var(--fx-rgb) / 0.45);
-      animation: fx-halo-glow 950ms var(--ease-out) both;
     }
 
     /* Detrás de la carta (que es opaca y, destellando, es su propio contexto: `z-10`): sólo se ve la franja que sale; se estira menos a lo alto, así la franja es pareja. */
@@ -1345,14 +311,12 @@
       z-index: -1;
       pointer-events: none;
       background: rgb(var(--fx-rgb) / 0.85);
-      animation: fx-halo-wave 950ms var(--ease-out) both;
     }
   }
 
   /* Lo que se señala (no es un objetivo: ése lleva la mira roja y se queda): un aro claro que aparece, se queda un rato y se va solo. */
   :is(.fx-ring, *)[data-pointed='true']::after {
     box-shadow: 0 0 0 3px rgb(var(--foreground-rgb) / 0.95), 0 0 22px 6px rgb(var(--accent-rgb) / 0.75);
-    animation: fx-point-pulse 2500ms var(--ease-out) both;
   }
 
   /* Un monstruo del rival que se puede atacar o elegir: el aro respira en el celeste de lo que podés hacer (ver `[data-attack-target]`, abajo). */
@@ -1363,7 +327,6 @@
   :is(.fx-ring, *)[data-attack-target='true']::after {
     box-shadow: 0 0 0 2px rgb(var(--playable-rgb) / 0.9), 0 0 18px 3px rgb(var(--playable-rgb) / 0.38);
     opacity: 0.3;
-    animation: fx-ring-breathe 1.5s ease-in-out 2;
   }
 }
 
@@ -1379,55 +342,9 @@
   }
 }
 
-@keyframes fx-ring-breathe {
-  0%,
-  100% {
-    opacity: 0.3;
-  }
 
-  50% {
-    opacity: 1;
-  }
-}
 
-@keyframes fx-halo-glow {
-  0% {
-    opacity: 0.8;
-  }
 
-  55% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes fx-halo-wave {
-  0% {
-    opacity: 1;
-    scale: 1;
-  }
-
-  55%,
-  100% {
-    opacity: 0;
-    scale: 1.5 1.34;
-  }
-}
-
-@keyframes fx-point-pulse {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  10%,
-  75% {
-    opacity: 1;
-  }
-}
 
 /*
  * La leve inclinación 3D de las cartas de la cadena en grande (`ChainNotice.tsx`, como Master Duel): la de adelante, un poco hacia atrás por arriba; las de atrás, al revés. Va en
@@ -1557,11 +474,6 @@
   translate: -50% -50%;
   rotate: 45deg;
   background: currentColor;
-  animation: var(--animate-mat-diamond);
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 }
 
 @utility fx-frame {
@@ -1592,7 +504,6 @@
       position: absolute;
       inset: -75%;
       background: conic-gradient(transparent 0deg 170deg, rgb(var(--fx-rgb) / 0.9) 290deg, #fff 345deg, transparent 360deg);
-      animation: var(--animate-fx-orbit);
     }
   }
 
@@ -1601,14 +512,9 @@
     position: absolute;
     inset: 0;
     background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.6) 50%, transparent 62%);
-    animation: var(--animate-fx-shine);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    & > [data-fx='orbit']::before {
-      animation: none;
-    }
-
     &::after {
       display: none;
     }
@@ -1630,7 +536,6 @@
   --text-score--line-height: 1;
   --default-transition-duration: 160ms;
   --default-transition-timing-function: var(--ease-out);
-  --animate-spin: spin 700ms linear infinite;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card-background: var(--card-background);
@@ -1755,8 +660,6 @@
     --field-tilt: 26deg;
     --field-perspective: 900px;
     --field-stretch: 1;
-    /* El escalón entre un elemento y el siguiente cuando entran uno tras otro (`stagger`, con `--ease-out`). */
-    --stagger-step: 70ms;
     /* El menú lateral al contraerse o abrirse: el ancho, los rótulos y lo flotante que lo sigue (mascota, botones) van con la misma duración y curva. */
     --sidebar-duration: 280ms;
     --sidebar-ease: var(--ease-snap);
@@ -2083,40 +986,9 @@
   /* Toda salida (`EXIT_MS`, un test los mantiene iguales). */
   --duracion-salida: 150ms;
 
-  /* Un menú o un popover: se abre desde su botón (cada uno pone su `origin-*`). */
-  --animate-menu-in: menu-in var(--duracion-rapida) var(--ease-entrada) both;
-  /* La pantalla nueva barre desde el lado del destino (`--barrido-x` en el celular, `--barrido-y` con el menú lateral: nunca los dos). Sin relleno: al terminar no le queda `transform`. */
-  --animate-screen-in: screen-in var(--duracion-entrada) var(--ease-entrada);
-  /* La banda de un cartel de lado a lado: se abre desde el medio. */
-  --animate-band-in: band-in var(--duracion-entrada) var(--ease-entrada);
 
-  @keyframes menu-in {
-    from {
-      opacity: 0;
-      transform: scale(0.85);
-    }
 
-    30% {
-      opacity: 1;
-    }
 
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes screen-in {
-    from {
-      transform: translate(var(--barrido-x, 0), var(--barrido-y, 0));
-    }
-  }
-
-  @keyframes band-in {
-    from {
-      transform: scaleX(0);
-    }
-  }
 }
 
 @layer base {
@@ -2127,12 +999,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --animate-sheet-in: nav-scrim var(--duracion-rapida) var(--ease-out) both;
-    --animate-toast-in: nav-scrim var(--duracion-rapida) var(--ease-out) both;
-    --animate-toast-out: nav-scrim var(--duracion-salida) var(--ease-out) reverse both;
-    --animate-menu-in: nav-scrim var(--duracion-rapida) var(--ease-out) both;
-    --animate-screen-in: nav-scrim var(--duracion-rapida) var(--ease-out);
-    --animate-band-in: nav-scrim var(--duracion-rapida) var(--ease-out);
   }
 }
 
@@ -2188,55 +1054,7 @@
   --ease-llegada: cubic-bezier(0.15, 0.85, 0.35, 1);
   --ease-revelar: cubic-bezier(0.2, 0.6, 0.3, 1);
 
-  /* El anillo de impacto al estampar una carta y el destello aditivo que lo acompaña (sólo con «Efectos completos»). */
-  --animate-feel-ring: feel-ring 340ms var(--ease-out) both;
-  --animate-feel-flash: feel-flash 260ms var(--ease-out) both;
-  /* El número de la cadena que golpea la pantalla: entra grande y se clava con pasada. */
-  --animate-feel-hit: feel-hit 220ms var(--ease-out-back) both;
-  /* El latido de un material elegido (`MATERIAL_MARK`): de 1 a 0,25 cada 800 ms, suave (1,25 Hz; el de Master Duel, a 8 Hz, pasa el límite de tres destellos por segundo), mientras se elige. */
-  --animate-fx-material: fx-material 800ms ease-in-out infinite;
 
-  @keyframes feel-ring {
-    from {
-      scale: 0.5;
-      opacity: 0.95;
-    }
-    to {
-      scale: 1.8;
-      opacity: 0;
-    }
-  }
-  @keyframes feel-flash {
-    0% {
-      scale: 0.6;
-      opacity: 0;
-    }
-    25% {
-      opacity: 1;
-    }
-    100% {
-      scale: 1.5;
-      opacity: 0;
-    }
-  }
-  @keyframes feel-hit {
-    from {
-      scale: 2.6;
-      opacity: 0;
-    }
-    35% {
-      opacity: 1;
-    }
-    to {
-      scale: 1;
-      opacity: 1;
-    }
-  }
-  @keyframes fx-material {
-    50% {
-      opacity: 0.25;
-    }
-  }
 }
 
 /*
@@ -2292,26 +1110,7 @@
  * cuando las cartas ya casi llegaron), se queda y se apaga mientras asienta la cadena de metal: termina a los 650 ms, dentro de los 700 del eslabón. Sólo `scale` y `opacity`.
  */
 @theme {
-  --animate-chain-energy: chain-energy 400ms var(--ease-out) 250ms both;
 
-  @keyframes chain-energy {
-    0% {
-      scale: 0 1;
-      opacity: 1;
-    }
-    37.5% {
-      scale: 1 1;
-      opacity: 1;
-    }
-    50% {
-      scale: 1 1;
-      opacity: 1;
-    }
-    100% {
-      scale: 1 1;
-      opacity: 0;
-    }
-  }
 }
 
 /*
@@ -2320,56 +1119,5 @@
  * opacidad de una capa); el negado parpadea cuatro veces en 450 ms tras un destello de 50 ms. Sólo `scale` y `opacity`; ninguno alarga `chainDwell`.
  */
 @theme {
-  --animate-chain-wait: pulse 1333ms ease-in-out infinite;
-  --animate-chain-resolve: chain-resolve 517ms var(--ease-out) both;
-  --animate-chain-glint: chain-glint 517ms var(--ease-out) both;
-  --animate-chain-void: chain-void 450ms ease-in-out both;
-  --animate-chain-void-flash: chain-void-flash 50ms var(--ease-out) both;
 
-  @keyframes chain-resolve {
-    0% {
-      scale: 0.75;
-    }
-    50% {
-      scale: 0.87;
-    }
-    100% {
-      scale: 1;
-    }
   }
-  /* 100 de 517 ms: sube y se apaga con el resto del pulso. */
-  @keyframes chain-glint {
-    0% {
-      opacity: 0;
-    }
-    19% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-  @keyframes chain-void {
-    0%,
-    25%,
-    50%,
-    75%,
-    100% {
-      opacity: 1;
-    }
-    12.5%,
-    37.5%,
-    62.5%,
-    87.5% {
-      opacity: 0;
-    }
-  }
-  @keyframes chain-void-flash {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-}

@@ -79,5 +79,5 @@ it('el contexto del paso actual (el turno y la fase) entra con un fundido corto,
   fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
 
   const current = document.querySelector('[aria-current="step"]')?.closest('li')
-  expect(current?.querySelector('p.text-info-soft')).toHaveClass('animate-step-in', 'motion-reduce:animate-none')
+  expect(current?.querySelector('p.text-info-soft')).toHaveClass('anim-step-in', 'motion-reduce:anim-none')
 })

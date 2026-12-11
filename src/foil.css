@@ -31,38 +31,7 @@
   initial-value: 40%;
 }
 
-@keyframes foil-drift {
-  0% {
-    --foil-ax: 14%;
-    --foil-ay: 18%;
-  }
 
-  35% {
-    --foil-ax: 78%;
-    --foil-ay: 34%;
-  }
-
-  70% {
-    --foil-ax: 38%;
-    --foil-ay: 82%;
-  }
-
-  100% {
-    --foil-ax: 88%;
-    --foil-ay: 66%;
-  }
-}
-
-@keyframes foil-twinkle {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
 
 .rarity-foil {
   --fx: var(--foil-px, var(--foil-ax));
@@ -103,7 +72,6 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  animation: foil-drift 9s ease-in-out infinite alternate;
 }
 
 .rarity-foil[data-frame='pendulum'] {
@@ -760,7 +728,6 @@
   background-position: calc(var(--fx) * 0.1) calc(var(--fy) * 0.1), calc(var(--fx) * 0.1) calc(var(--fy) * 0.1), calc(var(--fx) * 0.7) calc(var(--fy) * 0.7);
   mix-blend-mode: overlay;
   opacity: calc(0.7 * var(--cover));
-  animation: foil-twinkle 3.4s ease-in-out infinite;
 }
 
 [data-foil='starlight'] > .rf-sparkle {
@@ -770,7 +737,6 @@
   background-position: calc(var(--fx) * 0.5) calc(var(--fy) * 0.5);
   mix-blend-mode: color-dodge;
   opacity: calc((0.85 + var(--fd) * 0.15) * var(--cover));
-  animation: foil-twinkle 2.6s ease-in-out infinite reverse;
 }
 
 [data-foil='starlight'] > .rf-glare {
@@ -785,11 +751,4 @@
   background-position: calc(100% - var(--fx)) calc(100% - var(--fy));
   mix-blend-mode: screen;
   opacity: 0.95;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rarity-foil,
-  .rarity-foil > span {
-    animation: none !important;
-  }
 }

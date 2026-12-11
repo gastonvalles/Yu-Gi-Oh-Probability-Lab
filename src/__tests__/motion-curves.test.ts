@@ -3,6 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { bezier, EASE_ASENTAR, EASE_GOLPE, EASE_IN_OUT, EASE_LLEGADA, EASE_OUT, EASE_OUT_BACK, EASE_REVELAR, EASE_SNAP, easeSnap } from '../app/motion'
+import { NAMED } from '../app/named-frames'
 
 // Las curvas del JS (la Web Animations API) son las de los tokens de index.css, y ningún movimiento de la interfaz usa la palabra `ease-out` de esa API
 // (es otra curva). Esta regla mira el código, como `link-rules.test.ts`.
@@ -113,11 +114,10 @@ describe('las curvas de movimiento', () => {
 
   it('lo pasajero se va con un fundido: al 95 % de su vida la opacidad queda bajo 0,3 y termina en 0', () => {
     // El −N, el globo y el emoji se quedan y se funden en el último 15 % (del 85 % al 100 %), con la curva de salida (`--ease-out`) en el cuadro del 85 %.
-    const inicio = CSS.indexOf('@keyframes linger {')
-    const cuadros = [...sinComentarios(CSS.slice(inicio, CSS.indexOf('@keyframes', inicio + 1))).matchAll(/(\d+)%\s*\{([^}]*)\}/g)].map(([, pct, cuerpo]) => ({
-      pct: Number(pct),
-      opacidad: Number(/opacity:\s*([\d.]+)/.exec(cuerpo)![1]),
-      curva: /animation-timing-function:\s*(cubic-bezier\([^)]*\))/.exec(cuerpo)?.[1],
+    const cuadros = NAMED.linger!.frames.map((cuadro) => ({
+      pct: Math.round(Number(cuadro.offset) * 100),
+      opacidad: Number(cuadro.opacity),
+      curva: cuadro.easing,
     }))
     const desde = cuadros.find((cuadro) => cuadro.pct === 85)!
     const hasta = cuadros.find((cuadro) => cuadro.pct === 100)!

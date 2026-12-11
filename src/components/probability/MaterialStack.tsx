@@ -61,7 +61,7 @@ export function MaterialStack({ count, sideways, rival = false, className }: Mat
         // La más lejana primero: cada capa nueva va encima de la anterior.
         const depth = layers - index
 
-        return <span key={depth} className={cx(CARD_BACK, 'animate-step-in motion-reduce:animate-none')} style={{ transform: `translateX(-${depth * LAYER_PCT}%)`, filter: `brightness(${1 - depth * LAYER_DIM})`, animationDelay: `${FLIGHT_MS}ms` }} />
+        return <span key={depth} className={cx(CARD_BACK, 'anim-step-in motion-reduce:anim-none')} style={{ transform: `translateX(-${depth * LAYER_PCT}%)`, filter: `brightness(${1 - depth * LAYER_DIM})` }} data-anim-delay={FLIGHT_MS} />
       })}
     </span>
   )
@@ -80,7 +80,7 @@ export function MaterialCount({ count, sideways }: { count: number; sideways: bo
   return (
     <span className={cx('@container pointer-events-none absolute left-1/2 top-1/2 z-2 grid aspect-square w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-background/70', sideways && '-rotate-90')}>
       <SegmentedRing fluid size={100} strokeWidth={8} label={t('practice.mat.materialCount', { count })} segments={Array.from({ length: count }, (_, index) => ({ key: String(index), value: 1, color: 'var(--info-rgb)' }))}>
-        <span key={count} className="animate-pop text-lead font-extrabold leading-none @[2.5rem]:text-title @[3.5rem]:text-stat @[5rem]:text-display motion-reduce:animate-none">
+        <span key={count} className="anim-pop text-lead font-extrabold leading-none @[2.5rem]:text-title @[3.5rem]:text-stat @[5rem]:text-display motion-reduce:anim-none">
           {count}
         </span>
       </SegmentedRing>

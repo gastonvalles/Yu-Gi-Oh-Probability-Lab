@@ -127,9 +127,9 @@ export const LifeScore = memo(function LifeScore({
         <span
           key={bubbleKey}
           role="status"
-          style={{ animationDuration: `${SIGNAL_MS}ms` }}
+          data-anim-ms={SIGNAL_MS}
           className={cx(
-            'pointer-events-none absolute z-30 w-max max-w-[16rem] animate-linger rounded-card border bg-card-background normal-case tracking-normal text-foreground shadow-[0_8px_20px_rgba(0,0,0,0.4)] motion-reduce:animate-none',
+            'pointer-events-none absolute z-30 w-max max-w-[16rem] anim-linger rounded-card border bg-card-background normal-case tracking-normal text-foreground shadow-[0_8px_20px_rgba(0,0,0,0.4)] motion-reduce:anim-none',
             isEmojiSignal(bubble) ? 'px-3 py-1 text-display leading-none' : 'truncate px-2.5 py-1 text-body font-semibold',
             tone.border,
             align === 'end' ? 'right-0' : 'left-0',
@@ -164,7 +164,7 @@ const BADGE_TAG = { mine: 'bg-primary text-white', theirs: 'bg-info text-backgro
  * pasa AA sobre el remolino) y el borde del dueño; arriba la etiqueta («Vos» violeta, «Rival» lima) y abajo el número de 33 px. No dice de quién es el turno: lo dice su borde.
  * - **El turno:** `active` es el de quien juega; su chapa lleva el borde de 3 px y la del otro, uno tenue de 1 px. El relleno compensa el borde (el ancho y el alto de la chapa no cambian al pasar el turno).
  * - **El cambio de vidas** (pieza F-05 del kit), todo adentro de la chapa y sin ocupar lugar fuera de ella: la chapa tiembla al bajar (`sacudir`: `translate`), el número cuenta hasta el valor nuevo en 700 ms como
- *   mucho (`useLifeNumber`: salta con movimiento reducido), crece a 1,08 y vuelve (`BUMP_FRAMES`, sobre el mismo elemento: no se vuelve a montar), y el «−1100» chico toma el lugar de la etiqueta un momento (`animate-linger`, `DELTA_MS`): rojo si te
+ *   mucho (`useLifeNumber`: salta con movimiento reducido), crece a 1,08 y vuelve (`BUMP_FRAMES`, sobre el mismo elemento: no se vuelve a montar), y el «−1100» chico toma el lugar de la etiqueta un momento (`anim-linger`, `DELTA_MS`): rojo si te
  *   conviene poco (tu daño, lo que el rival gana), menta si te conviene (el daño al rival, lo que ganás). Sólo `transform`/`opacity`. Lo anuncia el lector de pantalla (`aria-live`).
  * - Crítico (2000 o menos) y en 0, el número en rojo. `onClick` (el duelo manual): un botón de 44 px que abre la calculadora. `bubble`: la señal de su dueño, como en `LifeScore`.
  * - `compact`: la del rival en la fila de los íconos del celular (44 px): relleno de arriba y abajo mínimo y el número de 19 px.
@@ -239,8 +239,8 @@ export const LifeBadge = memo(function LifeBadge({
             key={`delta-${change.key}`}
             aria-hidden="true"
             data-life-delta={good ? 'good' : 'bad'}
-            style={{ animationDuration: `${DELTA_MS}ms` }}
-            className={cx('pointer-events-none absolute inset-y-0 flex animate-linger items-center whitespace-nowrap font-extrabold tabular-nums motion-reduce:animate-none', align === 'end' ? 'right-0' : 'left-0', good ? 'text-success' : 'text-danger-soft')}
+            data-anim-ms={DELTA_MS}
+            className={cx('pointer-events-none absolute inset-y-0 flex anim-linger items-center whitespace-nowrap font-extrabold tabular-nums motion-reduce:anim-none', align === 'end' ? 'right-0' : 'left-0', good ? 'text-success' : 'text-danger-soft')}
           >
             {deltaText}
           </span>
@@ -256,7 +256,7 @@ export const LifeBadge = memo(function LifeBadge({
         {change ? `${label} ${deltaText}` : ''}
       </span>
       {bubble ? (
-        <span key={bubbleKey} role="status" style={{ animationDuration: `${SIGNAL_MS}ms` }} className={cx('pointer-events-none absolute z-30 w-max max-w-[16rem] animate-linger border bg-card-background text-foreground shadow-[0_8px_20px_rgba(0,0,0,0.4)] motion-reduce:animate-none', isEmojiSignal(bubble) ? 'px-3 py-1 text-display leading-none' : 'truncate px-2.5 py-1 text-body font-semibold', PLAYER_COLOR[owner].border, align === 'end' ? 'right-0' : 'left-0', mine ? 'bottom-full mb-1.5' : 'top-full mt-1.5')}>
+        <span key={bubbleKey} role="status" data-anim-ms={SIGNAL_MS} className={cx('pointer-events-none absolute z-30 w-max max-w-[16rem] anim-linger border bg-card-background text-foreground shadow-[0_8px_20px_rgba(0,0,0,0.4)] motion-reduce:anim-none', isEmojiSignal(bubble) ? 'px-3 py-1 text-display leading-none' : 'truncate px-2.5 py-1 text-body font-semibold', PLAYER_COLOR[owner].border, align === 'end' ? 'right-0' : 'left-0', mine ? 'bottom-full mb-1.5' : 'top-full mt-1.5')}>
           {bubble}
         </span>
       ) : null}

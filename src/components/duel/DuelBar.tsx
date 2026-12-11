@@ -53,7 +53,7 @@ export function roundClockClass(remainingMs: number, limited: boolean, running: 
   const low = limited && remainingMs <= ROUND_LOW_MS
   const urgent = limited && running && remainingMs <= ROUND_URGENT_MS
 
-  return cx('tabular-nums', low ? 'text-danger-soft' : 'text-foreground', urgent && 'motion-safe:animate-turn-blink')
+  return cx('tabular-nums', low ? 'text-danger-soft' : 'text-foreground', urgent && 'motion-safe:anim-turn-blink')
 }
 
 /**
@@ -243,7 +243,7 @@ export function LaneBanner({ lane, rivalName, rail = false, detail }: { lane: La
 
   return (
     <div role="status" data-lane={lane.kind} className={cx(place, 'flex items-center gap-2 rounded-card border bg-card-background/88 px-3 text-micro font-semibold leading-tight', asked ? 'border-info text-foreground' : 'border-border-subtle text-muted')}>
-      {lane.kind === 'thinking' ? <i aria-hidden="true" className="size-2 shrink-0 bg-info motion-safe:animate-pulse" /> : null}
+      {lane.kind === 'thinking' ? <i aria-hidden="true" className="size-2 shrink-0 bg-info motion-safe:anim-pulse" /> : null}
       {detail ? (
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className="truncate font-bold">{laneText(lane, rivalName)}</span>

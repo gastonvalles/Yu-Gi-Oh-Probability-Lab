@@ -93,7 +93,7 @@ export function PhaseRow({ anchor, items, onClose }: { anchor: DOMRect | null; i
           // `surface.floating`, opaco (sin desenfoque).
           'rounded-panel border border-border bg-card-background shadow-overlay',
           // Con el mismo margen de 8 px a los dos lados de la ventana (a 320 px las seis fases no entran a 56 px y se angostan).
-          'absolute grid max-w-[calc(100vw-1rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-2 pb-2 pt-1.5 animate-menu-in motion-reduce:animate-none',
+          'absolute grid max-w-[calc(100vw-1rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-2 pb-2 pt-1.5 anim-menu-in motion-reduce:anim-none',
           "[grid-template-areas:'title_cancel'_'row_row'] min-[1101px]:[grid-template-areas:'title_.'_'row_cancel']",
           position ? 'visible' : 'invisible',
         )}

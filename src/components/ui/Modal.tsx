@@ -291,8 +291,8 @@ export function Modal({
       }
     >
       {/* El velo, aparte del panel para que se funda solo (entra y sale): no atrapa toques, así el fondo sigue siendo el que cierra. Minimizada se funde (`opacity`, no su color: repintaría la
-          pantalla entera); su entrada no se queda en su último cuadro (`animate-veil-in`), si no taparía la transición. */}
-      {veil ? <div aria-hidden="true" className={cx('pointer-events-none absolute inset-0 animate-veil-in bg-background/80 transition-opacity duration-200 motion-reduce:animate-none motion-reduce:transition-none', lowered && 'opacity-0')} /> : null}
+          pantalla entera); su entrada no se queda en su último cuadro (`anim-veil-in`), si no taparía la transición. */}
+      {veil ? <div aria-hidden="true" className={cx('pointer-events-none absolute inset-0 anim-veil-in bg-background/80 transition-opacity duration-200 motion-reduce:anim-none motion-reduce:transition-none', lowered && 'opacity-0')} /> : null}
       <div
         ref={panelEnter}
         tabIndex={-1}

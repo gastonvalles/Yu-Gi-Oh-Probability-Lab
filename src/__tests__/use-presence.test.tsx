@@ -7,6 +7,8 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { bezier, EASE_OUT, EASE_OUT_BACK } from '../app/motion'
+import { NAMED } from '../app/named-frames'
+import { startNamedMotion } from '../app/named-motion'
 import { ENTER_MS, ENTRIES, enter, EXIT_MS, EXITS, Presence, QUICK_MS, useLeaving, usePresence } from '../app/use-presence'
 import { CardSheet } from '../components/probability/CardSheet'
 import { GHOST_CLICK_MS } from '../components/probability/MatDialogs'
@@ -16,9 +18,12 @@ import { fakeMotion as fakeAnimate } from './support/fake-motion'
 vi.mock('../components/CardArt', () => ({ CardArt: () => null }))
 
 const original = { animate: Element.prototype.animate, matchMedia: window.matchMedia }
+let stopNamed = () => {}
 
 afterEach(() => {
   cleanup()
+  stopNamed()
+  stopNamed = () => {}
   vi.useRealTimers()
   Element.prototype.animate = original.animate
   window.matchMedia = original.matchMedia
@@ -99,8 +104,9 @@ describe('usePresence: lo que se cierra también sale', () => {
     expect(screen.queryByTestId('root')).not.toBeInTheDocument()
   })
 
-  it('cerrar no lee el estilo computado: cada salida es la inversa de la entrada que avisó su `animationstart`', () => {
-    const { calls } = fakeAnimate()
+  it('cerrar no lee el estilo computado: cada salida es la inversa de su entrada (la de `enter` o la de su clase `anim-…`)', async () => {
+    const { calls, finish } = fakeAnimate()
+    stopNamed = startNamedMotion()
     const exits = EXITS
     function Many({ open }: { open: boolean }) {
       const root = useRef<HTMLDivElement>(null)
@@ -109,9 +115,9 @@ describe('usePresence: lo que se cierra también sale', () => {
         open,
         open ? (
           <div ref={root} data-testid="root">
-            {Object.keys(exits).map((name) => (
-              <div key={name} data-testid={name} />
-            ))}
+            {Object.keys(exits).map((name) =>
+              name in ENTRIES ? <div key={name} ref={enter(name as keyof typeof ENTRIES)} data-testid={name} /> : <div key={name} className={`anim-${name}`} data-testid={name} />,
+            )}
             <div data-testid="still" />
           </div>
         ) : null,
@@ -120,8 +126,9 @@ describe('usePresence: lo que se cierra también sale', () => {
     }
     const view = render(<Many open />)
 
-    // Lo que avisa el navegador al arrancar cada entrada (jsdom no anima: el evento va a mano y sube hasta la raíz).
-    for (const name of Object.keys(exits)) screen.getByTestId(name).dispatchEvent(Object.assign(new Event('animationstart', { bubbles: true }), { animationName: name }))
+    // Las clases `anim-…` arrancan con el motor (un `MutationObserver`: después de la tarea del render). Las entradas terminan: una salida a mitad de entrar sí lee dónde va.
+    await act(async () => {})
+    await finish()
     const computed = vi.spyOn(window, 'getComputedStyle')
 
     view.rerender(<Many open={false} />)
@@ -130,22 +137,17 @@ describe('usePresence: lo que se cierra también sale', () => {
     computed.mockRestore()
   })
 
-  it('cada salida es el primer cuadro de su entrada (sale por donde vino), también de las que todavía entran con CSS, en `--duracion-salida`, más rápido que toda entrada', () => {
+  it('cada salida es el primer cuadro de su entrada (sale por donde vino), también de las que entran con su clase `anim-…`, en `--duracion-salida`, más rápido que toda entrada', () => {
     const css = readFileSync(path.join(process.cwd(), 'src', 'index.css'), 'utf8')
     const token = (name: string) => Number.parseFloat(css.match(new RegExp(`--${name}:\\s*([\\d.]+)ms;`))?.[1] ?? 'NaN')
 
     for (const [name, { from }] of Object.entries(ENTRIES)) expect(EXITS[name], name).toEqual(from)
     for (const [name, frame] of Object.entries(EXITS)) {
-      const from = new RegExp(`@keyframes ${name}\\s*\\{\\s*from\\s*\\{([^}]*)\\}`).exec(css)?.[1]
+      if (name in ENTRIES) continue
+      // Las que entran con su clase: su primer cuadro de `named-frames.ts`.
+      const { offset: _offset, easing: _easing, ...first } = NAMED[name]!.frames[0]!
 
-      // Las que ya no tienen `@keyframes` entran sólo con `motion`.
-      if (from === undefined) {
-        expect(name in ENTRIES, name).toBe(true)
-        continue
-      }
-      const declared = Object.fromEntries([...from.matchAll(/([a-z-]+):\s*([^;]+);/g)].map(([, property, value]) => [property, value!.trim()]))
-
-      expect(declared, name).toEqual(Object.fromEntries(Object.entries(frame).map(([property, value]) => [property, String(value)])))
+      expect(first, name).toEqual(Object.fromEntries(Object.entries(frame).map(([property, value]) => [property, String(value)])))
     }
     expect(token('duracion-salida')).toBe(EXIT_MS)
     expect(token('duracion-rapida')).toBe(QUICK_MS)
@@ -192,7 +194,7 @@ describe('Modal: el foco vuelve sin esperar la salida', () => {
   it('al cerrarse, mientras todavía sale, el foco ya está en lo que lo abrió y el velo no ataja toques', () => {
     fakeAnimate()
     // jsdom no carga index.css: las dos entradas, como en la app.
-    const style = Object.assign(document.createElement('style'), { textContent: '.animate-nav-scrim { animation-name: nav-scrim } .animate-veil-in { animation-name: nav-scrim } .animate-dialog-enter { animation-name: dialog-enter }' })
+    const style = Object.assign(document.createElement('style'), { textContent: '.animate-nav-scrim { animation-name: nav-scrim } .anim-veil-in { animation-name: nav-scrim } .animate-dialog-enter { animation-name: dialog-enter }' })
     style.dataset.test = ''
     document.head.append(style)
 
@@ -304,10 +306,8 @@ describe('Presence: lo que el padre monta sólo abierto', () => {
 
   it('un diálogo que el padre monta sólo abierto (un Modal con `isOpen={!useLeaving()}`) sigue en el DOM mientras sale, inerte y con data-leaving, se desmonta al terminar, y reabrirlo mientras sale vuelve el mismo nodo', async () => {
     const { calls, finish } = fakeAnimate()
-    // jsdom no carga index.css: las dos entradas, como en la prueba del Modal.
-    const style = Object.assign(document.createElement('style'), { textContent: '.animate-nav-scrim { animation-name: nav-scrim } .animate-veil-in { animation-name: nav-scrim } .animate-dialog-enter { animation-name: dialog-enter }' })
-    style.dataset.test = ''
-    document.head.append(style)
+    // El velo entra con su clase (`anim-veil-in`): la mueve el motor.
+    stopNamed = startNamedMotion()
 
     function Dialog() {
       const leaving = useLeaving()
@@ -321,6 +321,8 @@ describe('Presence: lo que el padre monta sólo abierto', () => {
     const dialogs = (open: boolean) => <Presence>{open ? <Dialog /> : null}</Presence>
     const view = render(dialogs(true))
     const dialog = screen.getByRole('dialog', { name: 'Regla' })
+
+    await act(async () => {})
 
     view.rerender(dialogs(false))
     // Sigue montado mientras sale: inerte, sin atajar toques, y con la salida (la inversa de la entrada).

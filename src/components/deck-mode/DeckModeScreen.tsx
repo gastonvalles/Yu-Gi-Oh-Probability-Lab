@@ -73,7 +73,7 @@ import { useDeckModeController } from './use-deck-mode-controller'
 const LazyAutoSolo = lazy(() => import('../auto/AutoSoloScreen').then((m) => ({ default: m.AutoSoloScreen })))
 const LazyAutoDuel = lazy(() => import('../auto/AutoDuelScreen').then((m) => ({ default: m.AutoDuelScreen })))
 
-/** Desde dónde barre la pantalla nueva (`animate-screen-in`): un solo eje, el de la navegación (la barra de abajo del celular es horizontal; el menú lateral, vertical). */
+/** Desde dónde barre la pantalla nueva (`anim-screen-in`): un solo eje, el de la navegación (la barra de abajo del celular es horizontal; el menú lateral, vertical). */
 const SWEEP: Record<SweepDirection, string> = {
   next: '[--barrido-x:2rem] min-[1101px]:[--barrido-x:0px] min-[1101px]:[--barrido-y:2rem]',
   prev: '[--barrido-x:-2rem] min-[1101px]:[--barrido-x:0px] min-[1101px]:[--barrido-y:-2rem]',
@@ -543,7 +543,7 @@ export function DeckModeScreen() {
       key={activeStep}
       className={cx(
         // La pantalla nueva barre 2 rem desde el lado del destino (de costado en el celular, de arriba o de abajo con el menú lateral; nunca en diagonal) y se asienta; el scroll no se anima.
-        'min-w-0 animate-screen-in motion-reduce:animate-none',
+        'min-w-0 anim-screen-in motion-reduce:anim-none',
         sweep.dir && SWEEP[sweep.dir],
         // En escritorio toda pantalla mide el recuadro del armazón (sin pie): una más alta lo desborda y scrollea; una que reparte el alto entre columnas (Expansiones) lo usa justo.
         isDeckBuilderStep || isCategorizationStep || isPracticeStep || isDuelStep || isLifeStep ? 'h-full min-h-0' : 'min-h-full min-[1101px]:h-full min-[1101px]:min-h-0',

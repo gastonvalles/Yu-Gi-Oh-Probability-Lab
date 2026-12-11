@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { CHAIN_ALONE_MS, CHAIN_LEAVE_MS, CHAIN_LINK_MS, CHAIN_SOLVE_MS, chainFeed } from '../app/auto/chain-feed'
 import { buildDuelReplay, replayChainSteps, type ReplayChainStep, type ReplayInput } from '../app/duel-replay'
 import { CHAIN_BEAT_MS } from '../app/card-glow'
+import { NAMED } from '../app/named-frames'
 import { createMatState } from '../app/practice-mat'
 import { ENERGY_LINE, ENERGY_REACH_MS, LAYOUT } from '../components/auto/ChainNotice'
 import { BACK_POSE, CHAIN_TILT, tiltPoint, chainOverlays, chainSnapshots, drawMedal, drawStage, energyAt, medalGesture, medalTracks, MEDAL, poseOfClasses, replayRowLook, STAGE_MS, stageBox, stageEpisodes, stageGeometry, stagePoseOf, START_POSE } from '../components/replays/video/video-chain'
@@ -114,7 +115,7 @@ describe('la escena de la cadena en el video', () => {
     expect(stagePoseOf(4, 5)).toBe(BACK_POSE)
     // Las clases y los tiempos que copia el video siguen en `ChainStage`.
     const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'components', 'auto', 'ChainNotice.tsx'), 'utf8')
-    for (const text of ['starting:translate-y-full starting:opacity-0', "'-translate-y-full scale-50 opacity-0'", `'duration-${STAGE_MS.move} ease-in-out'`, `'delay-${STAGE_MS.newest} duration-${STAGE_MS.rise} ease-llegada'`, `delay-${STAGE_MS.bondDelay}`, 'left-1/3 top-2/7 aspect-[421/614] w-1/3', 'aspect-3/4 h-full max-w-full', 'bg-chain-veil/65', 'bg-chain-veil/45', 'absolute -inset-1 animate-chain-wait border-2 border-chain-glow']) expect(source).toContain(text)
+    for (const text of ['starting:translate-y-full starting:opacity-0', "'-translate-y-full scale-50 opacity-0'", `'duration-${STAGE_MS.move} ease-in-out'`, `'delay-${STAGE_MS.newest} duration-${STAGE_MS.rise} ease-llegada'`, `delay-${STAGE_MS.bondDelay}`, 'left-1/3 top-2/7 aspect-[421/614] w-1/3', 'aspect-3/4 h-full max-w-full', 'bg-chain-veil/65', 'bg-chain-veil/45', 'absolute -inset-1 anim-chain-wait border-2 border-chain-glow']) expect(source).toContain(text)
   })
 
   it('cada carta lleva la inclinación 3D de la mesa (`chain-tilt-*` de `index.css`, con su perspectiva): la de adelante se ve más ancha abajo y más alta del lado que se acerca', () => {
@@ -161,12 +162,15 @@ describe('la escena de la cadena en el video', () => {
     expect(chainOverlays(without, startsOf(frameDurations({ kind: 'duel', replay: without })), 1, videoLayout(720), fakeAssets)).toEqual([])
   })
 
-  it('la línea de energía une la carta anterior con la nueva con los tiempos de la mesa (`animate-chain-energy`): crece, se queda y se apaga dentro del eslabón; sola o resolviendo, no está', () => {
+  it('la línea de energía une la carta anterior con la nueva con los tiempos de la mesa (`anim-chain-energy`): crece, se queda y se apaga dentro del eslabón; sola o resolviendo, no está', () => {
     // Los tiempos que lee el video (`ENERGY_LINE`) son los de la animación de la mesa.
-    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.css'), 'utf8')
-    expect(css).toContain(`--animate-chain-energy: chain-energy ${ENERGY_LINE.ms}ms var(--ease-out) ${ENERGY_LINE.delay}ms both;`)
-    const frames = css.slice(css.indexOf('@keyframes chain-energy'))
-    expect(frames).toMatch(new RegExp(`^@keyframes chain-energy \\{\\s*0% \\{\\s*scale: 0 1;\\s*opacity: 1;\\s*\\}\\s*${ENERGY_LINE.grow * 100}% \\{\\s*scale: 1 1;\\s*opacity: 1;\\s*\\}\\s*${ENERGY_LINE.hold * 100}% \\{\\s*scale: 1 1;\\s*opacity: 1;\\s*\\}\\s*100% \\{\\s*scale: 1 1;\\s*opacity: 0;`))
+    expect(NAMED['chain-energy']).toMatchObject({ ms: ENERGY_LINE.ms, delay: ENERGY_LINE.delay, fill: 'both' })
+    expect(NAMED['chain-energy']!.frames).toEqual([
+      { offset: 0, scale: '0 1', opacity: '1' },
+      { offset: ENERGY_LINE.grow, scale: '1 1', opacity: '1' },
+      { offset: ENERGY_LINE.hold, scale: '1 1', opacity: '1' },
+      { offset: 1, scale: '1 1', opacity: '0' },
+    ])
     expect(ENERGY_REACH_MS).toBe(ENERGY_LINE.delay + ENERGY_LINE.ms * ENERGY_LINE.grow)
     // En la mesa: nada hasta los 250 ms; entera a los 400 (cuando salta la chispa); se apaga desde los 450 y a los 650 ya no está.
     expect(energyAt(ENERGY_LINE.delay)).toEqual({ scale: 0, alpha: 1 })
@@ -290,10 +294,10 @@ describe('los medallones en el video', () => {
   })
 
   it('los tres gestos de la cadena duran en la mesa lo que dibuja el video (`CHAIN_BEAT_MS` contra las animaciones `chain-*` de `index.css`)', () => {
-    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.css'), 'utf8')
     const { wait, resolve, void: blink, flash } = CHAIN_BEAT_MS
-    for (const token of [`--animate-chain-wait: pulse ${wait}ms`, `--animate-chain-resolve: chain-resolve ${resolve}ms`, `--animate-chain-glint: chain-glint ${resolve}ms`, `--animate-chain-void: chain-void ${blink}ms`, `--animate-chain-void-flash: chain-void-flash ${flash}ms`]) expect(css).toContain(token)
+    expect(NAMED['chain-wait']).toMatchObject({ frames: NAMED.pulse!.frames, ms: wait })
+    expect(Object.fromEntries(['chain-resolve', 'chain-glint', 'chain-void', 'chain-void-flash'].map((name) => [name, NAMED[name]!.ms]))).toEqual({ 'chain-resolve': resolve, 'chain-glint': resolve, 'chain-void': blink, 'chain-void-flash': flash })
     // El brillo sube en `glint` ms de los `resolve` del pulso.
-    expect(css).toContain(`${Math.round((CHAIN_BEAT_MS.glint / resolve) * 100)}% {\n      opacity: 1;`)
+    expect(NAMED['chain-glint']!.frames.find(({ opacity }) => opacity === '1')?.offset).toBe(Math.round((CHAIN_BEAT_MS.glint / resolve) * 100) / 100)
   })
 })

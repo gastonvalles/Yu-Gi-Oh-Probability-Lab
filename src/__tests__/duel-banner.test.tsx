@@ -6,6 +6,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { SpectatorEnd } from '../app/duel-spectator'
+import { NAMED } from '../app/named-frames'
 import { ResultHero, TURN_BANNER_MS, TurnOrderBanner, WATCH_NEXT_MS, WATCH_RETURN_MS, WatchResultBanner } from '../components/duel/DuelBanner'
 import { DuelMedal } from '../components/duel/DuelMedal'
 
@@ -31,11 +32,11 @@ describe('la placa', () => {
   it('entra una vez, nada en bucle, y se apaga con prefers-reduced-motion', () => {
     const { container } = render(<DuelMedal tone="first" numeral="1" />)
 
-    for (const animated of container.querySelectorAll('[class*="animate-"]')) {
-      expect(animated.className).toMatch(/motion-reduce:animate-none/)
+    for (const animated of container.querySelectorAll('[class*="anim-"]')) {
+      expect(animated.className).toMatch(/motion-reduce:anim-none/)
     }
     const css = readFileSync(path.resolve(__dirname, '..', 'index.css'), 'utf8')
-    expect(/--animate-plate-in:([^;]+);/.exec(css)![1]).not.toMatch(/infinite/)
+    expect(NAMED['plate-in']!.iterations ?? 1).toBe(1)
     expect(css).not.toMatch(/medal-|confetti/)
   })
 })
@@ -188,15 +189,9 @@ describe('el final del duelo', () => {
   })
 
   // Master Duel sin alargar (TI-325): el cartel entero sigue entrando en lo que tardan los botones (su demora y su duración).
-  const CSS = readFileSync(path.join(process.cwd(), 'src', 'index.css'), 'utf8')
-  const ms = (value: string) => [...value.matchAll(/(\d*\.?\d+)(ms|s)\b/g)].map(([, n, unit]) => Number(n) * (unit === 's' ? 1000 : 1))
   const cartelMs = (container: HTMLElement) => {
     const buttons = container.querySelector('[data-result-block] .grid-cols-2')!.className
     return Number(/\bdelay-(\d+)/.exec(buttons)![1]) + Number(/\bduration-(\d+)/.exec(buttons)![1])
-  }
-  const keyframes = (name: string) => {
-    const start = CSS.indexOf(`@keyframes ${name} {`)
-    return CSS.slice(start, CSS.indexOf('@keyframes', start + 1))
   }
   const actions = <button type="button">Salir</button>
 
@@ -204,10 +199,10 @@ describe('el final del duelo', () => {
     const { container } = render(<ResultHero tone="win" title="¡Ganaste!" reason="Rival se rindió." actions={actions} />)
     const word = container.querySelector('[data-result-word] p')!
 
-    expect(word).toHaveClass('animate-result-slam', 'fx-lite:animate-none', 'motion-reduce:animate-none')
-    const [duration] = ms(CSS.match(/--animate-result-slam:\s*([^;]+);/)![1]!)
+    expect(word).toHaveClass('anim-result-slam', 'fx-lite:anim-none', 'motion-reduce:anim-none')
+    const duration = NAMED['result-slam']!.ms
     expect(duration).toBeLessThanOrEqual(cartelMs(container))
-    const frames = [...keyframes('result-slam').matchAll(/(\d+)%\s*\{\s*scale:\s*([\d.]+);/g)].map(([, at, scale]) => [Number(at), Number(scale)])
+    const frames = NAMED['result-slam']!.frames.map(({ offset, scale }) => [Math.round(Number(offset) * 100), Number(scale)])
     expect(frames[0]).toEqual([0, 3])
     expect(frames[1]![1]).toBe(0.9)
     expect(Math.abs((frames[1]![0]! / 100) * duration! - 283)).toBeLessThan(20)
@@ -217,20 +212,20 @@ describe('el final del duelo', () => {
   })
 
   it('«Derrota» y «Empate» entran letra por letra deslizándose, la última dentro del tiempo del cartel', () => {
-    const [slide] = ms(CSS.match(/--animate-letter-slide:\s*([^;]+);/)![1]!)
-    expect(keyframes('letter-slide')).toMatch(/from\s*\{\s*translate:\s*-[\d.]+em 0;/)
+    const slide = NAMED['letter-slide']!.ms
+    expect(String(NAMED['letter-slide']!.frames[0]!.translate)).toMatch(/^-[\d.]+em 0$/)
 
     for (const [tone, word] of [['lose', 'Derrota'], ['draw', 'Empate']] as const) {
       const { container, unmount } = render(<ResultHero tone={tone} title={word} reason="." actions={actions} />)
       const letters = [...container.querySelectorAll<HTMLElement>('[data-result-word] p [data-result-letter]')]
-      const delays = letters.map((letter) => parseFloat(letter.style.animationDelay))
+      const delays = letters.map((letter) => Number(letter.getAttribute('data-anim-delay')))
 
       expect(letters.map((letter) => letter.textContent).join('')).toBe(word)
-      for (const letter of letters) expect(letter).toHaveClass('animate-letter-slide', 'fx-lite:animate-none', 'motion-reduce:animate-none')
+      for (const letter of letters) expect(letter).toHaveClass('anim-letter-slide', 'fx-lite:anim-none', 'motion-reduce:anim-none')
       expect([...delays].sort((a, b) => a - b)).toEqual(delays)
       expect(delays[0]).toBe(0)
       expect(Math.max(...delays) + slide!).toBeLessThanOrEqual(cartelMs(container))
-      expect(container.querySelector('[data-result-word] p')).not.toHaveClass('animate-result-slam')
+      expect(container.querySelector('[data-result-word] p')).not.toHaveClass('anim-result-slam')
       unmount()
     }
   })

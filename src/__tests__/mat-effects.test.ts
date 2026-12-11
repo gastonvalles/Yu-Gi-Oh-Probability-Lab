@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { matEffects } from '../app/mat-effects'
+import { RULES } from '../app/named-motion'
 import { createMatState, listCardActions, replayMat, type MatAction, type MatCardKind } from '../app/practice-mat'
 import { t } from '../i18n'
 
@@ -254,15 +255,10 @@ describe('los efectos de una jugada', () => {
 
 describe('las animaciones que no paran de la mesa', () => {
   it('los aros que laten sólo corren con `prefers-reduced-motion: no-preference` (con movimiento reducido queda el aro quieto)', () => {
-    const css = readFileSync('src/index.css', 'utf8')
-    const starts = [...css.matchAll(/animation:[^;]*(?:fx-ring-breathe|fx-halo-glow|fx-halo-wave|fx-point-pulse)/g)]
+    // Los mueve el motor de `named-motion.ts` por lo que la carta es (`RULES`), y el motor no arranca ninguna regla con movimiento reducido (lo vigila `named-motion.test.ts`).
+    const rings = RULES.filter(({ name }) => ['fx-ring-breathe', 'fx-halo-glow', 'fx-halo-wave', 'fx-point-pulse'].includes(name))
 
-    expect(starts.length).toBeGreaterThan(0)
-    for (const start of starts) {
-      const before = css.slice(0, start.index)
-      const media = [...before.matchAll(/@media \(prefers-reduced-motion: (no-preference|reduce)\)/g)].pop()
-
-      expect(media?.[1]).toBe('no-preference')
-    }
+    expect(rings.length).toBeGreaterThan(0)
+    expect(readFileSync('src/index.css', 'utf8')).not.toMatch(/animation:[^;]*(?:fx-ring-breathe|fx-halo-glow|fx-halo-wave|fx-point-pulse)/)
   })
 })

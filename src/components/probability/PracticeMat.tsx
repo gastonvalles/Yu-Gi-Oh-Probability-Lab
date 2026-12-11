@@ -480,13 +480,13 @@ const MAT_CARD = [
   // En el duelo automático no se arrastra (`still`): sólo se toca.
   'data-[still=true]:cursor-pointer',
   'data-[dim=true]:brightness-[0.42] data-[dim=true]:saturate-[0.6]',
-  'motion-safe:data-[glow=true]:animate-card-glow data-[glow=true]:[--glow-rgb:var(--accent-rgb)] data-[glow-kind=problem]:[--glow-rgb:var(--danger-rgb)]',
+  'motion-safe:data-[glow=true]:anim-card-glow data-[glow=true]:[--glow-rgb:var(--accent-rgb)] data-[glow-kind=problem]:[--glow-rgb:var(--danger-rgb)]',
   'data-[glow=true]:shadow-[0_6px_14px_rgba(0,0,0,0.45),0_0_0_3px_rgb(var(--glow-rgb)),0_0_30px_5px_rgb(var(--glow-rgb)/0.7)]',
   // Activar, mostrar, declarar y marcar como objetivo: el aro de afuera (el marco de adentro y la mira son hijos de la carta).
   FX_CARD,
   // Mantenida apretada (en la práctica, un monstruo que cambia de posición): se hunde mientras se espera.
   HOLD_PRESS,
-  'motion-reduce:animate-none motion-reduce:transition-none',
+  'motion-reduce:anim-none motion-reduce:transition-none',
 ].join(' ')
 
 /** Duración del destaque de una carta: lo que dura la carta grande en el centro de la pantalla (y el aro en su lugar). */
@@ -2831,7 +2831,7 @@ function PracticeMatBody({
         {pile === 'extra' ? <PileStack count={count} /> : null}
         {/* El recorte va en un contenedor aparte: el botón no recorta, así el área que se toca (`before` de `CELL`) puede salirse 4 px de la casilla. */}
         <span className="absolute inset-0 overflow-hidden">
-          {back ? <span key={shown} className={cx(CARD_BACK, swapped && 'animate-pop motion-reduce:animate-none', link?.voided && VOIDED_ART)} /> : shown ? <CardArt key={shown} remoteUrl={artOf(cardOf(shown))} name={cardOf(shown).name} frame={frameKindOf(cardOf(shown).apiCard?.frameType, cardOf(shown).apiCard?.cardType)} className={cx('block h-full w-full object-cover', swapped && 'animate-pop motion-reduce:animate-none', link?.voided && VOIDED_ART)} /> : null}
+          {back ? <span key={shown} className={cx(CARD_BACK, swapped && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)} /> : shown ? <CardArt key={shown} remoteUrl={artOf(cardOf(shown))} name={cardOf(shown).name} frame={frameKindOf(cardOf(shown).apiCard?.frameType, cardOf(shown).apiCard?.cardType)} className={cx('block h-full w-full object-cover', swapped && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)} /> : null}
           <PileBadge count={count} up={up.length} />
           {/* La mira vuelve a caer cuando cambia la carta que se ve; su clave no puede ser la de la carta, que es su hermana (React las confundía). */}
           {marked ? <TargetMark key={`mira:${shown}`} /> : null}
@@ -3506,7 +3506,7 @@ function PracticeMatBody({
                 ))}
                 {/* Cada carta repartida le da un tirón a la de arriba (por dentro: su capa es la que se baraja). */}
                 <span data-layer className="absolute inset-0 z-1">
-                  <span key={dealt} className={cx(CARD_BACK, 'animate-pile-draw motion-reduce:animate-none')} />
+                  <span key={dealt} className={cx(CARD_BACK, 'anim-pile-draw motion-reduce:anim-none')} />
                 </span>
               </span>
             ) : null}
@@ -3557,7 +3557,7 @@ function PracticeMatBody({
               aria-label={t('practice.card.targetMark')}
               data-targeted="true"
               data-marked="hand"
-              className="pointer-events-none absolute -inset-x-1 -top-1 bottom-0 z-20 animate-fx-lock rounded-card border-2 border-[color:rgb(var(--fx-rgb))] bg-[rgb(var(--fx-rgb)/0.08)] shadow-[0_0_22px_rgb(var(--fx-rgb)/0.6)] motion-reduce:animate-none"
+              className="pointer-events-none absolute -inset-x-1 -top-1 bottom-0 z-20 anim-fx-lock rounded-card border-2 border-[color:rgb(var(--fx-rgb))] bg-[rgb(var(--fx-rgb)/0.08)] shadow-[0_0_22px_rgb(var(--fx-rgb)/0.6)] motion-reduce:anim-none"
               style={fxVars('red')}
             />
           ) : null}
@@ -3597,7 +3597,7 @@ function PracticeMatBody({
               key={handFlash}
               aria-hidden="true"
               data-fx="hand"
-              className="pointer-events-none absolute inset-0 animate-fx-zone border-2 border-[color:rgb(var(--fx-rgb))] bg-[color:rgb(var(--fx-rgb)/0.06)] shadow-[0_0_20px_rgb(var(--fx-rgb)/0.5),inset_0_0_24px_rgb(var(--fx-rgb)/0.18)] motion-reduce:hidden"
+              className="pointer-events-none absolute inset-0 anim-fx-zone border-2 border-[color:rgb(var(--fx-rgb))] bg-[color:rgb(var(--fx-rgb)/0.06)] shadow-[0_0_20px_rgb(var(--fx-rgb)/0.5),inset_0_0_24px_rgb(var(--fx-rgb)/0.18)] motion-reduce:hidden"
               style={fxVars('cyan')}
             />
           ) : null}
@@ -3716,7 +3716,7 @@ function PracticeMatBody({
           {rightHandle}
           <section className={cx('hidden min-h-0 border-l border-border-subtle bg-background px-3 pb-3 pt-3 min-[1101px]:col-start-2 min-[1101px]:row-span-2 min-[1101px]:row-start-1 min-[1101px]:flex min-[1101px]:flex-col min-[1101px]:gap-3', Boolean(detail) && 'min-[1440px]:col-start-3')} aria-label={t('practice.mat.stepsAndCombos')}>
             {panel}
-            {footer && isDealt && isDesktop ? <div className="flex-none animate-sheet-in motion-reduce:animate-none">{footer}</div> : null}
+            {footer && isDealt && isDesktop ? <div className="flex-none anim-sheet-in motion-reduce:anim-none">{footer}</div> : null}
           </section>
 
           <Modal isOpen={panelOpen} onClose={() => setPanelOpen(false)} size="md" veil={false} movable square kicker={t('practice.mat.name')} title={t('practice.mat.stepsAndCombos')}>
@@ -4150,10 +4150,10 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
         onContextMenu={(event) => event.preventDefault()}
       >
         {/* El cambio de brillo (boca abajo se ve atenuada) espera a que la carta, al darse vuelta, esté de canto. */}
-        <span className={cx('block h-full w-full transition-[filter] duration-150 delay-[135ms] motion-reduce:delay-0', placed.pos === 'set' && 'brightness-[0.4] saturate-[0.55]', pending && 'animate-pop motion-reduce:animate-none', link?.voided && VOIDED_ART)}>
+        <span className={cx('block h-full w-full transition-[filter] duration-150 delay-[135ms] motion-reduce:delay-0', placed.pos === 'set' && 'brightness-[0.4] saturate-[0.55]', pending && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)}>
           <CardArt remoteUrl={artOf(card)} name={card.name} frame={frameKindOf(card.apiCard?.frameType, card.apiCard?.cardType)} className="block h-full w-full object-cover" />
         </span>
-        {placed.counters > 0 ? <span key={placed.counters} className="absolute left-0.5 top-0.5 z-2 animate-pop bg-primary px-1.5 py-px text-[0.6rem] font-extrabold leading-tight text-white motion-reduce:animate-none">{placed.counters}</span> : null}
+        {placed.counters > 0 ? <span key={placed.counters} className="absolute left-0.5 top-0.5 z-2 anim-pop bg-primary px-1.5 py-px text-[0.6rem] font-extrabold leading-tight text-white motion-reduce:anim-none">{placed.counters}</span> : null}
         <MaterialCount count={materials} sideways={sideways} />
         {tally && !dragging ? <TallyChip tally={tally} /> : null}
         {chosen ? <span className="absolute inset-x-0 bottom-0 z-2 bg-primary py-0.5 text-center text-[0.55rem] font-extrabold uppercase tracking-[0.06em] text-white">{chosen}</span> : null}

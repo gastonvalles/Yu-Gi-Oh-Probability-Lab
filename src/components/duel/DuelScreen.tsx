@@ -1463,7 +1463,7 @@ function useRivalAttack(snapshot: DuelSnapshot, cardsById: ReadonlyMap<string, M
 const RIVAL_FX_MS = 950
 /** Lo que el rival activa, revela o declara y es público se queda más (la carta y su nombre se alcanzan a leer); sólo eso, el resto de lo que se anima dura lo de siempre. */
 const RIVAL_READ_MS = 3000
-/** Lo que se queda el cartel de un efecto con su frase escrita (lo que lleva leerla: `--animate-card-activate-read`). */
+/** Lo que se queda el cartel de un efecto con su frase escrita (lo que lleva leerla: `anim-card-activate-read`). */
 const RIVAL_DETAIL_MS = 7000
 const READABLE_KINDS: ReadonlySet<string> = new Set(['activate', 'reveal', 'declare'])
 

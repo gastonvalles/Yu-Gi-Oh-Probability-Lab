@@ -181,7 +181,7 @@ export function PlayHome({ view, name, onName, deckName, onOpenBuilder, deckRead
   return (
     <>
       <div className="grid items-start gap-4 min-[1101px]:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="stagger grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
+        <div className="anim-stagger grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
           {paused ? (
             <div className="grid gap-2 rounded-card border border-primary/40 bg-card-background p-3">
               <p className="m-0 flex items-center gap-2 text-body font-semibold text-foreground" role="status">

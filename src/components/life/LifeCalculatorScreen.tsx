@@ -605,7 +605,7 @@ function TossSlot({ label, onThrow, result, resultKey, children }: { label: stri
             —
           </span>
         ) : (
-          <span key={resultKey} className="animate-reveal motion-reduce:animate-none">
+          <span key={resultKey} className="anim-reveal motion-reduce:anim-none">
             {result}
           </span>
         )}

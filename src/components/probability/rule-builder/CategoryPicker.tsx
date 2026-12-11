@@ -181,7 +181,7 @@ export function CategoryPicker({ index, currentMatcher, derivedMainCards: allCar
         />
 
         {/* Cada pestaña entra con un fundido corto (con movimiento reducido, de una). */}
-        <div key={tab} className="grid content-start gap-4 animate-step-in motion-reduce:animate-none">
+        <div key={tab} className="grid content-start gap-4 anim-step-in motion-reduce:anim-none">
           {tab === 'roles' ? (
             <>
               <p className="m-0 text-body text-muted">{t('builder.picker.rolesHint')}</p>
