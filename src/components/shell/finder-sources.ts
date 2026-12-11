@@ -177,7 +177,7 @@ export function findBanlistResults(query: string, limit = 4): FinderResult[] {
         id: `banlist:${list.region}:${list.date}`,
         group: t('shell.find.group.banlists'),
         label: t('shell.find.banlist', { region: list.region.toUpperCase(), date: formatBanlistDate(list.date) }),
-        hint: t('catalog.banlists.fullSummary', { count, n: formatInteger(count) }),
+        hint: t('shell.find.banlistCards', { count, n: formatInteger(count) }),
         icon: 'ban',
         action: { type: 'hash', hash: buildBanlistsHash(list) },
       }

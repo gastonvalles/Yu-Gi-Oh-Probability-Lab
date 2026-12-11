@@ -17,6 +17,7 @@ export const shell = {
   'shell.find.group.replays': 'Replays',
   'shell.find.group.banlists': 'Banlists',
   'shell.find.banlist': 'Banlist {region} · {date}',
+  'shell.find.banlistCards': { one: '{n} carta en la lista', other: '{n} cartas en la lista' },
   'shell.find.kw.deck-builder': 'builder armar deck mazo importar cartas ydk ydke main extra side',
   'shell.find.kw.categorization': 'roles clasificar categorias starter extender handtrap',
   'shell.find.kw.probability-lab': 'lab probabilidad simulador manos apertura porcentaje reglas',

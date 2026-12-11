@@ -86,7 +86,7 @@ describe('el superbuscador: de dónde saca los resultados', () => {
     const [first] = findBanlistResults('banlist tcg 2024-01')
 
     expect(first).toMatchObject({ group: 'Banlists', label: 'Banlist TCG · 1 de enero de 2024', icon: 'ban', action: { type: 'hash', hash: '#banlists?region=tcg&date=2024-01-01' } })
-    expect(first?.hint).toMatch(/cartas en la lista/)
+    expect(first?.hint).toMatch(/^\d+ cartas en la lista$/)
   })
 
   it('en inglés, con las palabras de la página en inglés', async () => {

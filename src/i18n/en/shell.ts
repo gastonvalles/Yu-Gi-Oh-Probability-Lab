@@ -19,6 +19,7 @@ export const shell: Translated<typeof es> = {
   'shell.find.group.replays': 'Replays',
   'shell.find.group.banlists': 'Banlists',
   'shell.find.banlist': 'Banlist {region} · {date}',
+  'shell.find.banlistCards': { one: '{n} card on the list', other: '{n} cards on the list' },
   'shell.find.kw.deck-builder': 'builder build deck import cards ydk ydke main extra side',
   'shell.find.kw.categorization': 'roles classify categories starter extender handtrap',
   'shell.find.kw.probability-lab': 'lab probability simulator hands opening percentage rules',
