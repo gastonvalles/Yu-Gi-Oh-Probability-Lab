@@ -129,8 +129,7 @@
   --animate-pulse: pulse 2s ease-in-out infinite;
   /* Lo que se marca (una carta pública del rival): late dos veces y queda con su borde quieto; un bucle sin fin deja una capa animada por carta. */
   --animate-pulse-twice: pulse 2s ease-in-out 2;
-  /* Lo que entra y sale (un modal, una hoja, un cajón, un menú, un aviso, una pantalla): su curva y sus duraciones, en «Entrar y salir», más abajo. */
-  --animate-dialog-enter: dialog-enter var(--duracion-entrada) var(--ease-entrada);
+  /* Lo que entra y sale (un aviso, una pantalla; los modales, hojas, cajones y menús, con `motion`: `ENTRIES` de `app/use-presence.ts`): su curva y sus duraciones, en «Entrar y salir», más abajo. */
   --animate-toast-in: toast-in var(--duracion-rapida) var(--ease-entrada) both;
   --animate-toast-out: toast-out var(--duracion-salida) var(--ease-out) both;
   --animate-fab-pulse: fab-pulse 700ms var(--ease-out);
@@ -138,11 +137,7 @@
   --animate-marching-ants: marching-ants var(--motion-duration) linear infinite;
   --animate-card-armed: card-armed 160ms var(--ease-out);
   --animate-step-in: step-in 150ms var(--ease-out) both;
-  /* El cajón del menú en el celular: sale desde la izquierda sobre un velo que se oscurece. Lo que se apoya en un borde no se pasa (abriría un hueco contra el borde): `--ease-snap`. */
-  --animate-nav-drawer: nav-drawer var(--duracion-entrada) var(--ease-snap) both;
-  --animate-side-drawer: side-drawer var(--duracion-entrada) var(--ease-snap) both;
-  --animate-nav-scrim: nav-scrim 200ms var(--ease-out) both;
-  /* El velo del `Modal`: la misma entrada, sin quedarse en su último cuadro, así al minimizar transiciona su `opacity` (una animación que se queda la tapa). */
+  /* El velo del `Modal`: la entrada de los velos (`nav-scrim`), sin quedarse en su último cuadro, así al minimizar transiciona su `opacity` (una animación que se queda la tapa). */
   --animate-veil-in: nav-scrim 200ms var(--ease-out) backwards;
   --animate-pop: pop var(--motion-duration) var(--ease-snap) both;
   /* Lo pasajero (el −N de las vidas, el globo de una señal, el emoji del rival): entra como un pop, se queda y se funde al final. La duración la pone cada uso con `style` (animationDuration). */
@@ -174,7 +169,6 @@
   --animate-result-slam: result-slam 600ms var(--ease-golpe) both;
   --animate-letter-slide: letter-slide 300ms var(--ease-out) both;
   --animate-rule-in: rule-in var(--motion-duration) var(--ease-snap) both;
-  --animate-sheet-up: sheet-up var(--duracion-entrada) var(--ease-snap) both;
   /* Los mensajes rápidos del duelo (🤔 y 👍): el botón rebota al apretarlo y su emoji sube y se desvanece. */
   --animate-reaction-press: reaction-press 350ms var(--ease-snap);
   --animate-reaction-rise: reaction-rise 800ms var(--ease-out) forwards;
@@ -256,23 +250,6 @@
 
     100% {
       translate: 430% 0;
-    }
-  }
-
-  /* Crece desde el centro: del 90 % con la pasada de `--ease-entrada` (~101 %); la opacidad sólo acompaña el primer tercio. */
-  @keyframes dialog-enter {
-    from {
-      opacity: 0;
-      transform: scale(0.9);
-    }
-
-    30% {
-      opacity: 1;
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1);
     }
   }
 
@@ -653,16 +630,6 @@
     100% {
       opacity: 0;
       transform: translate(-50%, -4.5rem) scale(1.8);
-    }
-  }
-
-  @keyframes sheet-up {
-    from {
-      transform: translateY(100%);
-    }
-
-    to {
-      transform: translateY(0);
     }
   }
 
@@ -1093,27 +1060,6 @@
 
     to {
       opacity: 1;
-    }
-  }
-
-  @keyframes nav-drawer {
-    from {
-      transform: translateX(-100%);
-    }
-
-    to {
-      transform: translateX(0);
-    }
-  }
-
-  /* El panel de la derecha (chat del duelo): entra de derecha a izquierda. */
-  @keyframes side-drawer {
-    from {
-      transform: translateX(100%);
-    }
-
-    to {
-      transform: translateX(0);
     }
   }
 
@@ -2181,11 +2127,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --animate-dialog-enter: nav-scrim var(--duracion-rapida) var(--ease-out);
     --animate-sheet-in: nav-scrim var(--duracion-rapida) var(--ease-out) both;
-    --animate-sheet-up: nav-scrim var(--duracion-rapida) var(--ease-out) both;
-    --animate-side-drawer: nav-scrim var(--duracion-rapida) var(--ease-out) both;
-    --animate-nav-drawer: nav-scrim var(--duracion-rapida) var(--ease-out) both;
     --animate-toast-in: nav-scrim var(--duracion-rapida) var(--ease-out) both;
     --animate-toast-out: nav-scrim var(--duracion-salida) var(--ease-out) reverse both;
     --animate-menu-in: nav-scrim var(--duracion-rapida) var(--ease-out) both;

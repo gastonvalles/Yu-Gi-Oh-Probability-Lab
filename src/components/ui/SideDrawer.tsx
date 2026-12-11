@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 import { useFocusTrap } from '../../app/use-focus-trap'
 import { useBodyScrollLock, useEscapeKey } from '../../app/use-overlay'
-import { usePresence } from '../../app/use-presence'
+import { enter, useEnter, usePresence } from '../../app/use-presence'
 import { t } from '../../i18n'
 import { cx } from './cx'
 import { Heading } from './Heading'
@@ -43,6 +43,8 @@ export function SideDrawer({ isOpen, onClose, title, children, size = 'half', ve
   const rootRef = useRef<HTMLDivElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
 
+  const panelEnter = useEnter('side-drawer', panelRef)
+
   useEscapeKey(onClose, isOpen)
   useFocusTrap(panelRef, isOpen)
   useBodyScrollLock(isOpen)
@@ -50,14 +52,14 @@ export function SideDrawer({ isOpen, onClose, title, children, size = 'half', ve
   // Al cerrarse sale por donde entró (`usePresence`): el panel vuelve a la derecha y el velo se funde.
   return usePresence(isOpen, isOpen && typeof document !== 'undefined' ? createPortal(
     <div ref={rootRef} className="fixed inset-0 z-180 flex justify-end">
-      <div aria-hidden="true" className={cx('absolute inset-0', veil && 'animate-nav-scrim bg-background/45 motion-reduce:animate-none')} onClick={onClose} />
+      <div ref={veil ? enter('nav-scrim') : undefined} aria-hidden="true" className={cx('absolute inset-0', veil && 'bg-background/45')} onClick={onClose} />
       <div
-        ref={panelRef}
+        ref={panelEnter}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={cx('relative flex h-full animate-side-drawer flex-col overflow-hidden rounded-r-none border-r-0 outline-none motion-reduce:animate-none', PANEL_SIZE[size], veil ? surface.panel : surface.floating)}
+        className={cx('relative flex h-full flex-col overflow-hidden rounded-r-none border-r-0 outline-none', PANEL_SIZE[size], veil ? surface.panel : surface.floating)}
       >
         <header className="flex items-center justify-between gap-2 border-b border-border-subtle px-3 py-3">
           <Heading level="card" id={titleId}>

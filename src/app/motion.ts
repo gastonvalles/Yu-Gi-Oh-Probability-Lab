@@ -15,6 +15,8 @@ export const EASE_OUT = 'cubic-bezier(0.2, 0, 0, 1)'
 export const EASE_IN_OUT = 'cubic-bezier(0.4, 0, 0.2, 1)'
 /** Lo que arranca ya en movimiento y se asienta (pops, lo que suelta un gesto, estallidos, la moneda, las medallas). */
 export const EASE_SNAP = 'cubic-bezier(0.25, 1, 0.5, 1)'
+/** Lo que entra entero y se pasa un poco (`--ease-out-back`, la de `--ease-entrada`): un modal, un menú, lo que sube 1,5 rem. */
+export const EASE_OUT_BACK = 'cubic-bezier(0.34, 1.56, 0.64, 1)'
 /** El golpe («puñetazo», medido en Master Duel; `PUNCH` de `field-impact.ts`): llega al pico en un par de cuadros y después se asienta con `EASE_ASENTAR`. */
 export const EASE_GOLPE = 'cubic-bezier(0.1, 0.9, 0.3, 1)'
 export const EASE_ASENTAR = 'cubic-bezier(0.3, 0, 0.7, 1)'

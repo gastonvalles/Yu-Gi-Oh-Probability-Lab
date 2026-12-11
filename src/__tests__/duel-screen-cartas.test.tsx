@@ -8,6 +8,7 @@ import { loadCardEffectMap, loadCardEffects } from '../app/card-effect-data'
 import CARD_EFFECTS from '../data/card-effects.json'
 import { leaveAt, sacrificeAt } from '../app/field-impact'
 import { SHUFFLE_ID } from '../app/shuffle-fx'
+import { EXIT_MS } from '../app/use-presence'
 import type { DuelConnect } from '../app/use-duel'
 import { HOLD_MS } from '../app/use-mat-drag'
 import type { ApiCardReference } from '../types'
@@ -533,6 +534,10 @@ describe('la pantalla del duelo', () => {
       flush()
 
       expect(acts()).toBe(before + 2)
+      // El visor sale con `motion` (este `animate` de mentira no termina nunca): se desmonta a lo sumo a la duración de la salida más el margen.
+      act(() => {
+        vi.advanceTimersByTime(EXIT_MS + 100)
+      })
       expect(screen.queryByRole('dialog', { name: /^Main · / })).not.toBeInTheDocument()
       expect(guest.container.querySelector('[data-activation]')).toHaveAttribute('data-kind', 'hand')
       expect(guest.container.querySelector('[data-activation]')).toHaveTextContent('Ana lleva 2 cartas a su mano')

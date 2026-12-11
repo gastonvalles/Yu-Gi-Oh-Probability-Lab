@@ -3,7 +3,7 @@ import { createPortal, flushSync } from 'react-dom'
 
 import { useFocusTrap } from '../../app/use-focus-trap'
 import { useEscapeKey } from '../../app/use-overlay'
-import { useLeaving, usePresence } from '../../app/use-presence'
+import { useEnter, useLeaving, usePresence } from '../../app/use-presence'
 import { t } from '../../i18n'
 import type { ApiCardReference } from '../../types'
 import { CardArt } from '../CardArt'
@@ -97,6 +97,7 @@ export function Options({ items, stacked }: { items: readonly MenuItem[]; stacke
 export function CardSheet({ name, kicker, art, back = false, apiCard = null, traits = true, stacked = false, items, asking, onBack, onInspect, empty, plain = false, passThrough = false, onClose }: CardSheetProps) {
   const backdropRef = useRef<HTMLDivElement | null>(null)
   const ref = useRef<HTMLElement | null>(null)
+  const sheetEnter = useEnter('sheet-up', ref)
   const openedAtRef = useRef(performance.now())
   // La hoja se abre al levantar el dedo de la carta (el `pointerup`) y sale justo debajo del dedo: el click que el celular manda después caería en una de sus jugadas y la haría sin querer
   // («la primera vez que toco una carta me ofrece una acción rápida»). Un instante no atiende toques; el click fantasma pasa de largo (al fondo, que tampoco lo atiende todavía).
@@ -135,10 +136,10 @@ export function CardSheet({ name, kicker, art, back = false, apiCard = null, tra
     <>
       <div ref={backdropRef} aria-hidden="true" className={cx('fixed inset-0 z-210', passThrough && 'pointer-events-none')} onClick={closeFromBackdrop} />
       <section
-        ref={ref}
+        ref={sheetEnter}
         aria-label={name}
         tabIndex={-1}
-        className={cx('mat-square fixed inset-x-0 bottom-0 z-210 animate-sheet-up rounded-t-panel border border-b-0 border-border bg-card-background px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-overlay outline-none motion-reduce:animate-none', !armed && 'pointer-events-none')}
+        className={cx('mat-square fixed inset-x-0 bottom-0 z-210 rounded-t-panel border border-b-0 border-border bg-card-background px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-overlay outline-none', !armed && 'pointer-events-none')}
       >
         <span aria-hidden="true" className="mx-auto mb-2 block h-1 w-10 bg-primary-soft/50" />
         <CloseButton size="sm" tone="ghost" aria-label={t('common.close')} className="absolute right-1 top-1" onClick={onClose} />

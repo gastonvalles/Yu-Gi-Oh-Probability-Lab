@@ -30,7 +30,7 @@ Nada va en `linear`, salvo el reloj, un anillo que se barre, lo que gira sin fin
 ## Entrar y salir
 
 - Lo que entra en tanda va con `stagger`; un `fixed` adentro de eso se corre: va por portal.
-- **Lo que se cierra también sale** (`app/use-presence.ts`). Trampas: `<Presence>` sola no anima (el hijo llama a `usePresence`, o pasa por `Modal` / `SideDrawer` con `isOpen={!useLeaving()}` y ata Escape, el scroll y el foco a `!leaving`); una `key` que cambia al cerrar, un `return null` antes del `Modal` o una entrada sin su fotograma en `EXITS` matan la salida (para esconder sin cerrar, `hidden`).
+- **Lo que se abre entra con `motion`** (`enter()` o `useEnter`, en `app/use-presence.ts`) **y al cerrarse sale** al revés. Trampas: `<Presence>` sola no anima (el hijo llama a `usePresence`, o pasa por `Modal` / `SideDrawer` con `isOpen={!useLeaving()}` y ata Escape, el scroll y el foco a `!leaving`); una `key` que cambia al cerrar o un `return null` antes del `Modal` matan la salida (para esconder sin cerrar, `hidden`).
 - **Invocar del Extra o un Ritual** (`app/summon-entrance.ts`) frena el duelo hasta que se va su velo (`onEntering`).
 - **La cadena en grande** (`ChainNotice.tsx`), sólo al encadenar; al resolver se funde (0,2 s) y quedan los medallones (`ChainBadge`). Ritmo: `chainDwell`, que sus gestos (`CHAIN_BEAT_MS`) no alargan. **Flipbooks** (`app/flipbooks.ts`): una imagen, `steps()` sobre `translate`.
 - **Sin animar, a propósito:** las cubiertas del duelo, los carteles con temporizador (el turno, la moneda y el dado, los avisos), lo que despliega en el flujo (`InfoTip`, `MultiSelect`, `<details>`) y lo que cierra navegando.
