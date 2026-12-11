@@ -23,7 +23,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { SaveComboDialog, StepNoteDialog } from './MatDialogs'
 import { MatSnapshot } from './MatSnapshot'
 import type { PanelStep } from './panel-steps'
-import { FX_RGB, type FxTone } from './practice-styles'
+import { FX_RGB, FX_TEXT_RGB, type FxTone } from './practice-styles'
 
 type PanelTab = 'steps' | 'combos'
 
@@ -562,7 +562,7 @@ const StepTile = memo(function StepTile({ index, label, divider, cards, after, i
           <span className="flex min-w-0 items-center gap-1">
             {/* Los chips son lo que se ve de un vistazo: la clase de la jugada (la frase ya la dice: no se lee dos veces) y de dónde sale (eso sí: es la descripción del botón). */}
             <span aria-hidden="true" className="flex min-w-0 flex-1 flex-wrap gap-1">
-              <Badge size="sm" shape="tag" rgb={tone ? FX_RGB[tone] : undefined}>
+              <Badge size="sm" shape="tag" rgb={tone ? FX_RGB[tone] : undefined} textRgb={tone ? FX_TEXT_RGB[tone] : undefined}>
                 {t(KIND_KEY[kind])}
               </Badge>
               {origin ? (

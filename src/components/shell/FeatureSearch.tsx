@@ -7,7 +7,7 @@ import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
 import { Modal } from '../ui/Modal'
 import { buildFindEntries, filterFindEntries, type FindEntry } from './feature-search'
-import { cardResult, FINDER_MIN_LENGTH, setCodePrefix, type FinderAction, type FinderResult } from './finder-sources'
+import { cardResult, findBanlistResults, FINDER_MIN_LENGTH, setCodePrefix, type FinderAction, type FinderResult } from './finder-sources'
 import { useFinderDecks } from './finder-decks-loader'
 import type { NavGroup } from './nav-model'
 import { NAV_OVERLINE } from './rail'
@@ -89,6 +89,8 @@ export function FeatureSearch({ isOpen, onClose, groups, activeKey, cardsAvailab
 
     return [
       ...features.slice(0, FEATURE_LIMIT).map(featureRow),
+      // Una fecha («banlist 2024-01», «prohibidas octubre 2023») lleva a la banlist de entonces.
+      ...findBanlistResults(text).map(resultRow),
       ...(codeLike ? sets : []),
       ...data.cards.map((card) => resultRow(cardResult(card))),
       ...(codeLike ? [] : sets),

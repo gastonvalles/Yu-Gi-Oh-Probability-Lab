@@ -6,7 +6,6 @@ import { buildDuelLink, DUEL_STEP, extractRoomCode, parseDuelTarget, parseDuelVi
 import { deckFormatIssues } from '../../app/duel-format'
 import { MAIN_MINIMUM, mainMissing, renumberDeck, type SideDeck } from '../../app/duel-siding'
 import { cleanName, DEFAULT_DUEL_FORMAT, DEFAULT_LIMIT_MIN, DUEL_FORMATS, sameName, uniqueName, type MarkTarget } from '../../app/duel-protocol'
-import { formatDataLoaded, loadFormatData } from '../../app/format-data'
 import type { DeckFormat } from '../../types'
 import { fetchCardsByIds, type ApiCardSearchResult } from '../../ygoprodeck'
 import { fieldStatsOf, printedStat, type PickStat } from '../../app/field-stats'
@@ -38,6 +37,7 @@ import { setDuelFullscreen } from '../../app/duel-fullscreen'
 import { useChatSound } from '../../app/use-chat-sound'
 import { useDuelSounds } from '../../app/use-duel-sounds'
 import { useDuel, type DuelConnect, type SpectatorConnect } from '../../app/use-duel'
+import { useFormatTables } from '../../app/use-format-tables'
 import type { MatSession } from '../../app/use-mat-session'
 import { Presence } from '../../app/use-presence'
 import { showToastMessage } from '../../app/use-toast-message'
@@ -83,13 +83,12 @@ import { artOfDrawId, passcodeOfDrawId } from './duel-art'
 import { DuelOpening, PlayerCard, VersusMark } from './DuelOpening'
 import { TurnOrderBanner } from './DuelBanner'
 import { InviteButtons, InviteLink } from './RoomInvite'
-import { RoomDeck } from './RoomDeck'
+import { FormatIssues, RoomDeck } from './RoomDeck'
 import { STAGE_CARD, STAGE_INNER } from './room-stage'
 import { RoomFold, RoomRules, rulesSummary } from './RoomRules'
 import { PlayHome } from './PlayHome'
 import type { Loaners } from './use-loaners'
 import { DuelOffline } from './DuelOffline'
-import { formatName } from './room-chips'
 import { DuelSiding } from './DuelSiding'
 import { SpectatorScreen } from './SpectatorScreen'
 import { TossOverlay } from './toss-views'
@@ -518,6 +517,16 @@ export function DuelScreen({ handSize, mainIds, extraIds, sideIds, cardsById, de
     [name],
   )
 
+  // Lo que le sobra a tu deck (el del builder, no el prestado) para un formato: el inicio de Online lo avisa antes de entrar, con las reglas que tenga a la vista.
+  const ownFormatIssues = useCallback((format: DeckFormat, genesysCap: number) => deckFormatIssues([...mainIds, ...extraIds], cardsById, format, genesysCap), [mainIds, extraIds, cardsById])
+
+  // El nombre de la portada se guarda mientras se escribe: a la sala también se entra sin «Unirme» (un enlace abierto en esta pestaña) y la pantalla se desarma
+  // al ir al builder; si se guardara sólo al entrar, al volver a abrir la sala (o al volver del builder) el nombre se borraba.
+  const typeName = useCallback((value: string) => {
+    setName(value)
+    writeStored(() => localStorage, NAME_KEY, cleanName(value))
+  }, [])
+
   // Quien entra por un enlace no pasó por el lobby: el nombre se cambia (y se le avisa al rival) desde la sala.
   const peerName = snapshot?.peerName ?? null
   const isGuest = snapshot?.role === 'guest'
@@ -605,12 +614,13 @@ export function DuelScreen({ handSize, mainIds, extraIds, sideIds, cardsById, de
           if (parseDuelView(window.location.hash)) window.history.replaceState(null, '', `#${DUEL_STEP}`)
         }}
         name={name}
-        onName={setName}
+        onName={typeName}
         deckName={deckName}
         onOpenBuilder={openBuilderFromPlay}
         // El lobby recibe tu deck (no el prestado): decide él si presta uno, con las reglas que tenga a la vista.
         deckReady={mainIds.length >= handSize}
         deckSize={mainIds.length}
+        formatIssues={ownFormatIssues}
         {...(loaners ? { loaners } : {})}
         onCreate={(options) => enter(createRoomCode(), 'host', false, options)}
         rooms={rooms}
@@ -826,6 +836,8 @@ interface DuelLobbyProps {
   onOpenBuilder: () => void
   deckReady: boolean
   deckSize: number
+  /** Lo que le sobra a tu deck para un formato: el inicio lo avisa antes de entrar a una sala. */
+  formatIssues?: (format: DeckFormat, genesysCap: number) => string[]
   loaners?: Loaners
   onCreate: (options: RoomOptions) => void
   /** La lista de salas públicas, si el relay la tiene. */
@@ -838,7 +850,7 @@ interface DuelLobbyProps {
   onDropPaused: () => void
 }
 
-function DuelLobby({ startInCreate = false, view = null, onViewHandled, name, onName, deckName, onOpenBuilder, deckReady, deckSize, loaners, onCreate, rooms, onJoin, paused, onResume, onDropPaused }: DuelLobbyProps) {
+function DuelLobby({ startInCreate = false, view = null, onViewHandled, name, onName, deckName, onOpenBuilder, deckReady, deckSize, formatIssues, loaners, onCreate, rooms, onJoin, paused, onResume, onDropPaused }: DuelLobbyProps) {
   const [watching, setWatching] = useState(view === 'watch')
   const online = useOnline()
 
@@ -876,6 +888,7 @@ function DuelLobby({ startInCreate = false, view = null, onViewHandled, name, on
         onOpenBuilder={onOpenBuilder}
         deckReady={deckReady}
         deckSize={deckSize}
+        {...(formatIssues ? { formatIssues } : {})}
         {...(loaners ? { loaners } : {})}
         rooms={rooms}
         onOpenDuel={onCreate}
@@ -1068,13 +1081,7 @@ function DuelRoom({ duel, snapshot, status, room, myName, name, onRename, deckRe
   // El formato de la sala se revisa en el deck de cada uno antes de dejarlo estar listo (el rival no ve el deck: es una revisión de cada lado). Edison y Genesys necesitan sus tablas: hasta que bajan no se sabe.
   const roomDeck = deckInfo
   const needsTables = settings.format === 'edison' || settings.format === 'genesys'
-  const [tablesLoaded, setTablesLoaded] = useState(formatDataLoaded)
-
-  useEffect(() => {
-    if (needsTables && !tablesLoaded) {
-      void loadFormatData().then(() => setTablesLoaded(true), () => undefined)
-    }
-  }, [needsTables, tablesLoaded])
+  const tablesLoaded = useFormatTables(needsTables)
 
   const issues = useMemo(() => (needsTables && !tablesLoaded ? [] : deckFormatIssues([...roomDeck.mainIds, ...roomDeck.extraIds], roomDeck.cardsById, settings.format, settings.genesysCap)), [roomDeck, settings.format, settings.genesysCap, needsTables, tablesLoaded])
   // Un duelo se juega con 40 cartas en el Main como mínimo (jugar solo, la práctica, no lo pide).
@@ -1186,16 +1193,7 @@ function DuelRoom({ duel, snapshot, status, room, myName, name, onRename, deckRe
 
               <div className="mt-auto border-t border-border-subtle pt-3 @[46rem]:pt-4">
                 <RoomDeck deck={deckReady ? { name: roomDeck.name, main: roomDeck.mainIds.length, extra: roomDeck.extraIds.length } : null} locked={snapshot.ready.mine} onOpenBuilder={deckInfo.onOpenBuilder}>
-                  {!snapshot.ready.mine && issues.length > 0 ? (
-                    <Callout tone="warning" icon="alert">
-                      <span className="grid gap-1">
-                        <span>{t('duel.room.formatBlocked', { name: formatName(settings.format, settings.genesysCap) })}</span>
-                        {issues.map((issue) => (
-                          <span key={issue}>{issue}</span>
-                        ))}
-                      </span>
-                    </Callout>
-                  ) : null}
+                  {!snapshot.ready.mine && issues.length > 0 ? <FormatIssues format={settings.format} genesysCap={settings.genesysCap} issues={issues} /> : null}
                   {!snapshot.ready.mine && !deckReady ? <Callout tone="warning" icon="alert">{t('duel.room.needDeck', { count: deckInfo.size, min: deckInfo.min })}</Callout> : null}
                   {!snapshot.ready.mine && deckReady && mainShort ? <Callout tone="warning" icon="alert">{t('duel.room.mainShort', { count: roomDeck.mainIds.length, min: MAIN_MINIMUM })}</Callout> : null}
                   {auto?.notice ? <AutoNotice notice={auto.notice} /> : null}

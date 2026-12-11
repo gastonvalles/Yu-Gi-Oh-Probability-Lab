@@ -21,6 +21,12 @@ export const FX_RGB = {
 export type FxTone = keyof typeof FX_RGB
 
 /**
+ * El texto de un chip con el color de un destello (`Badge rgb`, el de cada jugada en la lista de pasos) cuando el color crudo no llega a 4,5:1 sobre su propio tinte: el rojo («Atacar»,
+ * 4,33:1 sobre la tarjeta en Carbón) va en el rojo claro de los textos de la paleta. Los demás se leen tal cual (`contraste-apagados.test.tsx`).
+ */
+export const FX_TEXT_RGB: Partial<Record<FxTone, string>> = { red: 'var(--danger-soft-rgb)' }
+
+/**
  * El marco de adentro de una carta que brilla: una salida en verde, un problema en rojo y, en un duelo, lo que podés hacer en celeste casi blanco, quieto, y lo que se activa o se resuelve en dorado,
  * con la luz que gira (lo que puede atacar es celeste y suma la espada: `AttackMark`); el tuyo que ataca mientras elegís a quién, en el rojo del ataque. Los del duelo, con el marco fino: la línea clara de afuera (`DUEL_GLOW`) ya hace de borde.
  * El efecto que podés activar desde tu mano (`ready`) es amarillo (`--ready-rgb`, el `gold` de `FX_RGB`) y es sólo el borde de afuera, sin marco adentro: así no se confunde con lo que se activa.

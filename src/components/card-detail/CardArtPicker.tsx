@@ -101,8 +101,9 @@ export function CardArtPicker({ arts, selectedId, onSelect, fallbackUrl = null, 
             aria-label={t('search.arts.pick', { n: index + 1, count: arts.length })}
             className={cx(
               // Con el dedo la zona tocable llega a 44 px de ancho (`touch-area`) sin agrandar la miniatura; el recorte de la imagen va en su propia caja porque un `overflow` del botón recortaría esa zona.
-              'relative aspect-[421/614] w-9 shrink-0 rounded-tag border bg-input p-0 transition-[opacity,border-color,box-shadow] duration-150 pointer-coarse:touch-area focus-visible:outline-none focus-visible:shadow-focus',
-              selected ? 'border-success opacity-100 shadow-[0_0_8px_rgb(var(--success-rgb)/0.55)]' : 'border-tint/25 opacity-70 hover:border-tint/60 hover:opacity-100',
+              'relative aspect-[421/614] w-9 shrink-0 rounded-tag border bg-input p-0 transition-[border-color,box-shadow] duration-150 pointer-coarse:touch-area focus-visible:outline-none focus-visible:shadow-focus',
+              // La que no está elegida se apaga sólo en la imagen (`opacity` de la `img`, que ya la anima): sin imagen, las iniciales quedan en su color (con el botón al 70 %, 4,2:1).
+              selected ? 'border-success shadow-[0_0_8px_rgb(var(--success-rgb)/0.55)]' : 'border-tint/25 hover:border-tint/60 [&_img]:opacity-70 hover:[&_img]:opacity-100',
             )}
             onClick={(event) => {
               // Está encima del fondo del detalle (que al tocarlo desagranda la carta): acá sólo se cambia de arte.

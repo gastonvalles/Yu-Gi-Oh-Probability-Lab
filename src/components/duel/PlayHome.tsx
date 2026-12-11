@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { setAutoPref, useAutoPrefs } from '../../app/auto-prefs'
 import { getDeckFormatLabel } from '../../app/deck-format'
@@ -9,6 +9,7 @@ import type { RoomsApi } from '../../app/duel-rooms'
 import type { PausedDuel } from '../../app/duel-save'
 import { MAIN_MINIMUM, mainMissing } from '../../app/duel-siding'
 import { loanerFits, pickLoaner, type LoanerDeck } from '../../app/loaner-deck'
+import { useFormatTables } from '../../app/use-format-tables'
 import { t } from '../../i18n'
 import type { DeckFormat } from '../../types'
 import { Button } from '../ui/Button'
@@ -25,6 +26,7 @@ import { Switch } from '../ui/Switch'
 import { ArenaPanel } from './ArenaPanel'
 import { DuelModeRow, useAutoRooms, type AutoRooms } from './DuelModeRow'
 import { LoanerSheet, PlayDeckRow } from './LoanerSheet'
+import { FormatIssues } from './RoomDeck'
 import type { Loaners } from './use-loaners'
 import { formatName } from './room-chips'
 
@@ -42,6 +44,8 @@ interface PlayHomeProps {
   onOpenBuilder: () => void
   deckReady: boolean
   deckSize: number
+  /** Lo que le sobra a tu deck (el del builder) para un formato (`deckFormatIssues`): se avisa antes de entrar, no recién en la sala. Sin esto, no se revisa. */
+  formatIssues?: (format: DeckFormat, genesysCap: number) => string[]
   /** Los mazos prestados (`useLoaners`): sin deck propio completo se juega con uno y «Cambiar» abre su hoja. Sin esto, como siempre (el deck del builder). */
   loaners?: Loaners
   /** Las salas y los duelos públicos del relay, si lo tiene. Sin esto «Jugar ahora» abre una sala privada y no hay arena que mostrar. */
@@ -55,6 +59,9 @@ interface PlayHomeProps {
   onDropPaused: () => void
 }
 
+/** Edison y Genesys se revisan con sus tablas (`useFormatTables`): hasta que bajan no se sabe si el deck cumple. */
+const needsFormatTables = (format: DeckFormat) => format === 'edison' || format === 'genesys'
+
 /** Las reglas con que se abre tu sala, en una línea (con reglas automáticas, también eso). */
 const rulesLine = (prefs: DuelPrefs, auto: boolean) => [formatName(prefs.format, prefs.genesysCap), prefs.limitMin > 0 ? t('duel.play.timeMin', { min: prefs.limitMin }) : t('duel.play.timeNone'), prefs.match ? t('duel.play.typeMatch') : t('duel.play.typeSingle'), ...(auto ? [t('duel.auto.rulesRow')] : [])].join(' · ')
 
@@ -63,7 +70,7 @@ const rulesLine = (prefs: DuelPrefs, auto: boolean) => [formatName(prefs.format,
  * a un toque) y por último las otras formas de entrar. No es un formulario: nada es obligatorio antes del botón, y las reglas y el deck están a un toque. Jugar solo es otra
  * entrada del menú (Solo, `SoloScreen`).
  */
-export function PlayHome({ view, name, onName, deckName, onOpenBuilder, deckReady: handReady, deckSize, loaners, rooms, onOpenDuel, onJoin, paused, onResume, onDropPaused }: PlayHomeProps) {
+export function PlayHome({ view, name, onName, deckName, onOpenBuilder, deckReady: handReady, deckSize, formatIssues, loaners, rooms, onOpenDuel, onJoin, paused, onResume, onDropPaused }: PlayHomeProps) {
   // La misma regla que la sala (`mainMissing`): con menos del Main de un duelo se entraría para quedar bloqueado adentro. Vale para toda entrada que pide deck.
   const missing = mainMissing(deckSize)
   const ownReady = handReady && missing === 0
@@ -74,6 +81,12 @@ export function PlayHome({ view, name, onName, deckName, onOpenBuilder, deckRead
   const loan = ownReady || !loaners ? null : pickLoaner(loaners.decks, autoPrefs.loaner, fits)
   const loading = !ownReady && (loaners?.status === 'loading' || loaners?.status === 'idle')
   const deckReady = ownReady || loan !== null
+  // Tu deck no cumple el formato de tus reglas (las mismas palabras que la sala, que no te deja estar listo): se dice acá, antes de entrar. Uno prestado ya se elige entre los que cumplen.
+  const tablesLoaded = useFormatTables(needsFormatTables(prefs.format))
+  const ownIssues = useMemo(
+    () => (ownReady && formatIssues && (tablesLoaded || !needsFormatTables(prefs.format)) ? formatIssues(prefs.format, prefs.genesysCap) : []),
+    [ownReady, formatIssues, tablesLoaded, prefs.format, prefs.genesysCap],
+  )
   const [loanerOpen, setLoanerOpen] = useState(false)
   const [search, setSearch] = useState<Search>(null)
   const [rulesOpen, setRulesOpen] = useState(false)
@@ -200,6 +213,7 @@ export function PlayHome({ view, name, onName, deckName, onOpenBuilder, deckRead
           ) : null}
 
           {deckReady || loading ? null : <Callout tone="warning" icon="alert">{t('duel.lobby.mainShort', { count: missing, have: deckSize, min: MAIN_MINIMUM })}</Callout>}
+          {ownIssues.length > 0 ? <FormatIssues format={prefs.format} genesysCap={prefs.genesysCap} issues={ownIssues} /> : null}
 
           {/* La portada (movimiento 4 de G): arriba el deck con que entrás (lleva al builder: ahí se tocan las cartas), el titular y lo que va a pasar; en la última fila, las reglas con que
               entrás a la izquierda y la acción principal a la derecha, al pulgar (una sola por vista: con un duelo en pausa, volver a él es lo principal). */}
@@ -312,6 +326,7 @@ export function PlayHome({ view, name, onName, deckName, onOpenBuilder, deckRead
         prefs={prefs}
         canPublish={Boolean(rooms)}
         canOpen={deckReady}
+        {...(ownReady && formatIssues ? { formatIssues } : {})}
         autoRooms={autoRooms}
         onClose={() => setRulesOpen(false)}
         onSave={(next) => {
@@ -358,6 +373,8 @@ interface RulesSheetProps {
   canPublish: boolean
   /** Hay deck para repartir la mano: sin eso no se abre el duelo (las reglas sí se guardan). */
   canOpen: boolean
+  /** Lo que le sobra a tu deck para el formato que se está eligiendo: se avisa debajo del formato (con un deck prestado, nada: ya cumple). */
+  formatIssues?: (format: DeckFormat, genesysCap: number) => string[]
   /** Si se pueden abrir salas con reglas automáticas (y si no, por qué): «Modo del duelo». */
   autoRooms: AutoRooms
   onClose: () => void
@@ -389,7 +406,7 @@ function RuleRow({ label, hint, below, children }: { label: string; hint?: strin
  * dos opciones que se comparan); debajo, un ajuste por fila: lo que es sí o no, un interruptor que dice en su ayuda qué pasa apagado (Match, el tiempo de 50 minutos o ninguno, sala
  * pública), y el formato con el selector del teléfono. En Genesys aparece el tope de puntos del deck.
  */
-function RulesSheet({ isOpen, prefs, canPublish, canOpen, autoRooms, onClose, onSave, onOpen }: RulesSheetProps) {
+function RulesSheet({ isOpen, prefs, canPublish, canOpen, formatIssues, autoRooms, onClose, onSave, onOpen }: RulesSheetProps) {
   const [draft, setDraft] = useState<DuelPrefs>(prefs)
   const [isPublic, setIsPublic] = useState(true)
   const set = (patch: Partial<DuelPrefs>) => setDraft((current) => ({ ...current, ...patch }))
@@ -402,6 +419,10 @@ function RulesSheet({ isOpen, prefs, canPublish, canOpen, autoRooms, onClose, on
   }, [isOpen, prefs])
 
   const genesys = draft.format === 'genesys'
+  const tablesLoaded = useFormatTables(isOpen && needsFormatTables(draft.format))
+  const issues = formatIssues && (tablesLoaded || !needsFormatTables(draft.format)) ? formatIssues(draft.format, draft.genesysCap) : []
+  // Debajo de lo que lo decide: el formato o, en Genesys, el tope de puntos.
+  const formatWarning = issues.length > 0 ? <FormatIssues format={draft.format} genesysCap={draft.genesysCap} issues={issues} /> : null
   const match = draft.match
   const turnOn = draft.turnLimit
 
@@ -462,7 +483,7 @@ function RulesSheet({ isOpen, prefs, canPublish, canOpen, autoRooms, onClose, on
             <Switch checked={turnOn} onChange={(turnLimit) => set({ turnLimit })} label={t('duel.create.turn')} />
           </RuleRow>
 
-          <RuleRow label={t('duel.create.format')}>
+          <RuleRow label={t('duel.create.format')} below={genesys ? null : formatWarning}>
             <FieldBox className="w-40 shrink-0">
               <select aria-label={t('duel.create.format')} value={draft.format} onChange={(event) => set({ format: event.target.value as DeckFormat })} className={cx(fieldInline, 'cursor-pointer')}>
                 {DUEL_FORMATS.map((value) => (
@@ -475,7 +496,7 @@ function RulesSheet({ isOpen, prefs, canPublish, canOpen, autoRooms, onClose, on
           </RuleRow>
 
           {genesys ? (
-            <RuleRow label={t('duel.create.genesysCap')} hint={t('duel.create.genesysCapHint')}>
+            <RuleRow label={t('duel.create.genesysCap')} hint={t('duel.create.genesysCapHint')} below={formatWarning}>
               <Stepper label={t('duel.create.genesysCap')} value={draft.genesysCap} min={GENESYS_CAP_RANGE.min} max={GENESYS_CAP_RANGE.max} step={10} onChange={(value) => set({ genesysCap: value })} />
             </RuleRow>
           ) : null}
