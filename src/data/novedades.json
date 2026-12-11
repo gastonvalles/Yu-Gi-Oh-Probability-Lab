@@ -1,6 +1,48 @@
 {
   "entries": [
     {
+      "id": "2026-12-11-2-practica-recarga-banlists-contraste",
+      "date": "2026-12-11",
+      "tags": [
+        "mejora",
+        "arreglo"
+      ],
+      "es": {
+        "title": "Tu práctica te espera, banlists por fecha y mejoras en Online",
+        "novedades": [
+          "Si recargás la página en «Jugar solo», o el celular cierra la pestaña mientras mirás otra app, al volver tu mesa está como la dejaste: la mano, el campo, la fase y tus jugadas.",
+          "Buscá una banlist por fecha: escribí «banlist 2024-01» o «prohibidas octubre 2023» en el buscador y te lleva a esa lista.",
+          "En Online, si tu deck tiene algo que el formato no deja, te lo avisamos en la portada y en las reglas del duelo, antes de entrar a la sala."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Tu nombre en Online ya no se borra: se guarda apenas lo escribís, aunque entres con un enlace o vayas al builder y vuelvas.",
+          "La etiqueta «Atacar» de la lista de pasos y las letras de un arte sin imagen en el selector de artes se leen mejor."
+        ],
+        "ojo": [
+          "Si cambiaste el deck, la práctica arranca con una mano nueva.",
+          "Un combo que abriste por enlace no queda guardado: para verlo de nuevo, volvé a abrir el enlace."
+        ]
+      },
+      "en": {
+        "title": "Your practice waits for you, banlists by date and Online improvements",
+        "novedades": [
+          "If you reload the page in «Play solo», or the phone closes the tab while you look at another app, your table is as you left it when you come back: hand, field, phase and plays.",
+          "Search a banlist by date: type «banlist 2024-01» or «forbidden october 2023» in the search box and it takes you to that list.",
+          "In Online, if your deck has something the format does not allow, we tell you on the home screen and in the duel rules, before you enter the room."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Your name in Online no longer gets erased: it is saved as you type, even if you enter with a link or go to the builder and back.",
+          "The «Attack» tag in the steps list and the letters of an art without an image in the art picker are easier to read."
+        ],
+        "ojo": [
+          "If you changed the deck, the practice starts with a new hand.",
+          "A combo you opened through a link is not saved: to see it again, open the link again."
+        ]
+      }
+    },
+    {
       "id": "2026-12-11-1-brillos-mano-y-menu-carta",
       "date": "2026-12-11",
       "tags": [
