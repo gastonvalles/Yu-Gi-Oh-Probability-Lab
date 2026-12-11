@@ -542,6 +542,44 @@ describe('la pantalla del duelo', () => {
     expect(input).toHaveValue('Ana')
   })
 
+  it('el nombre del invitado escrito en la portada no se borra si entra con un enlace abierto en la misma pestaña y la vuelve a abrir', () => {
+    const host = render(<DuelScreen {...screenProps()} />)
+    typeInto(host, 'Tu nombre', 'Ana')
+    createRoom(host)
+    const room = extractRoomCode(within(host.container).getByTestId('duel-link').textContent ?? '')!
+    // El invitado es otro navegador: sin el nombre ni el rol que dejó el anfitrión.
+    sessionStorage.removeItem('ygo-lab:duel-role:' + room)
+    localStorage.removeItem('ygo-lab:duel-name')
+    window.history.replaceState(null, '', '#duel')
+    const guest = render(<DuelScreen {...screenProps()} />)
+    typeInto(guest, 'Tu nombre', 'Beto')
+
+    // Toca el enlace que le pasaron (se abre en la misma pestaña): entra a la sala sin pasar por «Unirme».
+    act(() => {
+      window.history.replaceState(null, '', `#duel?room=${room}`)
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    flush()
+    expect(within(host.container).getByText('Beto')).toBeInTheDocument()
+
+    // El celular descarta la pestaña (o se recarga): al volver, sigue llamándose Beto.
+    guest.unmount()
+    const again = render(<DuelScreen {...screenProps()} />)
+    flush()
+    expect(within(again.container).getByLabelText('Tu nombre')).toHaveValue('Beto')
+    expect(within(host.container).getByText('Beto')).toBeInTheDocument()
+    expect(within(host.container).queryByText('Duelista')).not.toBeInTheDocument()
+  })
+
+  it('el nombre escrito en la portada sigue ahí al ir al builder a cambiar el deck y volver', () => {
+    const view = render(<DuelScreen {...screenProps()} />)
+    typeInto(view, 'Tu nombre', 'Beto')
+    view.unmount()
+
+    const back = render(<DuelScreen {...screenProps()} />)
+    expect(within(back.container).getByLabelText('Tu nombre')).toHaveValue('Beto')
+  })
+
   it('quien llega con el mismo nombre que el anfitrión pasa a llamarse con un número (sin tocar el nombre guardado)', () => {
     const host = render(<DuelScreen {...screenProps()} />)
     typeInto(host, 'Tu nombre', 'Ana')

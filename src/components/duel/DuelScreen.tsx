@@ -518,6 +518,13 @@ export function DuelScreen({ handSize, mainIds, extraIds, sideIds, cardsById, de
     [name],
   )
 
+  // El nombre de la portada se guarda mientras se escribe: a la sala también se entra sin «Unirme» (un enlace abierto en esta pestaña) y la pantalla se desarma
+  // al ir al builder; si se guardara sólo al entrar, al volver a abrir la sala (o al volver del builder) el nombre se borraba.
+  const typeName = useCallback((value: string) => {
+    setName(value)
+    writeStored(() => localStorage, NAME_KEY, cleanName(value))
+  }, [])
+
   // Quien entra por un enlace no pasó por el lobby: el nombre se cambia (y se le avisa al rival) desde la sala.
   const peerName = snapshot?.peerName ?? null
   const isGuest = snapshot?.role === 'guest'
@@ -605,7 +612,7 @@ export function DuelScreen({ handSize, mainIds, extraIds, sideIds, cardsById, de
           if (parseDuelView(window.location.hash)) window.history.replaceState(null, '', `#${DUEL_STEP}`)
         }}
         name={name}
-        onName={setName}
+        onName={typeName}
         deckName={deckName}
         onOpenBuilder={openBuilderFromPlay}
         // El lobby recibe tu deck (no el prestado): decide él si presta uno, con las reglas que tenga a la vista.
