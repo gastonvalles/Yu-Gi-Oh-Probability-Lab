@@ -210,7 +210,7 @@ describe('ask-ui: las 21 preguntas del núcleo en la mesa de siempre', () => {
     expect(distinctLabels([play('A'), play('A')]).map((item) => item.label)).toEqual(['A 1', 'A 2'])
   })
 
-  it('las jugadas del turno: cada carta con sus palabras de siempre, «¿cuál efecto?» en un segundo paso, todo lo legal a un toque (menos barajar la mano) y sólo brilla lo que se activa', () => {
+  it('las jugadas del turno: cada carta con sus palabras de siempre, «¿cuál efecto?» en un segundo paso, todo lo legal a un toque (menos barajar la mano) y brilla lo que se invoca o se activa', () => {
     const view = askView(open(ASKS[1]!, ctx(MESA)))
     const labels = (id: string) => view.items.get(id)?.map((item) => item.label)
 
@@ -239,9 +239,10 @@ describe('ask-ui: las 21 preguntas del núcleo en la mesa de siempre', () => {
     const legalOnes = [...lists.flatMap((key, action) => ask[key].map((_, index) => ({ type: ask.type, action, index }))), { type: ask.type, action: 6, index: null }, { type: ask.type, action: 7, index: null }]
 
     expect(legalOnes.filter((answer) => !offered.has(JSON.stringify(answer)))).toEqual([])
-    // Brilla lo que se invoca de forma especial (también por Péndulo) y lo que se activa (la Mágica, la Trampa colocada, los efectos del cementerio, la escala); lo que sólo se invoca de forma
-    // normal, se coloca o cambia de posición, no.
-    expect(view.respond).toEqual(['card-500-1', 'card-960-1', 'card-900-1', 'card-950-1', 'card-400-1', 'card-300-1'].map(mine))
+    // Brilla lo que se invoca de forma normal o se coloca como monstruo, lo que se invoca de forma especial (también por Péndulo) y lo que se activa (la Mágica, la Trampa colocada, los efectos
+    // del cementerio, la escala); lo que sólo cambia de posición, no. Lo que se activa va además en `activate` (en la mano, el amarillo de `ready`).
+    expect(view.respond).toEqual(['card-100-1', 'card-500-1', 'card-960-1', 'card-900-1', 'card-950-1', 'card-400-1', 'card-300-1'].map(mine))
+    expect(view.activate).toEqual(['card-900-1', 'card-950-1', 'card-400-1', 'card-300-1'].map(mine))
     // La frase de cada efecto la pone la pantalla (la costura); nunca queda vacía ni es un número: el `strN` (sólo en inglés) va tal cual.
     const named = askView(open(ASKS[1]!, ctx(MESA, { effectLabel: (code, description) => (description === stringId(400, 1) ? `${code}:1` : '') })))
 

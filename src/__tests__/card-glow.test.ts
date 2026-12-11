@@ -17,7 +17,17 @@ describe('el brillo de una carta en un duelo', () => {
     expect(glowOf('a', { ...sets, aim: 'z' })).toBe('can')
   })
 
-  it('el marco de adentro: celeste quieto y ámbar con la luz que gira, finos sólo en el duelo (los del Lab no cambian)', () => {
+  it('el efecto que se puede activar desde tu mano va en amarillo (`ready`): le gana a «podés» (si además se invoca de forma normal) y pierde con lo que se activa y con el que ataca', () => {
+    const lit = { can: new Set(['h1', 'h2', 'f1']), ready: new Set(['h1']), act: new Set(['x']) }
+
+    expect(['h1', 'h2', 'f1', 'z'].map((id) => glowOf(id, lit))).toEqual(['ready', 'can', 'can', null])
+    expect(glowOf('h1', { ...lit, act: new Set(['h1']) })).toBe('act')
+    expect(glowOf('h1', { ...lit, aim: 'h1' })).toBe('aim')
+    expect(glowOf('h1', { ready: new Set(['h1']) })).toBe('ready')
+  })
+
+  it('el marco de adentro: celeste quieto y ámbar con la luz que gira, finos sólo en el duelo (los del Lab no cambian); el amarillo de `ready` es sólo el borde de afuera', () => {
+    expect(glowFrame('ready')).toBeNull()
     expect((['can', 'act', 'aim', 'opening', 'problem'] as const).map(glowFrame)).toEqual([
       { tone: 'playable', orbit: false, fine: true },
       { tone: 'gold', orbit: true, fine: true },

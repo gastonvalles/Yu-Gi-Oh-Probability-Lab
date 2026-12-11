@@ -3,20 +3,26 @@ import type { GlowKind } from '../types'
 
 /**
  * El brillo de una carta en un duelo, igual en todas las mesas (Gastón, 2026-10-25: «el color indicativo es un celeste/blanco tenue al rededor de la carta, el amarillo es para cuando se activan o
- * resuelven efectos»): `can`, con esta carta podés hacer algo ahora (activarla, invocarla de forma especial, atacar, elegirla); `act`, su efecto se está activando o resolviendo. Si es las dos cosas, gana `act`.
+ * resuelven efectos»): `can`, con esta carta podés hacer algo ahora (invocarla de forma normal o especial, colocarla, activarla en el campo o en una pila, atacar, elegirla); `act`, su efecto se está
+ * activando o resolviendo. `ready` (Gastón, 2026-12-10: «los efectos que se puedan activar en las cartas en mano deben brillar en amarillo (borde)»): una carta de tu mano con un efecto que podés
+ * activar ahora, con un borde amarillo quieto (sin la luz que gira ni la insignia CL, que son de `act`). Gana `act`, después `aim`, después `ready` y, al final, `can`: si una carta de la mano se
+ * puede activar e invocar de forma normal, va en amarillo (decisión abierta).
  * Un color por pregunta y una forma por verbo: lo que puede atacar es `can` y suma la espada (`AttackMark`); `act`, la luz que gira y la insignia CL. Sin brillo: la mesa manual, los replays y lo oculto del rival.
  * `aim`: tu monstruo que ataca mientras elegís a quién, con el aro quieto en el rojo del ataque (el del rayo y la mira; el celeste ya es «podés»).
  */
-export type DuelGlow = Extract<GlowKind, 'can' | 'act' | 'aim'>
+export type DuelGlow = Extract<GlowKind, 'can' | 'ready' | 'act' | 'aim'>
 
 interface GlowSets {
   can?: ReadonlySet<string> | undefined
+  /** Las cartas de tu mano con un efecto que se puede activar ahora (también están en `can`). */
+  ready?: ReadonlySet<string> | undefined
   act?: ReadonlySet<string> | undefined
   /** El id de tu monstruo que ataca, mientras elegís a quién. */
   aim?: string | undefined
 }
 
-export const glowOf = (id: string, { can, act, aim }: GlowSets): DuelGlow | null => (act?.has(id) ? 'act' : aim === id ? 'aim' : can?.has(id) ? 'can' : null)
+export const glowOf = (id: string, { can, ready, act, aim }: GlowSets): DuelGlow | null =>
+  act?.has(id) ? 'act' : aim === id ? 'aim' : ready?.has(id) ? 'ready' : can?.has(id) ? 'can' : null
 
 /** Una pila (el Cementerio, el Destierro, el Extra, el Deck) brilla como la carta de adentro que más dice: ámbar si una se activa; si no, celeste si una puede actuar. */
 export const pileGlowOf = (ids: readonly string[], sets: GlowSets): DuelGlow | null =>

@@ -221,8 +221,10 @@ export interface DuelMatLink {
   rivalEffect?: { key: number; kind: SpotlightKind | ShowcaseKind; /** Sólo va al registro: no se dibuja en el centro (el cementerio y el destierro). */ quiet?: true; cards: ReadonlyArray<{ id: string; art: string | null; name?: string }>; flip?: boolean; caption: string; /** Lo mismo sin el nombre de la carta (quién y qué hizo): lo que se dice arriba de la carta grande cuando su imagen ya la muestra. */ brief?: string; linger?: boolean; /** La carta que el rival sumó a su mano sin robar (su id real): el detalle de la izquierda se queda en ella hasta que se toque otra. */ peekId?: string; /** El efecto que activó, si eligió uno entre varios: cuándo se activa («Efecto 2 · When…») y qué hace, **textual**, para que quien tiene que decidir si responde lo lea. */ detail?: { lead: string; text: string } }
   /** Lo que el rival marcó como objetivo de mi lado (con mis ids reales): sus cartas y pilas enteras, la mano incluida, llevan la mira igual que lo que marqué yo. */
   marksOnMine?: Marks
-  /** Mis cartas con las que podés hacer algo ahora (activar, invocar de forma especial, atacar, responder, elegir): brillan en celeste (`can` de `app/card-glow.ts`), y la pila que tenga una adentro, también. */
+  /** Mis cartas con las que podés hacer algo ahora (activar, invocar, colocar un monstruo, atacar, responder, elegir): brillan en celeste (`can` de `app/card-glow.ts`), y la pila que tenga una adentro, también. */
   respond?: ReadonlySet<string>
+  /** Las cartas de mi mano con un efecto que se puede activar ahora (también en `respond`): su borde brilla en amarillo (`ready` de `app/card-glow.ts`). */
+  ready?: ReadonlySet<string>
   /** Mis monstruos que pueden atacar ahora (también en `respond`): llevan la espada (`AttackMark`). */
   attack?: ReadonlySet<string>
   /** Mi monstruo que ataca mientras elijo a quién (duelo automático): el aro rojo (`aim`) y, con el mouse sobre un objetivo, la estela hasta él (`AttackTrail`). */
@@ -2703,7 +2705,7 @@ function PracticeMatBody({
   // Las cartas con la mira: las que marqué yo y las que marcó el rival (de las pilas enteras y de la mano, también se marca lo de adentro).
   const rivalMarks = duel?.marksOnMine
   // Las cartas que brillan: en un duelo, lo que podés hacer (celeste) y lo que se activa (ámbar); si no hay nada de eso, las de la salida o el problema del Lab (que oscurecen al resto).
-  const glowSets = useMemo(() => ({ can: duel?.respond, act: scene?.act, aim: duel?.aim }), [duel?.respond, scene?.act, duel?.aim])
+  const glowSets = useMemo(() => ({ can: duel?.respond, ready: duel?.ready, act: scene?.act, aim: duel?.aim }), [duel?.respond, duel?.ready, scene?.act, duel?.aim])
   const duelLit = Boolean(glowSets.can?.size || glowSets.act?.size || glowSets.aim)
   const glowKindOf = useCallback((id: string): GlowKind | null => (duelLit ? glowOf(id, glowSets) : highlighted.has(id) ? (highlightKind ?? 'opening') : null), [duelLit, glowSets, highlighted, highlightKind])
   const dimUnlit = !duelLit && highlighted.size > 0

@@ -147,9 +147,9 @@ describe('auto-screen · tu DP y tu SP pasan solas; desde la Main Phase 1, las f
     step()
     phaseIs('Standby Phase')
     expect(band()).not.toBeNull()
-    expect(handCard('Called by the Grave')).not.toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).not.toHaveAttribute('data-glow-kind', 'ready')
     bandOver()
-    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'ready')
     expect(fake.answers).toEqual([])
   })
 
@@ -205,7 +205,7 @@ describe('auto-screen · tu DP y tu SP pasan solas; desde la Main Phase 1, las f
 
     rearm(fake, [], windowAt(0x1))
     phaseIs('Draw Phase')
-    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'ready')
     expect(lane()).toBeNull()
     tap(handCard('Called by the Grave'))
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Activar'])
@@ -255,7 +255,7 @@ describe('auto-screen · tu DP y tu SP pasan solas; desde la Main Phase 1, las f
     core(() => fake.ask(windowAt(0x2)))
     expect(fake.answers).toEqual([PASS, PASS])
     step()
-    expect(handCard('Called by the Grave')).not.toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).not.toHaveAttribute('data-glow-kind', 'ready')
     core(() => fake.events([to('main1')]))
     core(() => fake.ask(IDLE))
     step()
@@ -275,7 +275,7 @@ describe('auto-screen · tu DP y tu SP pasan solas; desde la Main Phase 1, las f
     rearm(fake, [], windowAt(0x1))
     phaseIs('Draw Phase')
     expect(fake.answers).toEqual([PASS])
-    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'ready')
   })
 
   it('la ventana de la End Phase: «Terminar turno» la pasa; con «Respuestas: Nunca» las ventanas no se muestran', () => {
@@ -283,7 +283,7 @@ describe('auto-screen · tu DP y tu SP pasan solas; desde la Main Phase 1, las f
 
     rearm(fake, [...START, to('end')], windowAt(0x20))
     phaseIs('End Phase')
-    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'ready')
     // En el celular, el botón de la End Phase termina el turno directo, sin el cartel de la mesa manual: es la respuesta que el núcleo espera (TI-295). Una sola vez.
     fireEvent.click(phaseButton())
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -296,7 +296,7 @@ describe('auto-screen · tu DP y tu SP pasan solas; desde la Main Phase 1, las f
     act(() => setAutoPref('chain', 'never'))
     core(() => fake.ask(windowAt(0x1)))
     expect(fake.answers).toEqual([PASS, PASS])
-    expect(handCard('Called by the Grave')).not.toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).not.toHaveAttribute('data-glow-kind', 'ready')
   })
 
   it('en el turno del rival, la mesa y la barra muestran su fase y el botón de fases queda apagado', () => {

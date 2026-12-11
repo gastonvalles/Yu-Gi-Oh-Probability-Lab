@@ -1784,6 +1784,8 @@
     --warning-rgb: 255 159 28;
     /* Lo que podés hacer ahora con una carta de la mesa (`can` de `app/card-glow.ts`): un celeste casi blanco, con el peso de los otros brillos; el ámbar queda para lo que se activa o se resuelve. */
     --playable-rgb: 168 236 255;
+    /* El efecto que podés activar desde tu mano (`ready` de `app/card-glow.ts`): el amarillo del `gold` de `FX_RGB`, un borde quieto (el ámbar con luz que gira es de lo que se activa). */
+    --ready-rgb: 250 204 21;
     --danger: #d42a35;
     --danger-rgb: 212 42 53;
 
