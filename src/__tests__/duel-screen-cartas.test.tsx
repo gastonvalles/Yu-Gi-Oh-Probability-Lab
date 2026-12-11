@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadCardEffectMap, loadCardEffects } from '../app/card-effect-data'
 import CARD_EFFECTS from '../data/card-effects.json'
 import { leaveAt, sacrificeAt } from '../app/field-impact'
-import { SHUFFLE_ID } from '../app/shuffle-fx'
+import { isShuffle } from './support/motion-calls'
 import { EXIT_MS } from '../app/use-presence'
 import type { DuelConnect } from '../app/use-duel'
 import { HOLD_MS } from '../app/use-mat-drag'
@@ -439,9 +439,9 @@ describe('la pantalla del duelo', () => {
 
     vi.stubGlobal('KeyframeEffect', class { get composite() { return 'replace' } })
     Element.prototype.getAnimations = () => []
-    // Sólo se cuentan las animaciones del barajado (las de su `id`).
-    Element.prototype.animate = function (this: Element, _frames: unknown, options?: KeyframeAnimationOptions | number) {
-      if (typeof options === 'object' && options.id === SHUFFLE_ID) animated.push(this)
+    // Sólo se cuentan las animaciones del barajado (por su duración: `isShuffle`).
+    Element.prototype.animate = function (this: Element, frames: unknown, options?: KeyframeAnimationOptions | number) {
+      if (isShuffle(frames, options)) animated.push(this)
 
       return { cancel() {}, finish() {}, onfinish: null, oncancel: null } as unknown as Animation
     }
@@ -516,8 +516,8 @@ describe('la pantalla del duelo', () => {
 
     vi.stubGlobal('KeyframeEffect', class { get composite() { return 'replace' } })
     Element.prototype.getAnimations = () => []
-    Element.prototype.animate = function (this: Element, _frames: unknown, options?: KeyframeAnimationOptions | number) {
-      if (typeof options === 'object' && options.id === SHUFFLE_ID) animated.push(this)
+    Element.prototype.animate = function (this: Element, frames: unknown, options?: KeyframeAnimationOptions | number) {
+      if (isShuffle(frames, options)) animated.push(this)
 
       return { cancel() {}, finish() {}, onfinish: null, oncancel: null } as unknown as Animation
     }

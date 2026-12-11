@@ -3,7 +3,7 @@ import '@testing-library/jest-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { LOCATION as L } from '../app/auto/protocol'
-import { SHUFFLE_ID } from '../app/shuffle-fx'
+import { isShuffle } from './support/motion-calls'
 import { SPOTS, fakeSession } from './support/auto-session-fake'
 import { core, renderAuto, status } from './support/auto-screen-harness'
 
@@ -27,8 +27,8 @@ describe('el barajado de una mano por un efecto', () => {
     // Con la mano ya repartida (sin movimiento), se pide movimiento: sólo se cuenta el barajado.
     vi.stubGlobal('KeyframeEffect', class { get composite() { return 'replace' } })
     Element.prototype.getAnimations = () => []
-    Element.prototype.animate = function (this: Element, _frames: unknown, options?: KeyframeAnimationOptions | number) {
-      if (typeof options === 'object' && options.id === SHUFFLE_ID) animated.push(this)
+    Element.prototype.animate = function (this: Element, frames: unknown, options?: KeyframeAnimationOptions | number) {
+      if (isShuffle(frames, options)) animated.push(this)
 
       return { cancel() {}, finish() {}, onfinish: null, oncancel: null } as unknown as Animation
     }

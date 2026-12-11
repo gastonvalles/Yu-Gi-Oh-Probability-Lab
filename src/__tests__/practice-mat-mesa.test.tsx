@@ -4,7 +4,7 @@ import '@testing-library/jest-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { leaveAt, sacrificeAt } from '../app/field-impact'
 import { createMatState, replayMat } from '../app/practice-mat'
-import { SHUFFLE_ID } from '../app/shuffle-fx'
+import { isShuffle } from './support/motion-calls'
 import { HOLD_MS } from '../app/use-mat-drag'
 import { setSoundsOn, soundsOn } from '../app/sound-prefs'
 import type { MatCard } from '../components/probability/PracticeMat'
@@ -548,8 +548,8 @@ describe('la mesa de práctica', () => {
     vi.stubGlobal('KeyframeEffect', class { get composite() { return 'replace' } })
     Element.prototype.getAnimations = () => []
     // Sólo se cuentan las animaciones del barajado (las demás, como los vuelos, duran otra cosa).
-    Element.prototype.animate = function (this: Element, _frames: unknown, options?: KeyframeAnimationOptions | number) {
-      if (typeof options === 'object' && options.id === SHUFFLE_ID) animated.push(this)
+    Element.prototype.animate = function (this: Element, frames: unknown, options?: KeyframeAnimationOptions | number) {
+      if (isShuffle(frames, options)) animated.push(this)
 
       return { cancel() {}, finish() {}, onfinish: null, oncancel: null } as unknown as Animation
     }

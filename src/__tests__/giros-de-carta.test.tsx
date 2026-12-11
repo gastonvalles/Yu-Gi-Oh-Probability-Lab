@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DEAL_EDGE_AT } from '../app/deal-flight'
 import { PracticeHand, type HandCardData } from '../components/probability/PracticeHand'
+import { framesOf } from './support/motion-calls'
 
 const originalAnimate = Element.prototype.animate
 
@@ -31,7 +32,8 @@ describe('repartir una carta desde el mazo', () => {
     const calls: Call[] = []
 
     Element.prototype.animate = function (this: Element, keyframes, options) {
-      calls.push({ element: this, keyframes: keyframes as Keyframe[], options: options as KeyframeAnimationOptions })
+      // `motion` (Motion 3/5) pide una animación por propiedad, con sus cuadros en listas: se leen como antes.
+      calls.push({ element: this, keyframes: Array.isArray(keyframes) ? keyframes : framesOf(keyframes), options: options as KeyframeAnimationOptions })
 
       return { cancel() {}, finish() {}, addEventListener() {}, onfinish: null, oncancel: null } as unknown as Animation
     }
@@ -86,8 +88,8 @@ describe('repartir una carta desde el mazo', () => {
       expect(shadow.options.duration).toBe(path.options.duration)
     }
 
-    // El dorso se cambia por la cara al quedar de canto, con el mismo reloj que el vuelo, y no queda colgado en la carta (sin relleno hacia adelante: al llegar se esconde).
-    expect(back.options).toMatchObject({ duration: path.options.duration, fill: 'backwards' })
+    // El dorso se cambia por la cara al quedar de canto, con el mismo reloj que el vuelo, y no queda colgado en la carta (`motion` la corta al terminar y al llegar se esconde).
+    expect(back.options).toMatchObject({ duration: path.options.duration })
     expect(back.keyframes.find((frame) => frame.offset === DEAL_EDGE_AT && frame.opacity === 0)).toBeDefined()
   })
 })

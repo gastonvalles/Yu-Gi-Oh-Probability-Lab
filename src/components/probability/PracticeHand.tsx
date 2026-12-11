@@ -22,7 +22,8 @@ import {
 import type { SpotlightKind } from '../../app/mat-effects'
 import { LIFT_SCALE, pushWeight, settled, stepWeight, tiltOf, weightAt, type Weight } from '../../app/card-weight'
 import { DEAL_EDGE_AT, DEAL_LAND_AT, DEAL_MS, dealFrames } from '../../app/deal-flight'
-import { EASE_IN_OUT, EASE_OUT, cancelWhenDone } from '../../app/motion'
+import { EASE_IN_OUT, EASE_OUT } from '../../app/motion'
+import { playFrames } from '../../app/play-frames'
 import { useElementWidth } from '../../app/use-element-width'
 import { Presence } from '../../app/use-presence'
 import { t } from '../../i18n'
@@ -525,12 +526,14 @@ const HandCard = memo(function HandCard({
     const toY = Number(target[2])
     const angle = Number(fan[1])
     // Del mazo a su lugar en el abanico por una curva baja, dándose vuelta en el camino, y un asentamiento corto. El camino y el giro 3D van en una sola animación (`dealFrames`).
-    // Mientras tanto las demás cartas se corren para hacerle lugar (su transición de `transform`). Terminado se cancela (`cancelWhenDone`): si no, le sacaba a la GPU cada vez que el
-    // abanico se abre o se cierra (`transform` de la carta).
-    const flight = cancelWhenDone(element.animate(
+    // Mientras tanto las demás cartas se corren para hacerle lugar (su transición de `transform`). Va con `motion` (`playFrames`), que al terminar la corta (si no, le sacaba a la
+    // GPU cada vez que el abanico se abre o se cierra) y deja la carta con la `transform` que React le puso (la de ahora: mientras volaba, el abanico pudo correrla).
+    const flight = playFrames(
+      element,
       dealFrames({ x: fromX, y: fromY, rotate: -10, scale: startScale, opacity: 0.9 }, { x: toX, y: toY, rotate: angle, scale: 1, opacity: 1 }, 24),
-      { duration: DEAL_MS, fill: 'backwards' },
-    ))
+      DEAL_MS,
+      { back: (property, before) => (property !== 'transform' ? before : element.dataset.state === 'dragging' ? null : finalTransformRef.current), done: () => settle() },
+    )
     // La sombra crece al subir y baja al aterrizar: tres capas fijas (la de arriba, la del rebote y la que la carta tiene, con su aro si brilla) que se funden con `opacity`, que lo
     // compone la GPU (animar `box-shadow` corría en el hilo principal en cada cuadro). Mientras vuela la carta no recorta (`overflow`) y apaga su sombra; al llegar queda la suya.
     const own = getComputedStyle(element).boxShadow
@@ -541,12 +544,12 @@ const HandCard = memo(function HandCard({
       layer.style.cssText = `position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:${shadow}`
       element.append(layer)
 
-      return { layer, animation: layer.animate(frames, { duration: DEAL_MS, fill: 'backwards' }) }
+      return { layer, animation: playFrames(layer, frames, DEAL_MS) }
     })
     element.style.overflow = 'visible'
     element.style.boxShadow = 'none'
     // El dorso se cambia por la cara justo al quedar de canto, con el mismo reloj que el giro; al llegar se esconde (y su animación no queda colgada en la carta).
-    const flip = back.animate([{ opacity: 1 }, { opacity: 1, offset: DEAL_EDGE_AT }, { opacity: 0, offset: DEAL_EDGE_AT }, { opacity: 0 }], { duration: DEAL_MS, fill: 'backwards' })
+    const flip = playFrames(back, [{ opacity: 1 }, { opacity: 1, offset: DEAL_EDGE_AT }, { opacity: 0, offset: DEAL_EDGE_AT }, { opacity: 0 }], DEAL_MS)
     const settle = () => {
       for (const { layer, animation } of shadows) {
         animation.cancel()
@@ -557,7 +560,6 @@ const HandCard = memo(function HandCard({
       element.style.removeProperty('overflow')
       element.style.removeProperty('box-shadow')
     }
-    flight.addEventListener?.('finish', settle)
 
     return () => {
       flight.cancel()

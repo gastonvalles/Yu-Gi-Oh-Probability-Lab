@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
-import { EASE_IN_OUT, prefersReducedMotion } from './motion'
+import { EASE_IN_OUT, easeInOut, prefersReducedMotion } from './motion'
+import { playFrames, type Playing } from './play-frames'
 import type { MakerList } from './tierlist-maker'
 
 /** Cuánto viaja una fila del creador de tier lists hasta su lugar nuevo al reordenar las filas (con la curva de lo que viaja). */
@@ -15,15 +16,14 @@ const ZERO: Point = { x: 0, y: 0 }
 
 /** Un vuelo en marcha: arranca corrido (`dx`, `dy`) de su lugar y llega a él con la curva. */
 interface Flight {
-  animation: Animation
+  animation: Playing
   dx: number
   dy: number
 }
 
 /** Cuánto le falta a un vuelo para llegar: la curva ya avanzó, así que la fila que cambia otra vez sigue desde donde se ve y no desde donde quedó su lugar anterior. */
 function remaining({ animation, dx, dy }: Flight): Point {
-  const progress = animation.effect?.getComputedTiming().progress
-  const left = typeof progress === 'number' ? 1 - progress : 0
+  const left = animation.state === 'running' && animation.duration > 0 ? 1 - easeInOut(animation.time / animation.duration) : 0
 
   return { x: dx * left, y: dy * left }
 }
@@ -39,8 +39,9 @@ function rowsOf(board: HTMLElement): Array<[string, HTMLElement, Point]> {
 /** ¿Son las mismas filas en otro orden? Agregar o quitar una fila no es reordenar. */
 const isReorder = (before: readonly string[], after: readonly string[]) => before.length === after.length && before.join() !== after.join() && before.every((id) => after.includes(id))
 
-function fly(element: HTMLElement, { x, y }: Point): Animation {
-  return element.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0px, 0px)' }], { duration: TIER_FLIGHT_MS, easing: EASE_IN_OUT })
+/** El vuelo de una fila, con `motion` (Motion 3/5): al llegar queda sin `transform` propia, como antes de volar. */
+function fly(element: HTMLElement, { x, y }: Point): Playing {
+  return playFrames(element, [{ transform: `translate(${x}px, ${y}px)`, easing: EASE_IN_OUT }, { transform: 'translate(0px, 0px)' }], TIER_FLIGHT_MS)
 }
 
 /**
