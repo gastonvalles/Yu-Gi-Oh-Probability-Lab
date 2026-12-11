@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { prefersLightText } from '../../../app/tierlist-maker'
 import { labelInk } from '../../meta/TierStrip'
-import { CARD_BACK, FX_RGB, type FxTone } from '../../probability/practice-styles'
+import { CARD_BACK, FX_RGB, FX_TEXT_RGB, type FxTone } from '../../probability/practice-styles'
 import { Badge } from '../../ui/Badge'
 import { Button, ChipButton, KeyButton, type ButtonVariant } from '../../ui/Button'
 import { Card } from '../../ui/Card'
@@ -566,11 +566,11 @@ export function ButtonsSection() {
           <CopiesBadge copies={1} />
           <CopiesBadge copies={3} />
         </div>
-        {/* `rgb`: un color de afuera de los tonos; el chip de cada jugada en la lista de pasos lleva el de su destello en la mesa. */}
+        {/* `rgb`: un color de afuera de los tonos; el chip de cada jugada en la lista de pasos lleva el de su destello en la mesa (el texto del rojo, más claro: `textRgb`). */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="w-16 shrink-0"><Tag>rgb</Tag></span>
           {(Object.keys(FX_RGB) as FxTone[]).map((fx) => (
-            <Badge key={fx} size="sm" shape="tag" rgb={FX_RGB[fx]}>
+            <Badge key={fx} size="sm" shape="tag" rgb={FX_RGB[fx]} textRgb={FX_TEXT_RGB[fx]}>
               {fx}
             </Badge>
           ))}
