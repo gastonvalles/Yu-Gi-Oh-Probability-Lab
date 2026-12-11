@@ -18,7 +18,7 @@ import { Button } from '../ui/Button'
 import { cx } from '../ui/cx'
 import { Heading } from '../ui/Heading'
 import { Icon, type IconName } from '../ui/Icon'
-import { CloseButton } from '../ui/IconButton'
+import { CloseButton, HitArea } from '../ui/IconButton'
 import { Modal } from '../ui/Modal'
 import { Skeleton } from '../ui/Skeleton'
 import { field, surface } from '../ui/surfaces'
@@ -339,10 +339,10 @@ export function CardMenu({ anchor, kicker, title, items, onInspect, wide = false
     const left = wide || inWide || item.lead !== undefined
 
     return (
-      <button
+      <HitArea
+        layout="bare"
         // El lugar hace única la clave (dos materiales pueden llamarse igual); el texto, que el segundo paso sean botones nuevos.
         key={`${index}|${item.label}`}
-        type="button"
         role="menuitem"
         aria-current={item.current ? 'true' : undefined}
         aria-disabled={item.disabled || undefined}
@@ -369,7 +369,7 @@ export function CardMenu({ anchor, kicker, title, items, onInspect, wide = false
         {item.label}
         {item.hint ? <span className="block text-micro font-normal text-soft">{item.hint}</span> : null}
         {group !== undefined ? <Icon name="chevron-right" size={12} strokeWidth={2} className="absolute right-1 top-1/2 -translate-y-1/2 text-muted" /> : null}
-      </button>
+      </HitArea>
     )
   }
 
@@ -404,18 +404,18 @@ export function CardMenu({ anchor, kicker, title, items, onInspect, wide = false
       >
         {/* Con `onInspect`, la carta del menú se toca (el encabezado): abre el detalle en grande; ya no hay una fila «Ver carta». */}
         {onInspect ? (
-          <button
-            type="button"
+          <HitArea
+            layout="flow"
             aria-label={t('practice.dialog.viewCard')}
             title={t('practice.dialog.viewCard')}
             data-initial-focus={items.length === 0 ? '' : undefined}
-            className="flex min-h-11 w-full items-center gap-2 px-2 text-left hover:bg-tint/10 focus-visible:outline-none focus-visible:shadow-focus"
+            className="flex min-h-11 w-full items-center gap-2 px-2 hover:bg-tint/10"
             onClick={onInspect}
             onMouseEnter={() => hover(null)}
           >
             {heading}
             <Icon name="search" size={14} className="shrink-0 text-muted" />
-          </button>
+          </HitArea>
         ) : (
           <div className="px-2 pb-1.5 pt-1.5">{heading}</div>
         )}
@@ -831,12 +831,12 @@ export function PileViewer({ pile, hidden = false, ids, info, targeted, glow, on
 
             return (
               <li key={card.id}>
-                <button
-                  type="button"
+                <HitArea
+                  layout="flow"
                   aria-pressed={choosing ? order >= 0 : undefined}
                   aria-label={order >= 0 ? t('practice.many.order', { name: named, n: order + 1 }) : named}
                   title={choosing ? t('practice.many.range') : undefined}
-                  className="group grid w-full gap-1 rounded-none bg-transparent p-0 text-left focus-visible:outline-none focus-visible:shadow-focus"
+                  className="group grid w-full gap-1 rounded-none bg-transparent p-0"
                   onClick={(event) => {
                     onPeek?.(card.id)
                     if (choosing) toggle(card.id, event.shiftKey)
@@ -866,7 +866,7 @@ export function PileViewer({ pile, hidden = false, ids, info, targeted, glow, on
                     {count > 1 ? <span aria-hidden="true" data-pile-copies="" className={COPIES}>×{count}</span> : null}
                   </span>
                   {anonymous ? null : <span className="truncate text-micro text-foreground">{label}</span>}
-                </button>
+                </HitArea>
               </li>
             )
           })}
