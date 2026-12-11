@@ -1,6 +1,42 @@
 {
   "entries": [
     {
+      "id": "2026-12-11-1-brillos-mano-y-menu-carta",
+      "date": "2026-12-11",
+      "tags": [
+        "mejora",
+        "arreglo"
+      ],
+      "es": {
+        "title": "Brillos de tu mano y menú de la carta en el celular",
+        "novedades": [
+          "Las cartas de tu mano con un efecto que podés activar llevan un borde amarillo.",
+          "Las que podés Invocar o Colocar de forma Normal brillan en celeste. Si una carta puede las dos cosas, se ve en amarillo."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "En el menú flotante de una carta (celular), la imagen ya no queda cortada por los botones, y los botones se reparten parejos."
+        ],
+        "ojo": [
+          "Con tres jugadas, los botones del menú flotante no entran en una sola fila en el celular: quedan en dos."
+        ]
+      },
+      "en": {
+        "title": "Hand glows and the card menu on phones",
+        "novedades": [
+          "Cards in your hand with an effect you can activate have a yellow border.",
+          "Cards you can Normal Summon or Set glow light blue. If a card can do both, it shows in yellow."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "In the floating card menu (phone), the image is no longer cut off by the buttons, and the buttons are laid out evenly."
+        ],
+        "ojo": [
+          "With three plays, the floating menu buttons do not fit on one row on a phone: they take two rows."
+        ]
+      }
+    },
+    {
       "id": "2026-12-10-3-reparto-baraja-deshacer",
       "date": "2026-12-10",
       "tags": [
