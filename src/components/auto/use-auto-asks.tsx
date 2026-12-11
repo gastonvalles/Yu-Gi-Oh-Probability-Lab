@@ -955,6 +955,8 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
   }, [pick, list, band, shown, menuItem, gesture, state, held, reviewing, frozen, ended, myInitial, myNormal, cardsById, turnMine, limitTexts, canUndo, cardPick, why, fieldStats.mine, tallies.mine, vanilla, codeOf, placeBack, session, zoneLabel])
   const respond = useMemo(() => new Set(shown?.respond.flatMap((ref) => (ref.side === 'mine' ? [ref.id] : [])) ?? []), [shown])
   const attack = useMemo(() => new Set(shown?.attack.flatMap((ref) => (ref.side === 'mine' ? [ref.id] : [])) ?? []), [shown])
+  // Sólo en tu mano, lo que tiene un efecto para activar brilla en amarillo (`ready`): en el campo y en las pilas sigue en celeste.
+  const ready = useMemo(() => new Set(shown?.activate.flatMap((ref) => (ref.side === 'mine' && state.hand.includes(ref.id) ? [ref.id] : [])) ?? []), [shown, state.hand])
   // Repasando tus jugadas, la cadena de cada paso como en vivo (`snap.chainSteps`): un paso adelante muestra sus mensajes desde lo que ya se veía, con el mismo ritmo (`chainDwell`);
   // saltar a otro paso la corta (`cut`), como los demás efectos. El paso `c` del repaso son `c + skip` jugadas. Un combo guardado con su cadena (`review.chain`, con `at` en sus
   // jugadas), igual; sin ella, sale la carta grande de la mesa.
@@ -1476,6 +1478,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
     // Cambiás de fase en tus jugadas del turno y en la ventana de una fase tuya.
     myTurn: shown?.type === 'select_idlecmd' || shown?.type === 'select_battlecmd' || !!shown?.phaseWindow,
     respond,
+    ready,
     attack,
     ...(aim ? { aim } : {}),
     ...(rivalAim ? { rivalAim } : {}),

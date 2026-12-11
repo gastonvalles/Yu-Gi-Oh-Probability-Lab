@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setMatMenus } from '../app/mat-menus'
 import { clampSize, readSize, sizeKey } from '../app/use-draggable-offset'
 import { AskPrompt } from '../components/auto/AskPrompt'
-import { autoWindowKey } from '../components/auto/AutoPanel'
+import { AutoCardSheet, autoWindowKey } from '../components/auto/AutoPanel'
 
 /**
  * En escritorio los carteles del duelo automático son ventanas (TI-145; Gastón, 2026-11-10: «en desktop los menús son ventanas flotantes con drag and pull»): la barra de título violeta es el asa
@@ -341,5 +341,25 @@ describe('los botones, siempre abajo (TI-206)', () => {
     expect(win()).toHaveAttribute('data-auto-panel', 'floating')
     expect(row().parentElement!.lastElementChild).toBe(row())
     expect(row()).toHaveClass('group-data-[auto-panel=floating]/panel:mt-auto')
+  })
+
+  it('la ficha de una carta en la ventana del celular: la miniatura que crece con el alto descuenta lo que mide la fila de botones (en dos renglones no queda debajo de ellos) y los botones rellenan su renglón', () => {
+    // Gastón (2026-12-10): con la ventana estirada y tres jugadas («Colocar», «Activar efecto», «Invocación Normal») en dos renglones, la carta pasaba por debajo de los botones y quedaba cortada.
+    desktop = false
+    act(() => setMatMenus('floating'))
+    // La fila de botones en dos renglones: 96 px (jsdom no mide).
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get(this: HTMLElement) { return this.matches('[data-prompt]') ? sizeOf(this).height : this.querySelector(':scope > [role=menu]') ? 96 : 0 } })
+    const plays = ['Colocar', 'Activar efecto', 'Invocación Normal'].map((label) => ({ label, onSelect: () => {} }))
+    // Con el dorso (`back`): el arte de una carta lee el store y acá no hace falta.
+    render(<AutoCardSheet name="Tri-Brigade Fraktall" art={null} back items={plays} onClose={() => {}} />)
+
+    expect(win()).toHaveAttribute('data-auto-panel', 'floating')
+    expect(win().style.getPropertyValue('--actions-h')).toBe('96px')
+    const thumb = win().querySelector('figure')!.parentElement!
+    // El alto que se le da a la carta: el de la ventana menos la barra y el aire (5,75 rem) y menos la fila de botones, la que haya (sin medir, un renglón de 44 px).
+    expect([...thumb.classList].find((name) => name.startsWith('group-data-[window]/panel:grid-cols-'))).toContain('calc((var(--win-h,0px)_-_5.75rem_-_var(--actions-h,2.75rem))*421/614)')
+    // En la ventana del celular los botones rellenan su renglón (la tercera jugada baja y ocupa el suyo, con el borde derecho parejo); en la de escritorio, de 8 rem y a su ancho.
+    for (const label of ['Colocar', 'Activar efecto', 'Invocación Normal'])
+      expect(screen.getByRole('menuitem', { name: label })).toHaveClass('group-data-[auto-panel=floating]/panel:grow', 'min-[1101px]:group-data-[auto-panel=floating]/panel:grow-0', 'min-[1101px]:group-data-[auto-panel=floating]/panel:min-w-32')
   })
 })

@@ -217,6 +217,23 @@ export function AutoPanel({ kind, label, titleId: givenId, strip, head, top, asi
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
   }, [inline, minimized, tall, desk, phoneWindow, floating])
+  // En la ventana, lo que mide la fila de botones (`--actions-h`): angosta, baja de renglón (en el celular, tres jugadas no entran en uno), y lo que crece con el alto (la miniatura de la
+  // ficha) se lo descuenta; si no, la carta pasaba por debajo de los botones y quedaba cortada.
+  const rowRef = useRef<HTMLDivElement | null>(null)
+  const hasRow = Boolean(actions)
+  useLayoutEffect(() => {
+    const root = ref.current
+    const row = rowRef.current
+
+    if (!floating || !root || !row) return
+    const write = () => root.style.setProperty('--actions-h', `${row.offsetHeight}px`)
+
+    write()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(write)
+
+    observer?.observe(row)
+    return () => observer?.disconnect()
+  }, [floating, minimized, hasRow])
   // La ventana se lleva de la barra y se estira del borde y la esquina; posición y tamaño, por tipo (`autoWindowKey`). En la mesa se centra con su `translate`: el corrimiento va en `--drag-x/y`.
   const move = useDraggableOffset(phoneWindow ? onPhone(autoWindowKey(kind)) : autoWindowKey(inline ? 'playground' : kind), ref, floating, !inline, phoneWindow ? WINDOW_MIN_PHONE : WINDOW_MIN, true, true)
   // Minimizar y abrir sin saltos: baja hasta la tira y recién ahí se minimiza; abierto, sube desde la tira. En el marco del catálogo (en el flujo, sin apoyarse abajo), como siempre.
@@ -397,7 +414,7 @@ export function AutoPanel({ kind, label, titleId: givenId, strip, head, top, asi
     </div>
   )
   const close = onDismiss ? <CloseButton size="lg" tone="ghost" className="-my-1 shrink-0" aria-label={t('common.close')} onClick={onDismiss} /> : null
-  const row = actions ? <div className={ACTIONS}>{actions}</div> : null
+  const row = actions ? <div ref={rowRef} className={ACTIONS}>{actions}</div> : null
   // Minimizado: tocar cualquier lugar de la tira que no sea uno de sus botones la sube (el texto es el botón para el teclado).
   const raiseFrom = (event: ReactMouseEvent<HTMLElement>) => {
     if (!(event.target as Element).closest('button:not([data-panel-show]), a, [role="option"]')) restore()
@@ -558,8 +575,9 @@ export function AutoCardSheet({ name, art, back = false, apiCard = null, items, 
               variant={main ? 'primary' : 'secondary'}
               aria-disabled={item.disabled || undefined}
               title={item.hint ?? item.label}
-              // En la ventana de escritorio, todas de 8 rem; en la del celular, a su ancho (dos jugadas entran en un renglón a 360 px).
-              className={cx('min-w-0 whitespace-nowrap px-3! min-[1101px]:group-data-[auto-panel=floating]/panel:min-w-32', main && PANEL_LIME, ordered.length % 2 === 1 && index === 0 && ordered.length > 1 && 'col-span-2', ordered.length === 1 && 'col-span-2', item.disabled && 'cursor-default opacity-40')}
+              // En la ventana de escritorio, todas de 8 rem; en la del celular, de su ancho para arriba y rellenando el renglón (dos jugadas entran en uno a 360 px; la tercera baja y ocupa el suyo,
+              // con el borde derecho parejo, no corrida a la derecha).
+              className={cx('min-w-0 whitespace-nowrap px-3! group-data-[auto-panel=floating]/panel:grow min-[1101px]:group-data-[auto-panel=floating]/panel:min-w-32 min-[1101px]:group-data-[auto-panel=floating]/panel:grow-0', main && PANEL_LIME, ordered.length % 2 === 1 && index === 0 && ordered.length > 1 && 'col-span-2', ordered.length === 1 && 'col-span-2', item.disabled && 'cursor-default opacity-40')}
               onClick={item.disabled ? undefined : item.onSelect}
             >
               <span className="min-w-0 truncate">{item.label}</span>
@@ -587,11 +605,11 @@ export function AutoCardSheet({ name, art, back = false, apiCard = null, items, 
     }
   }, [])
 
-  // En la ventana de escritorio el nombre va en la barra (el de acá queda para nombrar la ficha). Estirada la ventana, la miniatura crece con su alto (`--win-h`, menos la barra, las jugadas y el
-  // aire: 8,5 rem; con el «‹ Extra · 9» del celular arriba y la barra en dos renglones, 11,75 rem: si no, el alto de la carta empujaba los botones fuera del marco) hasta 7 rem y sin pasar un
-  // tercio del ancho; de fábrica, 2,75 rem.
+  // En la ventana de escritorio el nombre va en la barra (el de acá queda para nombrar la ficha). Estirada la ventana, la miniatura crece con su alto (`--win-h`, menos la barra y el aire, 5,75 rem
+  // (con el «‹ Extra · 9» del celular arriba y la barra en dos renglones, 9 rem), y lo que miden las jugadas, `--actions-h`: en dos renglones la carta pasaba por debajo de los botones y quedaba
+  // cortada) hasta 7 rem y sin pasar un tercio del ancho; de fábrica, 2,75 rem.
   const head = (
-    <div className={cx('grid grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-2', crumb ? 'group-data-[window]/panel:grid-cols-[min(7rem,33cqw,max(2.75rem,calc((var(--win-h,0px)_-_11.75rem)*421/614)))_minmax(0,1fr)]' : 'group-data-[window]/panel:grid-cols-[min(7rem,33cqw,max(2.75rem,calc((var(--win-h,0px)_-_8.5rem)*421/614)))_minmax(0,1fr)]')}>
+    <div className={cx('grid grid-cols-[2.75rem_minmax(0,1fr)] items-start gap-2', crumb ? 'group-data-[window]/panel:grid-cols-[min(7rem,33cqw,max(2.75rem,calc((var(--win-h,0px)_-_9rem_-_var(--actions-h,2.75rem))*421/614)))_minmax(0,1fr)]' : 'group-data-[window]/panel:grid-cols-[min(7rem,33cqw,max(2.75rem,calc((var(--win-h,0px)_-_5.75rem_-_var(--actions-h,2.75rem))*421/614)))_minmax(0,1fr)]')}>
       <figure className="relative m-0 aspect-[421/614] w-full overflow-hidden bg-input">
         {back ? <span className={CARD_BACK} /> : <CardArt remoteUrl={art} name={name} {...(frame ? { frame } : {})} className="block h-full w-full object-cover" />}
         {/* La carta se toca: la abre en grande, con su detalle (sin botón «Ver carta»; con el panel de detalle a la vista, la mesa no pasa `onInspect`). */}

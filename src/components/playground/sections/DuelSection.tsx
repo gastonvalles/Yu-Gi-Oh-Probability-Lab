@@ -576,7 +576,7 @@ function RingsSample() {
   )
 }
 
-/** Los brillos del duelo automático (`app/card-glow.ts`), quietos: lo que podés hacer, lo que puede atacar (el mismo celeste y la espada) y lo que se activa (ámbar con la luz que gira). */
+/** Los brillos del duelo automático (`app/card-glow.ts`), quietos: lo que podés hacer, lo que puede atacar (el mismo celeste y la espada), lo que se activa (ámbar con la luz que gira) y, en tu mano, el efecto para activar (`HAND_GLOWS`). */
 const GLOWS: Array<{ key: string; label: string; kind: 'can' | 'act' | 'aim' | null; back?: true; attack?: true }> = [
   { key: 'can', label: 'Podés (seteada)', kind: 'can', back: true },
   { key: 'attack', label: 'Puede atacar', kind: 'can', attack: true },
@@ -585,15 +585,23 @@ const GLOWS: Array<{ key: string; label: string; kind: 'can' | 'act' | 'aim' | n
   { key: 'none', label: 'Sin brillo', kind: null },
 ]
 const CL1: ChainMedal[] = [{ number: 1, mine: false, voided: false, resolving: true }]
+/** Los de tu mano: el efecto que podés activar (el borde amarillo de `ready`), lo que podés invocar de forma normal (el celeste de siempre) y, para comparar, lo que se activa. */
+const HAND_GLOWS: Array<{ key: string; label: string; kind: 'can' | 'ready' | 'act' }> = [
+  { key: 'ready', label: 'Efecto para activar', kind: 'ready' },
+  { key: 'normal', label: 'Invocación Normal', kind: 'can' },
+  { key: 'act', label: 'Se activa', kind: 'act' },
+]
+const GLOW_CARD = 'aspect-[421/614] overflow-hidden bg-input [--card-shadow:0_6px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgb(var(--foreground-rgb)/0.1)] [box-shadow:var(--card-shadow)]'
 
 function GlowsSample() {
   return (
     <Specimen
-      title="Brillos del duelo · podés, atacar y se activa"
+      title="Brillos del duelo · podés, efecto en mano, atacar y se activa"
       layout="column"
       note={
         <>
-          Un color por pregunta y una forma por verbo, todo quieto salvo la luz que gira. Celeste: podés hacer algo con esa carta (activarla, invocarla, elegirla); con la <b>espada</b> arriba, ese monstruo puede atacar
+          Un color por pregunta y una forma por verbo, todo quieto salvo la luz que gira. Celeste: podés hacer algo con esa carta (invocarla, colocarla, activarla en el campo o en una pila, elegirla). En tu mano, el efecto
+          que podés activar va con un <b>borde amarillo</b> quieto (separado del arte por una línea oscura, sin marco adentro ni insignia), y le gana al celeste si la carta además se invoca de forma normal; con la <b>espada</b> arriba, ese monstruo puede atacar
           (sólo tus monstruos, en tu Battle Phase, los que ofrece el núcleo). <b>Rojo</b>, el del ataque: el tuyo que ataca, mientras elegís a quién. Ámbar con la luz que gira y la insignia CL: se está activando. Afuera, la línea clara de 1 px, el aro de 3 px y el halo de 24 px;
           adentro, el marco fino. Sin brillo en la mesa manual, los replays y lo oculto del rival. Archivos: <Tag>probability/MatFx.tsx</Tag> (<Tag>DUEL_GLOW</Tag>, <Tag>AttackMark</Tag>) y <Tag>app/card-glow.ts</Tag>.
         </>
@@ -622,6 +630,21 @@ function GlowsSample() {
                 {attack ? <AttackMark /> : null}
               </div>
               <span className="mt-2 block text-micro text-muted">{label}</span>
+            </div>
+          )
+        })}
+      </div>
+      <div role="group" aria-label="En tu mano" className="mt-6 flex justify-center gap-6 bg-background px-4 pb-3 pt-6">
+        {HAND_GLOWS.map(({ key, label, kind }) => {
+          const frame = glowFrame(kind)
+
+          return (
+            <div key={key} className="w-20 text-center">
+              <div data-glow="true" data-glow-kind={kind} className={cx('relative', GLOW_CARD, FX_CARD)}>
+                <CardArt remoteUrl={UTOPIA_ART} name="Number 39: Utopia" className="block h-full w-full object-cover" />
+                {frame ? <FxFrame {...frame} /> : null}
+              </div>
+              <span className="mt-3 block text-micro text-muted">{label}</span>
             </div>
           )
         })}

@@ -96,7 +96,7 @@ interface PracticeHandProps {
   sizeSlots: number
   maxCardWidth: number
   fanDegrees: number
-  /** Por qué brilla cada carta: una salida (verde) o un problema (rojo) del Lab o, en un duelo, lo que podés hacer (celeste) y lo que se activa (ámbar): `app/card-glow.ts`. */
+  /** Por qué brilla cada carta: una salida (verde) o un problema (rojo) del Lab o, en un duelo, lo que podés hacer (celeste), el efecto que podés activar desde la mano (borde amarillo) y lo que se activa (ámbar): `app/card-glow.ts`. */
   glowOf: (id: string) => GlowKind | null
   /** En un duelo, las cartas que están en la cadena a la vista: su nombre lo dice. */
   links?: ReadonlyMap<string, ChainBadgeData>

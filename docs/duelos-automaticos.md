@@ -31,7 +31,7 @@ Capa 4 del motor de cartas (`docs/motor-de-cartas.md`). Corre `ocgcore` con los 
 - **Cuándo se pregunta una cadena:** «Siempre» pregunta en cada ventana con algo tuyo activable, también en la Standby, la Battle y la End del rival; no en el post-robo ni en una cadena vacía de tu Main Phase sin `spe_count`. En tus DP, SP y EP pasa el botón de fases. «Nunca»: sólo forzadas.
 - **Las preguntas** (`ask-ui.ts`, `AskPrompt`):
   - El rótulo de un efecto es el `strN` que nombra su `desc`, nunca un número (el orden de la pregunta no es el del texto).
-  - Brilla en celeste lo que se activa, invoca especial, ataca o se pide elegir; en ámbar, cada eslabón (`app/card-glow.ts`). Invocar normal, colocar o cambiar de posición, no.
+  - Celeste: lo que se invoca, se coloca (monstruo), se activa, ataca o se pide elegir; en tu mano, lo que se activa, borde amarillo; ámbar, cada eslabón (`app/card-glow.ts`).
   - Preguntas, ficha de una carta (sin submenús) y fases: `AutoPanel`, sólo con `duel.auto` (la manual sigue igual: `auto-panel.test.tsx`); desde 1101 px la ficha va en la pestaña «Carta». Se declara lo conocido (`declarable`) o, escrita, cualquiera.
   - **Cancelar una casilla:** el núcleo no deja (`select_place` no trae `can_cancel`): «Cancelar» y Escape son `undo`, con una jugada tuya hecha y sin un eslabón resolviendo (no en el enlace).
   - Nada se minimiza solo. El título dice qué se pide (`HINT_SELECTMSG` previo, `pickTitle`: sólo códigos comprobados) y `AskWhy`, por qué: miniatura, CLn y «costo», «al activar» o «efecto», nunca su texto. Costo y objetivos van juntos tras `chaining`: es costo sólo si algo elegible no puede ser objetivo (`ask-why.ts`).

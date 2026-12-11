@@ -63,15 +63,15 @@ describe('auto-screen · las jugadas', () => {
     expect(dispatches).toBe(0)
   })
 
-  it('idle: brilla en celeste lo que se activa o se invoca de forma especial (también en las pilas); lo que sólo se invoca, se coloca o cambia de posición no brilla y se toca igual', () => {
+  it('idle: en tu mano, lo que se activa va con el borde amarillo y lo que se invoca de forma normal en celeste; en las pilas, lo que se activa o se invoca de forma especial, en celeste; lo que sólo cambia de posición no brilla y se toca igual', () => {
     const fake = renderAuto()
 
     core(() => fake.ask(IDLE))
-    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'ready')
+    expect(handCard('Ash Blossom')).toHaveAttribute('data-glow-kind', 'can')
     expect(screen.getByRole('button', { name: 'GY: 1' })).toHaveAttribute('data-glow-kind', 'can')
     // La Invocación Especial desde el Extra: brilla su casilla.
     expect(document.querySelector('button[data-drop="extra"]')).toHaveAttribute('data-glow-kind', 'can')
-    expect(handCard('Ash Blossom')).toHaveAttribute('data-glow', 'false')
     expect(screen.getByRole('button', { name: 'Maxx C' })).toHaveAttribute('data-glow', 'false')
     // Fuera de la Battle Phase, el monstruo en ataque no lleva la espada.
     expect(document.querySelector('[data-attack-mark]')).toBeNull()
@@ -134,11 +134,21 @@ describe('auto-screen · las jugadas', () => {
     expect(dispatches).toBe(0)
   })
 
+  it('idle: una carta de la mano que se puede invocar de forma normal y activar va con el borde amarillo (gana el efecto); en el campo, lo que se activa sigue en celeste', () => {
+    const fake = renderAuto()
+
+    core(() => fake.ask({ ...IDLE, activates: [...(IDLE as Extract<CoreAsk, { type: 'select_idlecmd' }>).activates, act(100, L.HAND, 0), act(200, L.MZONE, 0)] }))
+    expect(handCard('Ash Blossom')).toHaveAttribute('data-glow-kind', 'ready')
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'ready')
+    expect(screen.getByRole('button', { name: 'Maxx C' })).toHaveAttribute('data-glow-kind', 'can')
+    expect(document.querySelectorAll('[data-glow-kind="ready"]')).toHaveLength(2)
+  })
+
   it('cadena: la carta que puede responder brilla y el medio es la banda de responder (la línea queda libre): la única candidata, con su pestaña, ya elegida; «Pasar» contesta null', () => {
     const fake = renderAuto()
 
     core(() => fake.ask(CHAIN))
-    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'ready')
     expect(lane()).toBeNull()
     const band = within(screen.getByRole('group', { name: '¿Activás una carta o efecto?' }))
 
@@ -303,7 +313,7 @@ describe('auto-screen · las jugadas', () => {
     core(() => fake.ask({ ...CHAIN, spe_count: 0 }))
     expect(fake.answers).toEqual([{ type: 'select_chain', index: null }])
     expect(lane()).toBeNull()
-    expect(handCard('Called by the Grave')).not.toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow', 'false')
   })
 
   it('cadena: tocar la carta que responde y «Activar» contesta con su índice', () => {
@@ -381,7 +391,7 @@ describe('auto-screen · las jugadas', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     // En tu Draw Phase con una Rápida, pasar es cambiar de fase: eso va por el botón de fases.
     core(() => fake.ask({ ...CHAIN, spe_count: 0, hint_timing: 0x1 }))
-    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'can')
+    expect(handCard('Called by the Grave')).toHaveAttribute('data-glow-kind', 'ready')
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(fake.answers).toEqual([])
     core(() => fake.ask(CHAIN))

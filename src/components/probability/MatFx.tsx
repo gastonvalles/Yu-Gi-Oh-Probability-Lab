@@ -38,11 +38,13 @@ export const STAGE_TONE: Record<SpotlightKind | ShowcaseKind, FxTone> = { ...SPO
 
 /**
  * El brillo de una carta en un duelo (`app/card-glow.ts`), por fuera y quieto: una línea clara de 1 px pegada al borde, el aro de color de 3 px y un halo de 24 px (corto: a 390 px no se come las
- * casillas vecinas). Lo que podés hacer ahora, en celeste casi blanco (`--playable-rgb`); lo que se activa o se resuelve, en ámbar. Dos atributos en cada selector: le ganan al aro de una regla del Lab
+ * casillas vecinas). Lo que podés hacer ahora, en celeste casi blanco (`--playable-rgb`); el efecto que podés activar desde tu mano, en amarillo (`--ready-rgb`); lo que se activa o se resuelve, en ámbar. Dos atributos en cada selector: le ganan al aro de una regla del Lab
  * (`data-glow`) y al de la carta con el menú abierto. Lo llevan las cartas (en `FX_CARD`) y la casilla del Deck; el marco de adentro es el fino de `FxFrame`.
  */
 export const DUEL_GLOW = [
   'data-[glow=true]:data-[glow-kind=can]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--playable-rgb)),0_0_24px_6px_rgb(var(--playable-rgb)/0.75)]',
+  // El efecto que podés activar desde tu mano (`ready`): un borde amarillo quieto, separado del arte por una línea oscura (un arte claro no se lo come) y con un halo más corto que el de `act`.
+  'data-[glow=true]:data-[glow-kind=ready]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(var(--background-rgb)),0_0_0_4px_rgb(var(--ready-rgb)),0_0_14px_3px_rgb(var(--ready-rgb)/0.55)]',
   'data-[glow=true]:data-[glow-kind=act]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--warning-rgb)),0_0_24px_6px_rgb(var(--warning-rgb)/0.75)]',
   // El tuyo que ataca mientras elegís a quién (`aim`): el rojo del ataque, que la carta ya tiene en `--fx-rgb` (`fxVars('red')`).
   'data-[glow=true]:data-[glow-kind=aim]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--fx-rgb)),0_0_20px_5px_rgb(var(--fx-rgb)/0.65)]',
