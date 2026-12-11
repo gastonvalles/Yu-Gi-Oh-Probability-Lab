@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -143,6 +143,39 @@ describe('la pantalla de banlists', () => {
     expect(screen.getByRole('combobox', { name: 'Región: OCG' })).toHaveDisplayValue('OCG')
     expect(screen.getByRole('combobox', { name: 'Elegir la lista' })).toHaveDisplayValue('1 de octubre de 2026')
     expect(screen.getByText('Vigente')).toBeInTheDocument()
+  })
+
+  it('un link a una lista (el del buscador de la app) la abre en su región; elegir otra suelta el link', () => {
+    window.history.replaceState(null, '', '#banlists?region=ocg&date=2024-01-01')
+
+    try {
+      render(<BanlistsScreen />)
+
+      expect(screen.getByRole('combobox', { name: 'Región: OCG' })).toBeInTheDocument()
+      expect(picker()).toHaveDisplayValue('1 de enero de 2024')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Lista anterior' }))
+      expect(picker()).toHaveDisplayValue('1 de octubre de 2023')
+      expect(window.location.hash).toBe('#banlists')
+    } finally {
+      window.history.replaceState(null, '', '#')
+    }
+  })
+
+  it('con la pantalla abierta, un link nuevo cambia la lista sin remontarla', () => {
+    render(<BanlistsScreen />)
+    expect(screen.getByRole('combobox', { name: 'Región: TCG' })).toBeInTheDocument()
+
+    try {
+      act(() => {
+        window.history.replaceState(null, '', '#banlists?region=tcg&date=2023-09-25')
+        window.dispatchEvent(new HashChangeEvent('hashchange'))
+      })
+
+      expect(picker()).toHaveDisplayValue('25 de septiembre de 2023')
+    } finally {
+      window.history.replaceState(null, '', '#')
+    }
   })
 
   it('la región es la misma pieza que en Tier lists y Torneos: «Región: TCG» al lado de «Datos al …», en el encabezado y sin pastillas', () => {

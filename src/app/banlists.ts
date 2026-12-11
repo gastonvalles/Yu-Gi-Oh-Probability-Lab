@@ -52,6 +52,24 @@ export function banlistsOf(region: BanlistRegion): Banlist[] {
   return lists
 }
 
+/** Link a una lista: `#banlists?region=tcg&date=2024-01-01` abre Banlists en esa lista (a donde lleva el buscador de la app al escribir una fecha). */
+export const buildBanlistsHash = ({ region, date }: { region: BanlistRegion; date: string }): string => `#banlists?region=${region}&date=${date}`
+
+/** La lista que pide el hash, si es de Banlists y la lista existe; si no, `null` (la pantalla abre en la más nueva). */
+export function readBanlistsHash(hash: string): { region: BanlistRegion; date: string } | null {
+  const [step = '', query = ''] = hash.replace(/^#/, '').split('?')
+
+  if (step !== 'banlists') {
+    return null
+  }
+
+  const params = new URLSearchParams(query)
+  const region = params.get('region')
+  const date = params.get('date')
+
+  return (region === 'tcg' || region === 'ocg') && date && banlistsOf(region).some((list) => list.date === date) ? { region, date } : null
+}
+
 /** La lista que rige hoy en una región: la más nueva que ya entró en vigencia. */
 export const activeBanlist = (region: BanlistRegion, now: string = today()): Banlist | null => banlistsOf(region).find((list) => !isUpcoming(list, now)) ?? null
 

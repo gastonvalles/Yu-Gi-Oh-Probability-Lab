@@ -176,6 +176,20 @@ describe('el buscador de la app', () => {
     expect(window.location.hash).toBe('#expansions?set=7')
   })
 
+  it('una fecha de banlist ofrece esa lista y lleva a Banlists abierta en ella', () => {
+    const { input, onClose } = open()
+
+    fireEvent.change(input, { target: { value: 'lista de prohibidas octubre 2023' } })
+
+    const option = screen.getByRole('option', { name: /Banlist OCG · 1 de octubre de 2023/ })
+
+    expect(screen.getByRole('option', { name: /Banlist TCG · 25 de septiembre de 2023/ })).toBeInTheDocument()
+    fireEvent.click(within(option).getByRole('button'))
+
+    expect(window.location.hash).toBe('#banlists?region=ocg&date=2023-10-01')
+    expect(onClose).toHaveBeenCalled()
+  })
+
   it('cerrado no existe', () => {
     render(<FeatureSearch isOpen={false} onClose={() => {}} groups={GROUPS} activeKey={null} cardsAvailable onSelect={() => {}} />)
 
