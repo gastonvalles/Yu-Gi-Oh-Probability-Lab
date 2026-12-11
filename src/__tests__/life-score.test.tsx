@@ -104,11 +104,12 @@ describe('las vidas del marcador', () => {
 
       view.rerender(score(7000))
       expect(animated).toContain(box)
-      expect(animated).toHaveLength(4)
+      // `motion` pide una animación por propiedad: se cuentan los elementos.
+      expect(new Set(animated).size).toBe(4)
       animated = []
       view.rerender(score(7500))
       expect(animated).not.toContain(box)
-      expect(animated).toHaveLength(2)
+      expect(new Set(animated).size).toBe(2)
       animated = []
       view.rerender(score(6000, true))
       expect(animated).toHaveLength(0)

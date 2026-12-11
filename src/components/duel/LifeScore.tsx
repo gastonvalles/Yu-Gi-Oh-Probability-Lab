@@ -3,7 +3,8 @@ import { memo, useContext, useEffect, useLayoutEffect, useRef } from 'react'
 import { isEmojiSignal } from '../../app/duel-signals'
 import { DELTA_MS, LifeHold, useHeldValue, useLifeNumber, useLpDelta } from '../../app/life-effects'
 import { BUMP_FRAMES, BUMP_MS, isCritical, playCritical, playLifeChange } from '../../app/life-hit'
-import { EASE_OUT, cancelWhenDone, prefersReducedMotion } from '../../app/motion'
+import { EASE_OUT, prefersReducedMotion } from '../../app/motion'
+import { playFrames } from '../../app/play-frames'
 import { t } from '../../i18n'
 import { sacudir } from '../probability/AttackFx'
 import { cx } from '../ui/cx'
@@ -216,7 +217,7 @@ export const LifeBadge = memo(function LifeBadge({
     if (!change || prefersReducedMotion()) return
 
     const shake = change.delta < 0 && box.current ? sacudir(box.current, 'life') : null
-    const beat = bump.current && typeof bump.current.animate === 'function' ? cancelWhenDone(bump.current.animate(BUMP_FRAMES, { duration: BUMP_MS, easing: EASE_OUT })) : null
+    const beat = bump.current && typeof bump.current.animate === 'function' ? playFrames(bump.current, BUMP_FRAMES, BUMP_MS, { easing: EASE_OUT }) : null
 
     return () => {
       shake?.cancel()

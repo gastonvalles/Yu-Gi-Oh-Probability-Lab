@@ -3,11 +3,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ENTRANCE, ENTRANCE_COMMON, ENTRANCE_FIGURE, PENDULUM, UNKNOWN_SUMMON, entranceAllowed, entranceOf, figureAt, figureTime, landingToneOf, type EntranceKind, pendulumAt, pendulumHit, playEntrance, playPendulum, surePendulum } from '../app/summon-entrance'
 import { css } from './support/css-value'
+import { fakeAnimation, pushWaapi, type WaapiCall } from './support/motion-calls'
 
-/** jsdom no anima: cada `animate` se anota con su elemento y devuelve una animación que se termina a mano. */
+/** jsdom no anima: cada `animate` se anota con su elemento y devuelve una animación que se termina a mano. Lo que anima `motion` (el impacto de la mesa), junto como antes. */
 function stubAnimate() {
-  const calls: Array<{ el: Element; frames: Keyframe[]; options: KeyframeAnimationOptions; fire: (type: string) => void }> = []
+  const calls: Array<{ el: Element; frames: Keyframe[]; options: KeyframeAnimationOptions; fire: (type: string) => void; waapi?: WaapiCall }> = []
+  const waapi: WaapiCall[] = []
   Element.prototype.animate = function (this: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
+    if (!Array.isArray(frames)) {
+      const merged = pushWaapi(waapi, this, frames, options)
+      const found = calls.find((entry) => entry.waapi === merged)
+
+      if (found) found.frames = merged.frames
+      else calls.push({ el: this, frames: merged.frames, options: merged.options, fire: () => {}, waapi: merged })
+      return fakeAnimation()
+    }
     const listeners: Record<string, Array<() => void>> = {}
     const call = { el: this, frames: frames as Keyframe[], options: options as KeyframeAnimationOptions, fire: (type: string) => listeners[type]?.forEach((listener) => listener()) }
     calls.push(call)

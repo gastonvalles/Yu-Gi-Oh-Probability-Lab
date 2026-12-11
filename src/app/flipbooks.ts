@@ -1,10 +1,11 @@
 import { arrivals } from './field-impact'
-import { cancelWhenDone, prefersReducedMotion } from './motion'
+import { prefersReducedMotion } from './motion'
+import { playFrames, type Playing } from './play-frames'
 import { locateCard, type MatState } from './practice-mat'
 
 /**
  * Los flipbooks («Impacto Ligero», módulo C: «secuencias de flipbooks de 8 a 12 cuadros»): animaciones cuadro a cuadro dibujadas por nosotros en SVG (sin imágenes), un cuadro de 64 × 64
- * al lado del otro en una tira (una sola imagen, `atlasOf`), más uno vacío al final (el reposo). La tira entera se corre con `steps()` sobre su `translate` dentro de una ventana recortada: compositor, sin repintar.
+ * al lado del otro en una tira (una sola imagen, `atlasOf`), más uno vacío al final (el reposo). La tira entera se corre de a saltos sobre su `translate` dentro de una ventana recortada: compositor, sin repintar.
  * **Pocos y con sentido**, cada uno con el color de lo que dice (`--color-fx-*`):
  * - `SPARK`, la chispa (10 cuadros, dorado `fx-destello`): donde la línea de energía toca la carta que se encadena (`ChainStage`): activar un efecto.
  * - `CUT`, el corte (10, rojo `fx-impacto`): sobre el medallón del eslabón que queda negado o sin efecto (`ChainBadge`), en el sentido de la tacha que le queda.
@@ -116,14 +117,38 @@ export const durationOf = (book: FlipbookArt) => Math.round((book.frames * 1000)
 
 const lite = () => typeof document !== 'undefined' && document.documentElement.dataset.effects === 'lite'
 
+/** Lo que dura un salto entre dos cuadros: casi nada (`motion` no tiene `steps()`: cada cuadro se queda quieto y salta al siguiente). */
+const JUMP = 0.0001
+
 /**
- * Corre la tira (`strip`, que en reposo está en su cuadro vacío) una vez, después de `delay` ms: del primer cuadro al último, de a saltos (`steps`), y vuelve al reposo. Mientras espera
- * no se ve nada (sin `fill`). Con «Livianos» o movimiento reducido, no corre (null).
+ * Los cuadros de una pasada de `ms` que espera `delay` ms en reposo (el cuadro vacío): cada cuadro de la tira se queda quieto su parte y salta al siguiente, como `steps()`; al final,
+ * el reposo. La espera va adentro de la animación: `motion` rellena para los dos lados y, con `delay`, mostraría el primer cuadro mientras espera.
  */
-export function playFlipbook(strip: HTMLElement, book: FlipbookArt, delay = 0): Animation | null {
+export function flipFrames(book: FlipbookArt, ms: number, delay = 0): Keyframe[] {
+  const total = delay + ms
+  const at = (time: number) => Math.round((time / total) * 1e6) / 1e6
+  const frame = (index: number) => `${(-100 * index) / (book.frames + 1)}% 0`
+  const frames: Keyframe[] = delay > 0 ? [{ translate: restOf(book), offset: 0 }, { translate: restOf(book), offset: Math.max(0, at(delay) - JUMP) }] : []
+
+  for (let index = 0; index < book.frames; index++) {
+    const start = delay + (index * ms) / book.frames
+    const end = delay + ((index + 1) * ms) / book.frames
+
+    frames.push({ translate: frame(index), offset: at(start) }, { translate: frame(index), offset: at(end) - JUMP })
+  }
+  frames.push({ translate: restOf(book), offset: 1 })
+
+  return frames
+}
+
+/**
+ * Corre la tira (`strip`, que en reposo está en su cuadro vacío) una vez, después de `delay` ms: del primer cuadro al último, de a saltos, y vuelve al reposo. Mientras espera no se
+ * ve nada. Con «Livianos» o movimiento reducido, no corre (null).
+ */
+export function playFlipbook(strip: HTMLElement, book: FlipbookArt, delay = 0): Playing | null {
   if (typeof strip.animate !== 'function' || prefersReducedMotion() || lite()) return null
 
-  return cancelWhenDone(strip.animate([{ translate: '0 0' }, { translate: restOf(book) }], { duration: durationOf(book), delay, easing: `steps(${book.frames})` }))
+  return playFrames(strip, flipFrames(book, durationOf(book), delay), delay + durationOf(book))
 }
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)
@@ -176,9 +201,7 @@ export function flipbookAt(x: number, y: number, book: FlipbookArt, delay = 0, s
     layer.remove()
     return
   }
-  const remove = () => layer.remove()
-  run.addEventListener?.('finish', remove)
-  run.addEventListener?.('cancel', remove)
+  run.finished.then(() => layer.remove(), () => {})
 }
 
 /** Lo que se cuenta como un golpe a la vez: más estallidos juntos serían ruido (y en un celular flojo, trabajo). */

@@ -20,6 +20,7 @@ import { PHASE_BAND_MS, TURN_BAND_MS } from '../components/duel/PhaseBand'
 import { IMPACT_MS } from '../components/probability/AttackFx'
 import { SPOTLIGHT_TRAVEL_MS, STAGE_TONE as MESA_STAGE_TONE } from '../components/probability/MatFx'
 import { dealOverlays, dealtKeys, flightMs, glowOverlay, IMPACT, impactOverlays, leaveOverlay, lifeMs, MESA, popOverlay, RIFFLE, sacrificeOverlay, STAGE_TONE } from '../components/replays/video/video-fx'
+import { fakeAnimation, pushWaapi, type WaapiCall } from './support/motion-calls'
 import { fakeAssets } from './support/video-fakes'
 
 // El video copia los tiempos y los colores de la mesa (para no cargarla con React): que sigan siendo los mismos.
@@ -167,13 +168,15 @@ describe('el video anima con los tiempos y los colores de la mesa', () => {
 
 // El resplandor al activar, la onda al destruir o desterrar y el rebote de la pila: el video los dibuja leyendo lo que la mesa anima de verdad (`activateAt`, `leaveAt`, `popPile`), cuadro a cuadro.
 describe('el video dibuja las piezas nuevas de la mesa con sus tiempos y sus colores', () => {
-  const calls: Array<{ el: HTMLElement; frames: Keyframe[]; options: KeyframeAnimationOptions }> = []
+  const calls: Array<WaapiCall & { el: HTMLElement }> = []
 
   beforeEach(() => {
     calls.length = 0
     Element.prototype.animate = function (this: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
-      calls.push({ el: this as HTMLElement, frames: frames as Keyframe[], options: options as KeyframeAnimationOptions })
-      return { addEventListener: vi.fn(), cancel: vi.fn() } as unknown as Animation
+      // `motion` pide una animación por propiedad; las de la pila (`popPile`, todavía con `element.animate`) llegan como `Keyframe[]`.
+      if (Array.isArray(frames)) calls.push({ el: this as HTMLElement, frames, options: options as WaapiCall['options'] })
+      else pushWaapi(calls, this, frames, options)
+      return Array.isArray(frames) ? ({ addEventListener: vi.fn(), cancel: vi.fn() } as unknown as Animation) : fakeAnimation()
     }
   })
   afterEach(() => {

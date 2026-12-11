@@ -9,10 +9,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { EASE_IN_OUT } from '../app/motion'
 import type { CardPose } from '../app/use-card-flights'
 import { SPOTLIGHT_TRAVEL_MS, Spotlight } from '../components/probability/MatFx'
+import { fakeAnimation, pushWaapi, type WaapiCall } from './support/motion-calls'
 
-// La carta grande del centro sale de su carta en la mesa: jsdom no anima ni mide, así que un `animate` falso anota cada animación y cada elemento mide lo que se le pide.
+// La carta grande del centro sale de su carta en la mesa: jsdom no anima ni mide, así que un `animate` falso anota cada animación (las de `motion`, una por propiedad, juntas) y cada
+// elemento mide lo que se le pide.
 const original = { animate: Element.prototype.animate, getBoundingClientRect: HTMLElement.prototype.getBoundingClientRect, matchMedia: window.matchMedia }
-let calls: Array<{ element: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions }> = []
+let calls: Array<{ element: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions; waapi: WaapiCall }> = []
+let waapi: WaapiCall[] = []
 
 /** El recuadro de la carta grande (400 × 800) y dónde termina la carta, al centro (200 × 292, con su centro en 200, 400). */
 const BOUNDS = { left: 0, top: 0, width: 400, height: 800 }
@@ -24,10 +27,14 @@ const reduced = (on: boolean) => ((query: string) => ({ matches: on && query.inc
 
 beforeEach(() => {
   calls = []
+  waapi = []
   Element.prototype.animate = function (this: Element, keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
-    if (Array.isArray(keyframes)) calls.push({ element: this, keyframes, options: typeof options === 'object' ? options : {} })
+    const call = pushWaapi(waapi, this, keyframes, options)
+    const found = calls.find((entry) => entry.waapi === call)
 
-    return { cancel: () => {} } as Animation
+    if (found) found.keyframes = call.frames
+    else calls.push({ element: this, keyframes: call.frames, options: call.options, waapi: call })
+    return fakeAnimation()
   }
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     return box(this.hasAttribute('data-activation') ? BOUNDS : this.hasAttribute('data-stage-card') ? END : this.dataset.drop === 'emz:0' ? MIDDLE_ROW : { left: 0, top: 0, width: 0, height: 0 })
@@ -66,7 +73,7 @@ describe('la carta grande sale de su carta', () => {
     // La entrada del CSS (al 55 % y transparente) se apaga, y el cartel aparece en la segunda mitad del viaje.
     expect(root().style.getPropertyValue('--stage-entered')).toBe('1')
     const caption = calls.find(({ element }) => element.textContent === 'Activás el efecto de Carta 1')
-    expect(caption!.options).toMatchObject({ delay: SPOTLIGHT_TRAVEL_MS / 2, duration: SPOTLIGHT_TRAVEL_MS / 2, fill: 'backwards' })
+    expect(caption!.options).toMatchObject({ delay: SPOTLIGHT_TRAVEL_MS / 2, duration: SPOTLIGHT_TRAVEL_MS / 2 })
   })
 
   it('la del rival sale de cabeza y se endereza en el camino; una de costado, por el lado más corto', () => {

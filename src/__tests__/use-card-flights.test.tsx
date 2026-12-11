@@ -11,6 +11,7 @@ import { EASE_IN_OUT, easeInOut } from '../app/motion'
 import { DUST_MS, LIFT_FADE_MS, LIFT_PX, liftAt, liftPathFrames, liftTiltFrames } from '../app/card-lift'
 import { FLIGHT_MS, FLIGHT_STAGGER_MS, LANDING_AT, PILE_POP, cardPose, flightMs, poseIn, seatBox, tiltedOffset, useCardFlights, type Plane } from '../app/use-card-flights'
 import { css, expectClose } from './support/css-value'
+import { fakeAnimation, pushWaapi, type WaapiCall } from './support/motion-calls'
 
 interface Box {
   left: number
@@ -26,7 +27,8 @@ let flights: Array<{ card: string | undefined; from: string }> = []
 /** Los fantasmas que vuelan hasta una pila (una carta que se fue del campo): a dónde llegan. */
 let ghostLandings: string[] = []
 /** Todo lo que se animó: el elemento, sus cuadros, sus opciones y la animación que devolvió (para avisar que terminó o se cortó). */
-let calls: Array<{ element: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions; animation: Animation }> = []
+let calls: Array<{ element: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions; animation: Animation; waapi?: WaapiCall }> = []
+let waapi: WaapiCall[] = []
 /** Si las animaciones quedan en el aire (corriendo) en vez de no hacer nada: para ver qué pasa con un vuelo a medias cuando llega otra jugada. */
 let inAir = false
 
@@ -63,6 +65,7 @@ beforeEach(() => {
   flights = []
   ghostLandings = []
   calls = []
+  waapi = []
   inAir = false
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     const box = boxes.get(keyOf(this)) ?? { left: 0, top: 0, width: 0, height: 0 }
@@ -90,6 +93,15 @@ beforeEach(() => {
         : {}
     ) as Animation
     if (Array.isArray(keyframes)) calls.push({ element: this, keyframes, options: typeof options === 'object' ? options : {}, animation })
+    else {
+      // Lo que ya anima `motion` (una animación por propiedad): se anota junto, como lo pedía `element.animate`.
+      const call = pushWaapi(waapi, this, keyframes, options)
+      const found = calls.find((entry) => entry.waapi === call)
+
+      if (found) found.keyframes = call.frames
+      else calls.push({ element: this, keyframes: call.frames, options: call.options, animation, waapi: call })
+      return inAir ? animation : fakeAnimation()
+    }
 
     return animation
   }

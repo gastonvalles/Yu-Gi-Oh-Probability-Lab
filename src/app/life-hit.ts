@@ -1,8 +1,9 @@
-import { EASE_IN_OUT, EASE_OUT, EASE_SNAP, cancelWhenDone } from './motion'
+import { EASE_IN_OUT, EASE_OUT, EASE_SNAP } from './motion'
+import { playFrames, type Playing } from './play-frames'
 
 /**
- * El golpe de unas vidas que cambian (`LifeScore`): Web Animations en `replace` que animan sólo `scale`/`translate` y `opacity`, cada movimiento en su elemento (el número se
- * infla, la capa del fogonazo se enciende, el «±N» flota) y cancelados al terminar. La sacudida de la casilla es `sacudir` (`AttackFx`), que no corre a la vez que la de un ataque.
+ * El golpe de unas vidas que cambian (`LifeScore`): animaciones de `motion` (`playFrames`) que animan sólo `scale`/`translate` y `opacity`, cada movimiento en su elemento (el número se
+ * infla, la capa del fogonazo se enciende, el «±N» flota), que se cortan solas al terminar. La sacudida de la casilla es `sacudir` (`AttackFx`), que no corre a la vez que la de un ataque.
  */
 
 /** Las vidas que se ven rojas y laten: en esto o menos (un cuarto de las 8000), hasta 1. En 0 no: ahí manda el resultado del duelo. */
@@ -49,23 +50,23 @@ interface LifeHitParts {
  * Lo que pasa cuando las vidas que se ven cambian `delta`. Al bajar: el número se infla, el fogonazo rojo y el «−N» sube; al subir: el fogonazo verde y el «+N» quieto, sin golpe.
  * Con movimiento reducido, sólo el «±N» fundido. Sin Web Animations (jsdom), nada.
  */
-export function playLifeChange(parts: LifeHitParts, delta: number, reduced: boolean): Animation[] {
+export function playLifeChange(parts: LifeHitParts, delta: number, reduced: boolean): Playing[] {
   if (typeof parts.floater.animate !== 'function' || delta === 0) return []
-  if (reduced) return [cancelWhenDone(parts.floater.animate(FADE_FRAMES, { duration: FADE_MS, easing: EASE_OUT }))]
+  if (reduced) return [playFrames(parts.floater, FADE_FRAMES, FADE_MS, { easing: EASE_OUT })]
   if (delta > 0) {
-    return [parts.flash.animate(FLASH_FRAMES, { duration: 900, easing: EASE_OUT }), parts.floater.animate(FADE_FRAMES, { duration: FADE_MS, easing: EASE_OUT })].map(cancelWhenDone)
+    return [playFrames(parts.flash, FLASH_FRAMES, 900, { easing: EASE_OUT }), playFrames(parts.floater, FADE_FRAMES, FADE_MS, { easing: EASE_OUT })]
   }
 
   return [
-    parts.punch.animate(PUNCH_FRAMES, { duration: 440, easing: EASE_SNAP }),
-    parts.flash.animate(FLASH_FRAMES, { duration: 700, easing: EASE_OUT }),
-    parts.floater.animate(RISE_FRAMES, { duration: RISE_MS, easing: EASE_OUT }),
-  ].map(cancelWhenDone)
+    playFrames(parts.punch, PUNCH_FRAMES, 440, { easing: EASE_SNAP }),
+    playFrames(parts.flash, FLASH_FRAMES, 700, { easing: EASE_OUT }),
+    playFrames(parts.floater, RISE_FRAMES, RISE_MS, { easing: EASE_OUT }),
+  ]
 }
 
 /** El latido de la capa del crítico. No termina: se corta al salir del crítico. Null con movimiento reducido (el resplandor queda quieto) o sin Web Animations. */
-export function playCritical(glow: HTMLElement, reduced: boolean): Animation | null {
+export function playCritical(glow: HTMLElement, reduced: boolean): Playing | null {
   if (reduced || typeof glow.animate !== 'function') return null
 
-  return glow.animate(CRITICAL_FRAMES, { duration: 1100, iterations: Infinity, easing: EASE_IN_OUT })
+  return playFrames(glow, CRITICAL_FRAMES, 1100, { iterations: Infinity, easing: EASE_IN_OUT })
 }
