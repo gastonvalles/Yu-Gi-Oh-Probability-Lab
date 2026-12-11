@@ -74,8 +74,8 @@ const LEAVE_MS = 150
  */
 export function burstLayers([back, mid, front]: readonly [Element, Element, Element], flash: Element | null, ease: string): void {
   playFrames(back, [{ translate: '-30% 0' }, { translate: '0 0' }], 260, { easing: ease })
-  playFrames(mid, [{ translate: '45% 0', scale: '1.2' }, { translate: '0 0', scale: '1' }], 260, { delay: 40, easing: ease })
-  playFrames(front, [{ translate: '-70% 0' }, { translate: '0 0' }], 240, { delay: 80, easing: ease })
+  playFrames(mid, [{ translate: '45% 0', scale: '1.2' }, { translate: '0 0', scale: '1' }], 260, { delay: 40, easing: ease, fill: 'backwards' })
+  playFrames(front, [{ translate: '-70% 0' }, { translate: '0 0' }], 240, { delay: 80, easing: ease, fill: 'backwards' })
   if (flash) playFrames(flash, [{ opacity: 0, scale: '0.8' }, { opacity: 0.9, offset: 0.3 }, { opacity: 0, scale: '1.3' }], 260, { delay: 60, easing: EASE_IN_OUT })
 }
 

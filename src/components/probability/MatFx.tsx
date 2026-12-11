@@ -539,7 +539,7 @@ function useStageTravel(rootRef: RefObject<HTMLDivElement | null>, origin: Spotl
     }
 
     // Espera escondido (`motion` muestra el primer cuadro durante la espera) y aparece cuando la carta llega a la mitad.
-    const appear = { delay: SPOTLIGHT_TRAVEL_MS / 2, easing: EASE_OUT }
+    const appear = { delay: SPOTLIGHT_TRAVEL_MS / 2, easing: EASE_OUT, fill: 'backwards' as const }
     const glows = [...root.querySelectorAll<HTMLElement>('[data-stage-glow]')]
     const restores: Array<() => void> = []
     const animations = faces.map(({ face, pose, end }) => {

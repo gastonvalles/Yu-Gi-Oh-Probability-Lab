@@ -308,7 +308,7 @@ export function TheirHand({
         playFrames(over, [{ opacity: 1 }, { opacity: 0 }], HAND_TURN_FADE_MS, { easing: EASE_OUT })
         return
       }
-      const timing = { delay: order * HAND_TURN_STAGGER_MS, easing: EASE_IN_OUT }
+      const timing = { delay: order * HAND_TURN_STAGGER_MS, easing: EASE_IN_OUT, fill: 'backwards' as const }
       const at = (angle: number) => `perspective(700px) rotateY(${angle}deg)`
 
       playFrames(over, [{ transform: at(0), opacity: 1 }, { transform: at(90), opacity: 1, offset: 0.5 }, { transform: at(90), opacity: 0, offset: 0.5 }, { transform: at(90), opacity: 0 }], HAND_TURN_MS, timing)

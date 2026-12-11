@@ -71,11 +71,6 @@ export const easeSnap = bezierEase(EASE_SNAP)
 /** `EASE_IN_OUT` en JS: dónde va una carta en pleno vuelo, sin medirla (la que se fue de la mesa a mitad de camino sale de ahí). */
 export const easeInOut = bezierEase(EASE_IN_OUT)
 
-/** ¿Puede una animación sumarse a otra (`composite: 'add'`)? Los giros en 3D de las cartas se suman a su `transform`; sin esto pisarían el vuelo, así que no se hacen. */
-export function supportsAdditiveAnimation(): boolean {
-  return typeof KeyframeEffect !== 'undefined' && 'composite' in KeyframeEffect.prototype
-}
-
 const movesTransform = (animation: Animation) => (animation.effect as KeyframeEffect | null)?.getKeyframes?.().some((frame) => 'transform' in frame) ?? false
 const isTransition = (animation: Animation) => typeof CSSTransition === 'function' && animation instanceof CSSTransition
 
@@ -89,8 +84,8 @@ export const animationsOf = (element: Element): Animation[] => element.getAnimat
 export const transformTransition = (element: Element, animations: readonly Animation[] = animationsOf(element)) => animations.find((animation) => isTransition(animation) && movesTransform(animation))
 
 /**
- * ¿Vuela? Otra animación (no su transición) ya mueve la `transform` del elemento (un vuelo entre zonas): ahí una animación nueva se suma (`composite: 'add'`), como siempre;
- * llevarle delante la base de este momento la dejaría clavada donde estaba.
+ * ¿Vuela? Otra animación (no su transición) ya mueve la `transform` del elemento (un vuelo entre zonas): `motion` no suma animaciones, así que lo que la gire espera a que
+ * aterrice; llevarle delante la base de este momento la dejaría clavada donde estaba.
  */
 export function flying(element: Element, animations: readonly Animation[] = animationsOf(element)): boolean {
   return animations.some((animation) => movesTransform(animation) && !isTransition(animation))
@@ -106,16 +101,6 @@ export function ownTransform(element: Element, animations: readonly Animation[] 
   const base = transition ? String((transition.effect as KeyframeEffect).getKeyframes().at(-1)?.transform ?? 'none') : getComputedStyle(element).transform
 
   return !base || base === 'none' ? '' : `${base} `
-}
-
-/**
- * Una animación sin relleno hacia adelante que terminó se cancela (no cambia lo que se ve): Chromium la sigue contando en el elemento y, terminada y de una
- * Web Animation (que va arriba de las transiciones), le saca a la GPU cualquier transición de `transform` que llegue después («animación incompatible»). Pasaba
- * con el reparto y el barajado: después, abrir o cerrar el abanico de la mano corría en el hilo principal.
- */
-export function cancelWhenDone(animation: Animation): Animation {
-  animation.addEventListener?.('finish', () => animation.cancel())
-  return animation
 }
 
 /** ¿Pidió la persona reducir el movimiento? Se consulta en el momento (no se guarda). */

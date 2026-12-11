@@ -27,7 +27,7 @@ let flights: Array<{ card: string | undefined; from: string }> = []
 /** Los fantasmas que vuelan hasta una pila (una carta que se fue del campo): a dónde llegan. */
 let ghostLandings: string[] = []
 /** Todo lo que se animó: el elemento, sus cuadros, sus opciones y la animación que devolvió (para avisar que terminó o se cortó). */
-let calls: Array<{ element: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions; animation: Animation; waapi?: WaapiCall }> = []
+let calls: Array<{ element: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions; animation: Animation; animations: Animation[]; waapi?: WaapiCall }> = []
 let waapi: WaapiCall[] = []
 /** Si las animaciones quedan en el aire (corriendo) en vez de no hacer nada: para ver qué pasa con un vuelo a medias cuando llega otra jugada. */
 let inAir = false
@@ -47,6 +47,8 @@ const original = {
 }
 
 const CARD = { width: 80, height: 116 }
+/** Cuadros armados como los lee el `animate` falso (`pushWaapi`): sin el `offset` 0 del primero ni el 1 del último. */
+const asWaapi = (frames: Keyframe[]) => frames.map(({ offset, ...rest }, index) => ((index === 0 && offset === 0) || (index === frames.length - 1 && offset === 1) ? rest : { ...rest, offset }))
 const at = (left: number, top: number): Box => ({ left, top, ...CARD })
 const centerOf = (box: Box) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 })
 
@@ -73,35 +75,24 @@ beforeEach(() => {
     return { ...box, right: box.left + box.width, bottom: box.top + box.height, x: box.left, y: box.top, toJSON: () => ({}) }
   }
   Element.prototype.getAnimations = () => []
+  // `motion` pide una animación por propiedad (sus cuadros en listas): se anotan juntas, como las pedía `element.animate`.
   Element.prototype.animate = function (this: Element, keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
-    if (this instanceof HTMLElement && (this.dataset.cardId ?? this.dataset.rivalCardId) && Array.isArray(keyframes)) flights.push({ card: this.dataset.cardId ?? this.dataset.rivalCardId, from: String(keyframes[0]?.transform ?? '') })
-    if (this instanceof HTMLElement && 'flightGhost' in this.dataset && Array.isArray(keyframes) && keyframes[0]?.transform !== undefined && (typeof options !== 'object' || options.composite !== 'add')) ghostLandings.push(String(keyframes.at(-1)?.transform ?? ''))
-    // Con `inAir`, cada animación queda corriendo a la mitad (de un vuelo) hasta que se corta.
-    const animation = (
-      inAir
-        ? {
-            playState: 'running' as AnimationPlayState,
-            startTime: (1000 + calls.length) as number | null,
-            currentTime: (FLIGHT_MS / 2) as number | null,
-            cancel(this: { playState: AnimationPlayState; currentTime: number | null; startTime: number | null }) {
-              this.playState = 'idle'
-              this.currentTime = null
-              this.startTime = null
-              ;(this as unknown as Animation).oncancel?.({} as AnimationPlaybackEvent)
-            },
-          }
-        : {}
-    ) as Animation
-    if (Array.isArray(keyframes)) calls.push({ element: this, keyframes, options: typeof options === 'object' ? options : {}, animation })
-    else {
-      // Lo que ya anima `motion` (una animación por propiedad): se anota junto, como lo pedía `element.animate`.
-      const call = pushWaapi(waapi, this, keyframes, options)
-      const found = calls.find((entry) => entry.waapi === call)
+    const indexed = (keyframes ?? {}) as Record<string, unknown>
+    const transforms = Array.isArray(indexed.transform) ? (indexed.transform as unknown[]) : null
 
-      if (found) found.keyframes = call.frames
-      else calls.push({ element: this, keyframes: call.frames, options: call.options, animation, waapi: call })
-      return inAir ? animation : fakeAnimation()
-    }
+    if (this instanceof HTMLElement && (this.dataset.cardId ?? this.dataset.rivalCardId) && transforms) flights.push({ card: this.dataset.cardId ?? this.dataset.rivalCardId, from: String(transforms[0] ?? '') })
+    if (this instanceof HTMLElement && 'flightGhost' in this.dataset && transforms) ghostLandings.push(String(transforms.at(-1) ?? ''))
+    // Con `inAir`, cada animación queda corriendo a la mitad (de un vuelo) hasta que se corta.
+    const animation = inAir
+      ? (Object.assign(fakeAnimation(), { startTime: 1000 + calls.length, currentTime: FLIGHT_MS / 2 }) as Animation)
+      : (Object.assign(fakeAnimation(), { playState: 'finished' }) as Animation)
+    const call = pushWaapi(waapi, this, keyframes, options)
+    const found = calls.find((entry) => entry.waapi === call)
+
+    if (found) {
+      found.keyframes = call.frames
+      found.animations.push(animation)
+    } else calls.push({ element: this, keyframes: call.frames, options: call.options, animation, animations: [animation], waapi: call })
 
     return animation
   }
@@ -388,29 +379,24 @@ describe('la carta que sale de tu mano al campo vuela por encima de sus vecinas 
     expect(copy.hasAttribute('data-card-id')).toBe(false)
     expect([copy.style.left, copy.style.top, copy.style.width, copy.style.height]).toEqual(['500px', '350px', '80px', '116px'])
     // El mismo vuelo que la carta (los mismos cuadros y el mismo reloj): sale de donde estaba en la mano.
-    expect(flightOf(copy)!.keyframes).toBe(flightOf(card)!.keyframes)
+    expect(flightOf(copy)!.keyframes).toEqual(flightOf(card)!.keyframes)
     expect(flightOf(copy)!.options).toMatchObject({ duration: FLIGHT_MS, easing: EASE_IN_OUT })
     expect(flightOrigin('c')).toEqual(centerOf(at(220, 600)))
     // La carta, transparente (sólo `opacity`: así va en el compositor) y sin atajar el puntero (por su estilo: no se eleva bajo el mouse) hasta que toca su zona.
     expect(hiddenOf(card)!.keyframes).toEqual([{ opacity: 0 }, { opacity: 0 }])
-    expect(hiddenOf(card)!.options).toEqual({ duration: Math.round(FLIGHT_MS * LANDING_AT) })
+    expect(hiddenOf(card)!.options).toEqual({ duration: Math.round(FLIGHT_MS * LANDING_AT), delay: 0 })
     expect(card.style.pointerEvents).toBe('none')
     ;(hiddenOf(card)!.animation.onfinish as () => void)()
     expect(card.style.pointerEvents).toBe('')
   })
 
-  it('cuando la carta toca su zona la copia se va; si otra jugada corta el vuelo, también', () => {
-    const first = playFromHand()
+  // Si otra jugada corta el vuelo, la copia también se va: lo mira «retomar», en el vuelo en 3D.
+  it('cuando la carta toca su zona la copia se va', () => {
+    playFromHand()
     const card = () => document.querySelector('[data-drop="st:2"] [data-card-id="c"]')!
 
-    ;(hiddenOf(card())!.animation.onfinish as () => void)()
-    expect(document.querySelector('[data-flight-ghost]')).toBeNull()
-    first.unmount()
-
-    calls = []
-    playFromHand()
     expect(document.querySelector('[data-flight-ghost="c"]')).not.toBeNull()
-    ;(hiddenOf(card())!.animation.oncancel as () => void)()
+    ;(hiddenOf(card())!.animation.onfinish as () => void)()
     expect(document.querySelector('[data-flight-ghost]')).toBeNull()
   })
 
@@ -424,7 +410,7 @@ describe('la carta que sale de tu mano al campo vuela por encima de sus vecinas 
     view.rerender(<Mat state={placed} />)
     const card = document.querySelector<HTMLElement>('[data-card-id="c"]')!
     const first = flightOf(card)!
-    const { startTime } = first.animation
+    const { currentTime } = first.animation
 
     // Otra jugada 220 ms después (el paso del duelo automático): se coloca otra carta, c no se mueve.
     boxes.set('a', at(400, 350))
@@ -432,9 +418,9 @@ describe('la carta que sale de tu mano al campo vuela por encima de sus vecinas 
 
     const again = calls.filter((call) => call.element === card && call.keyframes[0]?.transform !== undefined)
     expect(again).toHaveLength(2)
-    expect(again[1]!.keyframes).toBe(first.keyframes)
-    expect(again[1]!.options).toBe(first.options)
-    expect(again[1]!.animation.startTime).toBe(startTime)
+    expect(again[1]!.keyframes).toEqual(first.keyframes)
+    expect(again[1]!.options).toEqual(first.options)
+    expect(again[1]!.animation.currentTime).toBe(currentTime)
     expect(first.animation.playState).toBe('idle')
     // Su transparencia y su copia, intactas.
     expect(hiddenOf(card)!.animation.playState).toBe('running')
@@ -1124,17 +1110,17 @@ describe('la jugada de una sola carta a la vista que cruza la mesa vuela en 3D (
     expect(lifted()).toEqual([holder])
     // Lo de afuera ocupa el lugar de la carta y hace el camino desde la mano; la carta, transparente, el mismo (con su transformación detrás) y con el mismo reloj.
     expect([path.style.left, path.style.top, path.style.width, path.style.height]).toEqual(['500px', '350px', '80px', '116px'])
-    expect(callOf(path)!.keyframes).toEqual(liftPathFrames({ x: -280, y: 250, scale: 1 }))
-    expect(callOf(path)!.options).toEqual({ id: 'mat-flight', duration: FLIGHT_MS })
+    expect(callOf(path)!.keyframes).toEqual(asWaapi(liftPathFrames({ x: -280, y: 250, scale: 1 })))
+    expect(callOf(path)!.options).toEqual({ duration: FLIGHT_MS, delay: 0 })
     expect(callOf(card)!.keyframes.map(({ offset }) => offset)).toEqual(callOf(path)!.keyframes.map(({ offset }) => offset))
     expect(String(callOf(card)!.keyframes[0]!.transform)).toMatch(/^translate\(-280px, 250px\) scale\(1\)/)
-    expect(callOf(card)!.options).toBe(callOf(path)!.options)
+    expect(callOf(card)!.options).toEqual(callOf(path)!.options)
     // La copia se inclina (adentro, sola), el brillo la cruza recortado por ella y la sombra va debajo.
     expect([copy!.style.left, copy!.style.top, copy!.style.transform]).toEqual(['0px', '0px', 'none'])
-    expect(callOf(copy)!.keyframes).toEqual(liftTiltFrames(true, ''))
+    expect(callOf(copy)!.keyframes).toEqual(asWaapi(liftTiltFrames(true, '')))
     expect(gloss.className).toContain('rotate-12')
-    expect(callOf(gloss)!.options).toBe(callOf(path)!.options)
-    expect(callOf(shadow)!.options).toBe(callOf(path)!.options)
+    expect(callOf(gloss)!.options).toEqual(callOf(path)!.options)
+    expect(callOf(shadow)!.options).toEqual(callOf(path)!.options)
     // El polvo, del pie de la carta, cuando toca su casilla.
     const [puffs] = dustOf()
     expect(puffs!.style.transform).toBe('translate(540px, 466px)')
@@ -1170,7 +1156,7 @@ describe('la jugada de una sola carta a la vista que cruza la mesa vuela en 3D (
     const copy = holder.firstElementChild!.lastElementChild
     expect(holder.style.transform).toBe('translate(100px, 300px) scale(0.5)')
     expect(lifted()).toEqual([holder])
-    expect(callOf(copy)!.keyframes).toEqual(liftTiltFrames(false, ''))
+    expect(callOf(copy)!.keyframes).toEqual(asWaapi(liftTiltFrames(false, '')))
   })
 
   it('una sola carta de cara del cementerio al destierro, cruzando la mesa: el fantasma vuela en 3D con el mismo reloj, y la pila da su golpe y se pone al día cuando la toca', () => {
@@ -1183,9 +1169,9 @@ describe('la jugada de una sola carta a la vista que cruza la mesa vuela en 3D (
     const duration = flightMs(Math.hypot(600, 250))
     const touch = Math.round(duration * LANDING_AT)
     expect(ghost!.element.hasAttribute('data-flight-lift')).toBe(true)
-    expect(callOf(ghost!.element)!.keyframes).toEqual(liftPathFrames({ x: 700, y: 350, scale: 1 }, { x: 100, y: 100, scale: 1 }, LIFT_PX, ''))
-    expect(callOf(ghost!.element)!.options).toEqual({ duration, delay: 0, fill: 'both' })
-    expect(callOf(ghost!.element.querySelector('.bg-input'))!.keyframes).toEqual(liftTiltFrames(true, ''))
+    expect(callOf(ghost!.element)!.keyframes).toEqual(asWaapi(liftPathFrames({ x: 700, y: 350, scale: 1 }, { x: 100, y: 100, scale: 1 }, LIFT_PX, '')))
+    expect(callOf(ghost!.element)!.options).toEqual({ duration, delay: 0 })
+    expect(callOf(ghost!.element.querySelector('.bg-input'))!.keyframes).toEqual(asWaapi(liftTiltFrames(true, '')))
     expect(dustOf()[0]!.style.transform).toBe('translate(140px, 216px)')
     expect(impacts(document.querySelector('[data-drop="banished"]')!)[0]!.options.delay).toBe(touch)
   })
@@ -1232,15 +1218,15 @@ describe('la jugada de una sola carta a la vista que cruza la mesa vuela en 3D (
     inAir = true
     const { view, placed, card } = summon()
     const first = callOf(card)!
-    const { startTime } = first.animation
+    const { currentTime } = first.animation
 
     boxes.set('a', at(400, 350))
     const next = matReducer(placed, { type: 'place', id: 'a', zone: 'st', index: 0, pos: 'set' })
     view.rerender(<Mat state={next} />)
     const again = calls.filter((call) => call.element === card && call.keyframes[0]?.transform !== undefined)
     expect(again).toHaveLength(2)
-    expect(again[1]!.keyframes).toBe(first.keyframes)
-    expect(again[1]!.animation.startTime).toBe(startTime)
+    expect(again[1]!.keyframes).toEqual(first.keyframes)
+    expect(again[1]!.animation.currentTime).toBe(currentTime)
     expect(document.querySelector('[data-flight-ghost="c"]')?.hasAttribute('data-flight-lift')).toBe(true)
 
     view.rerender(<Mat state={matReducer(next, { type: 'move', id: 'c', to: 'gy' })} />)
