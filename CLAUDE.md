@@ -16,7 +16,7 @@ Gastón (2026-12-11): «Motion debe ser instalada porque CSS no es suficiente. D
 
 ## Repo público y AGPL
 
-El repo es público y la licencia es la AGPL-3.0-or-later (`LICENSE`, `NOTICE.md`; la app ofrece el código desde su menú y `licencia.test.tsx` lo vigila): nada de secretos, mails ni datos personales en commits, documentos, comentarios ni cuerpos de PR (también se ven), y lo que no es nuestro (imágenes de Konami, datos sin licencia) no se sube. Cambiar la licencia es decisión de Gastón.
+El repo es público y la licencia es la AGPL-3.0-or-later (`LICENSE`, `NOTICE.md`; la app ofrece el código desde su menú y `licencia.test.tsx` lo vigila): nada de secretos, mails ni datos personales en commits, documentos, comentarios ni cuerpos de PR (también se ven), y **material ajeno** sólo se sube con una licencia que lo permita (MIT, Apache, GPL/AGPL compatible…), con su fuente y su licencia anotadas en `NOTICE.md`. Sin licencia clara no se sube: se reimplementa con código propio. Nunca se suben imágenes, audio ni textos de Konami, ni nada que salga de un juego o app de terceros sin licencia (su código, sus assets, sus bases de datos), aunque lo distribuya un fan: la app no le da permiso a quien la usa (Gastón, 2026-12-12: se aflojó la regla, no esto). Cambiar la licencia es decisión de Gastón.
 
 ## Retomar el trabajo
 

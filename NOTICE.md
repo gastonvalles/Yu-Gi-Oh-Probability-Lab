@@ -29,3 +29,5 @@ La versión exacta de los scripts de Project Ignis que sirve el sitio (el commit
 Las demás dependencias (React, Vite, Tailwind y el resto de `package.json`) mantienen sus licencias; sus avisos van en sus paquetes.
 
 `cards.cdb` (la base de cartas de Project Ignis) no tiene licencia publicada: no está en este repositorio.
+
+**Material ajeno:** se agrega sólo con una licencia que lo permita, y entra en la tabla de arriba con su fuente. Lo que sale de un juego o app de terceros sin licencia (su código, sus recursos y sus bases de datos), y el arte, el audio y los textos de Konami que ese material trae, no se incluyen aunque los distribuya un fan; se reimplementa con código propio.
