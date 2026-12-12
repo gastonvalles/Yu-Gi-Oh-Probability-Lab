@@ -154,9 +154,9 @@ function placeOf(own: string): { x: number; y: number; angle: number } {
 
 const isCss = (animation: Animation) =>
   (typeof CSSTransition === 'function' && animation instanceof CSSTransition) || (typeof CSSAnimation === 'function' && animation instanceof CSSAnimation)
-/** Lo que todavía trae a la carta (el reparto, un vuelo entre zonas): se baraja cuando aterriza, no en el aire. Las transiciones y las animaciones de CSS no se esperan. */
+/** Lo que todavía trae a la carta (el reparto, un vuelo entre zonas): se baraja cuando aterriza, no en el aire. Las transiciones y las animaciones de CSS no se esperan, ni la que ya terminó y se queda con su `fill` (`getAnimations` la sigue devolviendo y su `finished` ya está resuelto: esperarla volvía a llamar a `shuffle` sin parar y la página se colgaba). */
 const arriving = (animations: readonly Animation[]) =>
-  animations.filter((animation) => !isCss(animation) && animation.finished !== undefined && Number.isFinite(Number(animation.effect?.getComputedTiming?.().endTime)))
+  animations.filter((animation) => !isCss(animation) && animation.playState !== 'finished' && animation.playState !== 'idle' && animation.finished !== undefined && Number.isFinite(Number(animation.effect?.getComputedTiming?.().endTime)))
 
 const n = (value: number) => Math.round(value * 100) / 100
 
