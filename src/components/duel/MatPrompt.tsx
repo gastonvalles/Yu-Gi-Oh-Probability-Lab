@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
 import { useEscapeKey } from '../../app/use-overlay'
-import { useLeaving, usePresence } from '../../app/use-presence'
+import { useEnter, useLeaving, usePresence } from '../../app/use-presence'
 import { matCardPositionKey, touchOr, useDraggableOffset } from '../../app/use-draggable-offset'
 import { useSwipeFold } from '../../app/use-swipe-fold'
 import { t } from '../../i18n'
@@ -34,6 +34,7 @@ interface MatPromptProps {
  */
 export function MatPrompt({ label, head, children, kind, escape = false }: MatPromptProps) {
   const ref = useRef<HTMLDivElement | null>(null)
+  const promptEnter = useEnter('dialog-enter', ref)
   const leaving = useLeaving()
   const host = useSheetHost()
   // En un marco del catálogo (`SheetHost phone`), como en el celular en cualquier ancho.
@@ -61,7 +62,7 @@ export function MatPrompt({ label, head, children, kind, escape = false }: MatPr
       <PromptHandle ref={ref} role="status" aria-label={label} data-prompt={kind} data-minimized="" label={label} onShow={() => setFold(false)} move={move.head} {...move.root} />
     ) : (
       // Entre grupos, 8 px (no 12): en una ventana baja cada píxel es de la carta.
-      <div ref={ref} {...attrs} {...move.root} className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-card border border-info bg-card-background p-4 text-body text-foreground shadow-overlay motion-safe:animate-dialog-enter">
+      <div ref={promptEnter} {...attrs} {...move.root} className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-card border border-info bg-card-background p-4 text-body text-foreground shadow-overlay">
         <div {...swipe} title={t('duel.prompt.move')} className="flex cursor-grab touch-none select-none items-center gap-2 active:cursor-grabbing">
           {top}
         </div>

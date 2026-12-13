@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AttackFx, AttackTrail, ChevronTrail, measureStrike, sacudir, trailOf, type Strike } from '../components/probability/AttackFx'
 import { EASE_IN_OUT, EASE_OUT } from '../app/motion'
 import { css } from './support/css-value'
+import { fakeAnimation, playsOf } from './support/motion-calls'
 
 /** jsdom no tiene layout (todo mide 0): cada elemento dice dónde está. */
 function place(element: Element, left: number, top: number, width: number, height: number) {
@@ -56,9 +57,8 @@ function withAnimations() {
   const attackerCancel = vi.fn()
   const target = document.body.appendChild(document.createElement('div'))
   const attacker = document.body.appendChild(document.createElement('div'))
-  target.animate = vi.fn(() => ({ cancel }) as unknown as Animation)
-  target.getAnimations = vi.fn(() => []) as unknown as Element['getAnimations']
-  attacker.animate = vi.fn(() => ({ cancel: attackerCancel }) as unknown as Animation)
+  target.animate = vi.fn(() => fakeAnimation(cancel))
+  attacker.animate = vi.fn(() => fakeAnimation(attackerCancel))
 
   return { target, cancel, attacker, attackerCancel }
 }
@@ -213,10 +213,10 @@ describe('AttackFx', () => {
       const view = render(<AttackFx strike={strike({ target, attacker })} onDone={() => {}} />)
 
       expect(target.animate).toHaveBeenCalledTimes(1)
-      const [frames, options] = vi.mocked(target.animate).mock.calls[0]!
+      const [{ frames, options }] = playsOf(vi.mocked(target.animate).mock.calls)
       expect(frames).toHaveLength(5)
       // Espera al impacto (300 ms) y a la pausa del golpe (50 ms).
-      expect(options).toEqual({ id: 'strike', duration: 360, delay: 350, easing: EASE_OUT })
+      expect(options).toMatchObject({ duration: 360, delay: 350, easing: EASE_OUT })
 
       view.unmount()
       expect(cancel).toHaveBeenCalledTimes(1)
@@ -241,13 +241,13 @@ describe('AttackFx', () => {
       const { target } = withAnimations()
 
       expect(sacudir(target, 'life')).not.toBeNull()
-      expect(vi.mocked(target.animate).mock.calls[0]![0]).toEqual([{ translate: '0px 0px' }, { translate: '-5px 2px' }, { translate: '5px -2px' }, { translate: '-3px 0px' }, { translate: '0px 0px' }])
+      expect(playsOf(vi.mocked(target.animate).mock.calls, { bare: true })[0]!.frames).toEqual([{ translate: '0px 0px' }, { translate: '-5px 2px' }, { translate: '5px -2px' }, { translate: '-3px 0px' }, { translate: '0px 0px' }])
 
       // Una carta de costado (`rotate(90deg)`) que además se levanta 2 px (pasar el mouse): el empujón gira con ella y se suma a lo suyo, como cuando se sumaba a su `transform`.
       vi.stubGlobal('getComputedStyle', () => ({ transform: 'matrix(0, 1, -1, 0, 0, 0)', translate: '0px -2px' }))
       vi.stubGlobal('DOMMatrixReadOnly', class { a = 0; b = 1; c = -1; d = 0 })
       sacudir(target, 'life')
-      expect(vi.mocked(target.animate).mock.calls[1]![0]).toEqual([{ translate: '0px -2px' }, { translate: '-2px -7px' }, { translate: '2px 3px' }, { translate: '0px -5px' }, { translate: '0px -2px' }])
+      expect(playsOf(vi.mocked(target.animate).mock.calls, { bare: true })[1]!.frames).toEqual([{ translate: '0px -2px' }, { translate: '-2px -7px' }, { translate: '2px 3px' }, { translate: '0px -5px' }, { translate: '0px -2px' }])
     })
 
     it('pidiendo menos movimiento no se sacude nada', () => {
@@ -265,14 +265,14 @@ describe('AttackFx', () => {
       const view = render(<AttackFx strike={strike({ attacker, len: 200, ang: 0 })} onDone={() => {}} />)
 
       expect(attacker.animate).toHaveBeenCalledTimes(1)
-      const [frames, options] = vi.mocked(attacker.animate).mock.calls[0]!
-      expect(options).toEqual({ duration: 650 })
+      const [{ frames, options }] = playsOf(vi.mocked(attacker.animate).mock.calls)
+      expect(options).toMatchObject({ duration: 650 })
       // 18 % de 200 px son 36: el tope de 28 px manda. Llega a la espada al impacto (300 ms), se queda quieto 50 ms (el hitstop) y vuelve a 0.
       expect(frames).toEqual([
-        { translate: '0px 0px', easing: EASE_IN_OUT },
-        { translate: '28px 0px', offset: 300 / 650 },
+        { translate: '0px 0px', offset: 0, easing: EASE_IN_OUT },
+        { translate: '28px 0px', offset: 300 / 650, easing: 'linear' },
         { translate: '28px 0px', offset: 350 / 650, easing: EASE_IN_OUT },
-        { translate: '0px 0px' },
+        { translate: '0px 0px', offset: 1, easing: 'linear' },
       ])
 
       view.unmount()
@@ -283,7 +283,7 @@ describe('AttackFx', () => {
       const { attacker } = withAnimations()
 
       render(<AttackFx strike={strike({ attacker, len: 50, ang: Math.PI / 2 })} onDone={() => {}} />)
-      const [frames] = vi.mocked(attacker.animate).mock.calls[0]!
+      const [{ frames }] = playsOf(vi.mocked(attacker.animate).mock.calls)
       // 18 % de 50 px son 9 px; el ángulo de π/2 los manda hacia abajo (+y), y el coseno casi cero no deja basura en x.
       expect(frames).toContainEqual(expect.objectContaining({ translate: '0px 9px', offset: 300 / 650 }))
     })
@@ -318,7 +318,7 @@ describe('AttackFx', () => {
       place(target, 30, 40, 57, 83)
       const ghost = document.body.appendChild(document.createElement('div'))
       ghost.dataset.flightGhost = 'c7'
-      ghost.animate = vi.fn(() => ({}) as Animation)
+      ghost.animate = vi.fn(() => fakeAnimation())
 
       render(<AttackFx strike={strike({ target })} onDone={done} />)
       tick()
@@ -340,7 +340,8 @@ describe('AttackFx', () => {
       expect(halves[0]!.firstElementChild).not.toBe(halves[1]!.firstElementChild)
       // La de verdad no se buscaría por su copia: no hay otra con su id en la página.
       expect(document.querySelector('[data-rival-card-id="c7"]')).toBeNull()
-      expect(ghost.animate).toHaveBeenCalledWith({ opacity: [0, 0] }, { duration: 520, fill: 'forwards' })
+      const [hidden] = playsOf(vi.mocked(ghost.animate).mock.calls, { bare: true })
+      expect(hidden).toMatchObject({ frames: [{ opacity: 0 }, { opacity: 0 }], options: { duration: 520 } })
 
       // Partida a los 800 ms: el ataque se queda hasta que las mitades terminan (520 ms), no a los 1050.
       act(() => vi.advanceTimersByTime(300))
@@ -375,27 +376,26 @@ describe('AttackFx', () => {
   describe('sacudir: nunca dos sacudidas a la vez en la misma casilla', () => {
     it('una pérdida de vidas no se suma a la sacudida de un ataque que ya corre en esa casilla', () => {
       const { target } = withAnimations()
-      target.getAnimations = vi.fn(() => [{ id: 'strike', cancel: vi.fn() }]) as unknown as Element['getAnimations']
 
+      expect(sacudir(target, 'strike', 300)).not.toBeNull()
       expect(sacudir(target, 'life')).toBeNull()
-      expect(target.animate).not.toHaveBeenCalled()
+      expect(target.animate).toHaveBeenCalledTimes(1)
     })
 
     it('un ataque corta la sacudida de unas vidas que corra en la casilla y pone la suya, con su espera', () => {
-      const { target } = withAnimations()
-      const cancelVidas = vi.fn()
-      target.getAnimations = vi.fn(() => [{ id: 'life', cancel: cancelVidas }]) as unknown as Element['getAnimations']
+      const { target, cancel } = withAnimations()
 
+      expect(sacudir(target, 'life')).not.toBeNull()
       expect(sacudir(target, 'strike', 300)).not.toBeNull()
-      expect(cancelVidas).toHaveBeenCalledTimes(1)
-      expect(vi.mocked(target.animate).mock.calls[0]![1]).toEqual({ id: 'strike', duration: 360, delay: 300, easing: EASE_OUT })
+      expect(cancel).toHaveBeenCalledTimes(1)
+      expect(playsOf(vi.mocked(target.animate).mock.calls)[1]!.options).toMatchObject({ duration: 360, delay: 300, easing: EASE_OUT })
     })
 
-    it('una pérdida de vidas sobre una casilla quieta se sacude sola, sin espera y con su propio id', () => {
+    it('una pérdida de vidas sobre una casilla quieta se sacude sola, sin espera', () => {
       const { target } = withAnimations()
 
       expect(sacudir(target, 'life')).not.toBeNull()
-      expect(vi.mocked(target.animate).mock.calls[0]![1]).toEqual({ id: 'life', duration: 360, delay: 0, easing: EASE_OUT })
+      expect(playsOf(vi.mocked(target.animate).mock.calls)[0]!.options).toMatchObject({ duration: 360, delay: 0, easing: EASE_OUT })
     })
 
     it('con movimiento reducido no se sacude nada, ni la de un ataque ni la de unas vidas', () => {

@@ -3,11 +3,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { EASE_IN_OUT } from '../app/motion'
+import { EASE_IN_OUT, easeInOut } from '../app/motion'
 import { addCards, addTierAt, moveCard, moveTierTo, newList, removeTier, resetPlacements, updateTier, type MakerCard, type MakerList, type Place } from '../app/tierlist-maker'
 import { TIER_FLIGHT_MS } from '../app/use-tier-flights'
 import { rowDropIndex, rowShifts } from '../app/use-tier-row-drag'
 import { TierMakerBoard } from '../components/meta/TierMakerBoard'
+import { framesOf } from './support/motion-calls'
 
 // El arte real pide la imagen a la red: acá sólo importa dónde queda cada cosa.
 vi.mock('../components/CardArt', () => ({ CardArt: () => <img alt="" /> }))
@@ -41,7 +42,9 @@ const originalMatchMedia = window.matchMedia
 interface FakeAnimation {
   cancel: () => void
   onfinish: (() => void) | null
-  effect: { getComputedTiming: () => { progress: number | null } }
+  playState: string
+  currentTime: number
+  effect: { getComputedTiming: () => { duration: number } }
 }
 interface Call {
   element: HTMLElement
@@ -50,22 +53,30 @@ interface Call {
   animation: FakeAnimation
 }
 
-/** Hasta dónde llegó la curva de un vuelo cuando se le pregunta (null: no vuela). Lo ajusta cada prueba. */
-let progress: number | null = null
+/** Qué parte del tiempo de un vuelo pasó cuando se le pregunta. Lo ajusta cada prueba. */
+let elapsed = 0
 let calls: Call[] = []
 
-/** El `animate` que jsdom no tiene: guarda cada llamada para verla. */
-function fakeAnimate(this: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions): FakeAnimation {
-  const animation: FakeAnimation = { cancel: vi.fn(), onfinish: null, effect: { getComputedTiming: () => ({ progress }) } }
+/** El `animate` que jsdom no tiene (lo llama `motion`, con los cuadros de cada propiedad): guarda cada llamada para verla. */
+function fakeAnimate(this: HTMLElement, keyframes: PropertyIndexedKeyframes, options: KeyframeAnimationOptions): FakeAnimation {
+  const duration = Number(options.duration)
+  const animation: FakeAnimation = {
+    cancel: vi.fn(),
+    onfinish: null,
+    playState: 'running',
+    get currentTime() { return elapsed * duration },
+    set currentTime(_: number) {},
+    effect: { getComputedTiming: () => ({ duration }) },
+  }
 
-  calls.push({ element: this, keyframes, options, animation })
+  calls.push({ element: this, keyframes: framesOf(keyframes), options, animation })
 
   return animation
 }
 
 beforeEach(() => {
   calls = []
-  progress = null
+  elapsed = 0
   shift = 0
   Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: fakeAnimate })
   Object.defineProperty(HTMLElement.prototype, 'offsetLeft', { configurable: true, get(this: HTMLElement) { return this.dataset.tierRow !== undefined ? shift : 0 } })
@@ -100,8 +111,12 @@ function setup(list: MakerList, onMoveTier = vi.fn()) {
 }
 
 const movedIds = () => calls.filter((call) => call.element.closest('[data-tier-card-id]')).map((call) => call.element.closest<HTMLElement>('[data-tier-card-id]')?.dataset.tierCardId)
-/** Las filas que vuelan (su clave) con el primer cuadro de cada una. */
-const rowFlights = () => Object.fromEntries(calls.filter((call) => call.element.dataset.tierRow).map((call) => [call.element.dataset.tierRow, call.keyframes[0]]))
+/** Las filas que vuelan (su clave) con el primer cuadro de cada una (lo que corre a una fila mientras se arrastra otra sale de donde está: no es un vuelo). */
+const flights = () => calls.filter((call) => call.element.dataset.tierRow && String(call.keyframes[0]?.transform ?? '').startsWith('translate('))
+const rowFlights = () => Object.fromEntries(flights().map((call) => [call.element.dataset.tierRow, { transform: call.keyframes[0]!.transform }]))
+/** Lo que corre a cada fila mientras se arrastra otra (su clave) y adónde va. */
+const slides = () => calls.filter((call) => call.element.dataset.tierRow && !String(call.keyframes[0]?.transform ?? '').startsWith('translate('))
+const rowShiftsDone = () => Object.fromEntries(slides().map((call) => [call.element.dataset.tierRow, call.keyframes.at(-1)!.transform]))
 
 describe('las cartas del tablero de la tier list no vuelan (Gastón, 2026-10-22: no le gustaba la animación)', () => {
   it('una carta que cambia de fila, de lugar en su fila o vuelve a la bandeja aparece de una en el lugar nuevo: no vuela nada, ni ella ni las que se corren', () => {
@@ -156,7 +171,10 @@ describe('las filas del tablero de la tier list vuelan sólo al reordenarlas, y 
       [keyOf(start, 'B')]: { transform: 'translate(0px, 200px)' },
     })
     expect(TIER_FLIGHT_MS).toBe(280)
-    expect(calls.find((call) => call.element.dataset.tierRow)?.options).toMatchObject({ duration: 280, easing: EASE_IN_OUT })
+    // Con `motion`: la curva va en el tramo (el único) y la duración, en ms.
+    const flight = flights()[0]!
+    expect(Math.round(Number(flight.options.duration))).toBe(280)
+    expect(flight.keyframes[0]!.easing).toBe(EASE_IN_OUT)
     expect(movedIds()).toEqual([])
   })
 
@@ -168,12 +186,12 @@ describe('las filas del tablero de la tier list vuelan sólo al reordenarlas, y 
     show(once)
     expect(rowFlights()[keyOf(start, 'S')]).toEqual({ transform: 'translate(0px, -200px)' })
 
-    // La curva ya hizo la mitad: S se ve a 100 px de su lugar (200), y de ahí le faltan 300 px para llegar al tercero (400).
-    progress = 0.5
+    // Pasó la mitad del tiempo: la curva lleva a S a `easeInOut(0.5)` de su lugar (200), y de ahí le falta eso más 200 px para llegar al tercero (400).
+    elapsed = 0.5
     calls = []
     show(moveTierTo(once, keyOf(start, 'S'), 2))
 
-    expect(rowFlights()[keyOf(start, 'S')]).toEqual({ transform: 'translate(0px, -300px)' })
+    expect(rowFlights()[keyOf(start, 'S')]).toEqual({ transform: `translate(0px, ${-200 + -200 * (1 - easeInOut(0.5))}px)` })
   })
 
   it('mientras una fila vuela, una carta que cambia de lugar no corta ni rehace el vuelo', () => {
@@ -183,13 +201,13 @@ describe('las filas del tablero de la tier list vuelan sólo al reordenarlas, y 
 
     show(moved)
 
-    const flights = [...calls]
+    const before = [...calls]
 
-    progress = 0.5
+    elapsed = 0.5
     show(moveCard(moved, 2, tier(moved, 0)))
 
-    expect(calls).toHaveLength(flights.length)
-    for (const flight of flights) expect(flight.animation.cancel).not.toHaveBeenCalled()
+    expect(calls).toHaveLength(before.length)
+    for (const flight of before) expect(flight.animation.cancel).not.toHaveBeenCalled()
   })
 
   it('agregar una fila en el medio, quitar una, cambiarle el nombre o el color no vuela: las de abajo y la bandeja cambian de lugar de una', () => {
@@ -271,15 +289,19 @@ describe('las filas del tablero de la tier list vuelan sólo al reordenarlas, y 
 
     const box = (label: string) => grip.ownerDocument.querySelector<HTMLElement>(`[data-tier-row="${keyOf(start, label)}"]`)
 
-    // La levantada sigue al dedo; A y B se corren una fila hacia arriba para dejarle el hueco.
+    // La levantada sigue al dedo, sin animarse; A y B se deslizan (con `motion`, 200 ms) una fila hacia arriba para dejarle el hueco.
     expect(box('S')?.style.transform).toBe('translateY(480px)')
-    expect(box('A')?.style.transform).toBe('translateY(-200px)')
-    expect(box('B')?.style.transform).toBe('translateY(-200px)')
+    expect(rowShiftsDone()).toEqual({ [keyOf(start, 'A')]: 'translateY(-200px)', [keyOf(start, 'B')]: 'translateY(-200px)' })
+    const shifts = slides()
+    for (const call of shifts) expect(Math.round(Number(call.options.duration))).toBe(200)
     expect(box('C')?.style.transform).toBe('')
 
     fireEvent.pointerUp(grip, { pointerId: 1, pointerType: 'touch', clientY: 580 })
     expect(onMoveTier).toHaveBeenCalledWith(keyOf(start, 'S'), 2)
     expect(box('S')?.style.transform).toBe('')
+    // Soltada en otro lugar: lo que se deslizaba se corta y cada fila queda sin corrimiento propio (el vuelo lo hace el reordenamiento).
+    for (const call of shifts) expect(call.animation.cancel).toHaveBeenCalled()
+    expect(box('A')?.style.transform).toBe('')
 
     show(moveTierTo(start, keyOf(start, 'S'), 2))
 

@@ -15,6 +15,8 @@ export const EASE_OUT = 'cubic-bezier(0.2, 0, 0, 1)'
 export const EASE_IN_OUT = 'cubic-bezier(0.4, 0, 0.2, 1)'
 /** Lo que arranca ya en movimiento y se asienta (pops, lo que suelta un gesto, estallidos, la moneda, las medallas). */
 export const EASE_SNAP = 'cubic-bezier(0.25, 1, 0.5, 1)'
+/** Lo que entra entero y se pasa un poco (`--ease-out-back`, la de `--ease-entrada`): un modal, un menú, lo que sube 1,5 rem. */
+export const EASE_OUT_BACK = 'cubic-bezier(0.34, 1.56, 0.64, 1)'
 /** El golpe («puñetazo», medido en Master Duel; `PUNCH` de `field-impact.ts`): llega al pico en un par de cuadros y después se asienta con `EASE_ASENTAR`. */
 export const EASE_GOLPE = 'cubic-bezier(0.1, 0.9, 0.3, 1)'
 export const EASE_ASENTAR = 'cubic-bezier(0.3, 0, 0.7, 1)'
@@ -57,15 +59,17 @@ export function bezierEase(curve: string): (time: number) => number {
   }
 }
 
+/** Una curva (`EASE_*`) como la pide `animate` de `motion/mini` (`docs/movimiento.md`): los cuatro números del `cubic-bezier`; la cadena la toma por nombre de curva. */
+export function bezier(curve: string): [number, number, number, number] {
+  const [x1 = 0, y1 = 0, x2 = 1, y2 = 1] = curve.match(/-?[\d.]+/g)?.map(Number) ?? []
+
+  return [x1, y1, x2, y2]
+}
+
 /** `EASE_SNAP` en JS: el número que cuenta un anillo va con la misma curva que su arco (la transición CSS). */
 export const easeSnap = bezierEase(EASE_SNAP)
 /** `EASE_IN_OUT` en JS: dónde va una carta en pleno vuelo, sin medirla (la que se fue de la mesa a mitad de camino sale de ahí). */
 export const easeInOut = bezierEase(EASE_IN_OUT)
-
-/** ¿Puede una animación sumarse a otra (`composite: 'add'`)? Los giros en 3D de las cartas se suman a su `transform`; sin esto pisarían el vuelo, así que no se hacen. */
-export function supportsAdditiveAnimation(): boolean {
-  return typeof KeyframeEffect !== 'undefined' && 'composite' in KeyframeEffect.prototype
-}
 
 const movesTransform = (animation: Animation) => (animation.effect as KeyframeEffect | null)?.getKeyframes?.().some((frame) => 'transform' in frame) ?? false
 const isTransition = (animation: Animation) => typeof CSSTransition === 'function' && animation instanceof CSSTransition
@@ -80,8 +84,8 @@ export const animationsOf = (element: Element): Animation[] => element.getAnimat
 export const transformTransition = (element: Element, animations: readonly Animation[] = animationsOf(element)) => animations.find((animation) => isTransition(animation) && movesTransform(animation))
 
 /**
- * ¿Vuela? Otra animación (no su transición) ya mueve la `transform` del elemento (un vuelo entre zonas): ahí una animación nueva se suma (`composite: 'add'`), como siempre;
- * llevarle delante la base de este momento la dejaría clavada donde estaba.
+ * ¿Vuela? Otra animación (no su transición) ya mueve la `transform` del elemento (un vuelo entre zonas): `motion` no suma animaciones, así que lo que la gire espera a que
+ * aterrice; llevarle delante la base de este momento la dejaría clavada donde estaba.
  */
 export function flying(element: Element, animations: readonly Animation[] = animationsOf(element)): boolean {
   return animations.some((animation) => movesTransform(animation) && !isTransition(animation))
@@ -97,16 +101,6 @@ export function ownTransform(element: Element, animations: readonly Animation[] 
   const base = transition ? String((transition.effect as KeyframeEffect).getKeyframes().at(-1)?.transform ?? 'none') : getComputedStyle(element).transform
 
   return !base || base === 'none' ? '' : `${base} `
-}
-
-/**
- * Una animación sin relleno hacia adelante que terminó se cancela (no cambia lo que se ve): Chromium la sigue contando en el elemento y, terminada y de una
- * Web Animation (que va arriba de las transiciones), le saca a la GPU cualquier transición de `transform` que llegue después («animación incompatible»). Pasaba
- * con el reparto y el barajado: después, abrir o cerrar el abanico de la mano corría en el hilo principal.
- */
-export function cancelWhenDone(animation: Animation): Animation {
-  animation.addEventListener?.('finish', () => animation.cancel())
-  return animation
 }
 
 /** ¿Pidió la persona reducir el movimiento? Se consulta en el momento (no se guarda). */

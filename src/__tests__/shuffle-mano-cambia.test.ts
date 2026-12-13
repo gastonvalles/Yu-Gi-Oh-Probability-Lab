@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { SHUFFLE_ID, riffleCenter, shuffleHand } from '../app/shuffle-fx'
+import { riffleCenter, shuffleHand, shuffling } from '../app/shuffle-fx'
+import { framesOf } from './support/motion-calls'
 
 // Gastón: «a veces la animacion de barajado mueve toda la mano de forma rara». Pasaba cuando la mano cambiaba en pleno barajado (robar o buscar otra carta, jugar una, la pantalla que
 // cambia): el barajado llevaba en sus cuadros el lugar viejo de cada carta, terminaba ahí y la mano entera saltaba de golpe a su lugar nuevo (medido a 369×800: hasta 49 px en un cuadro).
@@ -14,28 +15,39 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-/** Una Web Animation de mentira que corre: guarda sus cuadros (y los que se le cambien) y si se cortó. */
-function fakeAnimations() {
-  const made: Array<{ card: Element; frames: Keyframe[]; cancelled: boolean }> = []
+interface Made {
+  card: Element
+  frames: Keyframe[]
+  cancelled: boolean
+  animation: { currentTime: number; onfinish: (() => void) | null }
+}
 
-  Element.prototype.animate = function (this: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
-    const entry = { card: this, frames: frames as Keyframe[], cancelled: false }
-    const animation = {
-      id: typeof options === 'object' ? options.id : '',
-      get playState() { return entry.cancelled ? 'idle' : 'running' },
-      effect: { getKeyframes: () => entry.frames, setKeyframes: (next: Keyframe[]) => void (entry.frames = next) },
-      addEventListener() {},
-      cancel: () => void (entry.cancelled = true),
+/**
+ * La Web Animation de mentira que le pide `motion` (Motion 3/5) a cada carta: guarda sus cuadros, en qué momento va y si se cortó. `motion` no cambia los cuadros de una animación en
+ * marcha: corta la vieja y arranca otra en el mismo momento. `live()`: las que corren, una por carta.
+ */
+function fakeAnimations() {
+  const made: Made[] = []
+
+  Element.prototype.animate = function (this: Element, frames: Keyframe[] | PropertyIndexedKeyframes | null) {
+    const entry: Made = {
+      card: this,
+      frames: framesOf(frames),
+      cancelled: false,
+      animation: { currentTime: 0, onfinish: null },
     }
+    const animation = Object.assign(entry.animation, {
+      get playState() { return entry.cancelled ? 'idle' : 'running' },
+      cancel: () => void (entry.cancelled = true),
+      pause() {},
+    })
 
     made.push(entry)
     return animation as unknown as Animation
   }
-  Element.prototype.getAnimations = function (this: Element) {
-    return made.filter((entry) => entry.card === this && !entry.cancelled).map((entry) => ({ id: SHUFFLE_ID, playState: 'running', effect: { getKeyframes: () => entry.frames } }) as unknown as Animation)
-  }
+  Element.prototype.getAnimations = () => []
 
-  return made
+  return Object.assign(made, { live: () => made.filter((entry) => !entry.cancelled) })
 }
 
 function hand(transforms: string[]) {
@@ -57,15 +69,20 @@ describe('el barajado de la mano cuando la mano cambia a mitad', () => {
 
     shuffleHand(cards)
     expect(made).toHaveLength(3)
+    // Va por la mitad del barajado.
+    made.forEach((entry) => (entry.animation.currentTime = 400))
 
     // Entra una carta: React corre las tres a su lugar nuevo (más juntas) mientras se barajan.
     const next = ['translate3d(0px, 31px, 0px) rotate(-5deg)', 'translate3d(45px, 29px, 0px) rotate(-2deg)', 'translate3d(90px, 29px, 0px) rotate(2deg)']
     cards.forEach((card, index) => (card.style.transform = next[index]!))
     await settle()
 
-    expect(made).toHaveLength(3)
-    made.forEach(({ frames, cancelled }, index) => {
-      expect(cancelled).toBe(false)
+    // Las tres de antes se cortaron y siguen otras tres, en el mismo momento del barajado.
+    expect(made.filter((entry) => entry.cancelled)).toHaveLength(3)
+    expect(made.live()).toHaveLength(3)
+    made.live().forEach(({ card, frames, animation }, index) => {
+      expect(card).toBe(cards[index])
+      expect(Math.round(animation.currentTime)).toBe(400)
       // El último cuadro es su lugar nuevo, sin corrimiento: al terminar no salta.
       const now = cards[index]!.style.transform
 
@@ -73,6 +90,22 @@ describe('el barajado de la mano cuando la mano cambia a mitad', () => {
       expect(frames.at(-1)!.transform).toBe(`translate(0px, 0px) ${now} rotate(0deg)`)
       expect(frames.every((frame) => String(frame.transform).includes(now))).toBe(true)
     })
+  })
+
+  it('al terminar, cada carta queda con la `transform` que React le escribió (la de ahora) y deja de barajarse', async () => {
+    const made = fakeAnimations()
+    const cards = hand(['translate3d(0px, 30px, 0px)', 'translate3d(60px, 30px, 0px)'])
+
+    shuffleHand(cards)
+    cards[0]!.style.transform = 'translate3d(10px, 30px, 0px)'
+    await settle()
+    expect(shuffling(cards)).toBe(true)
+
+    // `motion` escribe el último cuadro y avisa: se vuelve a la de React.
+    made.live().forEach(({ animation }) => animation.onfinish?.())
+
+    expect(cards.map((card) => card.style.transform)).toEqual(['translate3d(10px, 30px, 0px)', 'translate3d(60px, 30px, 0px)'])
+    expect(shuffling(cards)).toBe(false)
   })
 
   it('un segundo barajado mientras corre el primero no lo vuelve a empezar', () => {
@@ -120,7 +153,7 @@ describe('el barajado de la mano cuando la mano cambia a mitad', () => {
     const made = fakeAnimations()
     const cards = hand(['translate(0px, 4px)', 'translate(60px, 4px)', 'translate(120px, 4px)'])
     /** Dónde queda la pila (el golpe, `knock`: cada carta en su lugar más lo que la corre la pila) para cada carta. */
-    const piles = () => made.map(({ frames }) => {
+    const piles = () => made.live().map(({ frames }) => {
       const [dx, , x] = /translate\((-?[\d.]+)px, (-?[\d.]+)px\) translate\((-?[\d.]+)px/.exec(String(frames[7]!.transform))!.slice(1).map(Number)
 
       return Math.round(dx! + x!)

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { HITSTOP_MS } from '../../app/card-weight'
 import { chargeOn, ringAt, shakeField, shakeOf } from '../../app/field-impact'
 import { EASE_IN_OUT, EASE_OUT, prefersReducedMotion } from '../../app/motion'
+import { playFrames, type Playing } from '../../app/play-frames'
 import { cx } from '../ui/cx'
 import { fxVars } from './MatFx'
 import { FX_RGB } from './practice-styles'
@@ -256,7 +257,8 @@ function faceOf(card: Element): HTMLElement {
 function hideGhost(id: string) {
   const ghost = document.querySelector<HTMLElement>(`[data-flight-ghost="${CSS.escape(id)}"]`)
 
-  if (typeof ghost?.animate === 'function') ghost.animate({ opacity: [0, 0] }, { duration: SPLIT_MS, fill: 'forwards' })
+  // Queda escondido (el último cuadro) hasta que la pila lo saca.
+  if (typeof ghost?.animate === 'function') playFrames(ghost, [{ opacity: 0 }, { opacity: 0 }], SPLIT_MS, { back: () => null })
 }
 
 /**
@@ -294,31 +296,37 @@ function useSplitOnLeave(target: Element | null, watchMs: number): Split | null 
   return split
 }
 
-/** Quién sacude una casilla, y es el id de su animación: `strike` (un ataque) corta la sacudida de las vidas que haya; `life` (una pérdida de vidas) no se suma a la de un ataque. */
+/** Quién sacude una casilla: `strike` (un ataque) corta la sacudida de las vidas que haya; `life` (una pérdida de vidas) no se suma a la de un ataque. */
 export type Sacudida = 'strike' | 'life'
+
+/** La sacudida de cada casilla, con quién la pidió (antes, el `id` de su animación). */
+const sacudidas = new WeakMap<Element, { quien: Sacudida; animation: Playing }>()
 
 /**
  * Sacude una carta o una casilla de vidas (`SHAKE`, desde donde ya está; `delay`, lo que espera). Nunca corren dos a la vez en la misma casilla:
  * un ataque corta la de las vidas que estuviera, y una pérdida de vidas no hace nada si ya la sacude un ataque. Null si no se anima (sin soporte o con movimiento reducido).
  */
-export function sacudir(target: Element, quien: Sacudida, delay = 0): Animation | null {
+export function sacudir(target: Element, quien: Sacudida, delay = 0): Playing | null {
   if (typeof target.animate !== 'function' || prefersReducedMotion()) {
     return null
   }
 
-  const enCurso = target.getAnimations()
+  const enCurso = sacudidas.get(target)
+  const corre = enCurso?.animation.state === 'running'
 
-  if (quien === 'life' && enCurso.some((animation) => animation.id === 'strike')) {
+  if (quien === 'life' && corre && enCurso.quien === 'strike') {
     return null
   }
 
-  if (quien === 'strike') {
-    enCurso.filter((animation) => animation.id === 'life').forEach((animation) => animation.cancel())
-  }
+  // La que estaba se corta antes de medir: la nueva sale de donde está la casilla quieta.
+  if (corre) enCurso.animation.cancel()
 
   const at = nudger(target, true)
+  const animation = playFrames(target, SHAKE.map(([x, y]) => ({ translate: at(x, y) })), SHAKE_MS, { delay, easing: EASE_OUT })
 
-  return target.animate(SHAKE.map(([x, y]) => ({ translate: at(x, y) })), { id: quien, duration: SHAKE_MS, delay, easing: EASE_OUT })
+  sacudidas.set(target, { quien, animation })
+
+  return animation
 }
 
 /** Adónde salen las chispas del impacto (en rem, desde el centro del objetivo). */
@@ -389,14 +397,15 @@ export function AttackFx({ strike, onDone }: AttackFxProps) {
     // Al conectar, la pausa del golpe (hitstop, `HITSTOP_MS`): se queda clavado 3 cuadros y recién ahí vuelve.
     const total = 2 * IMPACT_MS + HITSTOP_MS
     const hit = at(Math.cos(ang) * reach, Math.sin(ang) * reach)
-    const lunge = attacker.animate(
+    const lunge = playFrames(
+      attacker,
       [
         { translate: at(0, 0), easing: EASE_IN_OUT },
         { translate: hit, offset: IMPACT_MS / total },
         { translate: hit, offset: (IMPACT_MS + HITSTOP_MS) / total, easing: EASE_IN_OUT },
         { translate: at(0, 0) },
       ],
-      { duration: total },
+      total,
     )
     // La carga (`chargeOn`): mientras embiste, la carta brilla dorada y el polvo converge hacia ella, hasta el impacto. Sobre el tiempo que ya existe: el ataque no se alarga.
     chargeOn(attacker, Math.cos(ang) * reach, Math.sin(ang) * reach, IMPACT_MS)

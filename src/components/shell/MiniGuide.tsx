@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 import { SIDEBAR_PX } from '../../app/shell-layout'
 import { useEscapeKey } from '../../app/use-overlay'
-import { Presence, useLeaving, usePresence } from '../../app/use-presence'
+import { Presence, useEnter, useLeaving, usePresence } from '../../app/use-presence'
 import { t } from '../../i18n'
 import { cx } from '../ui/cx'
 import { Icon, type IconName } from '../ui/Icon'
@@ -104,6 +104,7 @@ export function MiniGuide({ groups, activeKey, onSelect, searchAvailable = false
  */
 function GroupFlyout({ group, top, activeKey, onSelect, onClose }: { group: NavGroup; top: number; activeKey: string | null; onSelect: (key: string) => void; onClose: () => void }) {
   const panel = useRef<HTMLDivElement | null>(null)
+  const panelEnter = useEnter('menu-in', panel)
   // Ya cerrada, mientras sale: Escape y el toque afuera se sueltan enseguida.
   const leaving = useLeaving()
 
@@ -126,10 +127,10 @@ function GroupFlyout({ group, top, activeKey, onSelect, onClose }: { group: NavG
 
   return usePresence(!leaving, typeof document === 'undefined' ? null : createPortal(
     <div
-      ref={panel}
+      ref={panelEnter}
       role="menu"
       aria-label={group.label}
-      className="fixed z-150 grid w-64 origin-top-left animate-menu-in gap-1 rounded-card border border-nav-raised bg-nav p-2 shadow-overlay motion-reduce:animate-none"
+      className="fixed z-150 grid w-64 origin-top-left gap-1 rounded-card border border-nav-raised bg-nav p-2 shadow-overlay"
       style={{ left: SIDEBAR_PX.collapsed + 8, top: Math.max(8, Math.min(top, window.innerHeight - 56 - group.items.length * 46)) }}
     >
       <p className={cx(NAV_OVERLINE, 'm-0 px-3 pb-1 pt-1')}>{group.label}</p>

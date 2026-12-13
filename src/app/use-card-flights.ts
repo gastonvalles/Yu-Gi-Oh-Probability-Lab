@@ -5,7 +5,8 @@ import { DUST, DUST_MS, LANDING_AT, LIFT_FADE_MS, LIFT_LIMIT, LIFT_MIN_CARDS, LI
 import { cardImageSrc } from './card-image-source'
 import { PILE_POP, banishedFromField, leaveAt, settleShake } from './field-impact'
 import { BURST, burstsOf, flipbookAt } from './flipbooks'
-import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS, cancelWhenDone, easeInOut, prefersReducedMotion } from './motion'
+import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS, easeInOut, prefersReducedMotion } from './motion'
+import { playFrames, type Playing } from './play-frames'
 import { allMatIds, locateCard, type MatState } from './practice-mat'
 
 /** Cuándo toca la carta su lugar (en proporción del vuelo): vive con los cuadros del vuelo en 3D (`card-lift.ts`). */
@@ -39,7 +40,6 @@ const SETTLE_MS = FLIGHT_MS + 100
  * Marca de los vuelos de las cartas a la vista. Una jugada que llega con uno a medias lo aparta un instante para medir la carta quieta y, si la carta sigue
  * yendo al mismo lugar, lo retoma donde iba: ningún vuelo se corta.
  */
-const FLIGHT_ID = 'mat-flight'
 /** Las pilas: lo que muestran (su carta de arriba, su contador) espera a que llegue la carta que viene volando. */
 const PILES = new Set(['deck', 'extra', 'gy', 'banished'])
 /**
@@ -327,10 +327,10 @@ function riseOn(plane: Plane, at: Point, rise: number): number {
 
 /**
  * La pila (o el Xyz) que recibe una carta se infla un instante cuando la carta la toca (`at`: cuánto falta para eso). Va en `scale`, aparte de su `transform`:
- * un Xyz en defensa sigue acostado y uno que todavía llega volando no salta a su lugar, sin sumar animaciones (`add` no va en el compositor). Terminado se cancela, como todo lo que no rellena.
+ * un Xyz en defensa sigue acostado y uno que todavía llega volando no salta a su lugar, sin sumar animaciones (`add` no va en el compositor). Terminado, vuelve a como estaba.
  */
 function bump(element: HTMLElement, at: number) {
-  cancelWhenDone(element.animate([{ scale: '1' }, { scale: '1.08', offset: 0.45 }, { scale: '1' }], { duration: 260, delay: at, easing: EASE_OUT }))
+  playFrames(element, [{ scale: '1' }, { scale: '1.08', offset: 0.45 }, { scale: '1' }], 260, { delay: at, easing: EASE_OUT })
 }
 
 /**
@@ -340,7 +340,7 @@ function bump(element: HTMLElement, at: number) {
 export { PILE_POP }
 
 export function popPile(element: HTMLElement): void {
-  cancelWhenDone(element.animate([{ scale: '1' }, { scale: `${PILE_POP.scale}`, offset: 0.5 }, { scale: '1' }], { duration: PILE_POP.ms, easing: EASE_OUT }))
+  playFrames(element, [{ scale: '1' }, { scale: `${PILE_POP.scale}`, offset: 0.5 }, { scale: '1' }], PILE_POP.ms, { easing: EASE_OUT })
 }
 
 /** El color con que cada lugar recibe una carta: el cementerio, violeta; el destierro, ámbar; el deck y el Extra, celeste; debajo de un Xyz, azul. */
@@ -362,21 +362,23 @@ function impactRgb(state: MatState, id: string): string {
  * pasa sólo al darle materiales). Para sacarlo, el marco tendría que ir en la zona, con la caja y el giro de la carta.
  */
 function impact(element: HTMLElement, rgb: string, at: number, pile: boolean) {
-  const timing = { duration: 700, delay: at, easing: EASE_OUT }
+  const timing = { delay: at, easing: EASE_OUT }
 
   if (!pile) {
-    cancelWhenDone(element.animate(
+    playFrames(
+      element,
       [
         { boxShadow: `0 0 0 2px rgb(${rgb} / 1), 0 0 18px 3px rgb(${rgb} / 0.9)`, filter: 'brightness(1.9)' },
         { boxShadow: `0 0 0 2px rgb(${rgb} / 1), 0 0 22px 6px rgb(${rgb} / 0.7)`, filter: 'brightness(1.25)', offset: 0.4 },
         { boxShadow: `0 0 0 16px rgb(${rgb} / 0), 0 0 34px 10px rgb(${rgb} / 0)`, filter: 'brightness(1)' },
       ],
+      700,
       timing,
-    ))
+    )
     return
   }
 
-  cancelWhenDone(element.animate([{ filter: 'brightness(1.9)' }, { filter: 'brightness(1.25)', offset: 0.4 }, { filter: 'brightness(1)' }], timing))
+  playFrames(element, [{ filter: 'brightness(1.9)' }, { filter: 'brightness(1.25)', offset: 0.4 }, { filter: 'brightness(1)' }], 700, timing)
 
   const ring = document.createElement('span')
   ring.className = 'pointer-events-none absolute inset-0'
@@ -386,10 +388,7 @@ function impact(element: HTMLElement, rgb: string, at: number, pile: boolean) {
   Object.assign(ring.style, { borderRadius: 'inherit', opacity: '0', boxShadow: `0 0 0 2px rgb(${rgb} / 1), 0 0 22px 6px rgb(${rgb} / 0.8)` })
   element.append(ring)
 
-  const glow = ring.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0.85, transform: 'scale(1.04)', offset: 0.4 }, { opacity: 0, transform: 'scale(1.25)' }], timing)
-  const remove = () => ring.remove()
-  glow.onfinish = remove
-  glow.oncancel = remove
+  playFrames(ring, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0.85, transform: 'scale(1.04)', offset: 0.4 }, { opacity: 0, transform: 'scale(1.25)' }], 700, { ...timing, done: () => ring.remove() })
 }
 
 /**
@@ -455,16 +454,16 @@ function facesOf(root: HTMLElement, side: Side, state: MatState, before: Readonl
  */
 function hold(pile: HTMLElement, face: HTMLElement, until: number): () => void {
   // Lo de la pila, no lo que le pone el vuelo (otra copia que espera, el marco del golpe).
-  const hidden = [...pile.children].filter((child) => !(child instanceof HTMLElement && 'flightHold' in child.dataset)).map((child) => child.animate([{ opacity: 0 }, { opacity: 0 }], { duration: until }))
+  const hidden = [...pile.children].filter((child) => !(child instanceof HTMLElement && 'flightHold' in child.dataset)).map((child) => playFrames(child, [{ opacity: 0 }, { opacity: 0 }], until))
   pile.append(face)
 
+  let shown: Playing | null = null
   const release = () => {
+    shown?.cancel()
     face.remove()
-    for (const animation of hidden) animation.cancel?.()
+    for (const animation of hidden) animation.cancel()
   }
-  const shown = face.animate([{ opacity: 1 }, { opacity: 1 }], { duration: until })
-  shown.onfinish = release
-  shown.oncancel = release
+  shown = playFrames(face, [{ opacity: 1 }, { opacity: 1 }], until, { done: release })
 
   return release
 }
@@ -541,17 +540,19 @@ function layerOf(className: string): HTMLSpanElement {
 
 /**
  * Lo que suma el vuelo en 3D a lo que vuela (`path`, que ya hace el camino con `liftPathFrames`): la carta de adentro (`card`, que recorta) se inclina, la cruza el brillo y la sigue su
- * sombra, todo con el reloj del camino. `pitch` y `suffix`, los de `liftTiltFrames`. Dos nodos más; terminadas, las animaciones se cancelan.
+ * sombra, todo con el reloj del camino (`ms`, después de `delay`, ya en su primer cuadro). `pitch` y `suffix`, los de `liftTiltFrames`. Dos nodos más; terminadas, las animaciones
+ * dejan todo como estaba.
  */
-function lift(path: HTMLElement, card: HTMLElement, timing: KeyframeAnimationOptions, pitch: boolean, suffix: string) {
+function lift(path: HTMLElement, card: HTMLElement, ms: number, delay: number, pitch: boolean, suffix: string) {
   const shadow = layerOf(LIFT_SHADOW)
   const gloss = layerOf(LIFT_GLOSS)
+  const timing = { delay, fill: 'backwards' as const }
 
   path.prepend(shadow)
   card.append(gloss)
-  cancelWhenDone(card.animate(liftTiltFrames(pitch, suffix), timing))
-  cancelWhenDone(gloss.animate(liftGlossFrames(), timing))
-  cancelWhenDone(shadow.animate(liftShadowFrames(), timing))
+  playFrames(card, liftTiltFrames(pitch, suffix), ms, timing)
+  playFrames(gloss, liftGlossFrames(), ms, timing)
+  playFrames(shadow, liftShadowFrames(), ms, timing)
 }
 
 /**
@@ -566,17 +567,13 @@ function dust(layer: HTMLElement, at: Point, origin: Point, delay: number): HTML
   holder.style.transform = `translate(${at.x - origin.x}px, ${at.y - origin.y}px)`
   layer.append(holder)
 
-  const puffs = DUST.map((point) => {
+  DUST.forEach((point, index) => {
     const dot = document.createElement('span')
     dot.className = LIFT_DUST
     holder.append(dot)
-
-    return cancelWhenDone(dot.animate(dustFrames(point), { duration: DUST_MS, delay, easing: EASE_OUT }))
+    // La capa se va con la última.
+    playFrames(dot, dustFrames(point), DUST_MS, { delay, easing: EASE_OUT, done: index === DUST.length - 1 ? () => holder.remove() : undefined })
   })
-  const last = puffs.at(-1)!
-  const remove = () => holder.remove()
-  last.onfinish = remove
-  last.oncancel = remove
 
   return holder
 }
@@ -627,8 +624,8 @@ function fly(ghost: Ghost, side: Side, layer: HTMLElement, origin: { x: number; 
   }
 
   // Todo va con la misma curva y el mismo reloj: el camino, el giro y el cambio de cara. Esperando su turno (escalonada) se queda quieta donde estaba, y al
-  // llegar se queda en su lugar (`fill`) hasta fundirse.
-  const timing = { duration, delay, fill: 'both' as const, easing: EASE_IN_OUT }
+  // llegar se queda en su lugar (el último cuadro, `back`) hasta fundirse.
+  const timing = { delay, fill: 'backwards' as const, easing: EASE_IN_OUT, back: () => null }
   const flips = art !== null && ghost.startsHidden !== ghost.endsHidden
 
   if (!art || ghost.startsHidden || ghost.endsHidden) {
@@ -639,7 +636,7 @@ function fly(ghost: Ghost, side: Side, layer: HTMLElement, origin: { x: number; 
     // De canto (a mitad de camino) se cambia una cara por la otra: el dorso aparece (llega boca abajo) o se va (sale de dorso y llega a la vista).
     if (flips) {
       const shown = ghost.endsHidden ? [0, 1] : [1, 0]
-      back.animate([{ opacity: shown[0] }, { opacity: shown[0], offset: 0.5 }, { opacity: shown[1], offset: 0.5 }, { opacity: shown[1] }], timing)
+      playFrames(back, [{ opacity: shown[0] }, { opacity: shown[0], offset: 0.5 }, { opacity: shown[1], offset: 0.5 }, { opacity: shown[1] }], duration, timing)
     }
   }
 
@@ -649,37 +646,34 @@ function fly(ghost: Ghost, side: Side, layer: HTMLElement, origin: { x: number; 
   const middle = `translate(${(left + landing.x) / 2}px, ${(top + landing.y) / 2}px) scale(${((1 + landing.scale) / 2) * 1.06})${turn}`
   const end = `translate(${landing.x}px, ${landing.y}px) scale(${landing.scale})${turn}`
   const air = lifted && to !== null
-  // En 3D los cuadros ya traen su curva (van en `linear` entre uno y otro).
-  const clock = { duration, delay, fill: 'both' as const }
-  const flight = air
-    ? element.animate(liftPathFrames({ x: left, y: top, scale: 1 }, landing, LIFT_PX, turn), clock)
-    : element.animate([{ transform: element.style.transform, opacity: 1 }, { transform: middle, opacity: 1 }, { transform: end, opacity: to ? 1 : 0 }], timing)
-  if (air) {
-    element.dataset.flightLift = ''
-    lift(element, card, clock, true, '')
-    dust(layer, { x: centerX(to), y: to.top + to.height }, origin, delay + Math.round(duration * LANDING_AT))
-  }
   const remove = () => element.remove()
-  flight.oncancel = remove
+  // Sin lugar adonde llegar, se va apagando en el camino y se quita al terminar; con lugar, se funde después (`fade`: la `opacity` va sólo ahí, que otra animación de `motion`
+  // de la misma propiedad cortaría esta). En 3D los cuadros ya traen su curva (van en `linear` entre uno y otro).
+  const done = to ? undefined : remove
+
+  if (air) {
+    playFrames(element, liftPathFrames({ x: left, y: top, scale: 1 }, landing, LIFT_PX, turn), duration, { delay, fill: 'backwards', back: () => null })
+    element.dataset.flightLift = ''
+    lift(element, card, duration, delay, true, '')
+    dust(layer, { x: centerX(to), y: to.top + to.height }, origin, delay + Math.round(duration * LANDING_AT))
+  } else playFrames(element, [{ transform: element.style.transform }, { transform: middle }, { transform: end }].map((frame, index) => (to ? frame : { ...frame, opacity: index < 2 ? 1 : 0 })), duration, { ...timing, done })
 
   if (to) {
     // Se funde con la carta de arriba de su lugar en lo que le queda al vuelo, cuando la pila ya muestra lo nuevo debajo.
-    const fade = element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(duration * (1 - LANDING_AT)), delay: release, fill: 'both', easing: EASE_OUT })
-    fade.onfinish = remove
-    fade.oncancel = remove
-  } else {
-    flight.onfinish = remove
+    playFrames(element, [{ opacity: 1 }, { opacity: 0 }], Math.round(duration * (1 - LANDING_AT)), { delay: release, easing: EASE_OUT, back: () => null, done: remove })
   }
 
   // El giro en 3D, en la carta de adentro (el vuelo va en la de afuera): de canto a mitad de camino y abierto del otro lado al llegar.
   if (flips) {
-    card.animate(
+    playFrames(
+      card,
       [
         { transform: 'perspective(700px) rotateY(0deg)' },
         { transform: 'perspective(700px) rotateY(90deg)', offset: 0.5 },
         { transform: 'perspective(700px) rotateY(-90deg)', offset: 0.5 },
         { transform: 'perspective(700px) rotateY(0deg)' },
       ],
+      duration,
       timing,
     )
   }
@@ -700,7 +694,7 @@ function fly(ghost: Ghost, side: Side, layer: HTMLElement, origin: { x: number; 
  * propio detrás (`lifted.turn`: la de costado, la del abanico de la mano; sin su corrimiento); en la vista 3D no se inclina hacia atrás (el campo ya lo está). Al tocar, el polvo sale
  * del pie de la carta (`lifted.dustAt`, en la pantalla); si el vuelo se corta antes, se va con la copia.
  */
-function flyAbove(element: HTMLElement, id: string, layer: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions, origin: Point, plane: Plane | null, seat: Point | null, lifted: { frames: Keyframe[]; turn: string; dustAt: Point } | null = null): Animation {
+function flyAbove(element: HTMLElement, id: string, layer: HTMLElement, keyframes: Keyframe[], timing: FlightTiming, origin: Point, plane: Plane | null, seat: Point | null, lifted: { frames: Keyframe[]; turn: string; dustAt: Point } | null = null): Hidden {
   const tilt = plane?.css ?? null
   const at = plane?.origin ?? { x: 0, y: 0 }
   // Dónde está la carta en su plano: en la vista 3D, dentro del campo sin inclinar; si no, en la pantalla.
@@ -755,30 +749,42 @@ function flyAbove(element: HTMLElement, id: string, layer: HTMLElement, keyframe
     path.append(copy)
     holder.dataset.flightLift = ''
     holder.append(path)
-    cancelWhenDone(path.animate(lifted.frames, options))
-    lift(path, copy, options, !tilt, lifted.turn)
+    playFrames(path, lifted.frames, timing.duration, { easing: timing.easing })
+    lift(path, copy, timing.duration, 0, !tilt, lifted.turn)
     puffs = dust(layer, lifted.dustAt, origin, Math.round(FLIGHT_MS * LANDING_AT))
   } else {
     holder.append(copy)
-    copy.animate(keyframes, options)
+    playFrames(copy, keyframes, timing.duration, { easing: timing.easing })
   }
 
   // Transparente y sin atajar el puntero: la que aterriza bajo el mouse (se tocó la zona) no se eleva mientras la copia vuela, que si no al aparecer saltaba. El
   // puntero va por su estilo y no en los cuadros: una animación con algo más que `opacity` no va en el compositor.
   const pointer = element.style.pointerEvents
   element.style.pointerEvents = 'none'
-  const hidden = element.animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.round(FLIGHT_MS * LANDING_AT) })
   const remove = () => {
     holder.remove()
     element.style.pointerEvents = pointer
   }
-  hidden.onfinish = remove
-  hidden.oncancel = () => {
-    remove()
-    puffs?.remove()
-  }
+  const hidden = playFrames(element, [{ opacity: 0 }, { opacity: 0 }], Math.round(FLIGHT_MS * LANDING_AT), { done: remove })
 
-  return hidden
+  return {
+    cancel: () => {
+      hidden.cancel()
+      remove()
+      puffs?.remove()
+    },
+  }
+}
+
+/** Lo que dura un vuelo y su curva (en 3D, ninguna: la traen los cuadros). */
+interface FlightTiming {
+  duration: number
+  easing?: string
+}
+
+/** La transparencia de una carta mientras vuela su copia (`flyAbove`): cortarla la vuelve a mostrar y se lleva la copia y su polvo. */
+interface Hidden {
+  cancel(): void
 }
 
 /** Una carta como se ve en la pantalla: su centro, su ancho y su alto sin el giro, y cuánto está girada (en grados). */
@@ -853,12 +859,12 @@ export function cardPose(root: HTMLElement | null, state: MatState | null, id: s
  */
 interface Flight {
   element: HTMLElement
-  animation: Animation
+  animation: Playing
   keyframes: Keyframe[]
-  timing: KeyframeAnimationOptions
+  timing: FlightTiming
   from: Box
   to: Box
-  hidden: Animation | null
+  hidden: Hidden | null
   rise: number | null
 }
 
@@ -881,7 +887,7 @@ function onlyShuffled(before: MatState, after: MatState): boolean {
  * mismos números que sus cuadros (`liftAt`): más arriba y más grande, alrededor de su centro.
  */
 function poseOf({ animation, from, to, rise }: Flight): Box {
-  const time = Number(animation.currentTime ?? 0) / FLIGHT_MS
+  const time = (animation.time * 1000) / FLIGHT_MS
   const { done, lift, grow } = rise === null ? { done: easeInOut(time), lift: 0, grow: 1 } : liftAt(time)
   const mix = (a: number, b: number) => a + (b - a) * done
   const [width, height] = [mix(from.width, to.width) * grow, mix(from.height, to.height) * grow]
@@ -931,7 +937,7 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
     // La sacudida de un impacto (`field-impact.ts`) que siga corriendo se termina: si no, todo se mediría corrido unos px.
     settleShake(root)
     // Los vuelos que siguen en el aire se apartan para medir cada carta en su lugar y no donde va pasando: antes, dónde va cada una y su reloj.
-    const inAir = [...flightsRef.current].filter(([, flight]) => flight.animation.playState === 'running').map(([id, flight]) => ({ id, flight, startTime: flight.animation.startTime, seen: poseOf(flight) }))
+    const inAir = [...flightsRef.current].filter(([, flight]) => flight.animation.state === 'running').map(([id, flight]) => ({ id, flight, time: flight.animation.time, seen: poseOf(flight) }))
     flightsRef.current = new Map()
     for (const { flight } of inAir) flight.animation.cancel()
 
@@ -959,14 +965,14 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
     // (`seen`), y su copia de arriba (`flyAbove`) se va.
     const seen = new Map<string, Box>()
 
-    for (const { id, flight, startTime, seen: pose } of inAir) {
+    for (const { id, flight, time, seen: pose } of inAir) {
       const now = current.get(id)
       const was = previous?.cards.get(id)?.rect
 
       if (now?.element === flight.element && was && near(was, now.rect)) {
-        const animation = cancelWhenDone(flight.element.animate(flight.keyframes, flight.timing))
+        const animation = playFrames(flight.element, flight.keyframes, flight.timing.duration, { easing: flight.timing.easing })
 
-        if (startTime !== null) animation.startTime = startTime
+        animation.time = time
         flightsRef.current.set(id, { ...flight, animation })
       } else {
         flight.hidden?.cancel()
@@ -1018,7 +1024,7 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
     if (prefersReducedMotion()) {
       const [move] = moves
 
-      if (single && move && shown(move.id)) cancelWhenDone(move.element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LIFT_FADE_MS, easing: EASE_OUT }))
+      if (single && move && shown(move.id)) playFrames(move.element, [{ opacity: 0 }, { opacity: 1 }], LIFT_FADE_MS, { easing: EASE_OUT })
       return
     }
 
@@ -1044,16 +1050,16 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
       const lifted = lifting && shown(id) && far(before, rect)
       // En 3D, los cuadros del camino (`card-lift.ts`) ya traen su curva; en la vista 3D sube en el plano del campo, y en la pantalla se ve lo que deja su perspectiva (`rise`).
       const keyframes = lifted ? liftPathFrames(start, undefined, LIFT_PX, own) : [{ transform: `${spotText(start)}${own}` }, { transform: base }]
-      const timing = lifted ? { id: FLIGHT_ID, duration: FLIGHT_MS } : { id: FLIGHT_ID, duration: FLIGHT_MS, easing: EASE_IN_OUT }
+      const timing: FlightTiming = lifted ? { duration: FLIGHT_MS } : { duration: FLIGHT_MS, easing: EASE_IN_OUT }
       const rise = lifted ? (plane && here ? riseOn(plane, here, LIFT_PX) : LIFT_PX) : null
 
       // De tu mano (la carta tenía elemento ahí) al campo: lo que se ve volar es una copia, por encima de las vecinas; la que vuela en 3D, siempre (sube y no la tapa nada). El vuelo
-      // terminado se cancela (`cancelWhenDone`): si no, le sacaba a la GPU la transición de `transform` que le viniera después a la carta (acostarse, elevarse).
+      // terminado no deja nada (`playFrames` le devuelve su `style`): si no, le sacaba a la GPU la transición de `transform` que le viniera después a la carta (acostarse, elevarse).
       const above = lifted || (previous.state.hand.includes(id) && previous.cards.get(id)?.pending === false)
       const turn = lifted ? angleIn(base) : 0
       const air = lifted ? { frames: liftPathFrames(start), turn: turn ? ` rotate(${turn}deg)` : '', dustAt: { x: centerX(rect), y: rect.top + rect.height } } : null
       const hidden = above ? flyAbove(element, id, root, keyframes, timing, originAt(), plane, here && middleAt(here, corners), air) : null
-      flightsRef.current.set(id, { element, animation: cancelWhenDone(element.animate(keyframes, timing)), keyframes, timing, from: before, to: rect, hidden, rise })
+      flightsRef.current.set(id, { element, animation: playFrames(element, keyframes, timing.duration, { easing: timing.easing }), keyframes, timing, from: before, to: rect, hidden, rise })
     }
 
     // Las que salen del mismo lugar (varias del deck, un Xyz con sus materiales) se taparían: salen una tras otra, en el orden en que quedan en su pila (la
@@ -1092,7 +1098,7 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
 
       // La carta del abanico se ve cuando su fantasma la toca, y él se funde con ella ahí (no espera a las otras: cada una tiene su lugar). Mientras, la mano no se baraja con ella
       // en el aire: `shuffleHand` espera a que termine esta animación.
-      if (seat) cancelWhenDone(seat.animate([{ opacity: 0 }, { opacity: 0 }], { duration: touch }))
+      if (seat) playFrames(seat, [{ opacity: 0 }, { opacity: 0 }], touch)
       fly(ghost, side, root, originAt(), { delay, duration, release: seat ? touch : (ghost.home && landings.get(ghost.home)?.last) || touch }, lifted)
     }
 

@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useEffectEvent, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { createPortal } from 'react-dom'
+import { animate } from 'motion/mini'
 
 import type { CardNavigation } from '../../app/card-neighbors'
-import { EASE_OUT, EASE_SNAP, UI_ANIMATION_MS, prefersReducedMotion } from '../../app/motion'
+import { bezier, EASE_OUT, EASE_SNAP, UI_ANIMATION_MS, prefersReducedMotion } from '../../app/motion'
 import { foilOf } from '../../app/card-foil'
 import { useCardArtOptions, type ArtChoice } from '../../app/use-card-art-options'
 import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, PHONE_LANDSCAPE_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
 import { useBodyScrollLock, useEscapeKey } from '../../app/use-overlay'
-import { useLeaving } from '../../app/use-presence'
+import { release, REST, useLeaving } from '../../app/use-presence'
 import { t } from '../../i18n'
 import type { ApiCardReference } from '../../types'
 import { CardArt } from '../CardArt'
@@ -22,6 +23,28 @@ import { CardFlip, FlipHint, useCardFlip } from './CardFlip'
 import { levelOut, tiltHandlers } from './card-tilt'
 
 const CLOSE_MS = 180
+
+type Motion = ReturnType<typeof animate>
+interface Playing {
+  element: HTMLElement
+  properties: string[]
+  motion: Motion
+}
+
+/** Anima con `motion` (`ms`, la curva CSS) y, salvo que se quede (`keep`, el vuelo de cerrar), suelta al terminar lo que dejó en línea. */
+function play(element: HTMLElement, keyframes: Record<string, (string | number | null)[]>, ms: number, ease: string, keep = false): Playing {
+  const motion = animate(element, keyframes, { duration: ms / 1000, ease: bezier(ease) })
+  const properties = Object.keys(keyframes)
+
+  if (!keep) void motion.finished.then(() => release(element, properties), () => {})
+  return { element, properties, motion }
+}
+
+function stop(playing: Playing) {
+  playing.motion.cancel()
+  release(playing.element, playing.properties)
+}
+
 /** Cómo se abren los precios desde adentro del panel: el pie con botones (Anterior / Siguiente) lleva el $ en su misma fila y avisa que está para que el panel no dibuje otro. */
 const PricesContext = createContext<{ openPrices: () => void; registerFooter: (mounted: boolean) => void } | null>(null)
 /** Cerrar el detalle desde lo que va adentro del panel (un botón como «Agregar al Main»): con el mismo vuelo de vuelta que la X, no de golpe. */
@@ -120,7 +143,7 @@ function CardOverlayFrame({ ariaLabel, panelLabel, name, card, origin = null, ta
   // Un pie con botones lleva el $ en su fila; sin pie, el $ va solo abajo a la derecha del texto.
   const [hasFooter, setHasFooter] = useState(false)
   const pricesSlot = useMemo(() => (onOpenPrices ? { openPrices: onOpenPrices, registerFooter: setHasFooter } : null), [onOpenPrices])
-  const animationsRef = useRef<Animation[]>([])
+  const animationsRef = useRef<Playing[]>([])
   // Los artes de la carta (los de YGOPRODeck y las impresiones: llegan después de abrir) y cuál se ve.
   const cardId = card?.ygoprodeckId ?? null
   const arts = useCardArtOptions(cardId, name)
@@ -148,21 +171,19 @@ function CardOverlayFrame({ ariaLabel, panelLabel, name, card, origin = null, ta
     const art = cardRef.current
     closingRef.current = false
 
-    if (art && typeof art.animate === 'function' && !prefersReducedMotion()) {
-      const fade = rootRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: EASE_OUT })
-      const panel = panelRef.current?.animate(
-        [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
-        { duration: UI_ANIMATION_MS, easing: EASE_SNAP },
-      )
-      const flight = art.animate(
-        [{ transform: origin ? flightFrom(art, origin) : 'scale(0.96)' }, { transform: 'none' }],
-        { duration: UI_ANIMATION_MS, easing: EASE_SNAP },
-      )
-      animationsRef.current = [fade, panel, flight].filter((animation): animation is Animation => Boolean(animation))
+    const root = rootRef.current
+    const panel = panelRef.current
+
+    if (art && root && panel && typeof art.animate === 'function' && !prefersReducedMotion()) {
+      animationsRef.current = [
+        play(root, { opacity: [0, 1] }, 200, EASE_OUT),
+        play(panel, { opacity: [0, 1], transform: ['translateY(12px)', 'none'] }, UI_ANIMATION_MS, EASE_SNAP),
+        play(art, { transform: [origin ? flightFrom(art, origin) : 'scale(0.96)', 'none'] }, UI_ANIMATION_MS, EASE_SNAP),
+      ]
     }
 
     return () => {
-      animationsRef.current.forEach((animation) => animation.cancel())
+      animationsRef.current.forEach(stop)
       animationsRef.current = []
     }
   }, [origin])
@@ -201,11 +222,9 @@ function CardOverlayFrame({ ariaLabel, panelLabel, name, card, origin = null, ta
     }
 
     if (art && panel && typeof art.animate === 'function' && !prefersReducedMotion()) {
-      const options = { duration: SWITCH_MS, easing: EASE_OUT } as const
-
       animationsRef.current.push(
-        art.animate([{ opacity: 0, transform: `translateX(${direction * SWITCH_SLIDE_PX}px)` }, { opacity: 1, transform: 'none' }], options),
-        panel.animate([{ opacity: 0 }, { opacity: 1 }], options),
+        play(art, { opacity: [0, 1], transform: [`translateX(${direction * SWITCH_SLIDE_PX}px)`, 'none'] }, SWITCH_MS, EASE_OUT),
+        play(panel, { opacity: [0, 1] }, SWITCH_MS, EASE_OUT),
       )
     }
   }, [shownKey])
@@ -219,7 +238,7 @@ function CardOverlayFrame({ ariaLabel, panelLabel, name, card, origin = null, ta
   }
   const hasNavigation = Boolean(navigation && (navigation.onPrevious || navigation.onNext))
 
-  /** El vuelo de cerrar, desde donde esté: la carta vuelve a la suya (o se achica) y todo se funde. Devuelve el fundido, o nada si no se anima. */
+  /** El vuelo de cerrar, desde donde esté: la carta vuelve a la suya (o se achica) y todo se funde. Se queda en su último cuadro hasta desmontarse. Devuelve el fundido, o nada si no se anima. */
   const flyBack = () => {
     const art = cardRef.current
     const root = rootRef.current
@@ -227,15 +246,11 @@ function CardOverlayFrame({ ariaLabel, panelLabel, name, card, origin = null, ta
 
     const opacity = getComputedStyle(root).opacity
     const transform = getComputedStyle(art).transform
-    animationsRef.current.forEach((animation) => animation.cancel())
-    const options = { duration: CLOSE_MS, easing: EASE_OUT, fill: 'forwards' } as const
-    const fade = root.animate([{ opacity }, { opacity: 0 }], options)
-    const flight = art.animate(
-      [{ transform }, { transform: origin ? flightFrom(art, origin) : 'scale(0.96)' }],
-      options,
-    )
+    animationsRef.current.forEach(stop)
+    const fade = play(root, { opacity: [opacity, 0] }, CLOSE_MS, EASE_OUT, true)
+    const flight = play(art, { transform: [transform, origin ? flightFrom(art, origin) : 'scale(0.96)'] }, CLOSE_MS, EASE_OUT, true)
     animationsRef.current = [fade, flight]
-    return fade
+    return fade.motion
   }
 
   const close = () => {
@@ -259,8 +274,14 @@ function CardOverlayFrame({ ariaLabel, panelLabel, name, card, origin = null, ta
 
     return () => {
       closingRef.current = false
-      // La que todavía no arrancó se descarta (`reverse()` en el cuadro 0 salta al final y vuelve: un parpadeo, medido); la que iba, vuelve de donde estaba.
-      animationsRef.current.forEach((animation) => (animation.currentTime ? animation.reverse() : animation.cancel()))
+      // La que todavía no arrancó se descarta; la que iba (o ya llegó), vuelve a quieta desde donde estaba.
+      animationsRef.current = animationsRef.current.map((playing) => {
+        if ((playing.motion.state !== 'finished' && !playing.motion.time) || typeof playing.element.animate !== 'function') {
+          stop(playing)
+          return playing
+        }
+        return play(playing.element, Object.fromEntries(playing.properties.map((property) => [property, [null, REST[property as keyof typeof REST]]])), CLOSE_MS, EASE_OUT)
+      })
     }
   })
 

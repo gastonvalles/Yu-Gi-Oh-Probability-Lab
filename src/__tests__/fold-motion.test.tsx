@@ -1,35 +1,20 @@
 // @vitest-environment jsdom
 // Minimizar sin saltos: soltada cerca, la hoja vuelve deslizándose; al plegar, baja hasta la tira y recién al llegar cambia de estado; al abrir, sube desde donde estaba la tira. jsdom no anima ni
-// mide: un `animate` falso anota cada animación (y deja terminarla a mano) y cada hoja dice dónde está su borde de arriba, abierta o plegada.
-import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
+// mide: un `motion` de mentira anota cada animación (y deja terminarla a mano) y cada hoja dice dónde está su borde de arriba, abierta o plegada.
+import { cleanup, fireEvent, render, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AutoPanel } from '../components/auto/AutoPanel'
 import { Modal } from '../components/ui/Modal'
-
-interface Call {
-  keyframes: Keyframe[]
-  options: KeyframeAnimationOptions
-  finish: () => Promise<void>
-}
+import { fakeMotion, type MotionCall } from './support/fake-motion'
 
 const original = { animate: Element.prototype.animate, rect: HTMLElement.prototype.getBoundingClientRect, matchMedia: window.matchMedia }
-let calls: Call[] = []
+let calls: MotionCall[] = []
 
 beforeEach(() => {
-  calls = []
   window.scrollTo = () => {}
-  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia
-  Element.prototype.animate = function (keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
-    let resolve = () => {}
-    const finished = new Promise<void>((done) => {
-      resolve = () => done()
-    })
-
-    calls.push({ keyframes: keyframes as Keyframe[], options: options as KeyframeAnimationOptions, finish: async () => { resolve(); await finished } })
-    return { finished, cancel: () => {}, addEventListener: () => {} } as unknown as Animation
-  }
+  calls = fakeMotion().all
   // Abierta, su borde de arriba a 600 px; plegada (la tira), a 790.
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     const top = this.hasAttribute('data-minimized') ? 790 : 600
@@ -87,9 +72,8 @@ describe('la hoja acoplada del duelo (AutoPanel)', () => {
 
     // Arranca donde la dejó el dedo y se queda en su último cuadro hasta que llega la tira: todavía no cambió.
     expect(fold.keyframes[0]).toEqual({ transform: 'translateY(120px)', opacity: 1 })
-    expect(fold.options).toMatchObject({ fill: 'forwards' })
     expect(panel()).not.toHaveAttribute('data-minimized')
-    await act(fold.finish)
+    await fold.finish()
     expect(panel()).toHaveAttribute('data-minimized')
 
     fireEvent.click(within(panel()).getByRole('button', { name: 'Mostrar la pregunta' }))
@@ -102,7 +86,7 @@ describe('la hoja acoplada del duelo (AutoPanel)', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(panel()).not.toHaveAttribute('data-minimized')
-    await act(calls.at(-1)!.finish)
+    await calls.at(-1)!.finish()
     expect(panel()).toHaveAttribute('data-minimized')
   })
 })
@@ -122,7 +106,7 @@ describe('una hoja de la mesa (Modal lowerable)', () => {
     expect(fold.keyframes[0]).toEqual({ transform: 'translateY(120px)', opacity: 1 })
     expect(fold.keyframes[1]).toMatchObject({ opacity: 0 })
     expect(dialog()).not.toHaveAttribute('data-minimized')
-    await act(fold.finish)
+    await fold.finish()
     expect(dialog()).toHaveAttribute('data-minimized')
     expect(dialog().style.getPropertyValue('--tw-translate-y')).toBe('')
 

@@ -1,12 +1,24 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 
 import { CRITICAL_FRAMES, CRITICAL_LP, FADE_FRAMES, FLASH_FRAMES, PUNCH_FRAMES, RISE_FRAMES, isCritical, playCritical, playLifeChange } from '../app/life-hit'
+import { fakeAnimation } from './support/motion-calls'
 
 // El golpe de vidas va entero en el compositor: sólo `scale`/`translate`/`opacity` (nada de color, sombra, `filter` ni variables).
 const COMPOSITOR = new Set(['offset', 'transform', 'translate', 'scale', 'rotate', 'opacity'])
 
-/** Un elemento de mentira que anota qué se le animó. */
-const piece = (name: string, log: string[]) => ({ animate: (_frames: Keyframe[], options: KeyframeAnimationOptions) => (log.push(`${name}:${String(options.duration)}`), { addEventListener() {}, cancel() {} }) }) as unknown as HTMLElement
+/** Un elemento que anota qué se le animó: `motion` pide una animación por propiedad, y cada pieza se anota una vez. */
+function piece(name: string, log: string[]): HTMLElement {
+  const element = document.createElement('div')
+
+  element.animate = (_frames, options) => {
+    const entry = `${name}:${Math.round(Number((options as KeyframeAnimationOptions).duration))}`
+
+    if (log.at(-1) !== entry) log.push(entry)
+    return fakeAnimation()
+  }
+  return element
+}
 
 describe('el golpe de vidas', () => {
   it('sólo anima propiedades del compositor', () => {

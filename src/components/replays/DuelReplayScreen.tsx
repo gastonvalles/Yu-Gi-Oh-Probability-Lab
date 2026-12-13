@@ -8,13 +8,14 @@ import { duelReplayAt, replayChainSteps, walkReplay, type DuelReplay, type Repla
 import { activateAt, impactOn, leaveAt, sacrificeAt, shakeOf } from '../../app/field-impact'
 import { matEffects, type MatEffects } from '../../app/mat-effects'
 import { prefersReducedMotion } from '../../app/motion'
+import { playFrames, type Playing } from '../../app/play-frames'
 import { isToken, locateCard } from '../../app/practice-mat'
 import { growHand } from '../../app/practice-hand-layout'
 import { shuffleDeck } from '../../app/shuffle-fx'
 import { playSfx, sfxOfAction, type Sfx } from '../../app/sfx'
 import { setSoundsOn, useSoundsOn } from '../../app/sound-prefs'
 import { useUnlockAudio } from '../../app/use-unlock-audio'
-import { PENDULUM_HOLD_MS, UNKNOWN_SUMMON, entranceAllowed, entranceOf, landingToneOf, playEntrance, playPendulum, surePendulum, type PendulumCard } from '../../app/summon-entrance'
+import { PENDULUM_HOLD_MS, UNKNOWN_SUMMON, entranceAllowed, entranceOf, landingToneOf, playEntrance, playPendulum, surePendulum, type PendulumCard, type Scene } from '../../app/summon-entrance'
 import { useCardFlights } from '../../app/use-card-flights'
 import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, DUEL_DETAIL_DOCK_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
 import { t } from '../../i18n'
@@ -233,9 +234,9 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
   const [glow, setGlow] = useState<Glow | null>(null)
   // La entrada larga de lo que sale del Extra Deck (la de la mesa): mientras dura, reproducir no avanza (la dice su velo, `onDone`).
   const [entering, setEntering] = useState(false)
-  const entrance = useRef<Animation | null>(null)
+  const entrance = useRef<Scene | null>(null)
   // Las cartas de una Invocación por Péndulo que esperan a las demás, escondidas (`held`), para caer todas en una sola escena.
-  const pendulumWait = useRef<{ card: PendulumCard; held: Animation[] }[]>([])
+  const pendulumWait = useRef<{ card: PendulumCard; held: Playing[] }[]>([])
   const releasePendulum = () => {
     const waiting = pendulumWait.current
     pendulumWait.current = []
@@ -368,7 +369,7 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
       pendulumWait.current.push({ card: { cell: new DOMRect(box.left + (box.width - w) / 2, box.top + (box.height - h) / 2, w, h), art: artOfDrawId(realOf(replay, frame, side, impact.id) ?? impact.id), hide }, held: [] })
       const next = replay.steps[impact.key]
       if (next && next[0] === side && next[1].type === 'place' && next[1].how === 'pendulum') {
-        pendulumWait.current.at(-1)!.held = hide.map((element) => element.animate([{ opacity: 0 }, { opacity: 0 }], { duration: PENDULUM_HOLD_MS }))
+        pendulumWait.current.at(-1)!.held = hide.map((element) => playFrames(element, [{ opacity: 0 }, { opacity: 0 }], PENDULUM_HOLD_MS))
         return
       }
       const cards = releasePendulum().map(({ card }) => card)

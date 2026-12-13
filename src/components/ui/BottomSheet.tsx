@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 
 import { useEscapeKey } from '../../app/use-overlay'
+import { startEnter, useEnter } from '../../app/use-presence'
 import { useSheetDrag } from '../../app/use-sheet-drag'
 import { useSwipeFold } from '../../app/use-swipe-fold'
 import { t } from '../../i18n'
@@ -66,13 +67,23 @@ interface BottomSheetProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
  * - **Sin huecos:** de borde a borde y apoyada abajo, abraza lo que lleva (hasta 55 dvh) y el borde del sistema (`safe-area`) va adentro, en su pie. Lo que baja se recorta en el borde del pie.
  * - **Una sola a la vez** (`SheetHost`): cediendo (`grip`) queda su asa sobre la línea de estado y sin pie (un toque o arrastrarla la muestra igual); escondida (`hide`), no está.
  * - **Recta y opaca** (Gastón, 2026-11-10 y 2026-11-11): todas sus hojas son de la mesa, así que va siempre con `mat-square` y el fondo entero (nada de la mano se lee a través), y el asa también es recta.
- * - Sólo `transform`/`translate`: entra con `animate-sheet-up` y sale al revés (dentro de un `Presence`). Bajada, lo tapado es inerte y el foco pasa al asa.
+ * - Sólo `transform`/`translate`: entra con `motion` (`sheet-up`) y sale al revés (dentro de un `Presence`). Bajada, lo tapado es inerte y el foco pasa al asa.
  */
 export function BottomSheet({ label, head, footer, children, raiseKey, escape = false, over = false, yields = false, onDismiss, ref, className, hidden = false, ...props }: BottomSheetProps) {
   const host = useSheetHost()
   const inline = host?.phone === true
   const yieldTo = yields ? (host?.yieldTo ?? null) : null
   const panelRef = useRef<HTMLDivElement | null>(null)
+  // Sube desde abajo con `motion` al montarse y cada vez que vuelve a mostrarse (estuvo `hidden`), como hacía su animación de CSS.
+  const sheetNode = useRef<HTMLDivElement | null>(null)
+  const sheetRef = useEnter('sheet-up', ref, sheetNode)
+  const concealed = hidden || yieldTo === 'hide'
+  const concealedBefore = useRef(concealed)
+
+  useLayoutEffect(() => {
+    if (concealedBefore.current && !concealed && sheetNode.current) startEnter(sheetNode.current, 'sheet-up')
+    concealedBefore.current = concealed
+  }, [concealed])
   // Cediendo, un toque en el asa la muestra igual, hasta que la mesa deje de pedirlo (y lo vuelva a pedir).
   const [shown, setShown] = useState(false)
   const [lastYield, setLastYield] = useState(yieldTo)
@@ -108,13 +119,13 @@ export function BottomSheet({ label, head, footer, children, raiseKey, escape = 
 
   const sheet = (
     <div
-      ref={ref}
+      ref={sheetRef}
       {...props}
       data-lowered={lowered ? '' : undefined}
-      hidden={hidden || yieldTo === 'hide'}
+      hidden={concealed}
       className={cx(
         // `mat-square`: es una hoja de la mesa, con sus esquinas rectas (sale por un portal: no hereda los radios en 0 de la raíz de la mesa).
-        'mat-square pointer-events-none inset-x-0 bottom-0 flex flex-col motion-safe:animate-sheet-up',
+        'mat-square pointer-events-none inset-x-0 bottom-0 flex flex-col',
         inline ? 'absolute top-0' : 'fixed h-[55dvh]',
         over ? 'z-180' : 'z-[135]',
         // Cediendo, el asa se apoya sobre la línea de estado de la mesa (44 px a 8 del borde): «Cancelar» y «Listo» quedan a la vista. Sube y baja deslizándose, como la hoja de adentro. Como tira,

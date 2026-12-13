@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { useFocusTrap } from '../../app/use-focus-trap'
 import { useEscapeKey } from '../../app/use-overlay'
-import { usePresence } from '../../app/use-presence'
+import { useEnter, usePresence } from '../../app/use-presence'
 import { cx } from './cx'
 import { Icon, type IconName } from './Icon'
 import { IconButton } from './IconButton'
@@ -80,6 +80,7 @@ export function OverflowMenu({ label, items, trigger = 'ghost', defaultOpen = fa
   const [touched, setTouched] = useState(!defaultOpen)
   const root = useRef<HTMLDivElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
+  const menuEnter = useEnter('menu-in', menuRef)
   const bar = trigger === 'bar'
   // Lo que hay del borde izquierdo de la ventana al borde derecho del botón: el menú de la barra (que se pega a ese borde) no pasa de ahí, así no se corta a 320 px.
   const [room, setRoom] = useState<number | null>(null)
@@ -168,12 +169,12 @@ export function OverflowMenu({ label, items, trigger = 'ghost', defaultOpen = fa
     open,
     open ? (
       <div
-        ref={menuRef}
+        ref={menuEnter}
         role="menu"
         aria-label={label}
         tabIndex={-1}
         style={bar && room !== null ? { maxWidth: `min(calc(100vw - 1rem), ${room - 8}px)` } : undefined}
-        className={cx('absolute right-0 z-70 grid', up ? 'bottom-full mb-1 origin-bottom-right' : 'top-full mt-1 origin-top-right', 'animate-menu-in gap-0.5 border border-border shadow-overlay focus-visible:outline-none motion-reduce:animate-none', bar ? 'w-80 max-w-[calc(100vw-1rem)] rounded-panel bg-card-background p-2' : 'min-w-48 rounded-control bg-surface-raised p-1')}
+        className={cx('absolute right-0 z-70 grid', up ? 'bottom-full mb-1 origin-bottom-right' : 'top-full mt-1 origin-top-right', 'gap-0.5 border border-border shadow-overlay focus-visible:outline-none', bar ? 'w-80 max-w-[calc(100vw-1rem)] rounded-panel bg-card-background p-2' : 'min-w-48 rounded-control bg-surface-raised p-1')}
       >
         {sections(items).map((section, index) =>
           section.title === undefined ? (

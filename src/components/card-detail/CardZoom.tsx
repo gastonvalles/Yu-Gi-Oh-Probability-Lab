@@ -6,7 +6,7 @@ import { cardImageSrc } from '../../app/card-image-source'
 import type { CardNavigation } from '../../app/card-neighbors'
 import type { ArtChoice } from '../../app/use-card-art-options'
 import { useBodyScrollLock, useEscapeKey } from '../../app/use-overlay'
-import { useLeaving, usePresence } from '../../app/use-presence'
+import { useEnter, useLeaving, usePresence } from '../../app/use-presence'
 import { t } from '../../i18n'
 import type { ApiCardReference } from '../../types'
 import { CardArt } from '../CardArt'
@@ -57,6 +57,7 @@ export function CardZoom({ card, name, fallbackUrl = null, navigation = null, ar
   // Ya cerrada, mientras sale: lo que se ata a «abierta» (el bloqueo del scroll, Escape, las teclas) se suelta enseguida.
   const leaving = useLeaving()
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const rootEnter = useEnter('dialog-enter', rootRef)
   useBodyScrollLock(!leaving)
   const [menuOpen, setMenuOpen] = useState(false)
   // Escape cierra primero la lista de impresiones y después el zoom.
@@ -110,13 +111,13 @@ export function CardZoom({ card, name, fallbackUrl = null, navigation = null, ar
 
   return usePresence(!leaving, createPortal(
     <div
-      ref={rootRef}
+      ref={rootEnter}
       role="dialog"
       aria-modal="true"
       aria-label={t('search.zoom.aria', { name })}
       // Para el detalle fijo del duelo: tocar adentro de la carta en grande no le suelta la carta fija (`use-dock-peek`).
       data-card-zoom=""
-      className="fixed inset-0 z-250 cursor-zoom-out bg-background/90 animate-dialog-enter motion-reduce:animate-none"
+      className="fixed inset-0 z-250 cursor-zoom-out bg-background/90"
       onClick={() => (menuOpen ? setMenuOpen(false) : onClose())}
     >
       {/* La misma carta, agrandada y desenfocada, de fondo: no es contenido (sin texto alternativo ni toques) y con movimiento reducido no se dibuja. */}

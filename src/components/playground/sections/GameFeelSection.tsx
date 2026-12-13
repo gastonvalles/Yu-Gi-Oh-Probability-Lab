@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
-import { EASE_OUT, EASE_SNAP, cancelWhenDone } from '../../../app/motion'
+import { EASE_OUT, EASE_SNAP } from '../../../app/motion'
+import { playFrames } from '../../../app/play-frames'
 import { setEffects, useEffects } from '../../../app/effects'
 import { activateAt, impactOn, leaveAt, sacrificeAt, type ArrivalTone } from '../../../app/field-impact'
 import { popPile } from '../../../app/use-card-flights'
@@ -51,7 +52,7 @@ const token = (name: string, fallback = EASE_OUT) => (typeof document === 'undef
 /** Lo que entra entero: con «Rebote marcado» se pasa y vuelve; con «suave», se asienta sin pasarse. */
 const entryEase = (feel: Feel) => (feel.bounce === 'hard' ? token('ease-out-back', EASE_SNAP) : EASE_SNAP)
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value))
-const animate = (element: Element, frames: Keyframe[], options: KeyframeAnimationOptions) => cancelWhenDone(element.animate(frames, options))
+const animate = (element: Element, frames: Keyframe[], { duration, easing }: { duration: number; easing: string }) => playFrames(element, frames, duration, { easing })
 
 /** La sacudida del tablero: 4 px que vuelven exactos a su lugar (sólo `translate` del contenedor). */
 const SHAKE: Keyframe[] = [{ translate: '0 0' }, { translate: '4px -3px' }, { translate: '-4px 2px' }, { translate: '3px 2px' }, { translate: '-2px -1px' }, { translate: '0 0' }]
@@ -174,15 +175,8 @@ function CurvesSample() {
     const room = (chip.parentElement?.clientWidth ?? 0) - chip.offsetWidth
     chip.getAnimations().forEach((running) => running.cancel())
     chip.style.translate = ''
-    // Queda al final de la pista (se ve dónde asienta la curva), escrito en el estilo: una animación terminada con `fill` dejaría la ficha como capa compuesta.
-    const run = chip.animate([{ translate: '0 0' }, { translate: `${room}px 0` }], { duration: curve.ms, easing, fill: 'forwards' })
-    run.finished.then(
-      () => {
-        run.commitStyles()
-        run.cancel()
-      },
-      () => {},
-    )
+    // Queda al final de la pista (se ve dónde asienta la curva), escrito en el estilo: `motion` lo deja ahí al terminar, sin capa compuesta.
+    playFrames(chip, [{ translate: '0 0' }, { translate: `${room}px 0` }], curve.ms, { easing, back: () => null })
   }
 
   return (
@@ -350,15 +344,17 @@ function WeightSample() {
     const fall = 80
     const total = rise + hold + fall
 
-    element.animate(
+    playFrames(
+      element,
       [
         { transform: pose(from), easing: EASE_OUT },
         { transform: peak, offset: rise / total, easing: 'linear' },
         { transform: peak, offset: (rise + hold) / total, easing: token('ease-gravedad-caida') },
         { transform: pose({ x, y, rx: 0, ry: 0, scale: 1 }) },
       ],
-      { duration: total, fill: 'forwards' },
-    ).finished.then(commit, () => (busy.current = false))
+      total,
+      { back: () => null, done: commit },
+    )
   }
 
   const back = (element: HTMLButtonElement, from: Pose) => {

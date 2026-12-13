@@ -13,6 +13,7 @@ import { MobileCardSearch } from '../components/search/MobileCardSearch'
 import type { CardSearchViewState } from '../components/search/search-types'
 import { Modal } from '../components/ui/Modal'
 import type { ApiCardSearchResult } from '../ygoprodeck'
+import { fakeMotion } from './support/fake-motion'
 
 vi.mock('../components/CardArt', () => ({ CardArt: ({ name }: { name: string }) => <img alt={name} /> }))
 vi.mock('../app/use-card-prices', () => ({
@@ -38,34 +39,9 @@ afterEach(() => {
   window.history.replaceState(null, '', '#')
 })
 
-/** Animaciones de mentira que terminan a mano (`finish()`), y lo que se le pidió a cada elemento (como en `use-presence.test.tsx`). */
+/** Las animaciones de `motion` de mentira, que terminan a mano (`finish()`), y lo que se le pidió a cada elemento (como en `use-presence.test.tsx`). */
 function fakeAnimate() {
-  const calls: { element: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions; animation: Animation }[] = []
-  let finish = () => {}
-  const finished = new Promise<void>((resolve) => {
-    finish = resolve
-  })
-
-  Element.prototype.animate = function (this: Element, keyframes, options) {
-    // Ya en marcha (50 ms adentro): volver a abrir la da vuelta desde ahí.
-    const animation = { finished, currentTime: 50, reverse: vi.fn(), cancel: vi.fn() } as unknown as Animation
-
-    calls.push({ element: this, keyframes: keyframes as Keyframe[], options: options as KeyframeAnimationOptions, animation })
-    return animation
-  }
-  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
-
-  return { calls, finish: async () => act(async () => finish()) }
-}
-
-/** jsdom no carga index.css: las entradas que se invierten al salir, con su nombre, como en la app. */
-function entryStyles() {
-  const style = Object.assign(document.createElement('style'), {
-    textContent: '.animate-sheet-in { animation-name: sheet-in } .animate-side-drawer { animation-name: side-drawer } .animate-nav-scrim { animation-name: nav-scrim }',
-  })
-
-  style.dataset.test = ''
-  document.head.append(style)
+  return fakeMotion()
 }
 
 const card: ApiCardSearchResult = {
@@ -143,14 +119,13 @@ describe('el buscador de cartas del celular sale', () => {
   })
 
   it('entra con `sheet-in` y sale con su inversa (150 ms, EASE_OUT): quieta e inerte, con el foco en la lupa, Escape y el scroll ya sueltos; los filtros abiertos también se van', async () => {
-    const { calls, finish } = fakeAnimate()
-    entryStyles()
+    const { calls, entries, finish } = fakeAnimate()
     const onClose = vi.fn()
     render(<SearchScreen onClose={onClose} />)
     const opener = openCardSearch()
     const dialog = screen.getByRole('dialog', { name: 'Buscar cartas' })
 
-    expect(dialog).toHaveClass('animate-sheet-in')
+    expect(entries.find(({ element }) => element === dialog)?.properties.transform).toEqual(['translateY(1.5rem)', 'none'])
     fireEvent.click(screen.getByRole('button', { name: 'Filtros' }))
     const filters = screen.getByRole('dialog', { name: 'Filtros' })
 
@@ -166,9 +141,9 @@ describe('el buscador de cartas del celular sale', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
 
     const exits = calls.map(({ element, keyframes, options }) => ({ element, keyframes, options }))
-    expect(exits).toContainEqual({ element: dialog, keyframes: [{ opacity: 0, transform: 'translateY(1.5rem)' }], options: { duration: EXIT_MS, easing: EASE_OUT, fill: 'forwards' } })
+    expect(exits).toContainEqual({ element: dialog, keyframes: [{ opacity: 0, transform: 'translateY(1.5rem)' }], options: { duration: EXIT_MS, easing: EASE_OUT, fill: 'both' } })
     // El cajón de los filtros vuelve a la derecha a la vez (antes se quedaba quieto encima y desaparecía de golpe).
-    expect(exits).toContainEqual({ element: filters, keyframes: [{ transform: 'translateX(100%)' }], options: { duration: EXIT_MS, easing: EASE_OUT, fill: 'forwards' } })
+    expect(exits).toContainEqual({ element: filters, keyframes: [{ transform: 'translateX(100%)' }], options: { duration: EXIT_MS, easing: EASE_OUT, fill: 'both' } })
 
     await finish()
     expect(screen.queryByRole('dialog', { name: 'Buscar cartas' })).not.toBeInTheDocument()
@@ -178,8 +153,7 @@ describe('el buscador de cartas del celular sale', () => {
 
 describe('el detalle de una carta se va siempre con su vuelo', () => {
   /** El vuelo de cerrar: el fondo se funde a 0 (la carta vuelve a la suya a la vez). */
-  const fadedOut = (calls: ReturnType<typeof fakeAnimate>['calls'], dialog: HTMLElement) =>
-    calls.some(({ element, keyframes, options }) => element === dialog && keyframes.at(-1)?.opacity === 0 && options.fill === 'forwards')
+  const fadedOut = (calls: ReturnType<typeof fakeAnimate>['calls'], dialog: HTMLElement) => calls.some(({ element, keyframes }) => element === dialog && keyframes.at(-1)?.opacity === 0)
 
   it('«Agregar al Main Deck» cierra con el vuelo, como la X: avisa al terminar, no de golpe', async () => {
     const { calls, finish } = fakeAnimate()
@@ -239,11 +213,12 @@ describe('el detalle de una carta se va siempre con su vuelo', () => {
     expect(dialog).not.toHaveAttribute('inert')
     expect(flight.map((reverse) => reverse.mock.calls.length)).toEqual([1, 1])
 
-    // Si la salida todavía no arrancó (cuadro 0), se descarta: `reverse()` ahí saltaría a su final y volvería (un parpadeo).
+    // Si la salida todavía no arrancó (cuadro 0), se descarta en vez de volver.
     view.rerender(mat(false))
-    const unstarted = calls.slice(-2).map(({ animation }) => Object.assign(animation, { currentTime: 0 }))
+    const unstarted = calls.slice(-2)
+    unstarted.forEach((exit) => exit.at(0))
     view.rerender(mat(true))
-    expect(unstarted.map((animation) => [(animation.cancel as ReturnType<typeof vi.fn>).mock.calls.length, (animation.reverse as ReturnType<typeof vi.fn>).mock.calls.length])).toEqual([[1, 0], [1, 0]])
+    expect(unstarted.map(({ animation }) => [animation.cancel.mock.calls.length, animation.reverse.mock.calls.length])).toEqual([[1, 0], [1, 0]])
 
     view.rerender(mat(false))
     act(() => {

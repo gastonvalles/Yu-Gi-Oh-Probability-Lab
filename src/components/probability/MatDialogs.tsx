@@ -5,7 +5,7 @@ import { matCardPositionKey, useDraggableOffset } from '../../app/use-draggable-
 import { opensKeyboard, useFocusTrap } from '../../app/use-focus-trap'
 import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
 import { useEscapeKey } from '../../app/use-overlay'
-import { usePresence } from '../../app/use-presence'
+import { enter, useEnter, usePresence } from '../../app/use-presence'
 import { normalizeSearchText } from '../../app/utils'
 import type { DuelGlow } from '../../app/card-glow'
 import type { MatPile } from '../../app/practice-mat'
@@ -171,6 +171,8 @@ export function CardMenu({ anchor, kicker, title, items, onInspect, wide = false
   const rootRef = useRef<HTMLDivElement | null>(null)
   const ref = useRef<HTMLDivElement | null>(null)
   const subRef = useRef<HTMLDivElement | null>(null)
+  const menuEnter = useEnter('menu-in', ref)
+  const subEnter = useEnter('menu-in', subRef)
   const openedAtRef = useRef(0)
   // La carta a la que se acomodó el menú la última vez: si cambia sólo lo que dice (el segundo paso, "¿En ataque o en defensa?") y no la carta, se queda donde estaba.
   const placedForRef = useRef<DOMRect | null>(null)
@@ -388,13 +390,13 @@ export function CardMenu({ anchor, kicker, title, items, onInspect, wide = false
   return usePresence(open, open && typeof document !== 'undefined' ? createPortal(
     <div ref={rootRef} className={cx('mat-square fixed inset-0 z-210', passThrough && 'pointer-events-none')} onClick={closeFromBackdrop}>
       <div
-        ref={ref}
+        ref={menuEnter}
         role="menu"
         aria-label={title || kicker}
         tabIndex={-1}
         // Sin nada que elegir, el foco va al panel.
         data-initial-focus={items.length === 0 && !onInspect ? '' : undefined}
-        className={cx(MENU_PANEL, 'absolute max-h-[min(calc(100dvh-1rem),34rem)] overflow-y-auto overflow-x-hidden px-1 py-1 outline-none animate-menu-in motion-reduce:animate-none', wide ? 'w-[min(22rem,calc(100vw-1rem))]' : 'w-[13rem]', position ? 'visible' : 'invisible')}
+        className={cx(MENU_PANEL, 'absolute max-h-[min(calc(100dvh-1rem),34rem)] overflow-y-auto overflow-x-hidden px-1 py-1 outline-none', wide ? 'w-[min(22rem,calc(100vw-1rem))]' : 'w-[13rem]', position ? 'visible' : 'invisible')}
         style={position ?? { left: 0, top: 0 }}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={onPanelKey}
@@ -433,10 +435,10 @@ export function CardMenu({ anchor, kicker, title, items, onInspect, wide = false
         <div
           // Uno nuevo por fila: cambiar de submenú lo vuelve a abrir.
           key={subIndex}
-          ref={subRef}
+          ref={subEnter}
           role="menu"
           aria-label={sub.label}
-          className={cx(MENU_PANEL, 'absolute left-0 top-0 px-1 py-1 animate-menu-in motion-reduce:animate-none', sub.wide ? 'w-[min(22rem,calc(100vw-1rem))]' : 'w-36')}
+          className={cx(MENU_PANEL, 'absolute left-0 top-0 px-1 py-1', sub.wide ? 'w-[min(22rem,calc(100vw-1rem))]' : 'w-36')}
           onClick={(event) => event.stopPropagation()}
           onMouseEnter={cancelIntent}
           onMouseLeave={() => hover(null)}
@@ -502,11 +504,12 @@ export function PlayTag({ anchor, item, name, onClose }: { anchor: DOMRect | nul
   return createPortal(
     <div ref={rootRef} className="mat-square fixed inset-0 z-210" onClick={() => (performance.now() - openedAtRef.current >= GHOST_CLICK_MS ? onClose() : undefined)}>
       <Button
+        ref={enter('menu-in')}
         variant="primary"
         icon={tagIcon(item.label)}
         aria-label={`${item.label} · ${name}`}
         data-initial-focus=""
-        className={cx('absolute border-2 border-[rgb(var(--playable-rgb))] animate-menu-in motion-reduce:animate-none', position ? 'visible' : 'invisible')}
+        className={cx('absolute border-2 border-[rgb(var(--playable-rgb))]', position ? 'visible' : 'invisible')}
         style={position ?? { left: 0, top: 0 }}
         onClick={(event) => {
           event.stopPropagation()
@@ -604,6 +607,7 @@ export function PileViewer({ pile, hidden = false, ids, info, targeted, glow, on
   const gridRef = useRef<HTMLUListElement | null>(null)
   const footRef = useRef<HTMLDivElement | null>(null)
   const panelRef = useRef<HTMLElement | null>(null)
+  const panelEnter = useEnter('sheet-in', panelRef)
   // En escritorio se lleva a otro lado por su título, como los diálogos de la mesa (y en el mismo lugar que ellos).
   const move = useDraggableOffset(matCardPositionKey('dialog'), panelRef, desktop)
   // Lo que tenía el foco al abrirse (la casilla de la pila): ahí vuelve al cerrarse.
@@ -882,7 +886,7 @@ export function PileViewer({ pile, hidden = false, ids, info, targeted, glow, on
     !mounted || typeof document === 'undefined' ? null : desktop ? (
       // Escritorio: llena la caja que le da quien lo monta, sin velo; con otro visor que sale mientras éste entra, los dos van en la misma celda (no se reparten el alto). La tira va abajo de su
       // caja y al medio, y no pasa de ella (de alto, lo que sobra se desliza); de ancho, el de sus cartas en fila o, con buscador, toda la caja: así no se achica ni corre mientras se escribe.
-      <section ref={panelRef} role="dialog" aria-labelledby={titleId} tabIndex={-1} {...move.root} className={cx(surface.panel, 'pointer-events-auto col-start-1 row-start-1 flex min-h-0 flex-col overflow-hidden outline-none animate-sheet-in motion-reduce:animate-none', strip && cx('max-h-full max-w-full self-end justify-self-center', search ? 'w-full' : 'w-max'))}>
+      <section ref={panelEnter} role="dialog" aria-labelledby={titleId} tabIndex={-1} {...move.root} className={cx(surface.panel, 'pointer-events-auto col-start-1 row-start-1 flex min-h-0 flex-col overflow-hidden outline-none', strip && cx('max-h-full max-w-full self-end justify-self-center', search ? 'w-full' : 'w-max'))}>
         {header}
         {content}
       </section>

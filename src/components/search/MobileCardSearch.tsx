@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 import { useFocusTrap } from '../../app/use-focus-trap'
 import { useBodyScrollLock, useEscapeKey } from '../../app/use-overlay'
-import { useLeaving, usePresence } from '../../app/use-presence'
+import { useEnter, useLeaving, usePresence } from '../../app/use-presence'
 
 import { buildCompactSearchDescription, formatSearchError } from '../../app/card-search'
 import { buildFormatLimitLabel, getCardCopyLimit } from '../../app/deck-format'
@@ -56,6 +56,7 @@ export function MobileCardSearch({
   onClose,
 }: MobileCardSearchProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const rootEnter = useEnter('sheet-in', rootRef)
   // Ya cerrada, mientras se funde (`Presence`, en DeckModeScreen): lo que se ata a «abierta» (el scroll, Escape, el foco) se suelta enseguida.
   const leaving = useLeaving()
   useBodyScrollLock(!leaving)
@@ -120,12 +121,12 @@ export function MobileCardSearch({
   // hace lo mismo al revés en 150 ms (`usePresence`).
   const sheet = usePresence(!leaving, createPortal(
     <div
-      ref={rootRef}
+      ref={rootEnter}
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={t('search.mobile.dialog')}
-      className="fixed inset-0 z-140 flex h-dvh w-full animate-sheet-in flex-col overflow-hidden bg-background outline-none motion-reduce:animate-none min-[1101px]:hidden"
+      className="fixed inset-0 z-140 flex h-dvh w-full flex-col overflow-hidden bg-background outline-none min-[1101px]:hidden"
     >
       <header className="grid gap-2 border-b border-border-subtle px-3 pb-2 pt-[max(0.6rem,env(safe-area-inset-top))]">
         <form

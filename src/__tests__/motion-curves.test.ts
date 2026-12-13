@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { EASE_ASENTAR, EASE_GOLPE, EASE_IN_OUT, EASE_LLEGADA, EASE_OUT, EASE_REVELAR, EASE_SNAP, easeSnap } from '../app/motion'
+import { bezier, EASE_ASENTAR, EASE_GOLPE, EASE_IN_OUT, EASE_LLEGADA, EASE_OUT, EASE_OUT_BACK, EASE_REVELAR, EASE_SNAP, easeSnap } from '../app/motion'
 
 // Las curvas del JS (la Web Animations API) son las de los tokens de index.css, y ningún movimiento de la interfaz usa la palabra `ease-out` de esa API
 // (es otra curva). Esta regla mira el código, como `link-rules.test.ts`.
@@ -33,6 +33,8 @@ describe('las curvas de movimiento', () => {
     expect(EASE_OUT).toBe(token('ease-out'))
     expect(EASE_IN_OUT).toBe(token('ease-in-out'))
     expect(EASE_SNAP).toBe(token('ease-snap'))
+    // La pasada de lo que entra entero (`--ease-entrada`).
+    expect(EASE_OUT_BACK).toBe(token('ease-out-back'))
     // Las del golpe («puñetazo», de Master Duel): el pico y el asentado.
     expect(EASE_GOLPE).toBe(token('ease-golpe'))
     expect(EASE_ASENTAR).toBe(token('ease-asentar'))
@@ -55,6 +57,12 @@ describe('las curvas de movimiento', () => {
     expect(easeSnap(1)).toBe(1)
   })
 
+  it('bezier() da la curva como la pide motion: los cuatro números, en orden', () => {
+    expect(bezier(EASE_OUT)).toEqual([0.2, 0, 0, 1])
+    expect(bezier(EASE_IN_OUT)).toEqual([0.4, 0, 0.2, 1])
+    expect(bezier(EASE_SNAP)).toEqual([0.25, 1, 0.5, 1])
+  })
+
   it('el mazo y la mano se barajan con el mismo movimiento (JS, con las curvas del proyecto), sin keyframes propios en CSS', () => {
     expect(CSS).not.toMatch(/--animate-riffle-|@keyframes riffle-/)
     const shuffle = readFileSync(path.join(SRC, 'app', 'shuffle-fx.ts'), 'utf8')
@@ -67,7 +75,7 @@ describe('las curvas de movimiento', () => {
   it('dar vuelta una carta en la mesa va con una sola curva de punta a punta: no se frena de canto', () => {
     const mat = readFileSync(path.join(SRC, 'components', 'probability', 'PracticeMat.tsx'), 'utf8')
 
-    expect(mat).toContain('const timing = { duration: FLIP_MS, easing: EASE_IN_OUT }')
+    expect(mat).toContain('FLIP_MS, { easing: EASE_IN_OUT })')
     expect(mat.match(/const flipFrames = [^\n]*/)?.[0]).not.toContain('easing')
   })
 

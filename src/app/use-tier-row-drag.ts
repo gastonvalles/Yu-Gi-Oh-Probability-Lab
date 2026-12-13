@@ -1,6 +1,7 @@
+import { animate } from 'motion/mini'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 
-import { prefersReducedMotion } from './motion'
+import { bezier, EASE_IN_OUT, prefersReducedMotion } from './motion'
 import { useShellInsets } from './shell-layout'
 import { findScrollParent, getAutoScrollStep } from './use-deck-pointer-drag'
 import type { Point } from './use-tier-flights'
@@ -9,7 +10,31 @@ import type { Point } from './use-tier-flights'
 const LIFT_THRESHOLD_PX = 4
 /** Lo que tardan las demás filas en correrse para dejarle el hueco a la que se arrastra (con la curva de lo que viaja). */
 const ROW_SHIFT_MS = 200
-const SHIFT_TRANSITION = `transform ${ROW_SHIFT_MS}ms var(--ease-in-out)`
+/** Lo que corre cada fila (con `motion`, Motion 3/5): uno nuevo sale de donde se ve la fila (`motion` deja escrito dónde iba el que corta). */
+const shifting = new WeakMap<HTMLElement, { cancel: () => void }>()
+
+/** Corre la fila a `y` px de su lugar (`0`: a su lugar, sin `transform` propia): deslizándose (`glide`), o de una (con movimiento reducido, o la que sigue al puntero). */
+function shiftRow(element: HTMLElement, y: number, glide: boolean): void {
+  const transform = y ? `translateY(${y}px)` : ''
+
+  if (!glide || typeof element.animate !== 'function') {
+    shifting.get(element)?.cancel()
+    shifting.delete(element)
+    element.style.transform = transform
+    return
+  }
+  if (element.style.transform === transform && !shifting.has(element)) return
+  const animation = animate(element, { transform: [null, transform || 'none'] }, {
+    duration: ROW_SHIFT_MS / 1000,
+    ease: bezier(EASE_IN_OUT),
+    onComplete: () => {
+      element.style.transform = transform
+      if (shifting.get(element) === animation) shifting.delete(element)
+    },
+  })
+
+  shifting.set(element, animation)
+}
 
 /** Una fila del tablero: dónde arranca (desde arriba del tablero) y cuánto mide. */
 interface RowBox {
@@ -111,7 +136,7 @@ export function useTierRowDrag(boardRef: RefObject<HTMLElement | null>, { ids, o
     const lifted = current.elements[current.from]
 
     current.top = top
-    if (lifted) lifted.style.transform = `translateY(${top - own.top}px)`
+    if (lifted) shiftRow(lifted, top - own.top, false)
 
     if (to === current.to) return
 
@@ -119,7 +144,7 @@ export function useTierRowDrag(boardRef: RefObject<HTMLElement | null>, { ids, o
 
     current.to = to
     current.elements.forEach((element, index) => {
-      if (index !== current.from) element.style.transform = shifts[index] ? `translateY(${shifts[index]}px)` : ''
+      if (index !== current.from) shiftRow(element, shifts[index] ?? 0, !prefersReducedMotion())
     })
   }
 
@@ -153,11 +178,8 @@ export function useTierRowDrag(boardRef: RefObject<HTMLElement | null>, { ids, o
       lift.current = new Map(current.order.map((id, index) => [id, { x: 0, y: index === current.from ? current.top - (current.rows[index]?.top ?? 0) : (shifts[index] ?? 0) }]))
     }
 
-    current.elements.forEach((element) => {
-      // Soltada en otro lugar: el vuelo desde donde quedó lo hace `useTierFlights`. Si no, todo vuelve a su lugar con la transición (sin ella, de una).
-      element.style.transition = glide ? SHIFT_TRANSITION : ''
-      element.style.transform = ''
-    })
+    // Soltada en otro lugar: el vuelo desde donde quedó lo hace `useTierFlights`. Si no, todo vuelve a su lugar deslizándose (con movimiento reducido, de una).
+    current.elements.forEach((element) => shiftRow(element, 0, glide))
     setDraggingId(null)
 
     if (moved) onMove(current.id, current.to)
@@ -207,13 +229,8 @@ export function useTierRowDrag(boardRef: RefObject<HTMLElement | null>, { ids, o
       if (!current.lifted) {
         if (Math.abs(event.clientY - current.startY) < LIFT_THRESHOLD_PX) return
 
-        // Las demás filas se corren con una transición; la que se arrastra sigue al puntero sin demora.
-        const shift = prefersReducedMotion() ? '' : SHIFT_TRANSITION
-
+        // Las demás filas se corren deslizándose (`shiftRow`); la que se arrastra sigue al puntero sin demora.
         current.lifted = true
-        current.elements.forEach((element, at) => {
-          element.style.transition = at === current.from ? '' : shift
-        })
         setDraggingId(current.id)
         current.frame = requestAnimationFrame(tick)
       }

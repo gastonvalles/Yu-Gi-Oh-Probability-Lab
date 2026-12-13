@@ -6,11 +6,12 @@ import path from 'node:path'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { EASE_OUT } from '../app/motion'
-import { EXIT_MS, EXITS, Presence, useLeaving, usePresence } from '../app/use-presence'
+import { bezier, EASE_OUT, EASE_OUT_BACK } from '../app/motion'
+import { ENTER_MS, ENTRIES, enter, EXIT_MS, EXITS, Presence, QUICK_MS, useLeaving, usePresence } from '../app/use-presence'
 import { CardSheet } from '../components/probability/CardSheet'
 import { GHOST_CLICK_MS } from '../components/probability/MatDialogs'
 import { Modal } from '../components/ui/Modal'
+import { fakeMotion as fakeAnimate } from './support/fake-motion'
 
 vi.mock('../components/CardArt', () => ({ CardArt: () => null }))
 
@@ -24,26 +25,7 @@ afterEach(() => {
   document.head.querySelectorAll('style[data-test]').forEach((style) => style.remove())
 })
 
-/** Una salida de mentira que se termina a mano (`finish()`), y lo que se le pidió a cada elemento. */
-function fakeAnimate() {
-  const calls: { element: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions; animation: Animation }[] = []
-  let finish = () => {}
-  const finished = new Promise<void>((resolve) => {
-    finish = resolve
-  })
-
-  Element.prototype.animate = function (this: Element, keyframes, options) {
-    const animation = { finished, reverse: vi.fn(), cancel: vi.fn() } as unknown as Animation
-
-    calls.push({ element: this, keyframes: keyframes as Keyframe[], options: options as KeyframeAnimationOptions, animation })
-    return animation
-  }
-  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
-
-  return { calls, finish: async () => act(async () => finish()) }
-}
-
-/** Un panel con su velo, cada uno con la entrada que lo deja salir (jsdom no carga el CSS de la app ni avisa `animationstart`: el nombre de la entrada va en línea, junto a su clase). */
+/** Un panel con su velo, cada uno con la entrada (`enter`, con `motion`) que lo deja salir. */
 function Panel({ open, title }: { open: boolean; title: string }) {
   const root = useRef<HTMLDivElement>(null)
 
@@ -51,8 +33,8 @@ function Panel({ open, title }: { open: boolean; title: string }) {
     open,
     open ? (
       <div ref={root} data-testid="root">
-        <div data-testid="veil" className="animate-nav-scrim" style={{ animationName: 'nav-scrim' }} />
-        <div data-testid="panel" className="animate-dialog-enter" style={{ animationName: 'dialog-enter' }}>
+        <div ref={enter('nav-scrim')} data-testid="veil" />
+        <div ref={enter('dialog-enter')} data-testid="panel">
           {title}
         </div>
       </div>
@@ -69,22 +51,30 @@ describe('usePresence: lo que se cierra también sale', () => {
     expect(screen.queryByTestId('root')).not.toBeInTheDocument()
   })
 
-  it('con el movimiento reducido también se desmonta enseguida, sin animar nada', () => {
-    const { calls } = fakeAnimate()
-    window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
+  it('con el movimiento reducido entra con un fundido corto y al cerrarse se desmonta enseguida, sin salida', () => {
+    const { calls, entries } = fakeAnimate({ reduced: true })
     const view = render(<Panel open title="Abierto" />)
 
+    expect(entries.map(({ element, properties, options }) => [element.dataset.testid, properties, options.duration])).toEqual([
+      ['veil', { opacity: [0, 1] }, QUICK_MS],
+      ['panel', { opacity: [0, 1] }, QUICK_MS],
+    ])
     view.rerender(<Panel open={false} title="" />)
     expect(screen.queryByTestId('root')).not.toBeInTheDocument()
     expect(calls).toHaveLength(0)
   })
 
-  it('un `animate` de mentira sin `finished` (el de otras pruebas) no cuenta: se desmonta enseguida', () => {
-    Element.prototype.animate = (() => ({ cancel() {} })) as unknown as typeof Element.prototype.animate
-    const view = render(<Panel open title="Abierto" />)
+  it('entra con `motion`: crece del 90 % con la pasada de `--ease-entrada` y la opacidad llega en el primer 30 %; al terminar no le queda estilo en línea', async () => {
+    const { entries, finish } = fakeAnimate()
 
-    view.rerender(<Panel open={false} title="" />)
-    expect(screen.queryByTestId('root')).not.toBeInTheDocument()
+    render(<Panel open title="Abierto" />)
+    const panel = entries.find(({ element }) => element.dataset.testid === 'panel')!
+
+    expect(panel.properties).toEqual({ opacity: [0, 1, 1], transform: ['scale(0.9)', 'none'] })
+    expect(panel.options).toMatchObject({ duration: ENTER_MS, easing: `cubic-bezier(${bezier(EASE_OUT_BACK).join(', ')})` })
+    await finish()
+    expect(screen.getByTestId('panel').getAttribute('style') ?? '').toBe('')
+    expect(screen.getByTestId('veil').getAttribute('style') ?? '').toBe('')
   })
 
   it('sale con la inversa de su entrada (150 ms, EASE_OUT), quieto, inerte y sin atajar toques, y se desmonta cuando termina', async () => {
@@ -103,7 +93,7 @@ describe('usePresence: lo que se cierra también sale', () => {
       ['veil', [{ opacity: 0 }]],
       ['panel', [{ opacity: 0, transform: 'scale(0.9)' }]],
     ])
-    expect(calls.every(({ options }) => options.duration === EXIT_MS && EXIT_MS <= 150 && options.easing === EASE_OUT && options.fill === 'forwards')).toBe(true)
+    expect(calls.every(({ options }) => options.duration === EXIT_MS && EXIT_MS <= 150 && options.easing === EASE_OUT)).toBe(true)
 
     await finish()
     expect(screen.queryByTestId('root')).not.toBeInTheDocument()
@@ -140,19 +130,28 @@ describe('usePresence: lo que se cierra también sale', () => {
     computed.mockRestore()
   })
 
-  it('cada salida es el primer cuadro de su entrada en index.css (sale por donde vino), en `--duracion-salida`, más rápido que toda entrada', () => {
+  it('cada salida es el primer cuadro de su entrada (sale por donde vino), también de las que todavía entran con CSS, en `--duracion-salida`, más rápido que toda entrada', () => {
     const css = readFileSync(path.join(process.cwd(), 'src', 'index.css'), 'utf8')
     const token = (name: string) => Number.parseFloat(css.match(new RegExp(`--${name}:\\s*([\\d.]+)ms;`))?.[1] ?? 'NaN')
 
+    for (const [name, { from }] of Object.entries(ENTRIES)) expect(EXITS[name], name).toEqual(from)
     for (const [name, frame] of Object.entries(EXITS)) {
-      const from = new RegExp(`@keyframes ${name}\\s*\\{\\s*from\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+      const from = new RegExp(`@keyframes ${name}\\s*\\{\\s*from\\s*\\{([^}]*)\\}`).exec(css)?.[1]
+
+      // Las que ya no tienen `@keyframes` entran sólo con `motion`.
+      if (from === undefined) {
+        expect(name in ENTRIES, name).toBe(true)
+        continue
+      }
       const declared = Object.fromEntries([...from.matchAll(/([a-z-]+):\s*([^;]+);/g)].map(([, property, value]) => [property, value!.trim()]))
 
       expect(declared, name).toEqual(Object.fromEntries(Object.entries(frame).map(([property, value]) => [property, String(value)])))
     }
     expect(token('duracion-salida')).toBe(EXIT_MS)
-    expect(EXIT_MS).toBeLessThan(token('duracion-rapida'))
-    expect(token('duracion-rapida')).toBeLessThan(token('duracion-entrada'))
+    expect(token('duracion-rapida')).toBe(QUICK_MS)
+    expect(token('duracion-entrada')).toBe(ENTER_MS)
+    expect(EXIT_MS).toBeLessThan(QUICK_MS)
+    expect(QUICK_MS).toBeLessThan(ENTER_MS)
   })
 
   it('si la salida no avisa que terminó, la red lo desmonta a su duración más un margen', () => {

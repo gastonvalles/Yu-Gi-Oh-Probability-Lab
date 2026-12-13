@@ -19,6 +19,7 @@ import type { PatternEditorActions } from '../components/probability/pattern-edi
 import { AppSidebar } from '../components/shell/AppSidebar'
 import type { ApiCardReference } from '../types'
 import type { ApiCardSearchResult } from '../ygoprodeck'
+import { fakeMotion } from './support/fake-motion'
 
 // Lo que se cierra de este lote (la carta en grande, los cajones, la lista de un grupo de la mini guía, el deck de torneo y la pregunta de pasar de fase) también sale: la inversa de su entrada (`usePresence`).
 
@@ -48,28 +49,16 @@ afterEach(() => {
   document.head.querySelectorAll('style[data-test]').forEach((style) => style.remove())
 })
 
-/** Una salida de mentira que se termina a mano (`finish()`), y lo que se le pidió a cada elemento. Con ella, las entradas de la app (jsdom no carga index.css: van acá). */
+/** Las animaciones de `motion` de mentira, que terminan a mano (`finish()`), y lo que se le pidió a cada elemento. Con ellas, las entradas que todavía son CSS (jsdom no carga index.css: van acá). */
 function fakeAnimate() {
-  const calls: { element: HTMLElement; keyframes: Keyframe[]; animation: Animation }[] = []
-  let finish = () => {}
-  const finished = new Promise<void>((resolve) => {
-    finish = resolve
-  })
-
-  Element.prototype.animate = function (this: Element, keyframes) {
-    const animation = { finished, reverse: vi.fn(), cancel: vi.fn() } as unknown as Animation
-
-    calls.push({ element: this as HTMLElement, keyframes: keyframes as Keyframe[], animation })
-    return animation
-  }
-  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
+  const motion = fakeMotion()
   const style = Object.assign(document.createElement('style'), {
-    textContent: ['dialog-enter', 'nav-scrim', 'side-drawer', 'menu-in', 'pop'].map((name) => `.animate-${name} { animation-name: ${name} }`).join(' ') + ' .animate-veil-in { animation-name: nav-scrim } .motion-safe\\:animate-dialog-enter { animation-name: dialog-enter } .motion-safe\\:animate-sheet-up { animation-name: sheet-up }',
+    textContent: ['menu-in', 'pop'].map((name) => `.animate-${name} { animation-name: ${name} }`).join(' ') + ' .animate-veil-in { animation-name: nav-scrim }',
   })
   style.dataset.test = ''
   document.head.append(style)
 
-  return { calls, finish: async () => act(async () => finish()), resolve: () => finish() }
+  return motion
 }
 
 /** Lo que salió de adentro de `root`, en orden: la etiqueta del elemento y su fotograma de salida. */
@@ -181,11 +170,15 @@ describe('el importador de decks', () => {
   }
 
   it('entra por la derecha sobre un velo que se funde (antes aparecía de golpe)', () => {
+    const { entries } = fakeAnimate()
     render(<Screen />)
     const drawer = screen.getByRole('dialog', { name: 'Importador de deck' })
+    const veil = drawer.parentElement!.querySelector(':scope > button')
 
-    expect(drawer).toHaveClass('animate-side-drawer', 'motion-reduce:animate-none')
-    expect(drawer.parentElement!.querySelector(':scope > button')).toHaveClass('animate-nav-scrim', 'motion-reduce:animate-none')
+    expect(entries.map(({ element, properties }) => [element, properties])).toEqual([
+      [veil, { opacity: [0, 1] }],
+      [drawer, { transform: ['translateX(100%)', 'none'] }],
+    ])
   })
 
   it('al reemplazar el deck salen los dos, el cajón (a la derecha, el velo se funde) y la confirmación: la confirmación no se queda abierta mientras el cajón sale', async () => {

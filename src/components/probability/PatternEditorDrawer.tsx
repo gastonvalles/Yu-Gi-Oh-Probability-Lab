@@ -5,7 +5,7 @@ import { getCopiesUsedByOtherConditions } from '../../app/pattern-card-usage'
 import { RULE_EXAMPLES, moveCondition, type RuleExampleId } from '../../app/rule-edits'
 import { useFocusTrap } from '../../app/use-focus-trap'
 import { useBodyScrollLock, useEscapeKey } from '../../app/use-overlay'
-import { usePresence } from '../../app/use-presence'
+import { enter, useEnter, usePresence } from '../../app/use-presence'
 import { t } from '../../i18n'
 import { renderRich } from '../../i18n/rich'
 import type { CardEntry, HandPattern, Matcher, PatternKind } from '../../types'
@@ -92,6 +92,7 @@ export function PatternEditorDrawer({
 }: PatternEditorDrawerProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const asideRef = useRef<HTMLElement>(null)
+  const asideEnter = useEnter('side-drawer', asideRef)
   const reasonId = useId()
   // La regla con la que se intentó guardar a medias: recién ahí lo que falta se marca en rojo.
   const [attemptedId, setAttemptedId] = useState<string | null>(null)
@@ -188,17 +189,18 @@ export function PatternEditorDrawer({
         type="button"
         tabIndex={-1}
         aria-label={t('builder.drawer.close')}
-        className="absolute inset-0 h-full w-full animate-nav-scrim bg-background/60 motion-reduce:animate-none"
+        ref={enter('nav-scrim')}
+        className="absolute inset-0 h-full w-full bg-background/60"
         onClick={onClose}
       />
 
       <aside
-        ref={asideRef}
+        ref={asideEnter}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={view === 'picker' && pickingIndex >= 0 ? t('builder.picker.title', { index: pickingIndex + 1 }) : title}
-        className="absolute inset-y-0 right-0 grid w-full animate-side-drawer grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-card-background outline-none motion-reduce:animate-none md:w-140 md:border-l md:border-border-subtle md:shadow-overlay"
+        className="absolute inset-y-0 right-0 grid w-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-card-background outline-none md:w-140 md:border-l md:border-border-subtle md:shadow-overlay"
       >
         {view === 'picker' && pattern && pickingCondition ? (
           <CategoryPicker

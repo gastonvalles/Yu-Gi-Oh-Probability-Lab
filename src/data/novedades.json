@@ -1,6 +1,31 @@
 {
   "entries": [
     {
+      "id": "2026-12-12-1-duelo-ya-no-se-traba",
+      "date": "2026-12-12",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "El duelo ya no se traba",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Al pasarle el turno al bot, a veces la página se congelaba durante el barajado de la mano y no se podía seguir jugando. Ya no pasa."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "The duel no longer freezes",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "When you passed the turn to the bot, the page could freeze during the hand shuffle and you couldn't keep playing. That no longer happens."
+        ],
+        "ojo": []
+      }
+    },
+    {
       "id": "2026-12-11-2-practica-recarga-banlists-contraste",
       "date": "2026-12-11",
       "tags": [

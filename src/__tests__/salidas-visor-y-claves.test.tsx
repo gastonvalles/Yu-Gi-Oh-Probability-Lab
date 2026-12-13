@@ -10,6 +10,7 @@ import { EXIT_MS } from '../app/use-presence'
 import { SaveComboDialog } from '../components/probability/MatDialogs'
 import { QuickCalculator } from '../components/probability/QuickCalculator'
 import { Harness, INITIAL, render } from './support/practice-mat-harness'
+import { fakeMotion } from './support/fake-motion'
 
 vi.mock('../ygoprodeck', () => ({ fetchCardsByIds: vi.fn(async () => []) }))
 
@@ -45,23 +46,9 @@ afterEach(() => {
   document.head.querySelectorAll('style[data-test]').forEach((style) => style.remove())
 })
 
-/** La Web Animations API de mentira, con su `finished` (como en `use-presence.test.tsx`), y sin el movimiento reducido: la salida termina a mano con `finish()`. */
+/** Las animaciones de `motion` de mentira (como en `use-presence.test.tsx`), sin el movimiento reducido: la salida termina a mano con `finish()`. */
 function fakeExit() {
-  const calls: { element: Element; keyframes: Keyframe[]; animation: Animation }[] = []
-  let finish = () => {}
-  const finished = new Promise<void>((resolve) => {
-    finish = resolve
-  })
-
-  Element.prototype.animate = function (this: Element, keyframes) {
-    const animation = { finished, reverse: vi.fn(), cancel: vi.fn() } as unknown as Animation
-
-    calls.push({ element: this, keyframes: keyframes as Keyframe[], animation })
-    return animation
-  }
-  window.matchMedia = media(false)
-
-  return { calls, finish: async () => act(async () => finish()) }
+  return fakeMotion()
 }
 
 const toGy = (ids: string[]) => replayMat(INITIAL, ids.map((id): MatAction => ({ type: 'move', id, to: 'gy' })))
