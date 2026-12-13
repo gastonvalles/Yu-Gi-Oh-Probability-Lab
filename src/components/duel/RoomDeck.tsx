@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react'
 
 import { t } from '../../i18n'
+import type { DeckFormat } from '../../types'
 import { CARD_BACK } from '../probability/practice-styles'
 import { Button } from '../ui/Button'
+import { Callout } from '../ui/Callout'
+import { formatName } from './room-chips'
 
 interface RoomDeckProps {
   /** Con qué deck se juega: su nombre y cuántas cartas lleva (el Main y el Extra); sin deck, `null`. */
@@ -53,5 +56,22 @@ export function RoomDeck({ deck, locked, onOpenBuilder, children }: RoomDeckProp
       </div>
       {children}
     </section>
+  )
+}
+
+/**
+ * Lo que le sobra a tu deck para el formato (prohibidas, copias de más, cartas fuera de Edison, puntos de Genesys), con las palabras del builder. Lo dice la sala, que no deja estar listo
+ * hasta que se arregla, y antes de entrar: el inicio de Online (con las reglas que se recuerdan) y la hoja de las reglas (con el formato que se está eligiendo).
+ */
+export function FormatIssues({ format, genesysCap, issues }: { format: DeckFormat; genesysCap?: number; issues: readonly string[] }) {
+  return (
+    <Callout tone="warning" icon="alert">
+      <span className="grid gap-1">
+        <span>{t('duel.room.formatBlocked', { name: formatName(format, genesysCap) })}</span>
+        {issues.map((issue) => (
+          <span key={issue}>{issue}</span>
+        ))}
+      </span>
+    </Callout>
   )
 }

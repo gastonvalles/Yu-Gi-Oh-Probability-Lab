@@ -19,6 +19,11 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
    * Reemplaza a `tone` (borde, fondo y texto salen de ese color).
    */
   rgb?: string
+  /**
+   * El texto de un chip `rgb` cuyo color, crudo, no llega a 4,5:1 sobre su propio tinte: un `r g b` de un token, más claro (el rojo del ataque va en `var(--danger-soft-rgb)`:
+   * `FX_TEXT_RGB`). El borde y el fondo siguen saliendo de `rgb`.
+   */
+  textRgb?: string
   /** Sobre una foto (la portada de un deck): fondo oscuro casi opaco y texto blanco, porque el tinte de un tono no se lee sobre la imagen. Reemplaza a `tone`. */
   onImage?: boolean
   /**
@@ -38,8 +43,8 @@ const SIZE_WRAP = {
   md: 'min-h-6 gap-1.5 px-2 py-1 text-micro',
 } as const
 
-/** El borde, el fondo y el texto de `rgb`: las mismas proporciones que los tonos. */
-const RGB_TINT = 'border-[rgb(var(--badge-rgb)/0.4)] bg-[rgb(var(--badge-rgb)/0.12)] text-[rgb(var(--badge-rgb))]'
+/** El borde, el fondo y el texto de `rgb`: las mismas proporciones que los tonos. El texto, de `textRgb` si lo hay. */
+const RGB_TINT = 'border-[rgb(var(--badge-rgb)/0.4)] bg-[rgb(var(--badge-rgb)/0.12)] text-[rgb(var(--badge-text-rgb,var(--badge-rgb)))]'
 
 /** Sobre una foto: el índigo del fondo casi opaco (como la duración sobre la miniatura de un replay). */
 const ON_IMAGE = 'border-transparent bg-background/85 text-foreground'
@@ -52,7 +57,7 @@ const SOLID: Partial<Record<Tone, string>> = {
 }
 
 /** Etiqueta compacta de estado, conteo o tipo. Un solo estilo para toda la app. */
-export function Badge({ tone = 'neutral', size = 'md', shape = 'pill', dot = false, icon, wrap = false, rgb, onImage = false, solid = false, className, style, children, ...props }: BadgeProps) {
+export function Badge({ tone = 'neutral', size = 'md', shape = 'pill', dot = false, icon, wrap = false, rgb, textRgb, onImage = false, solid = false, className, style, children, ...props }: BadgeProps) {
   return (
     <span
       className={cx(
@@ -63,7 +68,7 @@ export function Badge({ tone = 'neutral', size = 'md', shape = 'pill', dot = fal
         rgb ? RGB_TINT : onImage ? ON_IMAGE : (solid && SOLID[tone]) || [TONE[tone].tint, TONE[tone].text],
         className,
       )}
-      style={rgb ? ({ '--badge-rgb': rgb, ...style } as CSSProperties) : style}
+      style={rgb ? ({ '--badge-rgb': rgb, ...(textRgb ? { '--badge-text-rgb': textRgb } : null), ...style } as CSSProperties) : style}
       {...props}
     >
       {dot ? <span className={cx('size-1.5 rounded-full', TONE[tone].fill)} aria-hidden="true" /> : null}

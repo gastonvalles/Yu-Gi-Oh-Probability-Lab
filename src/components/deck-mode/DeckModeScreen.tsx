@@ -16,6 +16,7 @@ import type { CardEntry, HandPattern } from '../../types'
 import { useLoaners } from '../duel/use-loaners'
 import { createMatState, randomSeed, shuffleWithSeed, type MatState } from '../../app/practice-mat'
 import { useMatSession } from '../../app/use-mat-session'
+import { peekPracticeSession, practiceDeckKey } from '../../app/practice-session-store'
 import { Presence } from '../../app/use-presence'
 import { sweepDirection, type SweepDirection } from '../../app/screen-sweep'
 import { createRoomsApi } from '../../app/duel-rooms'
@@ -174,6 +175,10 @@ export function DeckModeScreen() {
   // En el celular el builder ya no lleva su propio botón de buscar: la lupa de la barra de arriba abre la búsqueda de cartas, como en las demás pantallas. En escritorio el builder trae el buscador a un costado.
   const searchAvailable = (!isDeckBuilderStep || !isDesktopDeckBuilder) && !isPracticeStep && (!isDuelStep || duelConnect === null || duelLobby)
   const searchActive = searchOpen && searchAvailable
+  // El duelo automático: con el modo prendido (y un navegador que pueda correr el núcleo), la mesa (`#practice`) es la del núcleo de reglas en vez de la práctica manual (`autoPrefs`, arriba).
+  // «Seguir en manual» del automático es de esta partida, no del interruptor (que queda como estaba): al volver a Solo o a Online, se olvida. Lo mismo el Manual elegido en Solo.
+  // Recargar en la mesa manual (la práctica guardada lo dice) vuelve a la manual, no al automático.
+  const [manualHere, setManualHere] = useState(() => activeStep === 'practice' && peekPracticeSession()?.manual === true)
   // La partida vive acá y no en la pantalla: salir de la práctica (a la calculadora, al builder) no pierde la mano ni el combo en curso.
   const { props: practice, resume: resumePractice, openShared } = usePracticeSession({
     active: isPracticeStep,
@@ -186,10 +191,8 @@ export function DeckModeScreen() {
     disabledGenericRuleIds: controller.probability.disabledGenericRuleIds,
     systemRuleNames: controller.probability.systemRuleNames,
     hasCompletedClassification: hasCompletedRoleStep,
+    manual: manualHere,
   })
-  // El duelo automático: con el modo prendido (y un navegador que pueda correr el núcleo), la mesa (`#practice`) es la del núcleo de reglas en vez de la práctica manual (`autoPrefs`, arriba).
-  // «Seguir en manual» del automático es de esta partida, no del interruptor (que queda como estaba): al volver a Solo o a Online, se olvida. Lo mismo el Manual elegido en Solo.
-  const [manualHere, setManualHere] = useState(false)
   // Un bot de Solo juega siempre en automático, aunque el modo esté en Manual: es de esta partida, como el de arriba.
   const [autoHere, setAutoHere] = useState(false)
   // Y al revés, «Seguir en automático» de la práctica: la mesa manual desde la que sigue el núcleo (no se guarda: recargar vuelve a empezar).
@@ -626,6 +629,8 @@ interface PracticeSessionInput {
   disabledGenericRuleIds: string[]
   systemRuleNames: Record<string, string>
   hasCompletedClassification: boolean
+  /** Se juega en la mesa manual con el automático prendido: se guarda con la partida (recargar vuelve a la manual). */
+  manual: boolean
 }
 
 /** Lo que necesita la pantalla de práctica, o null mientras no hay partida (faltan cartas para la mano). */
@@ -639,6 +644,7 @@ function usePracticeSession({
   disabledGenericRuleIds,
   systemRuleNames,
   hasCompletedClassification,
+  manual,
 }: PracticeSessionInput): { props: PracticeScreenProps | null; resume: (game: ManualGame) => void; openShared: (combo: SharedCombo) => void } {
   const activePatterns = useMemo(
     () => buildActiveRuleSet(derivedMainCards, curatePatterns(patterns, derivedMainCards), disabledGenericRuleIds, systemRuleNames),
@@ -649,9 +655,11 @@ function usePracticeSession({
   const pendingReviewCount = useMemo(() => countCardsPendingReview(derivedMainCards), [derivedMainCards])
   const reviewPendingPatternCount = useMemo(() => patterns.filter((p) => p.needsReview).length, [patterns])
 
-  const { session, state, start, dispatch, undo, seek, clear } = useMatSession()
-  // El combo que llegó por enlace, mientras no se guarde ni se cierre: la mesa lo repasa con su aviso arriba.
+  // El combo que llegó por enlace, mientras no se guarde ni se cierre: la mesa lo repasa con su aviso arriba (y no se guarda: es de otro y vuelve con su enlace).
   const [sharedCombo, setSharedCombo] = useState<SharedCombo | null>(null)
+  // La partida se guarda en el navegador: recargar (o volver de otra app en el celular) la retoma si el deck es el mismo.
+  const deckKey = useMemo(() => practiceDeckKey(mainIds, extraIds), [mainIds, extraIds])
+  const { session, state, start, dispatch, undo, seek, clear, restore } = useMatSession({ deckKey, paused: sharedCombo !== null, manual })
   const openShared = useCallback((combo: SharedCombo) => {
     setSharedCombo(combo)
     start(combo.initial, combo.actions, combo.names, false, combo.sure === true)
@@ -687,16 +695,21 @@ function usePracticeSession({
     [start],
   )
 
-  // Al entrar a la práctica ya se roban las cartas de la mano (también si la mano de antes, sin jugadas, se repartió con otras handtraps del rival).
+  // Al entrar a la práctica se retoma la guardada (tras recargar) o ya se roban las cartas de la mano (también si la mano de antes, sin jugadas, se repartió con otras handtraps del rival).
   useEffect(() => {
     if (!active || mainIds.length < handSize) return
+
+    if (!session && restore()) {
+      dealtWith.current = JSON.stringify(readHandtrapConfig())
+      return
+    }
 
     const untouched = session !== null && !session.replay && session.actions.length === 0
 
     if (!session || (untouched && dealtWith.current !== JSON.stringify(readHandtrapConfig()))) {
       newHand()
     }
-  }, [active, session, mainIds.length, handSize, newHand])
+  }, [active, session, mainIds.length, handSize, newHand, restore])
 
   if (!session || !state) {
     return { props: null, resume, openShared }
