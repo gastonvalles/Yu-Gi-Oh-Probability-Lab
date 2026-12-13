@@ -343,14 +343,27 @@ describe('los botones, siempre abajo (TI-206)', () => {
     expect(row()).toHaveClass('group-data-[auto-panel=floating]/panel:mt-auto')
   })
 
-  it('la ficha de una carta en la ventana del celular: la miniatura que crece con el alto descuenta lo que mide la fila de botones (en dos renglones no queda debajo de ellos) y los botones rellenan su renglón', () => {
-    // Gastón (2026-12-10): con la ventana estirada y tres jugadas («Colocar», «Activar efecto», «Invocación Normal») en dos renglones, la carta pasaba por debajo de los botones y quedaba cortada.
+  it('la ficha de una carta en el celular es la hoja baja aun con «Menús flotantes» (Gastón, 2026-12-13: la ventana tapaba la mitad de abajo); en escritorio, la ventana descuenta la fila de botones de la miniatura', () => {
     desktop = false
     act(() => setMatMenus('floating'))
+    // En el orden del núcleo: la principal (la primera que se puede) pasa al final.
+    const plays = ['Invocación Normal', 'Colocar', 'Activar efecto'].map((label) => ({ label, onSelect: () => {} }))
+    // Con el dorso (`back`): el arte de una carta lee el store y acá no hace falta.
+    const view = render(<AutoCardSheet name="Tri-Brigade Fraktall" art={null} back items={plays} onClose={() => {}} />)
+
+    expect(win()).toHaveAttribute('data-auto-panel', 'docked')
+    expect(win()).toHaveAttribute('data-sheet', 'closed')
+    expect(win()).not.toHaveAttribute('data-window')
+    expect(win().querySelector('[data-window-bar], [data-window-corner]')).toBeNull()
+    // Una sola fila de tres, con el nombre corto.
+    expect(within(win()).getByRole('menu').firstElementChild).toHaveClass('grid-flow-col', 'auto-cols-fr')
+    expect(within(win()).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Colocar', 'Efecto', 'Invocar'])
+    view.unmount()
+
+    // Gastón (2026-12-10): con la ventana estirada y tres jugadas en dos renglones, la carta pasaba por debajo de los botones y quedaba cortada.
+    desktop = true
     // La fila de botones en dos renglones: 96 px (jsdom no mide).
     Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get(this: HTMLElement) { return this.matches('[data-prompt]') ? sizeOf(this).height : this.querySelector(':scope > [role=menu]') ? 96 : 0 } })
-    const plays = ['Colocar', 'Activar efecto', 'Invocación Normal'].map((label) => ({ label, onSelect: () => {} }))
-    // Con el dorso (`back`): el arte de una carta lee el store y acá no hace falta.
     render(<AutoCardSheet name="Tri-Brigade Fraktall" art={null} back items={plays} onClose={() => {}} />)
 
     expect(win()).toHaveAttribute('data-auto-panel', 'floating')
@@ -358,7 +371,7 @@ describe('los botones, siempre abajo (TI-206)', () => {
     const thumb = win().querySelector('figure')!.parentElement!
     // El alto que se le da a la carta: el de la ventana menos la barra y el aire (5,75 rem) y menos la fila de botones, la que haya (sin medir, un renglón de 44 px).
     expect([...thumb.classList].find((name) => name.startsWith('group-data-[window]/panel:grid-cols-'))).toContain('calc((var(--win-h,0px)_-_5.75rem_-_var(--actions-h,2.75rem))*421/614)')
-    // En la ventana del celular los botones rellenan su renglón (la tercera jugada baja y ocupa el suyo, con el borde derecho parejo); en la de escritorio, de 8 rem y a su ancho.
+    // En la ventana de escritorio, de 8 rem y a su ancho, con su nombre entero.
     for (const label of ['Colocar', 'Activar efecto', 'Invocación Normal'])
       expect(screen.getByRole('menuitem', { name: label })).toHaveClass('group-data-[auto-panel=floating]/panel:grow', 'min-[1101px]:group-data-[auto-panel=floating]/panel:grow-0', 'min-[1101px]:group-data-[auto-panel=floating]/panel:min-w-32')
   })

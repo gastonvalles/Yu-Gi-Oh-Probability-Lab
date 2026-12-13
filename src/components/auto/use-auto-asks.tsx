@@ -4,7 +4,7 @@ import { rivalAttacks, type CardRef, type RivalAttack, type Side } from '../../a
 import { NO_FIELD_STATS, fieldStatsOf, nowStat } from '../../app/field-stats'
 import { NO_TALLIES, NO_TALLY, talliesOf } from '../../app/auto/tally'
 import { askWhy, askWhyText, type AskWhyView } from '../../app/auto/ask-why'
-import { ATTACK_TARGET_HINT, askView, effectAskText, isMaterialPick, itemsInto, listOrder, openAsk, optionsTitle as optionsTitleOf, pickStatsOf, pickTitle, respondOffer, respondTitle, step, yesNoText, zoneTitle, type AskCard, type AskGesture, type AskItem, type AskState, type AutoLink, type AutoMenuItem } from '../../app/auto/ask-ui'
+import { ATTACK_TARGET_HINT, askView, effectAskText, isMaterialPick, itemsInto, listOrder, openAsk, optionsTitle as optionsTitleOf, pickStatsOf, pickTitle, respondOffer, respondTitle, step, yesNoText, zonePlayText, zoneTitle, type AskCard, type AskGesture, type AskItem, type AskState, type AutoLink, type AutoMenuItem } from '../../app/auto/ask-ui'
 import { comboExtrasFromAuto } from '../../app/auto/auto-replay'
 import { activatedCode, undoPoint, type AutoSession, type AutoSnapshot } from '../../app/auto/auto-session'
 import { CHAIN_LINGER_MS, chainDwell, chainFeed, linkPhrase, nextShown, stepsUpTo, type ChainRow, type ChainStep } from '../../app/auto/chain-feed'
@@ -795,6 +795,9 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
   // Otra vez tus jugadas del turno, con la mesa ya quieta y la carta soltada todavía en la mano: la jugada no se hizo (se cancelaron los Sacrificios), la carta deja de esperar.
   // Se mira lo que se muestra y no la pregunta que llega: esa llega junto con las jugadas que la mesa todavía cuenta de a una (la carta volvería a la mano antes de caer).
   if (held && shown && shown.askId !== held.from && (shown.type === 'select_idlecmd' || shown.type === 'select_battlecmd')) setDropped(null)
+  // La última jugada que elegiste del menú de una carta (`menuPlay`) (su nombre y la pregunta de la que salió): «Elegí una casilla» dice abajo para qué y de qué carta. Vale hasta la próxima ronda de jugadas.
+  const [menuPlay, setMenuPlay] = useState<{ id: string; label: string; from: number } | null>(null)
+  if (menuPlay && shown && shown.askId !== menuPlay.from && (shown.type === 'select_idlecmd' || shown.type === 'select_battlecmd')) setMenuPlay(null)
 
   useEffect(() => {
     if (passing) session.answer({ type: 'select_chain', index: null })
@@ -829,6 +832,8 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
   // La carta que una pregunta nombra por su código (la que va a la casilla, la de la posición), sólo si se la conoce: si no, el título genérico.
   const knownName = (code: number | undefined) => (code ? (byCode.get(code)?.name ?? snap.names[code] ?? cards?.get(code)?.name ?? null) : null)
   const zoneLabel = shown?.zonePick ? zoneTitle(shown) : ''
+  // Sólo si la carta sigue en tu mano (la que se invoca, se coloca o se activa desde ahí): si ya se fue (un costo), la casilla es de otra cosa.
+  const zoneDetail = shown?.type === 'select_place' && menuPlay && state.hand.includes(menuPlay.id) ? zonePlayText(menuPlay.label, cardsById.get(menuPlay.id)?.name ?? '') : null
   // Una lista aparte (de varios lugares, por código, lo del rival): hasta `BAND_MAX` cartas, una banda en el medio de la mesa (`PickBand`); con más, la hoja (`CardPicker`).
   const list = pick && decision.listed ? pick : null
   // De qué carta es lo que se pregunta y si es su costo, su activación o su efecto (`ask-why.ts`: sólo lo que se sabe), para la línea `AskWhy` de cada cartel. Por valor: la mesa no se vuelve a dibujar por él.
@@ -893,19 +898,23 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
       itemsFor: (id, drop) => {
         const items = shown?.items.get(id)
 
-        if (!shown || !items || !drop) return items?.map(menuItem) ?? null
+        // Lo que se elige del menú se recuerda (`menuPlay`): la casilla que pida después dice para qué.
+        const from = shown?.askId
+        const remember = (item: AutoMenuItem): AutoMenuItem =>
+          from === undefined ? item : { ...item, onSelect: () => { setMenuPlay({ id, label: item.label, from }); item.onSelect() }, ...(item.children ? { children: item.children.map(remember) } : {}) }
+
+        if (!shown || !items || !drop) return items?.map((item) => remember(menuItem(item))) ?? null
         // Soltada en una casilla: lo que la saca ahí; elegirlo la deja en esa casilla (también en el segundo paso, «¿cuál efecto?»).
-        const from = shown.askId
         const keep = (item: AutoMenuItem): AutoMenuItem => ({
           ...item,
           onSelect: () => {
-            setDropped({ id, zone: drop.zone, index: drop.index, initial: myInitial, from })
+            setDropped({ id, zone: drop.zone, index: drop.index, initial: myInitial, from: shown.askId })
             item.onSelect()
           },
           ...(item.children ? { children: item.children.map(keep) } : {}),
         })
 
-        return itemsInto(items, drop.zone === 'mz' || drop.zone === 'emz' ? 'monster' : 'spell').map((item) => keep(menuItem(item)))
+        return itemsInto(items, drop.zone === 'mz' || drop.zone === 'emz' ? 'monster' : 'spell').map((item) => remember(keep(menuItem(item))))
       },
       phaseItems: (shown?.phaseItems ?? []).map(menuItem),
       endTurn: shown?.endTurn ? () => gesture({ kind: 'item', answer: shown.endTurn! }) : null,
@@ -914,6 +923,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
       zonePick: shown?.zonePick
         ? {
             label: zoneLabel,
+            ...(zoneDetail ? { detail: zoneDetail } : {}),
             targets: [...ownZones, ...rivalEmz.map(({ index }) => ({ zone: 'emz' as const, index: 1 - index }))],
             onPick: (zone, index) => gesture(zone === 'emz' && !ownZones.some((own) => own.zone === 'emz' && own.index === index) ? { kind: 'zone', side: 'theirs', zone, index: 1 - index } : { kind: 'zone', side: 'mine', zone, index }),
           }
@@ -952,7 +962,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
             return [...(known.length > 0 ? known : [t('auto.why.unknown')]), ...(limitTexts.length > 0 ? [t('auto.why.limits'), ...limitTexts] : [])]
           },
     }
-  }, [pick, list, band, shown, menuItem, gesture, state, held, reviewing, frozen, ended, myInitial, myNormal, cardsById, turnMine, limitTexts, canUndo, cardPick, why, fieldStats.mine, tallies.mine, vanilla, codeOf, placeBack, session, zoneLabel])
+  }, [pick, list, band, shown, menuItem, gesture, state, held, reviewing, frozen, ended, myInitial, myNormal, cardsById, turnMine, limitTexts, canUndo, cardPick, why, fieldStats.mine, tallies.mine, vanilla, codeOf, placeBack, session, zoneLabel, zoneDetail])
   const respond = useMemo(() => new Set(shown?.respond.flatMap((ref) => (ref.side === 'mine' ? [ref.id] : [])) ?? []), [shown])
   const attack = useMemo(() => new Set(shown?.attack.flatMap((ref) => (ref.side === 'mine' ? [ref.id] : [])) ?? []), [shown])
   // Sólo en tu mano, lo que tiene un efecto para activar brilla en amarillo (`ready`): en el campo y en las pilas sigue en celeste.

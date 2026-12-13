@@ -992,34 +992,82 @@ describe('AutoBar', () => {
 describe('la carta del menú se toca (sin «Ver carta» visible)', () => {
   const plays = [{ label: 'Colocar', onSelect: () => {} }, { label: 'Invocación Normal', onSelect: () => {} }]
 
-  it('ficha: la miniatura es un botón «Ver carta» de 44 px que llama a onInspect; no queda ningún botón con ese texto, y las jugadas son la fila de abajo', () => {
+  it('ficha del celular: sale cerrada (baja, sin «Ver carta»), «detalle» la abre con la carta grande, que se toca para verla; las jugadas, en una fila que no cambia', () => {
     const onInspect = vi.fn()
     render(<AutoCardSheet name="Ash Blossom" art={null} items={plays} onInspect={onInspect} onClose={() => {}} />)
     const sheet = screen.getByRole('region', { name: 'Ash Blossom' })
+    const menu = within(sheet).getByRole('menu')
+    const toggle = () => sheet.querySelector<HTMLElement>('[data-panel-toggle]')!
+
+    expect(sheet).toHaveAttribute('data-sheet', 'closed')
+    expect(within(sheet).queryByRole('button', { name: 'Ver carta' })).toBeNull()
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle()).toHaveAccessibleName('Ver el detalle')
+    expect(menu.parentElement!.lastElementChild).toBe(menu)
+    fireEvent.click(toggle())
+
+    expect(sheet).toHaveAttribute('data-sheet', 'open')
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+    expect(document.activeElement).toBe(toggle())
     const thumb = within(sheet).getByRole('button', { name: 'Ver carta' })
 
     expect(thumb).toHaveTextContent('')
     expect(thumb.parentElement).toHaveClass('w-full', 'aspect-[421/614]')
+    expect(thumb.closest('[data-panel-body]')).not.toBeNull()
     fireEvent.click(thumb)
     expect(onInspect).toHaveBeenCalledTimes(1)
     expect(within(sheet).queryByText('Ver carta')).toBeNull()
-    const menu = within(sheet).getByRole('menu')
-
+    // Los botones, los mismos y en su fila: fuera de lo que se desplaza, al pie.
+    expect(within(sheet).getByRole('menu')).toBe(menu)
     expect(menu.parentElement!.lastElementChild).toBe(menu)
-    expect(sheet.querySelector('[data-panel-body]')).toBeNull()
+    expect(menu.closest('[data-panel-body]')).toBeNull()
+    fireEvent.click(toggle())
+    expect(sheet).toHaveAttribute('data-sheet', 'closed')
+  })
+
+  it('ficha del celular: sin barra, ⠿, esquina ni X a la vista; cerrarla es deslizarla hacia abajo, tocar afuera, Escape o el botón «Cerrar» que aparece al enfocarlo; hacia arriba la abre', () => {
+    const onClose = vi.fn()
+    HTMLElement.prototype.setPointerCapture = () => {}
+    render(<AutoCardSheet name="Ash Blossom" art={null} items={plays} onClose={onClose} />)
+    const sheet = screen.getByRole('region', { name: 'Ash Blossom' })
+    const swipe = (dy: number) => {
+      const strip = sheet.querySelector<HTMLElement>('.touch-none')!
+      const finger = { pointerId: 3, pointerType: 'touch', isPrimary: true }
+
+      fireEvent.pointerDown(strip, { ...finger, button: 0, buttons: 1, clientY: 500 })
+      fireEvent.pointerMove(strip, { ...finger, buttons: 1, clientY: 500 + dy })
+      fireEvent.pointerUp(strip, { ...finger, button: 0, buttons: 0, clientY: 500 + dy })
+    }
+
+    expect(sheet.querySelector('[data-window-bar], [data-window-corner], [data-window-minimize]')).toBeNull()
+    const close = within(sheet).getByRole('button', { name: 'Cerrar' })
+
+    expect(close).toHaveClass('opacity-0', 'focus-visible:opacity-100', 'pointer-events-none', 'focus-visible:pointer-events-auto')
+    swipe(-120)
+    expect(sheet).toHaveAttribute('data-sheet', 'open')
+    swipe(120)
+    expect(sheet).toHaveAttribute('data-sheet', 'closed')
+    expect(onClose).not.toHaveBeenCalled()
+    swipe(120)
+    expect(onClose).toHaveBeenCalledTimes(1)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(2)
+    fireEvent.click(close)
+    expect(onClose).toHaveBeenCalledTimes(3)
   })
 
   it('la ficha de una carta con dos jugadas del mismo nombre las numera: nunca dos botones con el mismo texto', () => {
     const same = [{ label: 'Invocación Especial', onSelect: () => {} }, { label: 'Invocación Especial', onSelect: () => {} }, { label: 'Colocar', onSelect: () => {} }]
 
     render(<AutoCardSheet name="Dragón" art={null} items={same} onClose={() => {}} />)
-    const labels = within(screen.getByRole('menu')).getAllByRole('menuitem').map((item) => item.textContent)
-
-    expect([...labels].sort()).toEqual(['Colocar', 'Invocación Especial 1', 'Invocación Especial 2'])
-    expect(new Set(labels).size).toBe(labels.length)
-    // La principal de los menús del duelo va en lima con letras oscuras (una sola, la última); el resto de la app sigue en violeta.
     const buttons = within(screen.getByRole('menu')).getAllByRole('menuitem')
+    const labels = buttons.map((item) => item.textContent)
 
+    // En el celular, el nombre corto y su número; el entero, en el nombre accesible.
+    expect([...labels].sort()).toEqual(['Colocar', 'Especial 1', 'Especial 2'])
+    expect(new Set(labels).size).toBe(labels.length)
+    expect(buttons.map((item) => item.getAttribute('aria-label') ?? item.textContent).sort()).toEqual(['Colocar', 'Invocación Especial 1', 'Invocación Especial 2'])
+    // La principal de los menús del duelo va en lima con letras oscuras (una sola, la última); el resto de la app sigue en violeta.
     expect(buttons.at(-1)).toHaveClass('bg-info!', 'text-info-foreground!', 'hover:bg-info-soft!')
     expect(buttons.slice(0, -1).some((button) => button.className.includes('bg-info!'))).toBe(false)
   })

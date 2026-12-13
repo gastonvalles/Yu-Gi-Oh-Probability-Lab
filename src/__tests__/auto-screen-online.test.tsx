@@ -263,7 +263,7 @@ describe('auto-screen-online · la mesa', () => {
     act(() => vi.advanceTimersByTime(HOLD_MS))
     fireEvent.pointerUp(maxx, { button: 0, pointerId: 1, clientX: 10, clientY: 10 })
     expect(session.answers).toEqual([])
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Pasar a defensa'])
+    expect(screen.getAllByRole('menuitem').map((item) => item.getAttribute('aria-label') ?? item.textContent)).toEqual(['Pasar a defensa'])
   })
 
   it('la mesa del duelo por enlace no lleva los pasos ni los combos de «Jugar solo» (su panel de la derecha es el chat)', () => {
