@@ -5,10 +5,10 @@
 ["DP09-EN002","Rare","Unlimited",0.4,34474,71971554,"Road Synchron"],
 ["DP09-EN003","Rare","1st Edition",0.51,34475,88559132,"Turret Warrior"],
 ["DP09-EN003","Rare","Unlimited",0.19,34475,88559132,"Turret Warrior"],
-["DP09-EN004","Common","1st Edition",1.04,34476,14943837,"Debris Dragon"],
+["DP09-EN004","Common","1st Edition",1.09,34476,14943837,"Debris Dragon"],
 ["DP09-EN004","Common","Unlimited",0.97,34476,14943837,"Debris Dragon"],
-["DP09-EN005","Common","1st Edition",0.17,34477,40348946,"Hyper Synchron"],
-["DP09-EN005","Common","Unlimited",0.27,34477,40348946,"Hyper Synchron"],
+["DP09-EN005","Common","1st Edition",0.16,34477,40348946,"Hyper Synchron"],
+["DP09-EN005","Common","Unlimited",0.28,34477,40348946,"Hyper Synchron"],
 ["DP09-EN006","Rare","1st Edition",0.29,34478,51987571,"Rockstone Warrior"],
 ["DP09-EN006","Rare","Unlimited",0.24,34478,51987571,"Rockstone Warrior"],
 ["DP09-EN007","Common","1st Edition",0.12,34479,97385276,"Level Warrior"],
@@ -58,5 +58,5 @@
 ["DP09-EN029","Super Rare","1st Edition",6.32,34501,79205581,"Scrubbed Raid"],
 ["DP09-EN029","Super Rare","Unlimited",4.66,34501,79205581,"Scrubbed Raid"],
 ["DP09-EN030","Super Rare","1st Edition",0.6,34502,5609226,"Tuner's Barrier"],
-["DP09-EN030","Super Rare","Unlimited",0.54,34502,5609226,"Tuner's Barrier"]
+["DP09-EN030","Super Rare","Unlimited",0.59,34502,5609226,"Tuner's Barrier"]
 ]
