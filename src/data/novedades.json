@@ -1,6 +1,47 @@
 {
   "entries": [
     {
+      "id": "2026-12-13-1-menu-carta-celular",
+      "date": "2026-12-13",
+      "tags": [
+        "mejora"
+      ],
+      "es": {
+        "title": "Menú de la carta en el celular, más bajo",
+        "novedades": [
+          "Al tocar una carta en el duelo automático, su menú sale abajo y bajo: ves el campo y tu mano, con la carta elegida levantada.",
+          "Todas las jugadas van en una sola fila con nombres cortos («Colocar», «Efecto», «Invocar»); la principal, en lima a la derecha.",
+          "Al elegir Invocar o Colocar, el menú se achica a una tira con «Cancelar» y te dice para qué es la casilla («para Invocar a…»)."
+        ],
+        "comoSeUsa": [
+          "Tocá una carta de tu mano o del campo.",
+          "Para leerla entera, tocá «detalle» o deslizá el menú hacia arriba; hacia abajo se achica de nuevo.",
+          "Para cerrarlo, deslizalo hacia abajo o tocá afuera."
+        ],
+        "arreglos": [
+          "El menú de la carta ya no es una ventana que tapa la mitad de abajo de la mesa, ni con «Menús flotantes» prendido."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "A lower card menu on phones",
+        "novedades": [
+          "When you tap a card in the automatic duel, its menu shows up low at the bottom: you still see the field and your hand, with the chosen card raised.",
+          "All plays fit in one row with short names (\"Set\", \"Effect\", \"Summon\"); the main one is lime, on the right.",
+          "When you pick Summon or Set, the menu shrinks to a strip with \"Cancel\" and tells you what the zone is for (\"to Summon…\")."
+        ],
+        "comoSeUsa": [
+          "Tap a card in your hand or on the field.",
+          "To read it in full, tap \"details\" or swipe the menu up; swipe down to shrink it again.",
+          "To close it, swipe it down or tap outside."
+        ],
+        "arreglos": [
+          "The card menu is no longer a window covering the bottom half of the mat, even with \"Floating menus\" on."
+        ],
+        "ojo": []
+      }
+    },
+    {
       "id": "2026-12-12-1-duelo-ya-no-se-traba",
       "date": "2026-12-12",
       "tags": [

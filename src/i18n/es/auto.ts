@@ -149,6 +149,19 @@ export const auto = {
   'auto.ask.effectOf': '¿Activás el efecto de «{name}»?',
   // Dos jugadas del mismo nombre en una ficha (los dos procedimientos de invocación de una carta): se numeran.
   'auto.play.numbered': '{label} {n}',
+  // En la fila de la ficha del celular (tres jugadas en un renglón), el verbo corto; el nombre entero queda en su `title` y su nombre accesible.
+  'auto.play.short.normalSummon': 'Invocar',
+  'auto.play.short.specialSummon': 'Especial',
+  'auto.play.short.pendulumSummon': 'Péndulo',
+  'auto.play.short.flipSummon': 'Voltear',
+  'auto.play.short.activateEffect': 'Efecto',
+  'auto.play.short.toAttack': 'A ataque',
+  'auto.play.short.toDefense': 'A defensa',
+  // La ficha de una carta en el celular: sale cerrada (baja, sobre tu mano) y «detalle» la abre con la carta grande y el texto entero.
+  'auto.sheet.detail': 'detalle',
+  'auto.sheet.more': 'Ver el detalle',
+  'auto.sheet.less': 'Ver menos',
+  'auto.sheet.level': 'Nv {value}',
   'auto.ask.kicker': 'Efecto que se dispara',
   'auto.ask.afterEvent': 'Tras la {event}',
   'auto.ask.inPhase': 'En la {phase}',
@@ -224,6 +237,10 @@ export const auto = {
 
   // Lo que se elige en la mesa (la línea de estado de abajo): casillas y cartas.
   'auto.pick.zone': { one: 'Elegí una casilla', other: 'Elegí {count} casillas' },
+  // Debajo de «Elegí una casilla», en el celular: qué jugada y de qué carta.
+  'auto.pick.zoneFor.summon': 'para Invocar a {name}',
+  'auto.pick.zoneFor.set': 'para Colocar {name}',
+  'auto.pick.zoneFor.activate': 'para Activar {name}',
   'auto.pick.zoneRival': { one: 'Elegí una casilla del rival', other: 'Elegí {count} casillas del rival' },
   'auto.pick.disfield': { one: 'Elegí {count} casilla que no se va a poder usar', other: 'Elegí {count} casillas que no se van a poder usar' },
   'auto.pick.cards': { one: 'Elegí {count} carta', other: 'Elegí {count} cartas' },

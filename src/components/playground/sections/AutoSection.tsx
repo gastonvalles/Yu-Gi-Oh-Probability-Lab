@@ -354,8 +354,8 @@ function RivalSample() {
 }
 
 /**
- * La familia del automático a 390 y a 1440 px (el mismo cartel; en escritorio, una ventana de 30 rem): la ficha de una carta con todas sus jugadas en filas de a dos (la principal al final, abajo a
- * la derecha; sin «Más» ni submenús: los dos efectos son dos botones) y el botón de fase con su menú pegado (las seis fases, `PhaseRow`).
+ * La familia del automático a 390 y a 1440 px: la ficha de una carta con todas sus jugadas (la principal al final, abajo a la derecha; sin «Más» ni submenús: los dos efectos son dos botones). En el
+ * celular, la hoja baja: cerrada (una fila con los nombres cortos) y abierta (la carta entera); en escritorio, una ventana de 30 rem con filas de a dos. Y el botón de fase con su menú pegado.
  */
 function FamilySample({ onAnswer }: { onAnswer: (answer: string) => void }) {
   const reply = (label: string) => () => onAnswer(label)
@@ -367,13 +367,15 @@ function FamilySample({ onAnswer }: { onAnswer: (answer: string) => void }) {
     { label: t('practice.menu.activateEffect'), onSelect: () => {}, children: ['Special Summon this card from your hand', 'Add 1 "Theorealize" Spell/Trap from your Deck to your hand'].map((label) => ({ label, onSelect: reply(label) })) },
   ]
   const phases: MenuItem[] = PHASES.map((phase, index) => ({ label: phase.name, current: index === 2, disabled: index < 2 || index === 4, onSelect: reply(phase.name) }))
-  const card = { ...sampleDeckCard(14558127), cardType: 'Effect Monster', atk: '0', def: '1800', description: 'Texto de muestra del efecto, recortado a tres renglones: «Ver carta» abre el texto entero con sus números, su arte y sus impresiones.' }
+  const card = { ...sampleDeckCard(14558127), cardType: 'Effect Monster', atk: '0', def: '1800', description: 'Texto de muestra del efecto. En el celular, la ficha cerrada no lo muestra; abierta, va entero, sin «…», y la carta grande se toca para verla con sus números, su arte y sus impresiones. En escritorio, dos renglones.' }
   // A 1440 px, la ventana: en su lugar; se arrastra de la barra, se estira del borde y de la esquina (las jugadas, a su ancho y a la derecha) y el doble clic la vuelve. Acotada a su marco.
   const frame = (width: string, label: string, variant?: 'floating') => (
     <div className={cx('grid content-start gap-2', width)}>
       <p className="m-0 text-micro text-muted">{label}</p>
       <div className={cx('grid gap-3 border border-border-subtle bg-background py-3', variant && 'min-h-[36rem] content-start justify-items-center overflow-hidden')}>
         <AutoCardSheet name={ASH.name} kicker={t('auto.picker.place.mine.hand')} art={ASH.art} apiCard={card} items={plays} onInspect={reply('Ver carta')} onClose={reply('Cerrar')} variant={variant} />
+        {/* La misma ficha del celular, abierta («⌃ detalle» o deslizarla hacia arriba): la carta grande y el texto entero; los botones, en su lugar. */}
+        {variant ? null : <AutoCardSheet name={ASH.name} kicker={t('auto.picker.place.mine.hand')} art={ASH.art} apiCard={card} items={plays.slice(0, 3)} onInspect={reply('Ver carta')} onClose={reply('Cerrar')} initialOpen />}
         {variant ? null : <PhasesSample items={phases} />}
         {/* Abierta desde el visor del GY (celular): lo reemplaza, y «‹ GY · 2» la cierra y lo deja a la vista. */}
         {variant ? null : <AutoCardSheet name={ASH.name} kicker="GY" art={ASH.art} apiCard={card} items={plays} onInspect={reply('Ver carta')} onClose={reply('Cerrar')} crumb={{ label: 'GY · 2', onBack: reply('Volver a GY · 2') }} />}
@@ -396,7 +398,7 @@ function FamilySample({ onAnswer }: { onAnswer: (answer: string) => void }) {
       title="La familia del automático · la ficha y las fases"
       layout="column"
       className="col-span-full"
-      note={<>Sólo con <Tag>duel.auto</Tag> (la mesa manual sigue con <Tag>CardSheet</Tag>, <Tag>CardMenu</Tag> y <Tag>PhaseRow</Tag>). Texto arriba, bandeja u opciones, botones abajo (de 44 px, en un renglón; la principal a la derecha y rellena, lo que descarta sin caja a la izquierda); sin fase, turno ni flecha de bajar: se baja del asa y la tira entera lo sube; apoyado sobre la mano con techo en la línea; opaco, esquinas rectas. Las fases: tocá «M1». En el celular, una sola hoja abajo: gana la pregunta del núcleo, después la ficha y después el visor de una pila; lo que pierde vuelve como estaba y la cabeza lo dice con su flecha (la tercera: la ficha abierta desde el GY, con «‹ GY · 2»). En escritorio es una ventana: barra de título violeta (el asa: flechas la mueven, Alt + flechas la estiran, Enter o doble clic la vuelven), se estira del borde derecho, del de abajo y de la esquina, y recuerda lugar y tamaño por tipo. En la mesa va en un portal; acá, en su marco. Archivo: <Tag>auto/AutoPanel.tsx</Tag></>}
+      note={<>Sólo con <Tag>duel.auto</Tag> (la mesa manual sigue con <Tag>CardSheet</Tag>, <Tag>CardMenu</Tag> y <Tag>PhaseRow</Tag>). Texto arriba, bandeja u opciones, botones abajo (de 44 px, en un renglón; la principal a la derecha y rellena, lo que descarta sin caja a la izquierda); sin fase, turno ni flecha de bajar: se baja del asa y la tira entera lo sube; apoyado sobre la mano con techo en la línea; opaco, esquinas rectas. Las fases: tocá «M1». La ficha del celular sale cerrada y baja (la miniatura, el nombre, «⌃ detalle» y una fila con los nombres cortos: «Invocar», «Efecto»); tocala o deslizala hacia arriba y se abre con la carta grande y el texto entero (la segunda); hacia abajo se cierra, sin barra, ⠿ ni X a la vista. En el celular, una sola hoja abajo: gana la pregunta del núcleo, después la ficha y después el visor de una pila; lo que pierde vuelve como estaba y la cabeza lo dice con su flecha (la tercera: la ficha abierta desde el GY, con «‹ GY · 2»). En escritorio es una ventana: barra de título violeta (el asa: flechas la mueven, Alt + flechas la estiran, Enter o doble clic la vuelven), se estira del borde derecho, del de abajo y de la esquina, y recuerda lugar y tamaño por tipo. En la mesa va en un portal; acá, en su marco. Archivo: <Tag>auto/AutoPanel.tsx</Tag></>}
     >
       <SheetHost phone>
         <div className="flex flex-wrap items-start gap-4">

@@ -66,12 +66,14 @@ describe('la ficha de una carta en el automático', () => {
     const sheet = screen.getByRole('region', { name: 'Ash Blossom' })
     const plays = within(sheet).getAllByRole('menuitem')
 
-    expect(plays.map((play) => play.textContent)).toEqual(['Colocar', 'Invocación Normal'])
+    // En el celular (jsdom no llega a 1101 px), una sola fila con el nombre corto de cada jugada («Invocar»); el entero queda en su nombre accesible.
+    expect(plays.map((play) => play.textContent)).toEqual(['Colocar', 'Invocar'])
+    expect(plays.map((play) => play.getAttribute('aria-label') ?? play.textContent)).toEqual(['Colocar', 'Invocación Normal'])
     expect(plays[1]).toHaveClass('bg-primary', 'whitespace-nowrap')
     expect(plays[0]).not.toHaveClass('bg-primary')
     expect(plays.some((play) => play.querySelector('svg'))).toBe(false)
     expect(within(sheet).queryByText(/Más|⋯/)).toBeNull()
-    expect(within(sheet).getByRole('menu').firstElementChild).toHaveClass('grid-cols-2')
+    expect(within(sheet).getByRole('menu').firstElementChild).toHaveClass('grid-flow-col', 'auto-cols-fr')
     // Ni «Mano» ni la fase ni el turno: ya la tocaste ahí (cada dato, una vez); sin flecha de bajar.
     expect(sheet).not.toHaveTextContent(/Mano|Phase|Turno/)
     expect(sheet.querySelector('[data-panel-fold], [data-prompt-turn]')).toBeNull()
