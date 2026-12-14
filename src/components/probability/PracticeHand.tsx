@@ -549,8 +549,14 @@ const HandCard = memo(function HandCard({
     element.style.overflow = 'visible'
     element.style.boxShadow = 'none'
     // El dorso se cambia por la cara justo al quedar de canto, con el mismo reloj que el giro; al llegar se esconde (y su animación no queda colgada en la carta).
-    const flip = playFrames(back, [{ opacity: 1 }, { opacity: 1, offset: DEAL_EDGE_AT }, { opacity: 0, offset: DEAL_EDGE_AT }, { opacity: 0 }], DEAL_MS)
+    // Se asienta con el primero que termine, el vuelo o el dorso: el vuelo puede no avisar (otra animación de `transform` que arranca apenas aterriza, como el barajado
+    // de la mano que la esperaba, lo corta sin `done`) y el dorso, al terminar, volvía a verse (`playFrames` le devuelve su opacidad): la carta buscada y revelada
+    // quedaba de dorso en tu propia mano.
+    const flip = playFrames(back, [{ opacity: 1 }, { opacity: 1, offset: DEAL_EDGE_AT }, { opacity: 0, offset: DEAL_EDGE_AT }, { opacity: 0 }], DEAL_MS, { done: () => settle() })
+    let landed = false
     const settle = () => {
+      if (landed) return
+      landed = true
       for (const { layer, animation } of shadows) {
         animation.cancel()
         layer.remove()

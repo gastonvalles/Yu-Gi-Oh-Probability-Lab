@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DEAL_EDGE_AT } from '../app/deal-flight'
 import { PracticeHand, type HandCardData } from '../components/probability/PracticeHand'
-import { framesOf } from './support/motion-calls'
+import { fakeAnimation, framesOf } from './support/motion-calls'
 
 const originalAnimate = Element.prototype.animate
 
@@ -91,5 +91,57 @@ describe('repartir una carta desde el mazo', () => {
     // El dorso se cambia por la cara al quedar de canto, con el mismo reloj que el vuelo, y no queda colgado en la carta (`motion` la corta al terminar y al llegar se esconde).
     expect(back.options).toMatchObject({ duration: path.options.duration })
     expect(back.keyframes.find((frame) => frame.offset === DEAL_EDGE_AT && frame.opacity === 0)).toBeDefined()
+  })
+
+  it('la carta buscada que el barajado de la mano corta al aterrizar no queda de dorso: el dorso se esconde al terminar su giro', () => {
+    // Lunalight Gold Leo: busca, revela y baraja la mano. El barajado espera a que la carta aterrice y su `transform` corta el vuelo sin `done` (`motion` lo para antes de
+    // su `finish`); el dorso, que nadie corta, termina igual. Antes, al terminar, volvía a verse: tu propia carta, de dorso en tu mano.
+    const animations: Array<{ element: Element; animation: Animation }> = []
+
+    Element.prototype.animate = function (this: Element) {
+      const animation = fakeAnimation()
+
+      animations.push({ element: this, animation })
+      return animation
+    }
+
+    const hand = (cards: HandCardData[]) => (
+      <Provider store={store}>
+        <PracticeHand
+          cards={cards}
+          sizeSlots={5}
+          maxCardWidth={110}
+          fanDegrees={2.2}
+          glowOf={() => null}
+          dimUnlit={false}
+          muted={false}
+          flash={null}
+          targeted={new Set()}
+          selectedId={null}
+          getDeckRect={() => null}
+          dealsFromDeck={() => true}
+          getField={() => null}
+          onReorder={() => undefined}
+          onTap={() => undefined}
+          onDragOver={() => undefined}
+          onDrop={() => undefined}
+        />
+      </Provider>
+    )
+
+    const { rerender } = render(hand([]))
+    rerender(hand([card]))
+
+    const element = document.querySelector<HTMLElement>('[data-card-id="c0"]')!
+    const backElement = element.querySelector<HTMLElement>('[data-back]')!
+    const flip = animations.find((item) => item.element === backElement)!.animation
+
+    expect(backElement.style.display).toBe('')
+    // Sólo termina el dorso: el vuelo de la carta no avisa nunca.
+    flip.onfinish?.call(flip, new Event('finish') as AnimationPlaybackEvent)
+
+    expect(backElement.style.display).toBe('none')
+    expect(element.querySelectorAll('[data-deal-shadow]')).toHaveLength(0)
+    expect(element.style.overflow).toBe('')
   })
 })

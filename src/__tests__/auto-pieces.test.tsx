@@ -1000,7 +1000,13 @@ describe('la carta del menú se toca (sin «Ver carta» visible)', () => {
     const toggle = () => sheet.querySelector<HTMLElement>('[data-panel-toggle]')!
 
     expect(sheet).toHaveAttribute('data-sheet', 'closed')
-    expect(within(sheet).queryByRole('button', { name: 'Ver carta' })).toBeNull()
+    // Gastón: «no tengo la opción de tocar la carta y agrandarla»: cerrada, la miniatura entera (44 × 64) también la abre en grande, sin abrir el detalle.
+    const peekThumb = within(sheet).getByRole('button', { name: 'Ver carta' })
+
+    expect(peekThumb.parentElement).toHaveClass('w-full', 'aspect-[421/614]')
+    fireEvent.click(peekThumb)
+    expect(onInspect).toHaveBeenCalledTimes(1)
+    expect(sheet).toHaveAttribute('data-sheet', 'closed')
     expect(toggle()).toHaveAttribute('aria-expanded', 'false')
     expect(toggle()).toHaveAccessibleName('Ver el detalle')
     expect(menu.parentElement!.lastElementChild).toBe(menu)
@@ -1015,14 +1021,22 @@ describe('la carta del menú se toca (sin «Ver carta» visible)', () => {
     expect(thumb.parentElement).toHaveClass('w-full', 'aspect-[421/614]')
     expect(thumb.closest('[data-panel-body]')).not.toBeNull()
     fireEvent.click(thumb)
-    expect(onInspect).toHaveBeenCalledTimes(1)
+    expect(onInspect).toHaveBeenCalledTimes(2)
     expect(within(sheet).queryByText('Ver carta')).toBeNull()
     // Los botones, los mismos y en su fila: fuera de lo que se desplaza, al pie.
     expect(within(sheet).getByRole('menu')).toBe(menu)
     expect(menu.parentElement!.lastElementChild).toBe(menu)
     expect(menu.closest('[data-panel-body]')).toBeNull()
+    // Siempre a la vista: la fila va en el pie quieto (encima del detalle, que es lo que sube, baja y se desplaza), en los dos estados.
+    expect(menu.closest('[data-sheet-foot]')).not.toBeNull()
+    expect(menu.closest('[data-sheet-detail]')).toBeNull()
+    expect(sheet.querySelector('[data-sheet-detail] [data-panel-body]')).toHaveClass('min-h-0', 'overflow-y-auto')
+    const foot = sheet.querySelector('[data-sheet-foot]')!
+
     fireEvent.click(toggle())
     expect(sheet).toHaveAttribute('data-sheet', 'closed')
+    expect(sheet.querySelector('[data-sheet-foot]')).toBe(foot)
+    expect(foot.contains(menu)).toBe(true)
   })
 
   it('ficha del celular: sin barra, ⠿, esquina ni X a la vista; cerrarla es deslizarla hacia abajo, tocar afuera, Escape o el botón «Cerrar» que aparece al enfocarlo; hacia arriba la abre', () => {

@@ -1,6 +1,85 @@
 {
   "entries": [
     {
+      "id": "2026-12-14-1-menu-carta-botones-fijos",
+      "date": "2026-12-14",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "Menú de la carta: los botones siempre a mano",
+        "novedades": [
+          "Tocá la miniatura de la carta en su menú (abierto o cerrado) y la ves en grande."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Las jugadas del menú de la carta ya no se esconden al abrir o cerrar el detalle: quedan abajo, al alcance del pulgar, y lo que se desplaza es el texto de la carta, aunque sea larguísimo."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "Card menu: buttons always at hand",
+        "novedades": [
+          "Tap the card thumbnail in its menu (open or closed) to see it full size."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "The card menu's plays no longer hide when you open or close the details: they stay at the bottom, within thumb reach, and the card text scrolls instead, however long it is."
+        ],
+        "ojo": []
+      }
+    },
+    {
+      "id": "2026-12-14-1-mano-rival-sin-hueco",
+      "date": "2026-12-14",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "La mano del rival, pareja",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Al repartirse la mano del rival al empezar el duelo, a veces quedaba una carta sola a un costado y las demás amontonadas del otro, con un hueco en el medio. Ahora sus cartas quedan centradas y parejas."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "The rival's hand, evenly spaced",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "When the rival's hand was dealt at the start of a duel, one card could end up alone on one side with the rest bunched on the other, leaving a gap. Now their cards end up centered and evenly spaced."
+        ],
+        "ojo": []
+      }
+    },
+    {
+      "id": "2026-12-13-2-carta-buscada-de-frente",
+      "date": "2026-12-13",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "La carta que buscás se ve de frente en tu mano",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Cuando una carta llegaba del deck a tu mano y enseguida se barajaba tu mano (por ejemplo, la que busca y revela Lunalight Gold Leo, o «A la mano» desde el visor del deck), a veces quedaba de dorso en tu propia mano. Ahora la ves de frente, como las demás."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "The card you search shows face-up in your hand",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "When a card came from your deck to your hand and your hand was shuffled right away (for example, the one Lunalight Gold Leo searches and reveals, or \"To hand\" from the deck viewer), it could stay face-down in your own hand. Now you see it face-up, like the rest."
+        ],
+        "ojo": []
+      }
+    },
+    {
       "id": "2026-12-13-1-menu-carta-celular",
       "date": "2026-12-13",
       "tags": [

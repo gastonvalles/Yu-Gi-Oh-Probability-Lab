@@ -159,7 +159,10 @@ describe('auto · una sola hoja abajo en el celular', () => {
     expect(viewer()!.querySelector('.bg-card-background')).not.toBeNull()
     tap(handCard('Ash Blossom'))
     settle()
-    expect(screen.getByRole('region', { name: 'Ash Blossom' })).toHaveClass('bg-card-background')
+    // La hoja del celular son dos partes opacas (el detalle y el pie con las jugadas, que no se mueve): la caja de afuera no pinta.
+    const sheet = screen.getByRole('region', { name: 'Ash Blossom' })
+    expect(sheet.querySelector('[data-sheet-detail]')).toHaveClass('bg-card-background')
+    expect(sheet.querySelector('[data-sheet-foot]')).toHaveClass('bg-card-background')
     expect(document.querySelector('[class*="bg-card-background/"]')).toBeNull()
   })
 })
