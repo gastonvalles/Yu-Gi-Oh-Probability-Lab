@@ -1,6 +1,37 @@
 {
   "entries": [
     {
+      "id": "2026-12-14-2-genesys-al-dia",
+      "date": "2026-12-14",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "Genesys al día: las cartas nuevas ya se pueden usar",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Las cartas que salieron después de marzo, como Blue-Eyes White Dragon, the White Phantom Beast, ya se pueden agregar a un mazo Genesys y la sala de duelo ya no frena un mazo que las lleve.",
+          "Los puntos de Genesys se actualizaron con la lista oficial de hoy: cambiaron los puntos de varias cartas."
+        ],
+        "ojo": [
+          "La lista se actualiza a mano: si sale una carta nueva y todavía no te la deja usar, avisanos."
+        ]
+      },
+      "en": {
+        "title": "Genesys up to date: new cards are usable now",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Cards released after March, like Blue-Eyes White Dragon, the White Phantom Beast, can now be added to a Genesys deck, and the duel room no longer stops a deck that includes them.",
+          "Genesys points were refreshed from today's official list: several cards changed their points."
+        ],
+        "ojo": [
+          "The list is refreshed by hand: if a new card comes out and it still won't let you use it, let us know."
+        ]
+      }
+    },
+    {
       "id": "2026-12-14-1-deshacer-seguido",
       "date": "2026-12-14",
       "tags": [
