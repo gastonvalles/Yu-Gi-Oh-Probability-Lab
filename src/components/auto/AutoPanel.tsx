@@ -130,7 +130,8 @@ interface AutoPanelProps {
   /**
    * La ficha de una carta en el celular (`AutoCardSheet`; Gastón, 2026-12-13): una hoja baja pegada abajo que sale **cerrada**, con esto (la miniatura y el nombre) y «⌃ detalle» arriba de la fila
    * de botones; tocarla o deslizarla hacia arriba la **abre** con `head` entero (la carta grande y su texto), y hacia abajo vuelve a cerrarla; cerrada, hacia abajo o tocar afuera la cierra
-   * (`onDismiss`). Sin barra, sin minimizar a una tira y sin la X a la vista (con el teclado, Escape o el botón de cerrar que aparece al enfocarlo). Los botones no se mueven entre los dos estados.
+   * (`onDismiss`). Sin barra, sin minimizar a una tira y sin la X a la vista (con el teclado, Escape o el botón de cerrar que aparece al enfocarlo). Los botones no se mueven entre los dos estados
+   * ni en el pase: lo que sube y baja es sólo el detalle, por detrás de la fila (Gastón: «los botones de acción del menú deben estar siempre visibles»).
    */
   peek?: ReactNode
   /** Con `peek`, sale abierta (sólo el catálogo, para ver los dos estados lado a lado). */
@@ -248,22 +249,28 @@ export function AutoPanel({ kind, label, titleId: givenId, strip, head, top, asi
   }, [floating, minimized, hasRow])
   // La ventana se lleva de la barra y se estira del borde y la esquina; posición y tamaño, por tipo (`autoWindowKey`). En la mesa se centra con su `translate`: el corrimiento va en `--drag-x/y`.
   const move = useDraggableOffset(phoneWindow ? onPhone(autoWindowKey(kind)) : autoWindowKey(inline ? 'playground' : kind), ref, floating, !inline, phoneWindow ? WINDOW_MIN_PHONE : WINDOW_MIN, true, true)
-  // Minimizar y abrir sin saltos: baja hasta la tira y recién ahí se minimiza; abierto, sube desde la tira. En el marco del catálogo (en el flujo, sin apoyarse abajo), como siempre.
-  const fold = useFoldMotion(ref, minimized)
+  // La ficha del celular: lo que se abre y se cierra es sólo su detalle (lo de arriba de la fila de botones); la fila queda quieta, pegada abajo, también en el pase.
+  const detailRef = useRef<HTMLDivElement | null>(null)
+  // Minimizar y abrir sin saltos: baja hasta la tira y recién ahí se minimiza; abierto, sube desde la tira. En el marco del catálogo (en el flujo, sin apoyarse abajo), como siempre. En la ficha
+  // del celular se mueve el detalle, que pasa por detrás de la fila de botones; la hoja entera sólo vuelve a su lugar si se la soltó cerca al deslizarla para cerrarla (`slide`).
+  const fold = useFoldMotion(sheet ? detailRef : ref, minimized)
+  const slide = useFoldMotion(ref, minimized)
   // Entra con `motion`: la ventana crece como un modal; apoyado abajo, sube desde el borde.
   const panelEnter = useEnter(floating ? 'dialog-enter' : 'sheet-up', ref)
   const dragged = useRef(0)
   // Con el dedo, la franja de arriba sigue al dedo hacia abajo (corriendo su `translate`, sin redibujar) y, soltada lejos, lo minimiza; soltada cerca, vuelve deslizándose. Minimizado, la tira hacia arriba lo abre.
   const follow = (dy: number | null) => {
-    if (ref.current) ref.current.style.translate = dy === null ? '' : `${desktop ? '-50%' : '0'} ${dy}px`
+    const moving = sheet ? detailRef.current : ref.current
+
+    if (moving) moving.style.translate = dy === null ? '' : `${desktop && !sheet ? '-50%' : '0'} ${dy}px`
     if (dy === null) fold.settle(dragged.current)
     dragged.current = dy ?? 0
   }
   // Lo que queda a la vista minimizado: la tira del celular (44 px y su aire) o, en la ventana, la barra y la fila de botones. Si queda corrida unos px, la tira se acomoda sola.
-  // Lo que mide la ficha cerrada: hasta ahí baja al cerrarse (deslizándose, y recién al llegar cambia).
-  const closedHeight = useRef(140)
+  // Lo que mide el detalle de la ficha cerrada: hasta ahí baja al cerrarse (deslizándose, y recién al llegar cambia).
+  const closedHeight = useRef(84)
   useLayoutEffect(() => {
-    if (sheet && minimized && ref.current?.offsetHeight) closedHeight.current = ref.current.offsetHeight
+    if (sheet && minimized && detailRef.current?.offsetHeight) closedHeight.current = detailRef.current.offsetHeight
   }, [sheet, minimized])
   const minimize = (from = 0) => (inline ? setMinimized(true) : fold.fold(() => setMinimized(true), (panel) => panel.offsetHeight - (sheet ? closedHeight.current : floating ? 44 + (actions ? 52 : 0) : 52), from))
   const restore = () => (inline ? setMinimized(false) : fold.raise(() => setMinimized(false)))
@@ -464,7 +471,7 @@ export function AutoPanel({ kind, label, titleId: givenId, strip, head, top, asi
     requestAnimationFrame(() => {
       if (closing.current) return
       panel.style.translate = ''
-      fold.settle(from)
+      slide.settle(from)
     })
   }
   const closeFrom = () => {
@@ -500,46 +507,49 @@ export function AutoPanel({ kind, label, titleId: givenId, strip, head, top, asi
         {grips}
       </div>
     )
-  ) : sheet && minimized ? (
-    // La ficha cerrada: baja y pegada abajo; tocar la carta o su nombre (o deslizar hacia arriba) la abre, hacia abajo la cierra. Los botones, en su fila.
-    <div ref={panelEnter} {...attrs} className={cx(surface, place, 'flex min-w-0 flex-col gap-2 px-2', fixedDock ? 'pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]' : 'pb-2', className)}>
-      <Swipe dir="down" onFold={closeFrom} follow={followClose} onOpposite={expand} className="relative grid min-w-0 touch-none select-none gap-1 pt-3">
-        <span aria-hidden="true" className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 bg-muted/50" />
-        {back}
-        <div className="flex min-w-0 items-start gap-2">
-          <div className="min-w-0 flex-1 cursor-pointer" onClick={expand}>
-            {peek}
-          </div>
-          <Button variant="tertiary" size="sm" icon="chevron-up" data-panel-toggle="" aria-expanded={false} aria-label={t('auto.sheet.more')} title={t('auto.sheet.more')} className="-mt-2 -mr-1 min-h-11! shrink-0 px-2! text-micro! text-muted" onClick={expand}>
-            {t('auto.sheet.detail')}
-          </Button>
-        </div>
-      </Swipe>
-      {/* Sin jugadas, el porqué (`empty`), también cerrada. */}
-      {children ? (
-        <div data-panel-body="" className="-mx-2 min-h-0 overflow-y-auto overscroll-contain px-2 py-0.5">
-          {children}
-        </div>
-      ) : null}
-      {hiddenClose}
-      {row}
-    </div>
   ) : sheet ? (
-    // La ficha abierta: mide lo que tiene adentro (la carta grande y su texto entero), con techo en el de siempre; si no entra, se desliza eso y los botones quedan en su lugar.
-    <div ref={panelEnter} {...attrs} className={cx(surface, place, 'flex min-h-0 min-w-0 flex-col gap-2 px-2', fixedDock ? 'pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]' : 'pb-2', className)}>
-      <Swipe dir="down" onFold={collapse} follow={follow} className="relative h-3 shrink-0 touch-none select-none">
-        <HitArea layout="bare" data-panel-toggle="" aria-expanded={true} aria-label={t('auto.sheet.less')} title={t('auto.sheet.less')} className="absolute left-1/2 top-0 z-1 grid h-11 w-16 -translate-x-1/2 content-start justify-items-center pt-1" onClick={() => collapse()}>
-          <span aria-hidden="true" className="h-1 w-10 bg-muted/50" />
-        </HitArea>
-      </Swipe>
-      <div data-panel-body="" className="-mx-2 grid min-h-0 gap-2 overflow-y-auto overscroll-contain px-2">
-        {back}
-        {top}
-        {head}
-        {children}
+    // La ficha del celular, cerrada o abierta: **un solo** cascarón, así la fila de botones es siempre la misma, pegada abajo y sobre el área segura, y no se mueve ni al abrir ni al cerrar el
+    // detalle. Lo que cambia es el detalle (`detailRef`, arriba de la fila): cerrada, la miniatura y el nombre; abierta, la carta grande y su texto entero, que se desplaza adentro si no entra
+    // (el techo es el de siempre). Al abrir, el detalle sube desde detrás de la fila; al cerrarlo, baja detrás de ella (la fila va encima, con su fondo: el cascarón no lleva fondo propio).
+    // El gesto va sólo en el agarre y la cabecera (`touch-none`); el texto se desplaza con el dedo sin pelear con él.
+    <div ref={panelEnter} {...attrs} className={cx('group/panel mat-square pointer-events-auto flex min-h-0 min-w-0 flex-col text-body text-foreground', inline ? 'relative mx-auto w-full max-w-155 border border-primary/60' : 'fixed inset-x-0 bottom-0 z-[130] mx-auto max-h-[calc(100dvh-var(--panel-ceiling,50dvh))] max-w-155', className)}>
+      <div ref={detailRef} data-sheet-detail="" className={cx('flex min-h-0 min-w-0 flex-col gap-2 bg-card-background px-2 pb-2', !inline && 'border-t border-primary/60 shadow-overlay min-[640px]:border-x')}>
+        {minimized ? (
+          // Cerrada: tocar el nombre (o deslizar hacia arriba) la abre, hacia abajo la cierra; la miniatura abre la carta en grande (`peek`).
+          <Swipe key="closed" dir="down" onFold={closeFrom} follow={followClose} onOpposite={expand} className="relative grid min-w-0 shrink-0 touch-none select-none gap-1 pt-3">
+            <span aria-hidden="true" className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 bg-muted/50" />
+            {back}
+            <div className="flex min-w-0 items-start gap-2">
+              <div className="min-w-0 flex-1 cursor-pointer" onClick={expand}>
+                {peek}
+              </div>
+              <Button variant="tertiary" size="sm" icon="chevron-up" data-panel-toggle="" aria-expanded={false} aria-label={t('auto.sheet.more')} title={t('auto.sheet.more')} className="-mt-2 -mr-1 min-h-11! shrink-0 px-2! text-micro! text-muted" onClick={expand}>
+                {t('auto.sheet.detail')}
+              </Button>
+            </div>
+          </Swipe>
+        ) : (
+          <Swipe key="open" dir="down" onFold={collapse} follow={follow} className="relative h-3 shrink-0 touch-none select-none">
+            <HitArea layout="bare" data-panel-toggle="" aria-expanded={true} aria-label={t('auto.sheet.less')} title={t('auto.sheet.less')} className="absolute left-1/2 top-0 z-1 grid h-11 w-16 -translate-x-1/2 content-start justify-items-center pt-1" onClick={() => collapse()}>
+              <span aria-hidden="true" className="h-1 w-10 bg-muted/50" />
+            </HitArea>
+          </Swipe>
+        )}
+        {/* Abierta, la carta entera: lo único que se desplaza. */}
+        {minimized ? null : (
+          <div data-panel-body="" className="-mx-2 grid min-h-0 gap-2 overflow-y-auto overscroll-contain px-2">
+            {back}
+            {top}
+            {head}
+          </div>
+        )}
       </div>
       {hiddenClose}
-      {row}
+      {/* El pie, quieto y encima del detalle: las jugadas o, sin jugadas, el porqué (`empty`), a la vista en los dos estados. */}
+      <div data-sheet-foot="" className={cx('relative z-1 grid shrink-0 gap-2 bg-card-background px-2', !inline && 'border-primary/60 min-[640px]:border-x', fixedDock ? 'pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]' : 'pb-2')}>
+        {children}
+        {row}
+      </div>
     </div>
   ) : minimized ? (
     // La tira (M-07): la pregunta y sus botones, a la vista; tocarla entera (o arrastrarla para arriba) la sube.
@@ -641,7 +651,7 @@ export interface AutoCardSheetProps {
  * ofrece el núcleo (`menuitem`, botones de 44 px con el texto en un renglón, «…» si no entra), la principal (la primera del núcleo que se puede) al final, abajo a la derecha y en lima. Sin «Más», sin
  * «⋯» y sin submenús (`flatPlays`). Reemplaza a `CardSheet`/`CardMenu` sólo con `duel.auto` (la mesa manual no cambia).
  * - **Celular** (hasta 1100 px, también con «Menús flotantes»; Gastón, 2026-12-13): una hoja baja pegada abajo (`AutoPanel.peek`) que deja a la vista el campo y lo de arriba de tu mano. Cerrada: la
- *   miniatura de 44 × 64, el nombre, el chip y el nivel, «⌃ detalle» y **una** fila con las jugadas, todas del mismo alto, con su nombre corto («Invocar», «Efecto»: `shortPlayLabel`; el entero, en su
+ *   miniatura de 44 × 64 (se toca para verla en grande), el nombre, el chip y el nivel, «⌃ detalle» y **una** fila con las jugadas, todas del mismo alto, con su nombre corto («Invocar», «Efecto»: `shortPlayLabel`; el entero, en su
  *   nombre accesible y su `title`). Abierta (deslizarla hacia arriba o tocarla): la carta de 112 × 163, que se toca para verla en grande, el tipo, el ATK/DEF y el efecto entero, sin aire de más
  *   entre el texto y los botones, que no se mueven. Se cierra deslizándola hacia abajo, tocando afuera o con Escape.
  * - **Escritorio:** la ventana, con el nombre en la barra; con el panel de detalle a la vista (desde 1440 px) no repite lo que él muestra. Filas de a dos, a su ancho y a la derecha. Se cierra con la X,
@@ -766,9 +776,27 @@ export function AutoCardSheet({ name, art, back = false, apiCard = null, items, 
   // El celular, cerrada: la miniatura de 44 × 64, el nombre en un renglón y el chip con el nivel y el ATK/DEF cortos («Nv 4 · 1900 / 1600»: a 360 px entran enteros). Tocarla la abre (`AutoPanel`).
   const badge = printedBadge(apiCard)
   const brief = [badge?.kind === 'level' ? t('auto.sheet.level', { value: badge.value }) : levelText(apiCard), apiCard?.atk != null ? [apiCard.atk, ...(apiCard.def != null ? [apiCard.def] : [])].join(' / ') : null].filter(Boolean).join(' · ')
+  // La miniatura (44 × 64) se toca para ver la carta en grande, como la de la ficha abierta (con su lupa); tocar el nombre abre el detalle (el clic no le llega).
   const peek = (
     <div className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-2">
-      <figure className="relative m-0 aspect-[421/614] w-full overflow-hidden bg-input">{cardArt}</figure>
+      <figure className="relative m-0 aspect-[421/614] w-full overflow-hidden bg-input">
+        {cardArt}
+        {onInspect ? (
+          <HitArea
+            aria-label={t('practice.dialog.viewCard')}
+            title={t('practice.dialog.viewCard')}
+            className="grid place-items-end justify-items-end p-0.5 text-white"
+            onClick={(event) => {
+              event.stopPropagation()
+              onInspect()
+            }}
+          >
+            <span className="grid size-5 place-items-center border border-border-subtle bg-background/85">
+              <Icon name="search" size={12} />
+            </span>
+          </HitArea>
+        ) : null}
+      </figure>
       <div className="grid min-w-0 gap-1">
         <h2 id={nameId} className="m-0 truncate text-body font-bold text-foreground">
           {name}

@@ -1,6 +1,35 @@
 {
   "entries": [
     {
+      "id": "2026-12-14-1-menu-carta-botones-fijos",
+      "date": "2026-12-14",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "Menú de la carta: los botones siempre a mano",
+        "novedades": [
+          "Tocá la miniatura de la carta en su menú (abierto o cerrado) y la ves en grande."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Las jugadas del menú de la carta ya no se esconden al abrir o cerrar el detalle: quedan abajo, al alcance del pulgar, y lo que se desplaza es el texto de la carta, aunque sea larguísimo."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "Card menu: buttons always at hand",
+        "novedades": [
+          "Tap the card thumbnail in its menu (open or closed) to see it full size."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "The card menu's plays no longer hide when you open or close the details: they stay at the bottom, within thumb reach, and the card text scrolls instead, however long it is."
+        ],
+        "ojo": []
+      }
+    },
+    {
       "id": "2026-12-14-1-mano-rival-sin-hueco",
       "date": "2026-12-14",
       "tags": [
