@@ -1,6 +1,33 @@
 {
   "entries": [
     {
+      "id": "2026-12-14-1-deshacer-seguido",
+      "date": "2026-12-14",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "Deshacer varias jugadas seguidas, sin trabarse",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "En el duelo automático, tocar Deshacer muchas veces seguidas dejaba la mesa «pensando» un buen rato: el motor rehacía la partida una vez por cada toque. Ahora vuelve directo a la jugada que pediste.",
+          "Mientras el motor rearma la partida, la mesa sigue mostrando lo de antes hasta que termina: las cartas del rival ya no se ven a medio armar ni pierden su imagen en el medio."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "Undo several plays in a row without freezing",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "In the automatic duel, tapping Undo many times in a row left the table \"thinking\" for a long while: the engine replayed the game once per tap. Now it goes straight to the play you asked for.",
+          "While the engine rebuilds the game, the table keeps showing what it had until it finishes: the rival's cards no longer show up half-rebuilt or lose their art in between."
+        ],
+        "ojo": []
+      }
+    },
+    {
       "id": "2026-12-14-1-menu-carta-botones-fijos",
       "date": "2026-12-14",
       "tags": [

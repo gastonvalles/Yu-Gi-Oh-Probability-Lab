@@ -3,6 +3,7 @@ import { matReducer } from '../app/practice-mat'
 import { DEFAULT_RIVAL_EXTRA } from '../app/handtraps'
 import { DATA_UNAVAILABLE, DataUnavailableError, type DataLoader } from '../app/auto/auto-data'
 import { activatedCode, createAutoSession, MR5, workerTransport, type AutoSession, type AutoSnapshot, type SessionOptions, type TransportFactory } from '../app/auto/auto-session'
+import { commandQueue } from '../app/auto/core-host'
 import { LOCATION as L, type AskOf, type AutoCommand, type AutoEvent, type CoreAsk, type Seat } from '../app/auto/protocol'
 import { CHAIN, END, fakeHost, IDLE, loader, mapped, PASS } from './support/auto-core-fake'
 
@@ -811,5 +812,104 @@ describe('la sesión avisa sólo lo que cambia (cada aviso es un render)', () =>
     expect(seen).toBe(last)
     expect(Object.values(last.overlay.stats.mine)).toEqual([{ attack: 1000, defense: 0, level: 4 }])
     session.destroy()
+  })
+
+  it('re-simulando un deshacer, la pantalla sigue viendo la mesa de antes (el snapshot y el adaptador) hasta el aviso del final: nunca la del rival a medio rearmar', async () => {
+    const host = fakeHost()
+    let session: AutoSession | null = null
+    let seen: { snapshot: AutoSnapshot; adapter: AutoSession['adapter'] } | null = null
+    const torn: string[] = []
+    // Tras cada evento de la tanda re-simulada (callada: un dibujo de la pantalla en el medio lee lo que haya), lo que se ve es lo último avisado.
+    const factory: TransportFactory = (data) => {
+      const inner = host.factory(data)
+
+      return {
+        ...inner,
+        onEvent: (listener) =>
+          inner.onEvent((event) => {
+            listener(event)
+            if (seen && (session!.getSnapshot() !== seen.snapshot || session!.adapter !== seen.adapter)) torn.push(`${event.t} ${'n' in event ? event.n : ''}`)
+          }),
+      }
+    }
+
+    session = createAutoSession({ loader: loader(), deck: { main: [[1, 5]] }, transport: factory, seed: 3 })
+    session.subscribe(() => (seen = { snapshot: session!.getSnapshot(), adapter: session!.adapter }))
+    await until(session, (s) => s.status === 'ready')
+    for (let n = 1; n <= 4; n += 1) {
+      session.answer(END)
+      await until(session, (s) => s.status === 'ready' && s.ask !== null && s.answers.length >= n)
+    }
+    const before = session.getSnapshot()
+    const adapter = session.adapter
+
+    expect(session.undo()).toBe(true)
+    const back = await until(session, (s) => s.status === 'ready' && !s.replaying)
+
+    expect(torn).toEqual([])
+    // El aviso del final trae la mesa rearmada y su adaptador; el de antes quedó como estaba (lo que el rival tenía sigue siendo de esa mesa).
+    expect(back.initial).not.toBe(before.initial)
+    expect(session.adapter).not.toBe(adapter)
+    expect(session.adapter!.mine).toEqual(back.mine)
+    session.destroy()
+  })
+
+  it('Deshacer muchas veces seguidas: el anfitrión re-simula sólo la última tanda pedida y la sesión termina donde tiene que terminar', async () => {
+    const host = fakeHost(() => 0)
+    // El anfitrión con su cola de verdad (`commandQueue`, la del Worker): los comandos esperan a los datos y se atienden de a uno.
+    const factory: TransportFactory = (data) => {
+      const inner = host.factory(data)
+      let listener: ((event: AutoEvent) => void) | null = null
+
+      inner.onEvent((event) => listener?.(event))
+      return { send: commandQueue(data, (command) => inner.send(command), (event) => listener?.(event)), onEvent: (next) => void (listener = next), terminate: inner.terminate }
+    }
+    const session = createAutoSession({ loader: loader(), deck: { main: [[1, 5]] }, transport: factory, seed: 3 })
+
+    await until(session, (s) => s.status === 'ready')
+    for (let n = 1; n <= 5; n += 1) {
+      session.answer(END)
+      await until(session, (s) => s.status === 'ready' && s.answers.length === n)
+    }
+    const sent = host.commands.length
+
+    // Cinco toques en ráfaga (el celular atiende los toques de a uno, pero antes de que el núcleo termine el primero).
+    for (let n = 0; n < 5; n += 1) expect(session.undo()).toBe(true)
+    const back = await until(session, (s) => s.status === 'ready' && !s.replaying && s.answers.length === 0)
+
+    expect(host.commands.slice(sent)).toEqual([{ t: 'rewind', to: 0 }])
+    expect(back.overlay.lp[0]).toBe(8000)
+    expect(session.undo()).toBe(false)
+    // Y sigue: la jugada de después vale.
+    expect(session.answer(END)).toBe(true)
+    expect((await until(session, (s) => s.answers.length === 1 && s.ask !== null)).answers).toEqual([{ seat: 0, answer: END }])
+    session.destroy()
+  })
+})
+
+describe('la cola del anfitrión (`commandQueue`)', () => {
+  const REWIND = (to: number): AutoCommand => ({ t: 'rewind', to })
+
+  it('un rewind con otro detrás no corre (pero cuenta su tanda con su `loading` 0); lo demás, de a uno y en orden', async () => {
+    const ran: AutoCommand[] = []
+    const emitted: AutoEvent[] = []
+    let release = () => {}
+    const busy = new Promise<void>((resolve) => (release = resolve))
+    const push = commandQueue(Promise.resolve(), async (command) => {
+      ran.push(command)
+      if (command.t === 'answer') await busy
+    }, (event) => emitted.push(event))
+
+    push({ t: 'answer', askId: 1, answer: END })
+    // Mientras el núcleo piensa la jugada, cuatro deshacer: sólo el último re-simula.
+    for (const to of [6, 4, 2, 0]) push(REWIND(to))
+    push({ t: 'answer', askId: 9, answer: END })
+    push(REWIND(3))
+    await tick()
+    release()
+    await tick(5)
+
+    expect(ran).toEqual([{ t: 'answer', askId: 1, answer: END }, REWIND(0), { t: 'answer', askId: 9, answer: END }, REWIND(3)])
+    expect(emitted).toEqual([0, 1, 2].map(() => ({ t: 'loading', done: 0, total: 0 })))
   })
 })

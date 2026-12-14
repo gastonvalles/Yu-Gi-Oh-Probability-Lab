@@ -210,7 +210,7 @@ export interface SessionOptions {
 export interface AutoSession {
   getSnapshot(): AutoSnapshot
   subscribe(listener: () => void): () => void
-  /** El adaptador vivo de tu asiento (`idAt`, `locationOf`, `codeOf`); cambia al rearmarse la mesa. */
+  /** El adaptador de tu asiento de lo último avisado (`idAt`, `locationOf`, `codeOf`): el de la mesa que muestra la pantalla; cambia cuando se avisa la mesa rearmada. */
   readonly adapter: Adapter | null
   /** Contesta la pregunta pendiente; `false` si no hay o la respuesta es de otro tipo. */
   answer(answer: CoreAnswer): boolean
@@ -377,13 +377,21 @@ export function createAutoSession(options: SessionOptions): AutoSession {
   let rejected: string | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
   let destroyed = false
-  /** El último snapshot que se avisó: lo que llega sin cambiar nada (los `stats` y los `events` del rival, casi la mitad) no avisa, porque cada aviso es un render. */
+  /**
+   * El último snapshot que se avisó, y lo único que ve la pantalla (`getSnapshot`): lo que llega sin cambiar nada (los `stats` y los `events` del rival, casi la mitad) no avisa,
+   * porque cada aviso es un render. Re-simulando, la mesa se rearma de cero sin avisar hasta la pregunta viva; si la pantalla leyera el snapshot de trabajo, un dibujo cualquiera en
+   * el medio (un temporizador de la mesa, en un celular lento) mostraría el campo del rival a medio rearmar, y `useSyncExternalStore` pide que no cambie sin avisar.
+   */
   let published = snapshot
+  /** El adaptador de lo avisado (`adapter`): re-simulando, el rearmado es otro y todavía no sabe qué es cada carta del rival (su arte saldría vacío o de otra). */
+  let shown: Adapter | null = null
 
   /** Sin nada distinto (`Object.is`) el snapshot sigue siendo el mismo objeto (`useSyncExternalStore` compara por referencia); se avisa si cambió desde el último aviso. */
   function set(patch: Partial<AutoSnapshot>, notify = true) {
     if ((Object.keys(patch) as (keyof AutoSnapshot)[]).some((key) => !Object.is(patch[key], snapshot[key]))) snapshot = { ...snapshot, ...patch }
-    if (!notify || snapshot === published) return
+    if (!notify) return
+    shown = adapters[me] ?? null
+    if (snapshot === published) return
     published = snapshot
     listeners.forEach((listener) => listener())
   }
@@ -698,14 +706,14 @@ export function createAutoSession(options: SessionOptions): AutoSession {
   void start()
 
   return {
-    getSnapshot: () => snapshot,
+    getSnapshot: () => published,
     subscribe(listener) {
       listeners.add(listener)
 
       return () => listeners.delete(listener)
     },
     get adapter() {
-      return adapters[me] ?? null
+      return shown
     },
     answer(answer) {
       const pending = snapshot.ask
