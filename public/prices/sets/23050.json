@@ -1,5 +1,5 @@
 [
-["LOB-EN000","Secret Rare","Unlimited",3.95,486041,39111158,"Tri-Horned Dragon"],
+["LOB-EN000","Secret Rare","Unlimited",3.98,486041,39111158,"Tri-Horned Dragon"],
 ["LOB-EN001","Ultra Rare","Unlimited",39.83,486054,89631139,"Blue-Eyes White Dragon"],
 ["LOB-EN002","Common","Unlimited",0.19,486042,76184692,"Hitotsu-Me Giant"],
 ["LOB-EN003","Super Rare","Unlimited",9.71,486043,45231177,"Flame Swordsman"],
@@ -18,7 +18,7 @@
 ["LOB-EN016","Common","Unlimited",0.27,486062,34460851,"Flame Manipulator"],
 ["LOB-EN017","Common","Unlimited",0.18,486063,36121917,"Monster Egg"],
 ["LOB-EN018","Common","Unlimited",0.18,486064,53293545,"Firegrass"],
-["LOB-EN019","Rare","Unlimited",4.08,486065,17881964,"Darkfire Dragon"],
+["LOB-EN019","Rare","Unlimited",4.07,486065,17881964,"Darkfire Dragon"],
 ["LOB-EN020","Common","Unlimited",0.13,486066,53375573,"Dark King of the Abyss"],
 ["LOB-EN021","Common","Unlimited",0.13,486067,2863439,"Fiend Reflection #2"],
 ["LOB-EN022","Rare","Unlimited",0.34,486068,1641882,"Fusionist"],
@@ -51,7 +51,7 @@
 ["LOB-EN049","Common","Unlimited",0.26,486094,86318356,"Sogen"],
 ["LOB-EN050","Common","Unlimited",0.26,486095,22702055,"Umi"],
 ["LOB-EN051","Common","Unlimited",0.24,486096,59197169,"Yami"],
-["LOB-EN052","Super Rare","Unlimited",1.65,486115,53129443,"Dark Hole"],
+["LOB-EN052","Super Rare","Unlimited",1.7,486115,53129443,"Dark Hole"],
 ["LOB-EN053","Super Rare","Unlimited",3.11,486118,12580477,"Raigeki"],
 ["LOB-EN054","Common","Unlimited",0.24,486119,38199696,"Red Medicine"],
 ["LOB-EN055","Common","Unlimited",0.15,486121,76103675,"Sparks"],
@@ -124,5 +124,5 @@
 ["LOB-EN122","Ultra Rare","Unlimited",16.88,486200,70903634,"Right Arm of the Forbidden One"],
 ["LOB-EN123","Ultra Rare","Unlimited",19,486201,7902349,"Left Arm of the Forbidden One"],
 ["LOB-EN124","Ultra Rare","Unlimited",16.8,486202,33396948,"Exodia the Forbidden One"],
-["LOB-EN125","Secret Rare","Unlimited",3.39,486203,66889139,"Gaia the Dragon Champion"]
+["LOB-EN125","Secret Rare","Unlimited",3.65,486203,66889139,"Gaia the Dragon Champion"]
 ]

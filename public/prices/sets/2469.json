@@ -23,7 +23,7 @@
 ["SS03-ENA22","Common","1st Edition",0.27,196260,18756904,"White Elephant's Gift"],
 ["SS03-ENA23","Common","1st Edition",1.41,196261,45141013,"Heat Wave"],
 ["SS03-ENA24","Common","1st Edition",0.15,196262,52112003,"Card Advance"],
-["SS03-ENA25","Common","1st Edition",0.32,196263,11925569,"Hunting Instinct"],
+["SS03-ENA25","Common","1st Edition",0.31,196263,11925569,"Hunting Instinct"],
 ["SS03-ENA26","Common","1st Edition",0.27,196264,17814387,"Reinforcements"],
 ["SS03-ENA27","Common","1st Edition",0.11,196265,63571750,"Pharaoh's Treasure"],
 ["SS03-ENA28","Common","1st Edition",0.09,196266,82324105,"Limit Impulse"],
@@ -45,7 +45,7 @@
 ["SS03-ENB14","Common","1st Edition",0.15,196293,1474910,"Bee List Soldier"],
 ["SS03-ENB15","Common","1st Edition",0.2,196294,30587695,"Beetron"],
 ["SS03-ENB16","Common","1st Edition",0.15,196295,77007920,"Laser Cannon Armor"],
-["SS03-ENB17","Common","1st Edition",0.26,196296,87430998,"Forest"],
+["SS03-ENB17","Common","1st Edition",0.27,196296,87430998,"Forest"],
 ["SS03-ENB18","Common","1st Edition",0.22,196297,80402389,"Verdant Sanctuary"],
 ["SS03-ENB19","Common","1st Edition",0.24,196298,22991179,"Insect Neglect"],
 ["SS03-ENB20","Common","1st Edition",0.23,196299,43140791,"Worm Bait"],
@@ -60,6 +60,6 @@
 ["SS03-ENB29","Common","1st Edition",0.17,196308,39019325,"Order to Smash"],
 ["SS03-ENBS1","Common","1st Edition",0.13,196235,300203003,"Hyper Metamorphosis"],
 ["SS03-ENBS2","Common","1st Edition",0.16,196236,300203004,"Hidden Parasite"],
-["SS03-ENV01","Ultra Rare","1st Edition",0.43,196237,78986941,"Order to Charge"],
-["SS03-ENV02","Ultra Rare","1st Edition",0.47,196238,98954106,"Jar of Avarice"]
+["SS03-ENV01","Ultra Rare","1st Edition",0.41,196237,78986941,"Order to Charge"],
+["SS03-ENV02","Ultra Rare","1st Edition",0.46,196238,98954106,"Jar of Avarice"]
 ]
