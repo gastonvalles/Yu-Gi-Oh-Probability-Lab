@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { NAMED } from '../app/named-frames'
 import { isKnownVariant, namedOn, partsOf, RULES, startNamedMotion, WATCHED_DATA } from '../app/named-motion'
+import { HOLD_PRESS } from '../components/probability/MatFx'
 import { fakeMotion } from './support/fake-motion'
 
 // Motion 5/5: lo que antes animaba CSS (`animate-…` y los `@keyframes` de index.css y foil.css) lo mueve `motion`. Cada clase `anim-…` del código tiene sus cuadros
@@ -91,6 +92,17 @@ describe('las animaciones con nombre (`anim-…`)', () => {
     await act(async () => {})
     expect(namedOn(element)).toBeUndefined()
     expect(running.animation.cancel).toHaveBeenCalled()
+  })
+
+  it('el `!` de Tailwind no es parte del nombre: mantener apretada una carta corre `hold-press` y gana sobre la otra de la capa', async () => {
+    fakeMotion()
+    stop = startNamedMotion(document.body)
+    const element = await mount(`<div class="anim-pop ${HOLD_PRESS}"></div>`)
+
+    expect(namedOn(element)).toBe('pop')
+    element.setAttribute('data-holding', 'true')
+    await act(async () => {})
+    expect(namedOn(element)).toBe('hold-press')
   })
 
   it('con el movimiento reducido no corre lo que no lo pide (`motion-safe:` y las reglas de las cartas)', async () => {

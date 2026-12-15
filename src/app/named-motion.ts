@@ -121,7 +121,10 @@ function tokenOf(className: string): Token | null {
   const known = tokens.get(className)
   if (known !== undefined) return known
   const parts = partsOf(className)
-  const last = parts.pop()!
+  const raw = parts.pop()!
+  // `!` (al principio o al final) es el «important» de Tailwind: gana sobre las otras de la misma capa.
+  const important = raw.startsWith('!') || raw.endsWith('!')
+  const last = raw.replace(/^!|!$/g, '')
   let token: Token | null = null
 
   if (last.startsWith('anim-')) {
@@ -149,7 +152,7 @@ function tokenOf(className: string): Token | null {
       else if (variant === 'hover') checks.push((element) => element.matches(':hover'))
       else checks.push(() => false)
     }
-    token = { name: last.slice('anim-'.length), slot, weight: checks.length, ok: (element) => checks.every((check) => check(element)) }
+    token = { name: last.slice('anim-'.length), slot, weight: checks.length + (important ? 100 : 0), ok: (element) => checks.every((check) => check(element)) }
   }
   tokens.set(className, token)
   return token
