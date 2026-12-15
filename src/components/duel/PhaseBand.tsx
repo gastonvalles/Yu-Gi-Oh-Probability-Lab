@@ -194,20 +194,14 @@ export function PhaseBand({ cue, hold = false, onIdle }: { cue: PhaseCue | null;
     if (!busy) onIdle?.()
   }, [busy, cue, onIdle])
 
-  // Mientras una carta grande ocupa el centro (`hold`), la banda espera montada e invisible (se funde; no se corta ni vuelve a entrar desde cero al soltarse), y su reloj sigue.
-  const layer = useRef<HTMLDivElement>(null)
-  const held = useRef(hold)
-  useLayoutEffect(() => {
-    if (held.current !== hold) play(layer.current, [{ opacity: hold ? 1 : 0 }, { opacity: hold ? 0 : 1 }], 200, { easing: EASE_OUT })
-    held.current = hold
-  }, [hold])
-  const layerClass = cx(LAYER, hold && 'opacity-0')
+  // Mientras una carta grande ocupa el centro (`hold`), la banda espera montada e invisible (no se corta ni vuelve a entrar desde cero al soltarse), y su reloj sigue.
+  const layer = cx(LAYER, hold && 'opacity-0')
 
   if (turn) {
     const fromLeft = turn.side === 'mine'
 
     return (
-      <div ref={layer} aria-hidden="true" data-fx="banner" data-turn="" data-side={turn.side} className={cx(layerClass, TURN_HEIGHT)} style={PLACE}>
+      <div aria-hidden="true" data-fx="banner" data-turn="" data-side={turn.side} className={cx(layer, TURN_HEIGHT)} style={PLACE}>
         <Slide key={turn.key} fromLeft={fromLeft} size="100%" leaving={turnLeaving} ms={250} onGone={() => setTurn(null)} className={cx(BOX, 'relative', BAND[turn.side])}>
           <TurnFace fromLeft={fromLeft} />
         </Slide>
@@ -218,7 +212,7 @@ export function PhaseBand({ cue, hold = false, onIdle }: { cue: PhaseCue | null;
   const fromLeft = shown.side === 'mine'
 
   return (
-    <div ref={layer} aria-hidden="true" data-fx="banner" data-side={shown.side} className={cx(layerClass, HEIGHT)} style={PLACE}>
+    <div aria-hidden="true" data-fx="banner" data-side={shown.side} className={cx(layer, HEIGHT)} style={PLACE}>
       <Slide key={shown.side} fromLeft={fromLeft} size="100%" leaving={leaving} ms={200} onGone={() => setShown(null)} className={cx(BOX, BAND[shown.side])}>
         <Slide key={shown.key} fromLeft={fromLeft} size="2rem" ms={200} delay={100} className={TEXT}>
           {nameOf(shown.phase)}
