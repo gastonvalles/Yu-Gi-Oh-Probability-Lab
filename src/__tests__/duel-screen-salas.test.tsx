@@ -352,6 +352,33 @@ describe('la pantalla del duelo', () => {
     expect(within(host.container).getByRole('button', { name: 'Estoy listo' })).toBeEnabled()
   })
 
+  it('lo prohibido del formato se avisa antes de entrar: en el inicio de Online y en la hoja de las reglas, mientras se elige el formato', () => {
+    const banned = [...mainIds.slice(1), 'card-440556-1']
+    const bannedCard = { ygoprodeckId: 440556, banlist: { tcg: 'forbidden', ocg: null, goat: null }, genesys: { points: null } } as unknown as ApiCardReference
+    const bannedCards = new Map<string, { name: string; apiCard: ApiCardReference | null }>([...cardsById, ['card-440556-1', { name: 'Bahamut Shark', apiCard: bannedCard }]])
+    const view = render(<DuelScreen {...screenProps({ mainIds: banned, cardsById: bannedCards })} />)
+
+    // En el inicio, con las reglas que se recuerdan (TCG): lo mismo que diría la sala.
+    expect(within(view.container).getByText('Tu deck no cumple el formato TCG. Cambialo en el builder o elegí otro:')).toBeInTheDocument()
+    expect(within(view.container).getByText(/Bahamut Shark está prohibida en TCG/)).toBeInTheDocument()
+
+    // En la hoja, debajo del formato: sigue al que se elige, antes de abrir la sala.
+    openRules(view)
+    expect(within(rulesDialog()).getByText(/Bahamut Shark está prohibida en TCG/)).toBeInTheDocument()
+    fireEvent.change(within(rulesDialog()).getByRole('combobox', { name: 'Formato' }), { target: { value: 'ocg' } })
+    expect(within(rulesDialog()).queryByText(/Bahamut Shark/)).not.toBeInTheDocument()
+    fireEvent.click(within(rulesDialog()).getByRole('button', { name: 'Guardar reglas' }))
+
+    // Guardadas con OCG, el inicio deja de avisar.
+    expect(within(view.container).queryByText(/Bahamut Shark/)).not.toBeInTheDocument()
+  })
+
+  it('un deck que cumple el formato no lleva ningún aviso en el inicio', () => {
+    const view = render(<DuelScreen {...screenProps()} />)
+
+    expect(within(view.container).queryByText(/no cumple el formato/)).not.toBeInTheDocument()
+  })
+
   it('un Match se elige al crear la sala y las dos pantallas muestran el marcador en la mesa', () => {
     // Escritorio: ahí la barra dice el turno, el Match y el registro (hasta 1100 px lo dicen la chapa y el chat).
     asDesktop()

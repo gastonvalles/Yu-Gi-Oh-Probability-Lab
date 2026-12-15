@@ -258,6 +258,15 @@ export function TheirHand({
 
     return { x: offset + index * layout.step, y: below ? raise : -raise, rotate: (below ? 1 : -1) * fanAngle(index, shown, 2.2) }
   }
+  const transformAt = (index: number) => {
+    const pose = poseAt(index)
+
+    return `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rotate}deg)`
+  }
+  // La `transform` que React le escribe ahora a cada carta: el reparto termina dejándole ésta (como `PracticeHand`), no la que tenía al despegar. Mientras vuela se reparten otras y
+  // el abanico la corre; volver a la de antes la dejaba clavada en el abanico de cuando salió (medido: la mano de 5 con un hueco, la 2.ª, 3.ª y 4.ª corridas a la derecha).
+  const transformAtRef = useRef(transformAt)
+  transformAtRef.current = transformAt
   // Las cartas que se suman mientras se reparte salen del deck (`dealFrom`), como en `PracticeHand`: el camino y el giro en una sola animación, que se cancela al terminar.
   const dealtRef = useRef(shown)
 
@@ -278,7 +287,9 @@ export function TheirHand({
       if (typeof card?.animate !== 'function') continue
       const to = poseAt(index)
       const start = { x: deck.left + deck.width / 2 - area.left - layout.cardWidth / 2, y: deck.top + deck.height / 2 - area.top - (below ? 0 : room - height) - height / 2 }
-      playFrames(card, dealFrames({ ...start, rotate: -10, scale: Math.max(0.3, deck.width / layout.cardWidth), opacity: 0.9 }, { ...to, scale: 1, opacity: 1 }, 24), DEAL_MS)
+      playFrames(card, dealFrames({ ...start, rotate: -10, scale: Math.max(0.3, deck.width / layout.cardWidth), opacity: 0.9 }, { ...to, scale: 1, opacity: 1 }, 24), DEAL_MS, {
+        back: (property, before) => (property === 'transform' && card.isConnected ? transformAtRef.current(index) : before),
+      })
       // Boca arriba: el dorso se ve hasta quedar de canto, con el mismo reloj que el giro.
       const back = card.querySelector('[data-deal-back]')
 
@@ -363,7 +374,6 @@ export function TheirHand({
       <div data-pointed={pointed ? 'true' : undefined} className="pointer-events-auto absolute inset-y-0" style={fanBox} />
       <div role={open ? 'group' : 'img'} aria-label={label ?? (cards ? (cards.includes(null) ? (cards.some(Boolean) ? t('duel.hand.theirsPublic', { count: cards.length, cards: cards.flatMap((card) => (card ? [card.name] : [])).join(', ') }) : t('duel.hand.theirs', { count })) : t('duel.hand.theirsShown', { cards: cards.map((card) => card!.name).join(', ') })) : t('duel.hand.theirs', { count }))} className="absolute inset-0 z-7">
         {Array.from({ length: shown }, (_, index) => {
-          const pose = poseAt(index)
           const turning = turn?.indices.includes(index) ? turn : null
           // Girando hacia el dorso, la cara que llega en `cards` es la que se va: va encima y la carta ya es de dorso.
           const leaving = turning?.to === 'down' ? (cards?.[index] ?? null) : null
@@ -379,7 +389,7 @@ export function TheirHand({
               // Con la mano tocable para marcarla, lo que está de dorso deja pasar el toque al botón de marcar, que queda debajo mientras haya cartas que se abren.
               // La que gira queda encima de sus vecinas mientras se muestra: encimadas en el abanico, de ella se veía una franja.
               className={cx('absolute left-0 block aspect-[421/614] overflow-hidden', open && onMark && !card ? 'pointer-events-none' : 'pointer-events-auto', turning && 'z-1', below ? 'top-0' : 'bottom-0', CARD_SHADOW, THEIR_HAND_BACK_MOTION)}
-              style={{ width: layout.cardWidth, transform: `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rotate}deg)` }}
+              style={{ width: layout.cardWidth, transform: transformAt(index) }}
             >
               {/* La cara (o el dorso) con su aro: giran juntos. */}
               <span data-turn-main="" className="relative block h-full w-full">

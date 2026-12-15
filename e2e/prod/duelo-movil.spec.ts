@@ -316,8 +316,12 @@ const SEEDED = () => {
 }
 
 const SPELL = { cardType: 'Spell Card', frameType: 'spell', race: 'Normal', attribute: null, level: null, atk: null, def: null }
+// Un texto larguísimo (como el de Tri-Brigade Fraktall o un Lunalight): con la ficha abierta, lo que se desplaza es el texto y las jugadas quedan a la vista, abajo.
+const LONG_TEXT = Array.from({ length: 14 }, (_, index) => `A ferocious beast-warrior born from genetic experiments (${index + 1}): its howl shakes the ground and its claws cut through steel.`).join(' ')
 const WARWOLF = { cardType: 'Normal Monster', frameType: 'normal', race: 'Beast-Warrior', attribute: 'EARTH', level: 4, atk: '2000', def: '100' }
 const duelDeck = stateOf([...Array.from({ length: 20 }, () => card(69247929, 'Gene-Warped Warwolf', WARWOLF)), ...Array.from({ length: 20 }, () => card(19523799, 'Ookazi', SPELL))])
+/** El mismo deck con el texto larguísimo: sólo en el celular (en escritorio el texto va en el panel de detalle de la izquierda, que no es lo que se mide acá). */
+const longDeck = stateOf([...Array.from({ length: 20 }, () => card(69247929, 'Gene-Warped Warwolf', { ...WARWOLF, description: LONG_TEXT })), ...Array.from({ length: 20 }, () => card(19523799, 'Ookazi', SPELL))])
 
 const PHASE = 'button[aria-label^="Fases: "]'
 const phaseButton = (page: Page) => page.getByRole('button', { name: /^Fases: / })
@@ -441,9 +445,9 @@ const MENU_OWN = /\b(Turno|Main Phase|Standby Phase|Draw Phase|Battle Phase|End 
 test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio publicado o un dev server)', () => {
   test.skip(({ baseURL }) => /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/.test(baseURL ?? ''), 'necesita /auto-data/* y el núcleo: no están en un preview local')
 
-  test.beforeEach(async ({ context }) => {
+  test.beforeEach(async ({ context, isMobile }) => {
     await context.addInitScript(SEEDED)
-    await prepare(context, true, duelDeck)
+    await prepare(context, true, isMobile ? longDeck : duelDeck)
   })
 
   // V-01 (celular, en 3D) y V-04 (escritorio, en 3D): el turno entero con las piezas del kit. Un solo duelo y muchos pasos: arrancar el núcleo cuesta.
@@ -497,7 +501,8 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
       const text = await sheet.innerText()
       expect(text, `la ficha de ${name} no repite ni la fase ni el turno`).not.toMatch(MENU_OWN)
       expect(text, 'la ficha no dice «Mano»: ya la tocaste ahí').not.toMatch(/\bMano\b/)
-      await expect(sheet.getByRole('menuitem')).toHaveText(['Colocar', 'Invocación Normal'])
+      // En el celular la fila dice el nombre corto («Invocar»; el entero, en su nombre accesible): una sola fila, aun con tres jugadas.
+      await expect(sheet.getByRole('menuitem')).toHaveText(isMobile ? ['Colocar', 'Invocar'] : ['Colocar', 'Invocación Normal'])
       await expect(page.locator('[data-prompt-turn], [data-panel-fold]')).toHaveCount(0)
       await expectReachable(sheet.getByRole('menuitem'), 'jugadas')
       await expectActionRow(page, 'ficha del monstruo', !isMobile)
@@ -514,8 +519,72 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
       expect(await actionsAtBottom(sheet), 'los botones son el borde de abajo del menú: fuera de lo que se desplaza y a no más que su relleno del borde').toBe(true)
       if (isMobile) {
         expect(await alphaOf(sheet), 'alfa del fondo de la ficha').toBe(1)
-        await expect(sheet.getByRole('button', { name: /^Minimizar/ })).toBeVisible()
-        // La miniatura de la cabeza es el botón que abre la carta en grande (≥ 44 px, con su nombre accesible), y cerrar el visor deja la ficha.
+        // Gastón (2026-12-13): la ficha sale cerrada, baja y pegada abajo, sin barra, ⠿, esquina ni X a la vista; el campo y lo de arriba de tu mano, a la vista; una sola fila de botones.
+        await expect(sheet).toHaveAttribute('data-sheet', 'closed')
+        await expect(sheet.locator('[data-window-bar], [data-window-corner]')).toHaveCount(0)
+        const toggle = sheet.getByRole('button', { name: 'Ver el detalle' })
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+        const closed = (await boxOf(page, '[data-auto-panel][data-sheet]'))!
+        expect(closed.h, 'la ficha cerrada, baja').toBeLessThanOrEqual(170)
+        const fieldBox = (await boxOf(page, '[aria-label="Campo"]'))!
+        expect(closed.y, 'la ficha cerrada no tapa el campo').toBeGreaterThanOrEqual(fieldBox.y + fieldBox.h)
+        expect(closed.y - (await boxOf(page, '[role=list][aria-label=Mano]'))!.y, 'deja a la vista lo de arriba de tu mano').toBeGreaterThanOrEqual(40)
+        expect(new Set(await sheet.getByRole('menuitem').evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)))).size, 'una sola fila de botones').toBe(1)
+        // Gastón: «no tengo la opción de tocar la carta y agrandarla»: cerrada, la miniatura (≥ 44 px) también abre la carta en grande, y al cerrar el visor vuelve la ficha.
+        const peekThumb = sheet.getByRole('button', { name: 'Ver carta', exact: true })
+        const peekBox = (await peekThumb.boundingBox())!
+        expect(Math.min(peekBox.width, peekBox.height), 'la miniatura cerrada se toca con el dedo (≥ 44 px)').toBeGreaterThanOrEqual(43.5)
+        await press(peekThumb, isMobile)
+        await expect(page.getByRole('dialog', { name: `Detalle de ${name}` }), 'tocar la miniatura de la ficha cerrada abre la carta en grande').toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(page.getByRole('dialog', { name: `Detalle de ${name}` })).toHaveCount(0)
+        await expect(sheet, 'cerrar el visor vuelve a la ficha').toHaveAttribute('data-sheet', 'closed')
+        // Abierta («detalle»): los botones no se mueven, ni al final ni en el pase (se muestrea cada cuadro); con un efecto larguísimo, se desplaza el texto y la fila queda dentro de la pantalla.
+        const rowBefore = (await boxOf(page, '[data-auto-panel] [role=menu]'))!
+        const watchRow = () => page.evaluate(() => {
+          const seen = { top: [Infinity, -Infinity], bottom: -Infinity, vh: window.innerHeight }
+          const w = window as unknown as { __row: typeof seen; __rowRaf: number }
+          w.__row = seen
+          const sample = () => {
+            const box = document.querySelector('[data-auto-panel][data-sheet] [role=menu]')?.getBoundingClientRect()
+            if (box) {
+              seen.top = [Math.min(seen.top[0]!, box.top), Math.max(seen.top[1]!, box.top)]
+              seen.bottom = Math.max(seen.bottom, box.bottom)
+            }
+            w.__rowRaf = requestAnimationFrame(sample)
+          }
+          sample()
+        })
+        const readRow = async () => {
+          await page.waitForTimeout(400)
+          return page.evaluate(() => { const w = window as unknown as { __row: { top: number[]; bottom: number; vh: number }; __rowRaf: number }; cancelAnimationFrame(w.__rowRaf); return w.__row })
+        }
+        await watchRow()
+        await press(sheet.getByRole('button', { name: 'Ver el detalle' }), isMobile)
+        await expect(sheet).toHaveAttribute('data-sheet', 'open')
+        await expect.poll(async () => (await boxOf(page, '[data-auto-panel] [role=menu]'))!.y, { message: 'los botones no se mueven al abrirla' }).toBe(rowBefore.y)
+        const opening = await readRow()
+        expect(opening.top[1]! - opening.top[0]!, 'la fila de botones, quieta en el pase al abrir').toBeLessThanOrEqual(0.5)
+        expect(opening.bottom, 'la fila de botones, dentro de la pantalla en el pase al abrir').toBeLessThanOrEqual(opening.vh)
+        const scroller = sheet.locator('[data-panel-body]')
+        expect(await scroller.evaluate((node) => node.scrollHeight > node.clientHeight + 1), 'el efecto larguísimo no entra: se desplaza adentro').toBe(true)
+        expect(await scroller.evaluate((node) => getComputedStyle(node).overflowY), 'lo que se desplaza es el detalle').toBe('auto')
+        const open = (await boxOf(page, '[data-auto-panel] [role=menu]'))!
+        expect(open.y + open.h, 'abierta, la fila de botones dentro de la pantalla').toBeLessThanOrEqual(await page.evaluate(() => window.innerHeight))
+        expect(open.y, 'abierta, la fila de botones dentro de la pantalla').toBeGreaterThanOrEqual(0)
+        await expectReachable(sheet.getByRole('menuitem'), 'jugadas con la ficha abierta')
+        // El pase al cerrarla: el detalle baja por detrás de la fila, que no se mueve; y se vuelve a abrir.
+        await watchRow()
+        await press(sheet.getByRole('button', { name: 'Ver menos' }), isMobile)
+        await expect(sheet).toHaveAttribute('data-sheet', 'closed')
+        const closing = await readRow()
+        expect(closing.top[1]! - closing.top[0]!, 'la fila de botones, quieta en el pase al cerrar').toBeLessThanOrEqual(0.5)
+        expect(closing.bottom, 'la fila de botones, dentro de la pantalla en el pase al cerrar').toBeLessThanOrEqual(closing.vh)
+        await press(sheet.getByRole('button', { name: 'Ver el detalle' }), isMobile)
+        await expect(sheet).toHaveAttribute('data-sheet', 'open')
+        const gap = await sheet.evaluate((root) => root.querySelector('[role=menu]')!.getBoundingClientRect().top - Math.max(...Array.from(root.querySelectorAll('[data-panel-body] p, [data-panel-body] h2, [data-panel-body] figure')).map((node) => node.getBoundingClientRect().bottom)))
+        expect(gap, 'del fin del texto a la fila de botones').toBeLessThanOrEqual(24)
+        // La carta grande es el botón que la abre en grande (≥ 44 px, con su nombre accesible), y cerrar el visor deja la ficha.
         const thumb = sheet.getByRole('button', { name: 'Ver carta', exact: true })
         const thumbBox = (await thumb.boundingBox())!
         expect(Math.min(thumbBox.width, thumbBox.height), 'la miniatura se toca con el dedo (≥ 44 px)').toBeGreaterThanOrEqual(43.5)
@@ -537,11 +606,13 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
       await expect(zones.first()).toBeVisible()
       if (isMobile) {
         await expect(page.getByText(/^Elegí una casilla$/).first(), 'la frase corta: la carta ya está levantada en tu mano').toBeVisible()
+        await expect(page.getByText(`para Invocar a ${name}`), 'debajo, para qué y de qué carta').toBeVisible()
         await expect(page.locator('[data-auto-panel]'), 'la hoja de la ficha se fue: sólo queda la tira').toHaveCount(0)
         const cancel = page.getByRole('button', { name: 'Cancelar', exact: true })
         await expect(cancel).toBeVisible()
         const stripHeight = await cancel.evaluate((button) => { let node: HTMLElement | null = button.parentElement; while (node && !/Elegí una casilla/.test(node.innerText)) node = node.parentElement; return node ? node.getBoundingClientRect().height : 9999 })
         expect(stripHeight, 'elegir en la mesa: una tira de un renglón y ≤ 56 px').toBeLessThanOrEqual(56)
+        expect((await cancel.boundingBox())!.x, '«Cancelar» a la izquierda de la frase').toBeLessThan((await page.getByText(/^Elegí una casilla$/).first().boundingBox())!.x)
       }
       await press(zones.nth(Math.min(2, (await zones.count()) - 1)), isMobile)
     })
@@ -747,7 +818,8 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
       expect(await page.locator('[data-life-badge][data-lp=mine]').evaluate((node) => getComputedStyle(node).borderTopWidth), 'tu chapa en el turno del rival').not.toBe('3px')
       // TI-208: la fase se anuncia con una banda que cruza el campo por la fila del botón de fase, del color de quien juega (la tuya violeta, la del rival lima), sólo con el nombre de la fase, sin atajar toques; el turno lo dice
       // el color y la chapa (ningún otro texto escribe la fase ni «Turno de…»), y se anuncia además en un `role="status"` oculto.
-      await expect.poll(() => page.evaluate(() => (window as unknown as { __phase: { bands: { side: string }[] } }).__phase.bands.filter((band) => band.side === 'theirs').length), { message: 'la banda de fase del rival' }).toBeGreaterThan(0)
+      // La de fase, no la de «Cambio de turno» (también del rival, y llega ~1,3 s antes): con ella sola, lo que sigue miraba antes de que pasara la primera banda de fase.
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __phase: { bands: { side: string; turn: boolean }[] } }).__phase.bands.filter((band) => band.side === 'theirs' && !band.turn).length), { message: 'la banda de fase del rival' }).toBeGreaterThan(0)
       const phaseSeen = (await page.evaluate(() => (window as unknown as { __phase: unknown }).__phase)) as { texts: string[]; bands: { side: string; turn: boolean; text: string; pe: string; hidden: string | null; image: string; color: string; mid: number; height: number }[]; status: string[] }
       expect(phaseSeen.texts, 'ningún texto suelto escribe la fase ni de quién es el turno').toEqual([])
       const colorOf = (token: string) =>

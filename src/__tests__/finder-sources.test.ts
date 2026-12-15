@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Expansion, ExpansionCard } from '../app/card-prices'
 import { META_DECKS } from '../app/meta'
 import { getReplayEntries } from '../app/replays'
 import { findDeckResults, findReplayResults } from '../components/shell/finder-decks'
-import { cardResult, findExpansionResults, findPrintResults, setCodePrefix } from '../components/shell/finder-sources'
+import { buildBanlistsHash, readBanlistsHash } from '../app/banlists'
+import { applyLocale, loadLocale } from '../i18n'
+import { cardResult, findBanlistResults, findExpansionResults, findPrintResults, parseBanlistQuery, setCodePrefix } from '../components/shell/finder-sources'
 
 const EXPANSIONS: Expansion[] = [
   { id: 1, name: 'Legend of Blue Eyes White Dragon', date: '2002-03-08', count: 126, code: 'LOB' },
@@ -15,6 +17,8 @@ const EXPANSIONS: Expansion[] = [
 const card = (code: string, rarity: string, productId: number): ExpansionCard => ({ cardId: 1, name: 'Blue-Eyes White Dragon', code, rarity, edition: '1st Edition', market: 1, url: '', productId, variant: '' })
 
 describe('el superbuscador: de dónde saca los resultados', () => {
+  afterEach(() => applyLocale('es'))
+
   it('un deck de torneo se encuentra por quien lo jugó y lleva a su link directo', () => {
     const deck = META_DECKS.decks.find((candidate) => candidate.player) ?? META_DECKS.decks[0]!
     const found = findDeckResults(deck.player ?? deck.name, 100)
@@ -66,5 +70,46 @@ describe('el superbuscador: de dónde saca los resultados', () => {
     const dark = { ygoprodeckId: 46986414, name: 'Dark Magician', cardType: 'Normal Monster', archetype: 'Dark Magician' } as never
 
     expect(cardResult(dark)).toMatchObject({ id: 'card:46986414', label: 'Dark Magician', hint: 'Normal Monster · Dark Magician', action: { type: 'card' } })
+  })
+
+  it('una fecha de banlist lleva a esa lista en Banlists, escrita con números o con el nombre del mes, en los dos idiomas', () => {
+    const ids = (query: string) => findBanlistResults(query).map((result) => result.id)
+
+    expect(ids('banlist 2024-01')).toEqual(['banlist:tcg:2024-01-01', 'banlist:ocg:2024-01-01'])
+    expect(ids('lista de prohibidas octubre 2023')).toEqual(['banlist:ocg:2023-10-01', 'banlist:tcg:2023-09-25'])
+    // El mes en inglés también vale con la página en español.
+    expect(ids('banlist tcg september 2023')).toEqual(['banlist:tcg:2023-09-25'])
+    expect(ids('ocg 01/2024')).toEqual(['banlist:ocg:2024-01-01'])
+    // El año solo: las de ese año, las más nuevas primero (hasta cuatro).
+    expect(ids('banlist tcg 2024')).toEqual(['banlist:tcg:2024-12-09', 'banlist:tcg:2024-09-02', 'banlist:tcg:2024-04-15', 'banlist:tcg:2024-01-01'])
+
+    const [first] = findBanlistResults('banlist tcg 2024-01')
+
+    expect(first).toMatchObject({ group: 'Banlists', label: 'Banlist TCG · 1 de enero de 2024', icon: 'ban', action: { type: 'hash', hash: '#banlists?region=tcg&date=2024-01-01' } })
+    expect(first?.hint).toMatch(/^\d+ cartas en la lista$/)
+  })
+
+  it('en inglés, con las palabras de la página en inglés', async () => {
+    await loadLocale('en')
+    applyLocale('en')
+
+    expect(findBanlistResults('TCG forbidden list of October 2023').map((result) => result.id)).toEqual(['banlist:tcg:2023-09-25'])
+    expect(findBanlistResults('tcg 2024-01')[0]?.label).toBe('Banlist TCG · January 1, 2024')
+  })
+
+  it('sin un año, o con palabras que no son de una banlist, no hay banlist', () => {
+    expect(parseBanlistQuery('banlist')).toBeNull()
+    expect(parseBanlistQuery('octubre')).toBeNull()
+    expect(parseBanlistQuery('tin 2024')).toBeNull()
+    expect(parseBanlistQuery('LOB-EN001')).toBeNull()
+    expect(parseBanlistQuery('banlist 2024-13')).toBeNull()
+    expect(parseBanlistQuery('1 de abril de 2024')).toEqual({ year: 2024, month: 4, region: null })
+  })
+
+  it('el link de una banlist se lee de vuelta sólo si la lista existe', () => {
+    expect(readBanlistsHash(buildBanlistsHash({ region: 'ocg', date: '2024-01-01' }))).toEqual({ region: 'ocg', date: '2024-01-01' })
+    expect(readBanlistsHash('#banlists?region=tcg&date=1999-01-01')).toBeNull()
+    expect(readBanlistsHash('#banlists?region=goat&date=2024-01-01')).toBeNull()
+    expect(readBanlistsHash('#expansions?set=1')).toBeNull()
   })
 })

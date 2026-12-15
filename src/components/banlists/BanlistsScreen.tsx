@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
 import {
   BANLISTS_FETCHED_AT,
@@ -8,13 +8,14 @@ import {
   formatBanlistDate,
   isUpcoming,
   listedCards,
+  readBanlistsHash,
   type Banlist,
   type BanlistRegion,
 } from '../../app/banlists'
 import { buildCardNavigation, neighborsAt } from '../../app/card-neighbors'
 import { cardSmallImageUrl } from '../../app/card-prices'
 import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
-import { useMetaRegion } from '../../app/use-meta-region'
+import { setMetaRegion, useMetaRegion } from '../../app/use-meta-region'
 import { formatInteger, normalizeSearchText } from '../../app/utils'
 import { formatDay, t } from '../../i18n'
 import { useAppSelector } from '../../app/store-hooks'
@@ -67,7 +68,8 @@ interface Entry {
 /**
  * Las banlists históricas del TCG y del OCG, para navegarlas a gusto: se elige la región y la lista (una por una, o con las flechas de la más vieja
  * a la más nueva) y se ve qué cambió respecto de la anterior, como lo anuncia Konami (prohibidas, limitadas, semi-limitadas y liberadas), o la lista
- * completa. Tocar una carta abre su detalle.
+ * completa. Tocar una carta abre su detalle. El hash puede pedir una lista (`#banlists?region=tcg&date=2024-01-01`, a donde lleva el buscador de la app al escribir
+ * una fecha): abre esa, en su región.
  */
 export function BanlistsScreen() {
   const deckFormat = useAppSelector((state) => state.settings.deckFormat)
@@ -75,7 +77,7 @@ export function BanlistsScreen() {
   // Arranca en la región del formato del builder; después se cambia desde el encabezado (vale también para los tier lists y los decks de torneo).
   const region = useMetaRegion(deckFormat === 'ocg' ? 'ocg' : 'tcg')
   const lists = banlistsOf(region)
-  const [picked, setPicked] = useState<{ region: BanlistRegion; date: string } | null>(null)
+  const [picked, setPicked] = useState<{ region: BanlistRegion; date: string } | null>(() => readBanlistsHash(window.location.hash))
   const [view, setView] = useState<View>('changes')
   const [query, setQuery] = useState('')
   const [opened, setOpened] = useState<{ cardId: number; status: BanlistStatus } | null>(null)
@@ -109,6 +111,29 @@ export function BanlistsScreen() {
     [sections, words],
   )
   const open = useCallback((cardId: number, status: BanlistStatus) => setOpened({ cardId, status }), [])
+
+  // La lista que pide el link manda también la región; antes de pintar, para no mostrar un instante la de otra región.
+  const [linkedRegion] = useState(() => readBanlistsHash(window.location.hash)?.region ?? null)
+
+  useLayoutEffect(() => {
+    if (linkedRegion) setMetaRegion(linkedRegion)
+  }, [linkedRegion])
+
+  // Un link con la pantalla ya abierta (el buscador de la app) cambia el hash sin remontarla.
+  useEffect(() => {
+    const handleHashChange = () => {
+      const link = readBanlistsHash(window.location.hash)
+
+      if (link) {
+        setMetaRegion(link.region)
+        setPicked(link)
+      }
+    }
+
+    window.addEventListener('hashchange', handleHashChange)
+
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
   // Las cartas tal como se ven, sección por sección: de ahí salen la anterior y la siguiente del detalle.
   const openable = useMemo(() => visible.flatMap(({ status, entries }) => entries.map((entry) => ({ cardId: entry.cardId, status }))), [visible])
   const navigation = useMemo(() => {
@@ -123,7 +148,13 @@ export function BanlistsScreen() {
 
   // Las listas que se anunciaron y todavía no rigen van antes de la vigente: la vigente es la primera que ya rige.
   const status = isUpcoming(list) ? t('catalog.banlists.upcoming') : index === lists.findIndex((candidate) => !isUpcoming(candidate)) ? t('catalog.banlists.current') : null
-  const pick = (nextIndex: number) => setPicked({ region, date: lists[nextIndex]!.date })
+  // Elegir otra lista suelta la del link: recargar no la vuelve a pedir.
+  const choose = (date: string) => {
+    setPicked({ region, date })
+
+    if (readBanlistsHash(window.location.hash)) window.history.replaceState(null, '', '#banlists')
+  }
+  const pick = (nextIndex: number) => choose(lists[nextIndex]!.date)
   const total = sections.reduce((sum, section) => sum + section.entries.length, 0)
 
   return (
@@ -179,7 +210,7 @@ export function BanlistsScreen() {
                 className="absolute inset-0 size-full cursor-pointer appearance-none rounded-control opacity-0 [color-scheme:dark] focus-visible:outline-none [&_option]:bg-secondary [&_option]:text-foreground"
                 value={list.date}
                 aria-label={t('catalog.banlists.pickLabel')}
-                onChange={(event) => setPicked({ region, date: event.target.value })}
+                onChange={(event) => choose(event.target.value)}
               >
                 {lists.map((option) => (
                   <option key={option.date} value={option.date}>

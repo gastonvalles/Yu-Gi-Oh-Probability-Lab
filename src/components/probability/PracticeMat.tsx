@@ -2714,8 +2714,9 @@ function PracticeMatBody({
   const deckLink = pileLinksOf(state.deck, scene?.links)
   const targetedIds = useMemo(() => new Set([...state.targeted, ...(rivalMarks?.cards ?? [])]), [state.targeted, rivalMarks])
   // La carta de la que se está viendo el menú lleva un marco celeste mientras tanto.
-  // En el celular la hoja tapa la mano: una carta de la mano no se levanta (quedaba encima de los botones); la del campo sí lleva el marco.
-  const selectedId = menu?.kind === 'card' && !(!isDesktop && menuWhere?.kind === 'pile' && menuWhere.pile === 'hand') ? menu.id : null
+  // En el celular la hoja tapa la mano: una carta de la mano no se levanta (quedaba encima de los botones); la del campo sí lleva el marco. La ficha del automático es baja y deja ver lo de
+  // arriba de tu mano: ahí la carta elegida sí se levanta.
+  const selectedId = menu?.kind === 'card' && !(!isDesktop && !autoMenus && menuWhere?.kind === 'pile' && menuWhere.pile === 'hand') ? menu.id : null
   // La mano del rival del simulador de handtraps: sólo en la práctica, y sólo si se repartió.
   const rivalHand = hasRivalStrip ? (state.rival?.hand ?? null) : null
 
@@ -2912,6 +2913,8 @@ function PracticeMatBody({
             : null)
   // De qué carta es lo que se elige y si es su costo o su efecto (`AskWhy`): debajo de lo que se pide, en el estado y en el visor.
   const pickWhy = pickingText !== null ? (duel?.auto?.why ?? null) : null
+  // Debajo de «Elegí una casilla» en el celular: qué jugada y de qué carta (`zonePlayText`). En escritorio la frase va sola, como siempre.
+  const zoneDetail = !isDesktop && !pickWhy ? (duel?.auto?.zonePick?.detail ?? null) : null
   // Eligiendo (una zona, Sacrificios, materiales o a quién ponerle contadores) las fases y el replay se van y el estado pide lo que falta.
   const choosing = picking !== null || counterMode !== null || pickingText !== null
 
@@ -3226,6 +3229,14 @@ function PracticeMatBody({
     >
       {pickingText ? (
         <>
+          {/* En el celular, «Cancelar» del automático va primero, a la izquierda (la frase a su derecha): lo que elegís en la mesa queda arriba, al alcance; el único botón de la tira lleva caja. */}
+          {duel?.auto && pickCancel && !isDesktop ? (
+            <span className="flex shrink-0">
+              <Button variant={autoPick?.done ? 'tertiary' : 'secondary'} size="sm" className="min-h-11! px-3" onClick={pickCancel}>
+                {t('common.cancel')}
+              </Button>
+            </span>
+          ) : null}
           {pickWhy ? (
             // Pegado abajo: la hoja de la cadena del celular se apoya sobre el borde de arriba del estado.
             <span className="grid min-w-0 flex-1 self-end pb-1">
@@ -3236,10 +3247,16 @@ function PracticeMatBody({
               </span>
               <AskWhy why={pickWhy} />
             </span>
+          ) : zoneDetail ? (
+            // En el celular, debajo, para qué y de qué carta («para Invocar a …»).
+            <span className="grid min-w-0 flex-1">
+              <span className="truncate font-semibold leading-tight text-accent">{pickingText}</span>
+              <span className="truncate leading-tight text-muted">{zoneDetail}</span>
+            </span>
           ) : (
             <span className="line-clamp-2 min-w-0 flex-1 font-semibold leading-tight text-accent">{pickingText}</span>
           )}
-          {duel?.auto ? (pickCancel ? <Button variant="tertiary" size="sm" className="px-3" onClick={pickCancel}>{t('common.cancel')}</Button> : null) : (
+          {duel?.auto ? (pickCancel && isDesktop ? <Button variant="tertiary" size="sm" className="px-3" onClick={pickCancel}>{t('common.cancel')}</Button> : null) : (
           <Button variant={counterMode !== null ? 'primary' : 'tertiary'} size="sm" className="px-3" onClick={() => { setPicking(null); setCounterMode(null) }}>
             {counterMode !== null ? t('practice.mat.pickDone') : t('common.cancel')}
           </Button>
@@ -3547,10 +3564,10 @@ function PracticeMatBody({
         {/* Cuando la mano recibe una carta (robada, buscada o devuelta), se enmarca un instante en celeste. */}
         {/* Repasando un combo en un duelo de escritorio, tu mano se achica como `REVIEW_HAND`: la barra del replay va debajo, a lo largo de la mesa, y le tapaba la franja de abajo. Con poco
             alto (46 rem o menos, la mesa angosta: 1101 × 700), al 66 % y sin bajar: al 72 % le asomaban 9 px debajo de la barra. En el celular, con una hoja abierta (la ficha, una pregunta, un
-            visor), tu mano se atenúa: la hoja es lo que se lee (pieza P-03). */}
+            visor), tu mano se atenúa: la hoja es lo que se lee (pieza P-03); con la ficha baja del automático, no (queda a la vista, con la carta elegida levantada). */}
         {/* En la práctica, Deshacer va abajo a la derecha (Gastón, 2026-11-19): en el celular, en el aire de arriba de tu mano; en escritorio, a su costado, en el lugar que la mano deja a cada lado
             (`px-13`: centrada como siempre; con una mano de más de seis cartas, éstas se juntan un poco en vez de pasar por debajo del botón). */}
-        <div className={cx('relative', !duel && 'min-[1101px]:px-13', duel && 'pointer-events-none z-10', phone && 'transition-opacity duration-150 motion-reduce:transition-none', phone && ((menu !== null && menu.kind !== 'phases') || pileSheet || asking) && 'opacity-35', duel && isDesktop && replayBar && 'origin-top translate-y-1 scale-72 [@media(max-height:46rem)]:translate-y-0 [@media(max-height:46rem)]:scale-66')} style={phone ? { height: phone.handHeight, flexShrink: 0, ...(splitReplay ? REVIEW_HAND : null) } : duel ? { marginTop: isDesktop ? -MAT_GAP : -(MAT_GAP + HAND_TOP_ROOM), ...(deskLine && deskHand.extra > 0 ? { marginBottom: -deskHand.extra } : null), ...(deskLine && deskHand.inset > 0 ? { marginInline: deskHand.inset } : null), ...(isDesktop ? null : splitReplay ? REVIEW_HAND : { transform: `translateY(${MOBILE_HAND_GAP}px)` }) } : undefined} data-pointed={duel?.pointed?.pile === 'hand' ? 'true' : undefined}>
+        <div className={cx('relative', !duel && 'min-[1101px]:px-13', duel && 'pointer-events-none z-10', phone && 'transition-opacity duration-150 motion-reduce:transition-none', phone && ((menu !== null && menu.kind !== 'phases' && !(autoMenus && menu.kind === 'card')) || pileSheet || asking) && 'opacity-35', duel && isDesktop && replayBar && 'origin-top translate-y-1 scale-72 [@media(max-height:46rem)]:translate-y-0 [@media(max-height:46rem)]:scale-66')} style={phone ? { height: phone.handHeight, flexShrink: 0, ...(splitReplay ? REVIEW_HAND : null) } : duel ? { marginTop: isDesktop ? -MAT_GAP : -(MAT_GAP + HAND_TOP_ROOM), ...(deskLine && deskHand.extra > 0 ? { marginBottom: -deskHand.extra } : null), ...(deskLine && deskHand.inset > 0 ? { marginInline: deskHand.inset } : null), ...(isDesktop ? null : splitReplay ? REVIEW_HAND : { transform: `translateY(${MOBILE_HAND_GAP}px)` }) } : undefined} data-pointed={duel?.pointed?.pile === 'hand' ? 'true' : undefined}>
           {rivalMarks?.piles.includes('hand') ? (
             <span
               role="img"
