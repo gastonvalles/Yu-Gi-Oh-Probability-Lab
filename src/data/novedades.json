@@ -1,6 +1,37 @@
 {
   "entries": [
     {
+      "id": "2026-12-15-1-bots-eligen-blanco",
+      "date": "2026-12-15",
+      "tags": [
+        "mejora"
+      ],
+      "es": {
+        "title": "Los bots eligen mejor qué sacarte y cuándo interrumpirte",
+        "novedades": [
+          "Cuando un bot te saca o te niega una carta en tu turno, ahora va antes por la que busca, roba o Invoca que por un monstruo sin efecto del mismo ATK; y en cualquier turno, antes por la que puede sacarle o negarle cartas. Si esa carta ya activó su efecto este turno, deja de ser su prioridad.",
+          "Para gastar su última interrupción (una handtrap o un efecto que niega) en tu turno, ahora también mira cuántas cartas te quedan en la mano y tu cementerio: con tu mano vacía la usa antes, y contra una carta de la que ya tenés una copia en el cementerio o desterrada, la guarda."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [],
+        "ojo": [
+          "Es un ajuste fino: en las pruebas de 30 manos ningún bot perdió más duelos que antes, y Sky Striker ganó uno menos contra otro bot."
+        ]
+      },
+      "en": {
+        "title": "Bots choose better what to take from you and when to interrupt",
+        "novedades": [
+          "When a bot removes or negates one of your cards during your turn, it now goes for the one that searches, draws or Summons before a non-effect monster with the same ATK; and on any turn, for the one that can remove or negate its cards. If that card already activated its effect this turn, it stops being the priority.",
+          "To spend its last interruption (a handtrap or a negating effect) during your turn, it now also looks at how many cards you have left in hand and at your Graveyard: with your hand empty it uses it sooner, and against a card you already have a copy of in the Graveyard or banished, it holds it."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [],
+        "ojo": [
+          "It is a fine adjustment: in the 30-hand tests no bot lost more duels than before, and Sky Striker won one fewer against another bot."
+        ]
+      }
+    },
+    {
       "id": "2026-12-14-2-genesys-al-dia",
       "date": "2026-12-14",
       "tags": [
