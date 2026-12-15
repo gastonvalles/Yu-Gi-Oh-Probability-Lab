@@ -860,7 +860,7 @@ function PracticeMatBody({
   const frames = useMemo(() => {
     const labels = describeMatSteps(session.initial, session.actions, nameOf)
 
-    return stepTurns ? duelStepFrames(session.initial, session.actions, labels, stepTurns, nameOf) : { labels }
+    return stepTurns ? duelStepFrames(session.actions, labels, stepTurns, nameOf) : { labels }
   }, [session.initial, session.actions, nameOf, stepTurns])
   const steps = frames.labels
   // La lista de pasos: la frase de cada jugada, sus miniaturas, si es un cambio de fase y, para su ficha, la mesa de después, la clase de jugada, lo que se mueve y su color. Una vez por combo, no por paso;

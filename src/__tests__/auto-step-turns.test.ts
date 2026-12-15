@@ -32,7 +32,7 @@ describe('auto · el turno de cada paso', () => {
       { turn: 3, mine: true, phase: 'standby', head: false },
     ])
 
-    const frames = duelStepFrames(mine, mineActions, describeMatSteps(mine, mineActions, nameOf), turns, nameOf)
+    const frames = duelStepFrames(mineActions, describeMatSteps(mine, mineActions, nameOf), turns, nameOf)
 
     expect(frames.labels).toEqual([
       'Pasás a la Standby Phase',
@@ -64,7 +64,7 @@ describe('auto · el turno de cada paso', () => {
       { turn: 1, mine: false, phase: 'main1', head: false },
       { turn: 2, mine: true, phase: 'draw', head: true },
     ])
-    expect(duelStepFrames(mine, mineActions, describeMatSteps(mine, mineActions, nameOf), turns, nameOf).labels[1]).toBe('Turno 2: Draw Phase, robás Maxx C')
+    expect(duelStepFrames(mineActions, describeMatSteps(mine, mineActions, nameOf), turns, nameOf).labels[1]).toBe('Turno 2: Draw Phase, robás Maxx C')
   })
 
   it('un duelo retomado en el turno 5 no vuelve a contar ese turno como nuevo: su primera fase es un paso más', () => {
@@ -72,7 +72,7 @@ describe('auto · el turno de cada paso', () => {
     const theirs = { ...createMatState([], [], 0), turn: 3 }
     const mineActions = [to('standby'), to('main1')]
     const turns = stepTurns({ mine, theirs }, mineActions, [], ['mine', 'mine'], 0)
-    const frames = duelStepFrames(mine, mineActions, describeMatSteps(mine, mineActions, nameOf), turns, nameOf)
+    const frames = duelStepFrames(mineActions, describeMatSteps(mine, mineActions, nameOf), turns, nameOf)
 
     expect(mineActions.map((action) => turns.get(action)?.turn)).toEqual([5, 5])
     expect(frames.labels).toEqual(['Pasás a la Standby Phase', 'Pasás a la Main Phase 1'])
@@ -82,7 +82,7 @@ describe('auto · el turno de cada paso', () => {
     const mine = createMatState(['card-1-1', 'card-2-1', 'card-3-1'], [], 2)
     const actions = [to('standby'), to('end'), to('draw')]
     const labels = describeMatSteps(mine, actions, nameOf)
-    const frames = duelStepFrames(mine, actions, labels, new Map(), nameOf)
+    const frames = duelStepFrames(actions, labels, new Map(), nameOf)
 
     expect(frames.labels).toEqual(labels)
     expect(frames.dividers).toEqual([true, true, true])

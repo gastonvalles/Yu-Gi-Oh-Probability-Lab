@@ -1,5 +1,5 @@
 import { t } from '../i18n'
-import { matReducer, PHASES, type MatAction, type MatPhase, type MatState } from './practice-mat'
+import { PHASES, type MatAction, type MatPhase, type MatState } from './practice-mat'
 import type { Seat } from './auto/protocol'
 
 /**
@@ -78,30 +78,25 @@ export interface DuelStepFrames {
  * Las frases de tus pasos (`labels`, de `describeMatSteps`) con el turno del duelo: el paso con que empieza un turno lo dice con su número y su dueño. El del rival es el de tu mesa
  * que vuelve a la Draw Phase («Turno 2: turno de tu rival»); el tuyo, tu robo («Turno 3: Draw Phase, robás …») o tu primera fase. Las dos son cabeceras. Lo demás queda igual.
  */
-export function duelStepFrames(initial: MatState, actions: readonly MatAction[], labels: readonly string[], turns: ReadonlyMap<MatAction, StepTurn>, nameOf: (id: string) => string): DuelStepFrames {
+export function duelStepFrames(actions: readonly MatAction[], labels: readonly string[], turns: ReadonlyMap<MatAction, StepTurn>, nameOf: (id: string) => string): DuelStepFrames {
   const frames: DuelStepFrames = { labels: [], dividers: [], turns: [] }
-  let state = initial
 
   actions.forEach((action, index) => {
     const at = turns.get(action)
     let label = labels[index] ?? ''
     let divider = action.type === 'phase'
 
-    if (at?.head) {
+    // Tu robo del turno nuevo viene con la carta (el adaptador siempre la dice).
+    if (at?.head && (divider || (at.mine && action.type === 'draw'))) {
       const phase = PHASES.find((entry) => entry.id === at.phase)?.name ?? at.phase
+      const card = action.type === 'draw' && action.ids?.length === 1 ? action.ids[0] : undefined
 
-      if (action.type === 'phase') label = at.mine ? t('practice.step.newTurn', { turn: at.turn, phase }) : t('practice.step.rivalTurn', { turn: at.turn })
-      if (at.mine && action.type === 'draw') {
-        const top = action.ids ? action.ids[0] : state.deck[0]
-
-        label = (action.ids?.length ?? action.count) === 1 && top ? t('practice.step.newTurnDraw', { turn: at.turn, phase, card: nameOf(top) }) : t('practice.step.newTurn', { turn: at.turn, phase })
-        divider = true
-      }
+      label = !at.mine ? t('practice.step.rivalTurn', { turn: at.turn }) : card ? t('practice.step.newTurnDraw', { turn: at.turn, phase, card: nameOf(card) }) : t('practice.step.newTurn', { turn: at.turn, phase })
+      divider = true
     }
     frames.labels.push(label)
     frames.dividers.push(divider)
     frames.turns.push(at)
-    state = matReducer(state, action)
   })
 
   return frames
