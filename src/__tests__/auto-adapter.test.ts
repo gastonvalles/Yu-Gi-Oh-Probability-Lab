@@ -222,6 +222,26 @@ describe('el adaptador: del núcleo a la mesa', () => {
     expect(adapter.overlay.end).toEqual({ winner: 0, reason: 1 })
   })
 
+  it('la mira de un efecto del rival en tu carta es suya (`rival`): el paso no dice que la marcaste vos; la tuya y la que sacás al terminar la cadena, como siempre', () => {
+    const adapter = make()
+    const link = (controller: 0 | 1): WireEvent => ({ type: 'chaining', code: 14558127, controller, location: L.HAND, sequence: 0, position: 10, triggering_controller: controller, triggering_location: L.HAND, triggering_sequence: 0, description: '0', chain_size: 1 })
+    const mine = at(0, L.MZONE, 0)
+
+    adapter.apply(events(0, { type: 'draw', player: 0, drawn: [{ code: 111, position: 10 }] }))
+    adapter.apply(events(0, move(111, at(0, L.HAND, 0, 10), mine), played('summoning', 111, mine)))
+    // El rival encadena y apunta a tu monstruo.
+    const before = adapter.mine
+    const aimed = adapter.apply(events(0, link(1), { type: 'become_target', cards: [mine] }))
+
+    expect(aimed.mine).toEqual([{ type: 'target', id: 'card-111-1', rival: true }])
+    expect(describeMatAction(before, aimed.mine[0]!, () => 'A1')).toBe('Tu rival marca A1 como target')
+    expect(describeMatAction(adapter.mine, aimed.mine[0]!, () => 'A1')).toBe('Tu rival saca el target de A1')
+    // Al terminar la cadena la mira se va, y también es del rival.
+    expect(adapter.apply(events(0, { type: 'chain_solving', chain_size: 1 }, { type: 'chain_solved', chain_size: 1 }, { type: 'chain_end' })).mine).toEqual([{ type: 'target', id: 'card-111-1', rival: true }])
+    // Tu propio efecto sobre tu monstruo: tuyo, sin `rival`.
+    expect(adapter.apply(events(0, link(0), { type: 'become_target', cards: [mine] })).mine).toEqual([{ type: 'target', id: 'card-111-1' }])
+  })
+
   it('quién negó (`by`): el eslabón que se estaba resolviendo cuando llegó la negación; ninguno o el mismo, no se sabe', () => {
     const adapter = make()
     const link = (code: number, chain_size: number): WireEvent => ({ type: 'chaining', code, controller: 1, location: L.HAND, sequence: 0, position: 10, triggering_controller: 1, triggering_location: L.HAND, triggering_sequence: 0, description: '0', chain_size })

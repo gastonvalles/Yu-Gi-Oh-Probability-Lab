@@ -60,6 +60,7 @@ import type { TallyView } from '../../app/auto/tally'
 import type { AutoCardSheetProps } from '../auto/AutoPanel'
 import { NO_FIELD_STATS, fieldStatsOf, printedStat } from '../../app/field-stats'
 import { whyNotResume } from '../../app/auto/resume'
+import { duelStepFrames, sameStepTurn, type StepTurn } from '../../app/duel-step-turns'
 import { playSfx } from '../../app/sfx'
 import { setDuelFullscreen } from '../../app/duel-fullscreen'
 import { shuffleDeck, shuffleHand, shuffling } from '../../app/shuffle-fx'
@@ -284,6 +285,8 @@ export interface DuelMatLink {
    * y en una hoja en el celular, que se abre con su botón abajo a la derecha (donde va el chat en el duelo por enlace). Sin esto (el duelo por enlace), no hay pasos ni combos.
    */
   steps?: boolean
+  /** Los duelos automáticos: en qué turno del duelo (y de quién) pasó cada jugada tuya (`stepTurns`); la lista de pasos numera los turnos con las dos mesas, no sólo con la tuya. */
+  stepTurns?: ReadonlyMap<MatAction, StepTurn>
   /** Un panel fijo a la izquierda de la mesa, sólo en pantallas anchas (`DUEL_DETAIL_DOCK_MEDIA_QUERY`: el detalle de la carta que se tocó): la mesa le deja 20rem (o lo que se le dé arrastrando su borde) y no se mueve cuando cambia. */
   detail?: ReactNode
   /** Se hizo click en una carta tuya (de la mano, del campo o de un visor de pila): `detail` la muestra y queda fija hasta un click afuera o en otra carta. */
@@ -697,10 +700,15 @@ function sameMatProps(prev: PracticeMatProps, next: PracticeMatProps): boolean {
   if (!shallowSame(restA, restB)) return false
   if (a === b) return true
   if (!a || !b) return false
-  const { auto: autoA, ...linkA } = a
-  const { auto: autoB, ...linkB } = b
+  const { auto: autoA, stepTurns: turnsA, ...linkA } = a
+  const { auto: autoB, stepTurns: turnsB, ...linkB } = b
 
-  return shallowSame(linkA, linkB) && shallowSame(autoA, autoB)
+  return shallowSame(linkA, linkB) && shallowSame(autoA, autoB) && sameStepTurns(turnsA, turnsB)
+}
+
+/** Los turnos de los pasos se arman de nuevo con cada jugada del rival aunque no cambie ninguno de los tuyos: se comparan por lo que dicen, no por la referencia. */
+function sameStepTurns(a: ReadonlyMap<MatAction, StepTurn> | undefined, b: ReadonlyMap<MatAction, StepTurn> | undefined): boolean {
+  return a === b || (!!a && !!b && a.size === b.size && [...a].every(([action, turn]) => sameStepTurn(turn, b.get(action))))
 }
 
 export const PracticeMat = memo(PracticeMatBody, sameMatProps)
@@ -848,11 +856,17 @@ function PracticeMatBody({
     [duel, nameOf],
   )
   const artById = useCallback((id: string) => artOf(cardOf(id)), [cardOf])
-  const steps = useMemo(() => describeMatSteps(session.initial, session.actions, nameOf), [session.initial, session.actions, nameOf])
+  const stepTurns = duel?.stepTurns
+  const frames = useMemo(() => {
+    const labels = describeMatSteps(session.initial, session.actions, nameOf)
+
+    return stepTurns ? duelStepFrames(session.actions, labels, stepTurns, nameOf) : { labels }
+  }, [session.initial, session.actions, nameOf, stepTurns])
+  const steps = frames.labels
   // La lista de pasos: la frase de cada jugada, sus miniaturas, si es un cambio de fase y, para su ficha, la mesa de después, la clase de jugada, lo que se mueve y su color. Una vez por combo, no por paso;
   // y una jugada nueva calcula sólo la suya (`createPanelSteps`, uno por mesa).
   const [panelStepsOf] = useState(createPanelSteps)
-  const panelSteps = useMemo(() => panelStepsOf(session.initial, session.actions, steps, nameOf, artById), [panelStepsOf, session.initial, session.actions, steps, nameOf, artById])
+  const panelSteps = useMemo(() => panelStepsOf(session.initial, session.actions, steps, nameOf, artById, 'turns' in frames ? frames : undefined), [panelStepsOf, session.initial, session.actions, steps, nameOf, artById, frames])
   const live = session.cursor === session.actions.length
   // El simulador de handtraps: en qué paso usó el rival cada carta, de los pasos que se ven (reproduciendo un combo, las de más adelante siguen en su mano).
   const rivalUsedAt = useMemo(() => {
