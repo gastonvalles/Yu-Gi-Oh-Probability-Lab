@@ -52,13 +52,13 @@ const nameOf = (phase: MatPhase) => PHASES.find((entry) => entry.id === phase)?.
 
 /**
  * Se anima con `motion` (2026-12-15; Gastón: nada de CSS pelado): `playFrames`, sólo `translate` y `opacity`. Las clases dicen cómo queda al salir: al terminar cada animación lo que se ve ya es lo
- * de su hoja. Sin la Web Animations API (jsdom) no se anima y manda el reloj; con movimiento reducido, sólo la opacidad.
+ * de su hoja. Sin la Web Animations API (jsdom) o con movimiento reducido no se anima: aparece, se va y manda el reloj.
  */
 const REST = { opacity: 1, translate: 'none' }
 const side = (left: boolean, size: string) => `${left ? '-' : ''}${size} 0`
 
 function play(element: Element | null, frames: Keyframe[], ms: number, options?: PlayOptions) {
-  if (element && typeof element.animate === 'function') playFrames(element, prefersReducedMotion() ? frames.map(({ opacity }) => ({ opacity })) : frames, ms, options)
+  if (element && typeof element.animate === 'function' && !prefersReducedMotion()) playFrames(element, frames, ms, options)
 }
 
 /**

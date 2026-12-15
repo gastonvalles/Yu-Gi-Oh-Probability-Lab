@@ -91,7 +91,7 @@ describe('PhaseBand', () => {
     expect(bands()).toHaveLength(0)
   })
 
-  it('entra con motion desde el lado de quien juega y el nombre llega detrás; con movimiento reducido, sólo se funde', () => {
+  it('entra con motion desde el lado de quien juega y el nombre llega detrás; con movimiento reducido, no se anima', () => {
     const motion = withMotion()
     const view = render(<PhaseBand cue={{ key: 1, phase: 'battle', side: 'mine' }} />)
     const band = bands()[0]!.firstElementChild
@@ -106,8 +106,8 @@ describe('PhaseBand', () => {
     const still = withMotion(true)
 
     render(<PhaseBand cue={{ key: 1, phase: 'battle', side: 'mine' }} />)
-    expect(still.entries.length).toBeGreaterThan(0)
-    for (const call of still.entries) expect(Object.keys(call.properties)).toEqual(['opacity'])
+    expect(bands()).toHaveLength(1)
+    expect(still.all).toHaveLength(0)
   })
 
   it('la salida termina con su animación; si el hilo principal se atrasa, igual sale (el reloj de red cuenta desde que empieza a salir)', async () => {
