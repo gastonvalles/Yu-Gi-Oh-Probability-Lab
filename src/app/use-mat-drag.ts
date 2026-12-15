@@ -60,7 +60,7 @@ interface Session {
 const DRAG_THRESHOLD = 6
 /**
  * Mantener apretado (mouse, dedo o lápiz) sin moverse: a los 450 ms la pulsación es una retención, no un toque. Moverse más que el umbral del arrastre ya es arrastrar
- * (la tolerancia es la misma: no hay un tramo en el que no sea ni una cosa ni la otra). El indicio (`animate-hold-press`, en index.css) dura lo mismo.
+ * (la tolerancia es la misma: no hay un tramo en el que no sea ni una cosa ni la otra). El indicio (`anim-hold-press`, en index.css) dura lo mismo.
  */
 export const HOLD_MS = 450
 

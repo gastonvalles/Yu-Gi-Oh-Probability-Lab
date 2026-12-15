@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { NAMED } from '../app/named-frames'
 import { StepHero } from '../components/StepHero'
 import { buildAppNavGroups, buildDeckWorkflowNavigationItems } from '../components/deck-mode/deck-workflow-navigation'
 import { SidebarNav } from '../components/shell/SidebarNav'
@@ -82,12 +83,12 @@ describe('que nada se corra de lugar al cambiar de pestaña', () => {
 
     expect(screenSource).not.toMatch(/behavior:\s*['"]smooth['"]/)
     expect(screenSource).toContain("behavior: 'instant'")
-    expect(screenSource).toContain('animate-screen-in')
+    expect(screenSource).toContain('anim-screen-in')
 
-    const keyframes = /@keyframes screen-in\s*\{[\s\S]*?\n {2}\}/.exec(source('index.css'))?.[0] ?? ''
+    const frames = NAMED['screen-in']!.frames
 
-    expect(keyframes).toContain('transform: translate(var(--barrido-x, 0), var(--barrido-y, 0))')
-    expect(keyframes).not.toContain('opacity')
+    expect(frames[0]).toMatchObject({ transform: 'translate(var(--barrido-x, 0), var(--barrido-y, 0))' })
+    expect(frames.some((frame) => 'opacity' in frame)).toBe(false)
 
     // En el celular sólo de costado; con el menú lateral (desde 1101 px), sólo de arriba o de abajo.
     const sweeps = [...screenSource.matchAll(/^\s*(next|prev): '([^']*)',$/gm)].map(([, , classes]) => classes)

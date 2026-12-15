@@ -24,6 +24,13 @@ export const EASE_ASENTAR = 'cubic-bezier(0.3, 0, 0.7, 1)'
 export const EASE_LLEGADA = 'cubic-bezier(0.15, 0.85, 0.35, 1)'
 /** La carta del Extra Deck que cae grande al campo (Master Duel: de ×2 a ×1,15 en 567 ms y a ×1 en 750; `summon-entrance.ts`). */
 export const EASE_REVELAR = 'cubic-bezier(0.2, 0.6, 0.3, 1)'
+/** La gravedad de la moneda y del dado (`--ease-gravedad-subida` y `--ease-gravedad-caida`): frena al subir y acelera al caer. */
+export const EASE_GRAVEDAD_SUBIDA = 'cubic-bezier(0.2, 0.7, 0.4, 1)'
+export const EASE_GRAVEDAD_CAIDA = 'cubic-bezier(0.6, 0, 0.8, 0.5)'
+/** Los bucles que respiran (un latido, un brillo que va y viene): la curva simétrica que era la palabra `ease-in-out` de CSS. */
+export const EASE_RESPIRAR = 'cubic-bezier(0.42, 0, 0.58, 1)'
+/** `EASE_OUT` al revés (lo que sale por donde entró: la mitad final de una entrada dada vuelta). */
+export const EASE_OUT_MIRROR = 'cubic-bezier(1, 0, 0.8, 1)'
 
 /**
  * La curva de un `cubic-bezier(x1, y1, x2, y2)` como función: dado el tiempo recorrido (0 a 1), devuelve cuánto del camino va hecho, como en una transición.

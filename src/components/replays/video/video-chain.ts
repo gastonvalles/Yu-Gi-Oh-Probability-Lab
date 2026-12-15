@@ -17,7 +17,7 @@ import { chainTimeline, type VideoSpeed } from './video-timeline'
  */
 
 /** Los tiempos de `ChainStage` (sus clases): la carta viaja 350 ms (`duration-350`) y la nueva espera 100 (`delay-100`) y sube en 280 (`duration-280`); la cadena entre cartas entra 400 ms después (`delay-400`, pasada la línea de energía) en 200; el
- * velo, la salida y lo que se apaga, 200 (`duration-200`); el estallido y los destellos, `animate-fx-flash` (560); el campo baja de más `animate-chain-veil` (700). */
+ * velo, la salida y lo que se apaga, 200 (`duration-200`); el estallido y los destellos, `anim-fx-flash` (560); el campo baja de más `anim-chain-veil` (700). */
 export const STAGE_MS = { move: 350, newest: 100, rise: 280, bondDelay: 400, fade: 200, flash: 560, dim: 700 } as const
 
 /** Dónde queda una carta de la escena respecto de su lugar sin correr: cuánto se corre (en fracciones de su ancho y de su alto), cuánto gira (radianes), su escala y su opacidad. */
@@ -113,7 +113,7 @@ function drawTilted(ctx: Ctx, pose: StagePose, w: number, h: number, res: number
     ctx.restore()
   }
 }
-/** `animate-fx-flash`: crece desde la mitad, se ve entero al 28 % y se apaga agrandándose. */
+/** `anim-fx-flash`: crece desde la mitad, se ve entero al 28 % y se apaga agrandándose. */
 const flashAt = (p: number) => ({ scale: keyed(p, [[0, 0.5], [0.28, 1.05], [1, 1.5]]), alpha: keyed(p, [[0, 0], [0.28, 1], [1, 0]]) })
 /** `banner-veil`: entra, se queda y se va. */
 const DIM_KEYS = [[0, 0], [0.12, 1], [0.78, 1], [1, 0]] as const
@@ -231,7 +231,7 @@ function faded(ctx: Ctx, alpha: number, paint: () => void) {
   ctx.restore()
 }
 
-/** Lo que crece desde su centro (`cx`, `cy`) con `animate-fx-flash`, `p` de 0 a 1. */
+/** Lo que crece desde su centro (`cx`, `cy`) con `anim-fx-flash`, `p` de 0 a 1. */
 function flashing(ctx: Ctx, p: number, cx: number, cy: number, paint: () => void) {
   const { scale, alpha } = flashAt(p)
   faded(ctx, alpha, () => {
@@ -421,7 +421,7 @@ function drawBond(ctx: Ctx, bond: Bond, colors: ChainColors, broken: number) {
 
 /**
  * La línea de energía de `ChainStage` (`EnergyLine`) a los `ms` de la mesa desde que entró el eslabón: cuánto creció desde la carta anterior (`scale`, de 0 a 1) y su opacidad, con los
- * tiempos de `animate-chain-energy` (`ENERGY_LINE`; cada tramo con `--ease-out`). Antes de arrancar no se ve (ancho 0) y al terminar queda apagada.
+ * tiempos de `anim-chain-energy` (`ENERGY_LINE`; cada tramo con `--ease-out`). Antes de arrancar no se ve (ancho 0) y al terminar queda apagada.
  */
 export function energyAt(ms: number) {
   const p = (ms - ENERGY_LINE.delay) / ENERGY_LINE.ms

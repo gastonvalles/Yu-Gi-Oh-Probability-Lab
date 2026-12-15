@@ -731,7 +731,7 @@ function flyAbove(element: HTMLElement, id: string, layer: HTMLElement, keyframe
   copy.removeAttribute('data-rival-card-id')
   const place = { left: `${center.x - width / 2 - frame.left}px`, top: `${center.y - height / 2 - frame.top}px`, width: `${width}px`, height: `${height}px` }
   Object.assign(copy.style, { ...place, right: 'auto', margin: '0' })
-  for (const placeholder of copy.querySelectorAll('[class*="animate-shimmer"]')) placeholder.remove()
+  for (const placeholder of copy.querySelectorAll('[class*="anim-shimmer"]')) placeholder.remove()
   for (const image of copy.querySelectorAll('img')) {
     image.loading = 'eager'
     image.style.opacity = '1'

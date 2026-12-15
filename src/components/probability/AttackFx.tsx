@@ -112,7 +112,7 @@ export interface TrailGeometry {
 
 /**
  * La estela de un ataque (Gastón aprobó la referencia de Master Duel: «quién ataca a quién», a la vista mientras se apunta y mientras se responde): un renglón de chevrones rojos que avanza del atacante
- * a su objetivo, en una caja girada hacia él y con las puntas desvanecidas. Sólo se anima `translate` (`animate-chevrons`); con el movimiento reducido (o `still`), quieta. Decorativa: quién ataca
+ * a su objetivo, en una caja girada hacia él y con las puntas desvanecidas. Sólo se anima `translate` (`anim-chevrons`); con el movimiento reducido (o `still`), quieta. Decorativa: quién ataca
  * a quién lo dicen el cartel del rival y la pregunta.
  */
 export function ChevronTrail({ x, y, len, ang, still = false }: TrailGeometry & { still?: boolean }) {
@@ -123,7 +123,7 @@ export function ChevronTrail({ x, y, len, ang, still = false }: TrailGeometry & 
       className="pointer-events-none absolute -mt-[9px] h-[18px] origin-left overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_14px,#000_calc(100%-10px),transparent)]"
       style={{ left: x, top: y, width: len, transform: `rotate(${ang}rad)` }}
     >
-      <span className={cx('absolute inset-y-0 -left-[30px] right-0 bg-repeat-x', still ? 'animate-none' : 'animate-chevrons motion-reduce:animate-none')} style={{ backgroundImage: CHEVRONS }} />
+      <span className={cx('absolute inset-y-0 -left-[30px] right-0 bg-repeat-x', still ? 'anim-none' : 'anim-chevrons motion-reduce:anim-none')} style={{ backgroundImage: CHEVRONS }} />
     </div>
   )
 }
@@ -227,7 +227,7 @@ function nudger(target: Element, local: boolean): (x: number, y: number) => stri
 const LUNGE_PX = 28
 const LUNGE_SHARE = 0.18
 
-/** Lo que dura el tajo de la carta atacada que sale del campo (`animate-card-split-a/b`). */
+/** Lo que dura el tajo de la carta atacada que sale del campo (`anim-card-split-a/b`). */
 const SPLIT_MS = 520
 
 /** Dónde estaba la carta atacada (en pantalla) y cómo se veía (`face`, una copia sin sus marcas), para partirla cuando sale del campo. */
@@ -248,7 +248,9 @@ function faceOf(card: Element): HTMLElement {
 
   for (const node of [face, ...face.querySelectorAll('*')]) for (const mark of CARD_MARKS) node.removeAttribute(mark)
   face.setAttribute('aria-hidden', 'true')
-  face.style.cssText += ';position:absolute;inset:0;width:100%;height:100%;margin:0;translate:none;transition:none;animation:none'
+  face.style.cssText += ';position:absolute;inset:0;width:100%;height:100%;margin:0;translate:none;transition:none'
+  // Quieta: sin la animación con nombre de la carta (`anim-…`, que mueve `named-motion.ts`).
+  face.classList.remove(...[...face.classList].filter((token) => token.includes('anim-')))
 
   return face
 }
@@ -339,12 +341,11 @@ const SPARKS = [
   [2.6, 2.4],
 ] as const
 
-const delayed: CSSProperties = { animationDelay: `${IMPACT_MS}ms` }
 
 /** La espada mirando a la derecha (+x): hoja blanca con filo rojo, guarda y empuñadura. Mide 56 × 22. */
 function Blade() {
   return (
-    <svg viewBox="0 0 56 22" aria-hidden="true" className="absolute -ml-7 -mt-[11px] h-[22px] w-14 animate-fx-blade overflow-visible motion-reduce:hidden">
+    <svg viewBox="0 0 56 22" aria-hidden="true" className="absolute -ml-7 -mt-[11px] h-[22px] w-14 anim-fx-blade overflow-visible motion-reduce:hidden">
       {/* El halo, dibujado: la misma hoja, más gorda y tenue, detrás (un `filter` sobre lo que se mueve y escala se vuelve a pintar). */}
       <path d="M23 8.2 L48.5 9.6 Q52 10.2 55 11 Q52 11.8 48.5 12.4 L23 13.8 Z" strokeWidth="7" strokeLinejoin="round" className="fill-[color:rgb(var(--fx-rgb)/0.3)] stroke-[color:rgb(var(--fx-rgb)/0.3)]" />
       <path d="M23 8.2 L48.5 9.6 Q52 10.2 55 11 Q52 11.8 48.5 12.4 L23 13.8 Z" strokeWidth="1" strokeLinejoin="round" className="fill-white stroke-[color:rgb(var(--fx-rgb))]" />
@@ -435,20 +436,21 @@ export function AttackFx({ strike, onDone }: AttackFxProps) {
     <div aria-hidden="true" data-fx="strike" className="pointer-events-none fixed inset-0 z-[150]" style={fxVars('red')}>
       {/* Del atacante al objetivo: el grupo gira hacia el objetivo y lo que lleva adentro va derecho por su eje. */}
       <div className="absolute size-0" style={{ left: strike.ax, top: strike.ay, transform: `rotate(${strike.ang}rad)`, '--len': `${strike.len}px` } as CSSProperties}>
-        <span className="absolute left-0 top-0 -mt-[3px] h-1.5 w-[var(--len)] origin-left animate-fx-beam rounded-full bg-[linear-gradient(90deg,transparent,rgb(var(--fx-rgb)/0.9)_70%,#fff)] shadow-[0_0_12px_3px_rgb(var(--fx-rgb)/0.75)] motion-reduce:hidden" />
+        <span className="absolute left-0 top-0 -mt-[3px] h-1.5 w-[var(--len)] origin-left anim-fx-beam rounded-full bg-[linear-gradient(90deg,transparent,rgb(var(--fx-rgb)/0.9)_70%,#fff)] shadow-[0_0_12px_3px_rgb(var(--fx-rgb)/0.75)] motion-reduce:hidden" />
         <Blade />
       </div>
       {/* El impacto: un destello, una onda que se expande y chispas, cuando la espada llega. Dorado, como el golpe de Master Duel (el rojo queda para el rayo y la espada), y cada
           capa clara con su borde oscuro (la gemela negra de la referencia): la onda, con su contorno; el destello y las chispas, con un anillo negro al 40 % en su degradé. */}
       <div className="absolute size-0" style={{ left: strike.bx, top: strike.by, ...fxVars('gold') }}>
-        <span className="absolute -ml-10 -mt-10 size-20 animate-fx-flash rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.95),rgb(var(--fx-rgb)/0.75)_35%,rgb(0_0_0/0.4)_60%,transparent_72%)] opacity-0 motion-reduce:hidden" style={delayed} />
-        <span className="absolute -ml-9 -mt-9 size-[4.5rem] animate-fx-shock rounded-full border-[3px] border-[color:rgb(var(--fx-rgb))] bg-[radial-gradient(closest-side,transparent_60%,rgb(var(--fx-rgb)/0.4))] outline-2 outline-black/40 opacity-0 motion-reduce:hidden" style={delayed} />
+        <span className="absolute -ml-10 -mt-10 size-20 anim-fx-flash rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.95),rgb(var(--fx-rgb)/0.75)_35%,rgb(0_0_0/0.4)_60%,transparent_72%)] opacity-0 motion-reduce:hidden" data-anim-delay={IMPACT_MS} />
+        <span className="absolute -ml-9 -mt-9 size-[4.5rem] anim-fx-shock rounded-full border-[3px] border-[color:rgb(var(--fx-rgb))] bg-[radial-gradient(closest-side,transparent_60%,rgb(var(--fx-rgb)/0.4))] outline-2 outline-black/40 opacity-0 motion-reduce:hidden" data-anim-delay={IMPACT_MS} />
         {SPARKS.map(([x, y]) => (
           <span
             key={`${x}:${y}`}
             // Con «Livianos», menos destellos a la vez: sin chispas.
-            className="absolute -ml-2 -mt-2 size-4 animate-fx-spark bg-[radial-gradient(circle,#fff_20%,rgb(var(--fx-rgb)/0.8)_40%,rgb(0_0_0/0.4)_55%,transparent_70%)] opacity-0 motion-reduce:hidden fx-lite:hidden"
-            style={{ ...delayed, '--dx': `${x}rem`, '--dy': `${y}rem` } as CSSProperties}
+            className="absolute -ml-2 -mt-2 size-4 anim-fx-spark bg-[radial-gradient(circle,#fff_20%,rgb(var(--fx-rgb)/0.8)_40%,rgb(0_0_0/0.4)_55%,transparent_70%)] opacity-0 motion-reduce:hidden fx-lite:hidden"
+            data-anim-delay={IMPACT_MS}
+            style={{ '--dx': `${x}rem`, '--dy': `${y}rem` } as CSSProperties}
           />
         ))}
       </div>
@@ -462,7 +464,7 @@ export function AttackFx({ strike, onDone }: AttackFxProps) {
               ref={(node) => {
                 if (node && !node.firstChild) node.append(half === 'a' ? split.face : (split.face.cloneNode(true) as HTMLElement))
               }}
-              className={cx('absolute inset-0 motion-reduce:hidden', half === 'a' ? 'animate-card-split-a [clip-path:inset(0_50%_0_0)]' : 'animate-card-split-b [clip-path:inset(0_0_0_50%)]')}
+              className={cx('absolute inset-0 motion-reduce:hidden', half === 'a' ? 'anim-card-split-a [clip-path:inset(0_50%_0_0)]' : 'anim-card-split-b [clip-path:inset(0_0_0_50%)]')}
             />
           ))}
         </div>

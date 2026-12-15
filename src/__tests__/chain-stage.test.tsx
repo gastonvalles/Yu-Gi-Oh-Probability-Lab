@@ -8,6 +8,7 @@ import { Provider } from 'react-redux'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { frameKindOf, frameOfType } from '../app/card-frame'
+import { NAMED } from '../app/named-frames'
 import type { ChainMedal } from '../app/card-glow'
 import { CHAIN_LEAVE_MS, ChainStage, glyphCells, type ChainNoticeRow } from '../components/auto/ChainNotice'
 import { Presence } from '../app/use-presence'
@@ -52,16 +53,16 @@ describe('la cadena en grande', () => {
     expect(cards().map((card) => card.className.match(/(?<![:\w-])scale-\d+/)?.[0])).toEqual(['scale-75', 'scale-95', 'scale-140'])
     expect(cards()[2]).toHaveClass('z-5')
     expect(document.querySelectorAll('[data-chain-flash]')).toHaveLength(1)
-    expect(cards()[2]!.querySelector('[data-chain-flash]')).toHaveClass('animate-fx-flash', 'motion-reduce:hidden')
-    expect(cards()[2]!.querySelector('[data-chain-glow]')).toHaveClass('animate-fx-flash', 'motion-reduce:hidden')
+    expect(cards()[2]!.querySelector('[data-chain-flash]')).toHaveClass('anim-fx-flash', 'motion-reduce:hidden')
+    expect(cards()[2]!.querySelector('[data-chain-glow]')).toHaveClass('anim-fx-flash', 'motion-reduce:hidden')
     // Sólo la que espera respuesta late (su marco, no la carta).
     expect(document.querySelectorAll('[data-chain-wait]')).toHaveLength(1)
-    expect(cards()[2]!.querySelector('[data-chain-wait]')).toHaveClass('animate-chain-wait', 'motion-reduce:hidden')
-    expect(document.querySelector('[data-chain-dim]')).toHaveClass('animate-chain-veil', 'motion-reduce:hidden')
+    expect(cards()[2]!.querySelector('[data-chain-wait]')).toHaveClass('anim-chain-wait', 'motion-reduce:hidden')
+    expect(document.querySelector('[data-chain-dim]')).toHaveClass('anim-chain-veil', 'motion-reduce:hidden')
     const number = (card: HTMLElement) => card.querySelector<HTMLElement>('[data-chain-number]')
     expect(cards().map((card) => number(card)?.dataset.chainNumber)).toEqual(['1', '2', '3'])
     // Dibujado por nosotros: los segmentos del dígito, en blanco sobre un contorno y un halo celestes, igual para el tuyo y el del rival (sin color de dueño).
-    const layers = (card: HTMLElement) => [...number(card)!.querySelectorAll('svg:not(.animate-fx-flash) > g')].map((g) => g.firstElementChild?.getAttribute('class'))
+    const layers = (card: HTMLElement) => [...number(card)!.querySelectorAll('svg:not(.anim-fx-flash) > g')].map((g) => g.firstElementChild?.getAttribute('class'))
     expect(layers(cards()[1]!)).toEqual(layers(cards()[0]!))
     expect(layers(cards()[0]!)).toEqual(['fill-chain-glow/30 stroke-chain-glow/25', 'fill-chain-glow stroke-chain-glow', 'fill-white'])
     // El de adelante pisa la esquina de abajo a la izquierda; los de atrás, la de la derecha.
@@ -77,7 +78,7 @@ describe('la cadena en grande', () => {
     expect(document.querySelector('[data-chain-word]')).toBeNull()
     // El estallido de rayos dorados, detrás de la carta que entra (sólo la nueva; con movimiento reducido, no está).
     expect(document.querySelectorAll('[data-chain-burst]')).toHaveLength(1)
-    expect(cards()[2]!.querySelector('[data-chain-burst]')).toHaveClass('-z-1', 'animate-fx-flash', 'motion-reduce:hidden')
+    expect(cards()[2]!.querySelector('[data-chain-burst]')).toHaveClass('-z-1', 'anim-fx-flash', 'motion-reduce:hidden')
     expect(veil()).toHaveClass('opacity-100', 'pointer-events-none', 'bg-chain-veil/65')
     // TI-249: el velo oscurece toda la pantalla (no sólo el rectángulo del campo).
     expect(veil()).toHaveClass('fixed', 'inset-0')
@@ -142,7 +143,7 @@ describe('la cadena en grande', () => {
 
     expect(energy()).toHaveLength(1)
     // Crece desde la anterior (su punta) con `scale` y apunta con `rotate`; con movimiento reducido no está. El color, el de energía del documento.
-    expect(energy()[0]).toHaveClass('origin-left', 'animate-chain-energy', 'motion-reduce:hidden', 'pointer-events-none')
+    expect(energy()[0]).toHaveClass('origin-left', 'anim-chain-energy', 'motion-reduce:hidden', 'pointer-events-none')
     expect(energy()[0]!.innerHTML).toContain('via-fx-energia')
     expect(energy()[0]!.style.rotate).toMatch(/deg$/)
     // La cadena de metal asienta después de la línea (250 + 150 ms).
@@ -175,11 +176,10 @@ describe('la cadena en grande', () => {
     view.unmount()
     stage([ENGAGE])
     expect(energy()).toHaveLength(0)
-    const css = readFileSync(path.join(__dirname, '../index.css'), 'utf8')
-    const frames = css.slice(css.indexOf('@keyframes chain-energy'), css.indexOf('}\n  }\n}', css.indexOf('@keyframes chain-energy')))
-    expect(frames.match(/^\s*([a-z-]+):/gm)?.map((line) => line.trim().replace(':', ''))).toEqual(['scale', 'opacity', 'scale', 'opacity', 'scale', 'opacity', 'scale', 'opacity'])
+    const energyIn = NAMED['chain-energy']!
+    expect(energyIn.frames.flatMap(Object.keys).filter((key) => key !== 'offset' && key !== 'easing')).toEqual(['scale', 'opacity', 'scale', 'opacity', 'scale', 'opacity', 'scale', 'opacity'])
     // De un trazo en menos de 0,2 s, y terminada dentro de los 700 ms del eslabón.
-    const [, ms, delay] = /--animate-chain-energy: chain-energy (\d+)ms var\(--ease-out\) (\d+)ms both;/.exec(css)!.map(Number)
+    const { ms, delay } = energyIn
     expect(ms! * 0.375).toBeLessThan(200)
     expect(delay! + ms!).toBeLessThanOrEqual(700)
   })
@@ -268,20 +268,20 @@ describe('la cadena en grande', () => {
     expect(css(at(1)!.style.translate)).toBe(css('-12px 0'))
     expect(css(at(2)!.style.translate)).toBe(css('12px 0'))
     // El que resuelve crece 0,75 → 0,87 → 1 (también con «Livianos») con un brillo corto (sin «Livianos»); con movimiento reducido, nada.
-    expect(at(2)!.querySelector('.animate-chain-resolve')).toHaveClass('motion-reduce:animate-none')
-    expect(at(2)!.querySelector('[data-chain-glint]')).toHaveClass('animate-chain-glint', 'fx-lite:hidden', 'motion-reduce:hidden')
-    expect(at(1)!.querySelector('.animate-chain-resolve, [data-chain-glint]')).toBeNull()
+    expect(at(2)!.querySelector('.anim-chain-resolve')).toHaveClass('motion-reduce:anim-none')
+    expect(at(2)!.querySelector('[data-chain-glint]')).toHaveClass('anim-chain-glint', 'fx-lite:hidden', 'motion-reduce:hidden')
+    expect(at(1)!.querySelector('.anim-chain-resolve, [data-chain-glint]')).toBeNull()
     // El que espera su turno late; el que resuelve, no.
-    expect(at(1)!.querySelector('.animate-chain-wait')).toHaveClass('motion-reduce:animate-none')
-    expect(at(2)!.querySelector('.animate-chain-wait')).toBeNull()
+    expect(at(1)!.querySelector('.anim-chain-wait')).toHaveClass('motion-reduce:anim-none')
+    expect(at(2)!.querySelector('.anim-chain-wait')).toBeNull()
     expect(document.querySelector('[data-flipbook]')).toBeNull()
     // Negado: lo cruza el corte (un flipbook), sin «Livianos» ni movimiento reducido.
     view.rerender(<ChainBadge medals={[{ ...medal(1), voided: true }, medal(2)]} />)
     expect(at(1)!.querySelector('[data-flipbook]')).toHaveClass('fx-lite:hidden', 'motion-reduce:hidden')
     // Y parpadea cuatro veces (también con «Livianos»: es información) tras un destello celeste (sin «Livianos»); con movimiento reducido, nada.
-    expect(at(1)!.querySelector('.animate-chain-void')).toHaveClass('motion-reduce:animate-none')
-    expect(at(1)!.querySelector('[data-chain-void-flash]')).toHaveClass('animate-chain-void-flash', 'fx-lite:hidden', 'motion-reduce:hidden')
-    expect(at(1)!.querySelector('.animate-chain-wait')).toBeNull()
+    expect(at(1)!.querySelector('.anim-chain-void')).toHaveClass('motion-reduce:anim-none')
+    expect(at(1)!.querySelector('[data-chain-void-flash]')).toHaveClass('anim-chain-void-flash', 'fx-lite:hidden', 'motion-reduce:hidden')
+    expect(at(1)!.querySelector('.anim-chain-wait')).toBeNull()
     view.rerender(<ChainBadge medals={[medal(1)]} />)
     expect(css(at(1)!.style.translate)).toBe(css('0px 0'))
     const leaving = document.querySelector('[data-chain-medal-leaving="2"]')
@@ -348,7 +348,7 @@ describe('la cadena en grande', () => {
     for (const name of poses.filter((item) => !item.startsWith('transition-') && !item.startsWith('motion-reduce:') && !item.startsWith('starting:') && item !== '')) expect(name).toMatch(/^(-?translate-[xy]-|-?rotate-|scale-|z-5$|opacity-0$|absolute$|left-1\/3$|top-2\/7$|aspect-|w-1\/3$|p-1$|duration-|ease-|shadow-chain-halo$|bottom-0$|left-0$|right-0$|chain-tilt-(front|back)(-flip)?$)/)
     expect(code).not.toMatch(/transition-all|backdrop-blur|clip-path|transition-\[[^\]]*(filter|shadow)/)
     // Cada animación nueva se apaga con movimiento reducido.
-    for (const match of code.matchAll(/className=\{?[`'"]([^`'"]*animate-[^`'"]*)/g)) expect(match[1]).toMatch(/motion-reduce:(hidden|animate-none)/)
+    for (const match of code.matchAll(/className=\{?[`'"]([^`'"]*animate-[^`'"]*)/g)) expect(match[1]).toMatch(/motion-reduce:(hidden|anim-none)/)
   })
 })
 

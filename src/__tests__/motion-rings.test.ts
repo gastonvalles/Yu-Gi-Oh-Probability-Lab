@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { NAMED } from '../app/named-frames'
+import { RULES } from '../app/named-motion'
 import { CARD_TRANSITION, FX_CARD } from '../components/probability/MatFx'
 
 // Los aros de la mesa van en capas (criterio de movimiento: en la mesa sólo se anima `transform` y `opacity`): la sombra queda fija en un pseudoelemento y se anima
@@ -23,40 +25,49 @@ function keyframes(name: string) {
   return null
 }
 
-/** Las propiedades que anima un `@keyframes`. */
-const animated = (body: string) => new Set([...body.matchAll(/([a-z-]+)\s*:/g)].map((match) => match[1]))
+/** Las propiedades que anima una animación con nombre (`named-frames.ts`). */
+const animated = (name: string) => new Set(NAMED[name]!.frames.flatMap(Object.keys).filter((key) => key !== 'offset' && key !== 'easing'))
 
 describe('los aros de la mesa, en capas', () => {
   it('los latidos y destellos animan sólo opacidad y escala', () => {
     for (const name of ['fx-ring-breathe', 'fx-halo-glow', 'fx-halo-wave', 'fx-point-pulse']) {
-      const body = keyframes(name)
-
-      expect(body, name).not.toBeNull()
-      expect([...animated(body!)].filter((property) => !['opacity', 'scale'].includes(property)), name).toEqual([])
+      expect(NAMED[name], name).toBeDefined()
+      expect([...animated(name)].filter((property) => !['opacity', 'scale'].includes(property)), name).toEqual([])
     }
   })
 
   it('ya no hay aros que animen box-shadow', () => {
-    for (const name of ['fx-halo', 'fx-target-glow', 'fx-pick', 'point-pulse']) expect(keyframes(name), name).toBeNull()
+    for (const name of ['fx-halo', 'fx-target-glow', 'fx-pick', 'point-pulse']) expect(keyframes(name) ?? NAMED[name], name).toBeFalsy()
     expect(CSS).not.toMatch(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*box-shadow/)
+    for (const [name, { frames }] of Object.entries(NAMED)) expect(frames.some((frame) => 'boxShadow' in frame), name).toBe(false)
   })
 
   it('cada aro tiene su capa: la sombra fija en el pseudoelemento y la animación ahí', () => {
     const rule = (selector: RegExp) => CSS.match(selector)?.[0] ?? ''
 
-    expect(rule(/\.fx-ring\[data-targeted='true'\] \{[\s\S]*?&::after \{[^}]*\}/)).toMatch(/box-shadow[\s\S]*animation: fx-ring-breathe/)
-    expect(rule(/&::after \{[^}]*fx-halo-glow[^}]*\}/)).toMatch(/box-shadow/)
-    expect(rule(/&::before \{[^}]*fx-halo-wave[^}]*\}/)).toMatch(/z-index: -1/)
-    expect(CSS).toMatch(/:is\(\.fx-ring, \*\)\[data-pointed='true'\]::after \{[^}]*box-shadow[^}]*animation: fx-point-pulse/)
-    expect(CSS).toMatch(/:is\(\.fx-ring, \*\)\[data-attack-target='true'\]::after \{[^}]*box-shadow[^}]*animation: fx-ring-breathe/)
+    // La sombra, fija en el pseudoelemento (index.css); la animación, en esa misma capa (`RULES` de `named-motion.ts`, que mueve `motion`).
+    const layer = (match: string, slot: string) => RULES.filter((each) => each.match.startsWith(match) && each.slot === slot).map(({ name }) => name)
+
+    expect(rule(/\.fx-ring\[data-targeted='true'\] \{[\s\S]*?&::after \{[^}]*\}/)).toMatch(/box-shadow/)
+    expect(layer('.fx-ring[data-targeted="true"]', '::after')).toEqual(['fx-ring-breathe'])
+    expect(rule(/\[data-flash-kind='declare'\]\) \{[\s\S]*?&::after \{[^}]*\}/)).toMatch(/box-shadow/)
+    expect(rule(/\[data-flash-kind='declare'\]\) \{[\s\S]*?&::before \{[^}]*\}/)).toMatch(/z-index: -1/)
+    expect(layer('.fx-ring[data-flash="true"]', '::after')).toEqual(['fx-halo-glow'])
+    expect(layer('.fx-ring[data-flash="true"]', '::before')).toEqual(['fx-halo-wave'])
+    expect(CSS).toMatch(/:is\(\.fx-ring, \*\)\[data-pointed='true'\]::after \{[^}]*box-shadow/)
+    expect(layer('[data-pointed="true"]', '::after')).toEqual(['fx-point-pulse'])
+    expect(CSS).toMatch(/:is\(\.fx-ring, \*\)\[data-attack-target='true'\]::after \{[^}]*box-shadow/)
+    expect(layer('[data-attack-target="true"]', '::after')).toEqual(['fx-ring-breathe'])
+    // Sólo corren con movimiento permitido: `CSS` ya no anima nada de esto.
+    expect(CSS).not.toMatch(/animation:[^;]*fx-(ring-breathe|halo-glow|halo-wave|point-pulse)/)
     expect(FX_CARD.split(' ')).toContain('fx-ring')
   })
 
   it('el aro del que ataca es quieto (sin animación propia) y la estela anima sólo `translate`, en bucle, con su token', () => {
     expect(FX_CARD).toMatch(/data-\[glow-kind=aim\]:\[box-shadow:[^\]]*rgb\(var\(--fx-rgb\)\)/)
     expect(FX_CARD).not.toMatch(/glow-kind=aim\][^ ]*animate/)
-    expect([...animated(keyframes('chevrons')!)]).toEqual(['translate'])
-    expect(CSS).toMatch(/--animate-chevrons: chevrons \d+ms linear infinite;/)
+    expect([...animated('chevrons')]).toEqual(['translate'])
+    expect(NAMED.chevrons).toMatchObject({ easing: 'linear', iterations: Infinity })
   })
 
   it('las cartas no transicionan la sombra y la mira se recorta sola', () => {

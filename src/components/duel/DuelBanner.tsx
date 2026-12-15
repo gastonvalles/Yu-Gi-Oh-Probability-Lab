@@ -26,13 +26,13 @@ export function TurnOrderBanner({ first, rival, onDone }: { first: boolean; riva
 
   return (
     <div aria-live="polite" data-testid="turn-banner" data-turn={first ? 'first' : 'second'} className="pointer-events-none fixed inset-0 z-65 grid place-items-center">
-      <span aria-hidden="true" className="absolute inset-0 animate-banner-veil bg-background/80 motion-reduce:animate-none" />
+      <span aria-hidden="true" className="absolute inset-0 anim-banner-veil bg-background/80 motion-reduce:anim-none" />
       <div className="relative grid justify-items-center gap-4 px-6 text-center">
         <DuelMedal tone={tone} numeral={first ? '1' : '2'} className="mt-2" />
-        <h2 className={cx('m-0 animate-banner-rise border-2 bg-background px-4 py-1.5 text-balance text-lead font-extrabold text-foreground motion-reduce:animate-none', first ? 'border-primary' : 'border-accent')}>
+        <h2 className={cx('m-0 anim-banner-rise border-2 bg-background px-4 py-1.5 text-balance text-lead font-extrabold text-foreground motion-reduce:anim-none', first ? 'border-primary' : 'border-accent')}>
           {first ? t('duel.turnOrder.first') : t('duel.turnOrder.second')}
         </h2>
-        <p className="m-0 animate-banner-rise text-body text-muted motion-reduce:animate-none">{first ? t('duel.turnOrder.firstHint') : t('duel.turnOrder.secondHint', { name: rival })}</p>
+        <p className="m-0 anim-banner-rise text-body text-muted motion-reduce:anim-none">{first ? t('duel.turnOrder.firstHint') : t('duel.turnOrder.secondHint', { name: rival })}</p>
       </div>
     </div>
   )
@@ -43,7 +43,7 @@ type ResultTone = 'win' | 'lose' | 'draw'
 /** El color del resultado, lo único que resalta del cartel: lima si ganaste, rojo si perdiste, lavanda si empataron (los de la placa, `DuelMedal`). */
 const RESULT_TEXT: Record<ResultTone, string> = { win: 'text-info', lose: 'text-danger-soft', draw: 'text-accent' }
 const RESULT_WORD = { win: 'duel.result.word.win', lose: 'duel.result.word.lose', draw: 'duel.result.word.draw' } as const
-/** Lo que tarda cada letra de «Derrota» o «Empate» en deslizarse (`--animate-letter-slide`) y hasta cuándo puede llegar la última: los 600 ms en que llegan los botones. */
+/** Lo que tarda cada letra de «Derrota» o «Empate» en deslizarse (`anim-letter-slide`) y hasta cuándo puede llegar la última: los 600 ms en que llegan los botones. */
 const LETTER_SLIDE_MS = 300
 const RESULT_IN_MS = 600
 /** Cuándo arranca la letra `at` de `count`: cada 50 ms, o más juntas si son muchas, para que la última llegue a tiempo. */
@@ -94,7 +94,7 @@ export function ResultHero({ tone, title, reason, note, role = 'dialog', onLeave
       </h2>
       <section data-result-block="" className="pointer-events-auto @container relative grid w-full justify-items-center gap-2 px-2 pb-4 pt-11 @min-[36rem]:pt-4">
         {/* La banda: de lado a lado, opaca y recta (detrás del texto y los botones no se ve ninguna carta); arriba y abajo, el campo. Se abre desde el medio (`band-in`). */}
-        <span aria-hidden="true" data-result-band="" className="absolute inset-0 animate-band-in border-y border-border-subtle bg-background/95 motion-reduce:animate-none" />
+        <span aria-hidden="true" data-result-band="" className="absolute inset-0 anim-band-in border-y border-border-subtle bg-background/95 motion-reduce:anim-none" />
         {close ? <CloseButton size="lg" aria-label={closeLabel} title={closeLabel} className="absolute right-1 top-1" onClick={close} /> : null}
         {/* La palabra: su tamaño, por el ancho que tiene («Victoria» entra en un renglón desde 360 px). */}
         <div aria-hidden="true" data-result-word={tone} className="@container relative grid w-full place-items-center">
@@ -103,14 +103,14 @@ export function ResultHero({ tone, title, reason, note, role = 'dialog', onLeave
               'm-0 whitespace-nowrap text-display font-extrabold uppercase italic leading-none tracking-tight [paint-order:stroke_fill] [-webkit-text-stroke:0.1875rem_var(--color-foreground)] text-shadow-[0_0_1.5rem_rgb(255_255_255/0.45)] @min-[21rem]:text-hit @min-[28rem]:text-hit-lg',
               // Con «Efectos: Livianos», crece de 1,5 a 1 en 300 ms; si no, «Victoria» cae como un golpe y «Derrota» o «Empate» entran letra por letra (Master Duel, sin alargar).
               'transition-[scale,opacity] duration-300 ease-snap fx-lite:starting:scale-150 fx-lite:starting:opacity-0 motion-reduce:transition-none',
-              tone === 'win' && 'animate-result-slam fx-lite:animate-none motion-reduce:animate-none',
+              tone === 'win' && 'anim-result-slam fx-lite:anim-none motion-reduce:anim-none',
               RESULT_TEXT[tone],
             )}
           >
             {tone === 'win'
               ? word
               : letters.map((letter, at) => (
-                  <span key={at} data-result-letter="" className="inline-block whitespace-pre animate-letter-slide fx-lite:animate-none motion-reduce:animate-none" style={{ animationDelay: `${letterDelay(at, letters.length)}ms` }}>
+                  <span key={at} data-result-letter="" className="inline-block whitespace-pre anim-letter-slide fx-lite:anim-none motion-reduce:anim-none" data-anim-delay={letterDelay(at, letters.length)}>
                     {letter}
                   </span>
                 ))}

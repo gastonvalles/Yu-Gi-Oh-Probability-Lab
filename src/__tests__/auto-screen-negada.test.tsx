@@ -42,8 +42,8 @@ describe('auto-screen · la cadena negada', () => {
     expect(medal!.querySelector('line')).toHaveClass('stroke-danger')
     const art = cell().querySelector('[data-card-id] > .grayscale')
 
-    expect(art).toHaveClass('grayscale', 'motion-safe:animate-fx-void')
-    expect(art).not.toHaveClass('animate-fx-void')
+    expect(art).toHaveClass('grayscale', 'motion-safe:anim-fx-void')
+    expect(art).not.toHaveClass('anim-fx-void')
     expect(grayed()).toEqual([art])
     expect(cell()).not.toHaveTextContent('Sin efecto')
     expect(screen.getByRole('button', { name: 'Maxx C, eslabón 1 de la cadena. Sin efecto · por CL2' })).toBeInTheDocument()
@@ -59,8 +59,8 @@ describe('auto-screen · la cadena negada', () => {
     for (let i = 0; i < 4; i += 1) act(() => vi.advanceTimersByTime(CHAIN_SOLVE_MS))
     // Cada negada se queda a leer (TI-172).
     act(() => vi.advanceTimersByTime(2 * CHAIN_READ_MS))
-    expect(handCard('Ash Blossom, eslabón 1 de la cadena, activada desde la mano. Negada').querySelector('.grayscale')).toHaveClass('motion-safe:animate-fx-void')
-    expect(screen.getByRole('button', { name: 'GY: 1, eslabón 2 de la cadena. Negada' }).querySelector('.grayscale')).toHaveClass('motion-safe:animate-fx-void')
+    expect(handCard('Ash Blossom, eslabón 1 de la cadena, activada desde la mano. Negada').querySelector('.grayscale')).toHaveClass('motion-safe:anim-fx-void')
+    expect(screen.getByRole('button', { name: 'GY: 1, eslabón 2 de la cadena. Negada' }).querySelector('.grayscale')).toHaveClass('motion-safe:anim-fx-void')
     expect(grayed()).toHaveLength(2)
 
     // Termina la cadena: el gris se va con el aviso y la insignia.

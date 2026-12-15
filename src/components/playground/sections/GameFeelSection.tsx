@@ -32,7 +32,7 @@ import { Specimen, SpecimenGrid, Tag } from '../Specimen'
 
 /*
  * «Impacto Ligero»: el prototipo de sensación de juego que pidió Gastón (botones y cartas con peso, cadenas, flipbooks, cortes), para tocarlo antes de llevar nada a las
- * pantallas. Todo DOM y compositor: transiciones y `@keyframes` de index.css («Impacto Ligero», al final) y la Web Animations API, sólo `transform`/`translate`/`scale`/`rotate`
+ * pantallas. Todo DOM y compositor: transiciones y `motion` (las clases `anim-…` de `app/named-frames.ts`; «Impacto Ligero», al final), sólo `transform`/`translate`/`scale`/`rotate`
  * y `opacity`. Las perillas de arriba valen para todas las muestras.
  */
 
@@ -535,8 +535,8 @@ function Impact({ onDone }: { onDone: () => void }) {
 
   return (
     <>
-      <span aria-hidden onAnimationEnd={onDone} className="pointer-events-none absolute inset-0 m-auto size-20 rounded-full border-2 border-fx-energia animate-feel-ring motion-reduce:hidden" />
-      {full ? <span aria-hidden className="pointer-events-none absolute inset-0 m-auto size-28 rounded-full bg-radial from-fx-destello/90 to-transparent to-70% mix-blend-plus-lighter animate-feel-flash motion-reduce:hidden" /> : null}
+      <span aria-hidden onAnimationEnd={onDone} className="pointer-events-none absolute inset-0 m-auto size-20 rounded-full border-2 border-fx-energia anim-feel-ring motion-reduce:hidden" />
+      {full ? <span aria-hidden className="pointer-events-none absolute inset-0 m-auto size-28 rounded-full bg-radial from-fx-destello/90 to-transparent to-70% mix-blend-plus-lighter anim-feel-flash motion-reduce:hidden" /> : null}
     </>
   )
 }
@@ -794,7 +794,7 @@ function ChainSample() {
         <>
           La pieza real (<Tag>ChainStage</Tag>, la escena de la cadena del duelo): la carta de cada eslabón sube desde abajo a su lugar con su fundido (280 ms con{' '}
           <Tag>--ease-llegada</Tag> tras 100 ms, como en Master Duel pero sin alargar el eslabón; con movimiento reducido, sólo el fundido); al encadenar, una línea de energía (<Tag>fx-energia</Tag>, núcleo blanco) une la carta anterior con la nueva de
-          un trazo en 150 ms (<Tag>animate-chain-energy</Tag>: un solo elemento que estira <Tag>scale</Tag> desde su punta y apunta con <Tag>rotate</Tag>), salta la chispa donde toca (el
+          un trazo en 150 ms (<Tag>anim-chain-energy</Tag>: un solo elemento que estira <Tag>scale</Tag> desde su punta y apunta con <Tag>rotate</Tag>), salta la chispa donde toca (el
           flipbook) y recién después asienta la cadena de metal; todo dentro de los 0,7 s del eslabón. Con «livianos», la línea queda y la chispa no; con movimiento reducido, ninguna.
           Los gestos de Master Duel (<Tag>CHAIN_BEAT_MS</Tag>), sin alargar nada: la carta que espera respuesta late (su marco celeste, de 1 a 0,5 cada 1333 ms); al resolver, los
           medallones (<Tag>ChainBadge</Tag>) que esperan su turno laten, el que resuelve crece 0,75 → 0,87 → 1 en 517 ms con un brillo de 100 ms y el negado parpadea cuatro veces en
@@ -919,7 +919,7 @@ function ScreenSample() {
       layout="column"
       note={
         <>
-          La pantalla nueva barre 2 rem desde el lado del destino (<Tag>animate-screen-in</Tag>, 220 ms, <Tag>--ease-entrada</Tag>): de costado en el celular, de arriba o de abajo con el menú
+          La pantalla nueva barre 2 rem desde el lado del destino (<Tag>anim-screen-in</Tag>, 220 ms, <Tag>--ease-entrada</Tag>): de costado en el celular, de arriba o de abajo con el menú
           lateral, nunca en diagonal; sin fundido y sin rebote que se note (~3 px). El resto, con la misma curva: un modal crece desde el centro (del 90 %, <Tag>dialog-enter</Tag>), un menú
           desde su botón (del 85 %, <Tag>menu-in</Tag>, 160 ms), lo que flota sube 1,5 rem (<Tag>sheet-in</Tag>, el aviso) y las hojas y los cajones entran por su borde sin pasarse
           (<Tag>sheet-up</Tag>, <Tag>side-drawer</Tag>). Todo sale por donde vino en 150 ms. Con «Efectos: Livianos», sin pasada; con movimiento reducido, un fundido corto.
@@ -941,7 +941,7 @@ function ScreenSample() {
         </Button>
       </div>
       <div className="relative mx-auto h-72 w-full max-w-xs overflow-hidden border border-border-subtle bg-background">
-        <div key={shown.key} className={cx('absolute inset-0 animate-screen-in motion-reduce:animate-none', shown.from && SAMPLE_SWEEP[shown.from])}>
+        <div key={shown.key} className={cx('absolute inset-0 anim-screen-in motion-reduce:anim-none', shown.from && SAMPLE_SWEEP[shown.from])}>
           <FakeScreen which={shown.which} />
         </div>
       </div>

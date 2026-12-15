@@ -260,13 +260,13 @@ function Bond({ number, from, to, fromAt, toAt, broken = false, fading = false }
 
 /**
  * La conexión («Impacto Ligero», módulo C): al encadenarse un eslabón, una línea de energía (`fx-energia`, con su núcleo blanco) une la carta anterior con la nueva de un trazo, de borde
- * a borde de sus lugares: crece desde la anterior en 150 ms cuando las cartas ya casi llegaron, se queda un instante y se apaga mientras asienta la cadena de metal (`animate-chain-energy`,
+ * a borde de sus lugares: crece desde la anterior en 150 ms cuando las cartas ya casi llegaron, se queda un instante y se apaga mientras asienta la cadena de metal (`anim-chain-energy`,
  * 250 a 650 ms de los 700 del eslabón: no alarga `chainDwell`). Un solo elemento HTML que estira `scale` desde su punta y apunta con `rotate` (compositor; en SVG repintaría). Con «Efectos:
  * Livianos» queda (dice qué se encadena con qué); con movimiento reducido no está.
  */
-/** Los tiempos de `animate-chain-energy` (`index.css`; el video los lee de acá y `replay-video-chain.test.ts` vigila que sigan iguales): espera 250 ms y dura 400; crece hasta el 37,5 %, se queda hasta el 50 % y se apaga. */
+/** Los tiempos de `anim-chain-energy` (`index.css`; el video los lee de acá y `replay-video-chain.test.ts` vigila que sigan iguales): espera 250 ms y dura 400; crece hasta el 37,5 %, se queda hasta el 50 % y se apaga. */
 export const ENERGY_LINE = { delay: 250, ms: 400, grow: 0.375, hold: 0.5 } as const
-/** Cuándo la línea de energía llega a la carta nueva (lo que espera `animate-chain-energy` más su trazo): ahí salta la chispa (`SPARK`). */
+/** Cuándo la línea de energía llega a la carta nueva (lo que espera `anim-chain-energy` más su trazo): ahí salta la chispa (`SPARK`). */
 export const ENERGY_REACH_MS = ENERGY_LINE.delay + ENERGY_LINE.ms * ENERGY_LINE.grow
 
 function EnergyLine({ from, to }: { from: Point; to: Point }) {
@@ -277,7 +277,7 @@ function EnergyLine({ from, to }: { from: Point; to: Point }) {
       aria-hidden="true"
       data-chain-energy=""
       style={{ left: `${(from[0] / 300) * 100}%`, top: `${(from[1] / 400) * 100}%`, width: `${(Math.hypot(dx, dy) / 300) * 100}%`, rotate: `${(Math.atan2(dy, dx) * 180) / Math.PI}deg` }}
-      className="pointer-events-none absolute z-6 -mt-2 h-4 origin-left animate-chain-energy motion-reduce:hidden"
+      className="pointer-events-none absolute z-6 -mt-2 h-4 origin-left anim-chain-energy motion-reduce:hidden"
     >
       <span className="absolute inset-0 bg-linear-to-b from-transparent via-fx-energia/80 to-transparent" />
       <span className="absolute inset-x-0 top-1/2 -mt-0.5 h-1 bg-white" />
@@ -349,10 +349,10 @@ function ChainNumber({ value, flash = false, className }: { value: number; flash
 /** Los rayos del estallido de entrada (en un `viewBox` de −100 a 100): 18, de largo alternado, desde el centro. */
 export const BURST_RAYS = Array.from({ length: 18 }, (_, i) => ({ angle: i * 20, reach: i % 2 === 0 ? 98 : 72 }))
 
-/** El estallido de rayos dorados que sale de atrás de la carta que entra (Master Duel): una capa quieta que escala y se apaga (`animate-fx-flash`); con movimiento reducido, no está. */
+/** El estallido de rayos dorados que sale de atrás de la carta que entra (Master Duel): una capa quieta que escala y se apaga (`anim-fx-flash`); con movimiento reducido, no está. */
 function Burst() {
   return (
-    <span aria-hidden="true" data-chain-burst="" className="absolute -inset-1/2 -z-1 animate-fx-flash motion-reduce:hidden">
+    <span aria-hidden="true" data-chain-burst="" className="absolute -inset-1/2 -z-1 anim-fx-flash motion-reduce:hidden">
       <svg viewBox="-100 -100 200 200" preserveAspectRatio="none" className="block size-full overflow-visible">
         {BURST_RAYS.map(({ angle, reach }) => (
           <polygon key={angle} points={`-5,0 5,0 0,-${reach}`} transform={`rotate(${angle})`} className="fill-chain-burst/70" />
@@ -372,7 +372,7 @@ function Burst() {
  *   esquina opuesta; las de antes, más chicas y más arriba (`LAYOUT`); desde la quinta, se van hacia arriba. Cada carta entera, con su halo blanco (una sombra quieta), una leve
  *   inclinación 3D y atada por dos esquinas con cadena; entre carta y carta la cadena, de eslabones chicos, cuelga en curva por delante. El número, enorme, blanco en bloques con
  *   contorno y resplandor celestes (`ChainNumber`), pisa la esquina de abajo del lado de afuera. El
- *   nombre va sólo en la carta sin imagen (con imagen ya está impreso). La última, mientras espera respuesta, late (su marco celeste, `animate-chain-wait`, cada 1333 ms como Master
+ *   nombre va sólo en la carta sin imagen (con imagen ya está impreso). La última, mientras espera respuesta, late (su marco celeste, `anim-chain-wait`, cada 1333 ms como Master
  *   Duel). Al empezar a resolver, la cadena se corta en el medio mientras la escena se va.
  * - **El velo:** mientras está, toda la pantalla baja y se azula (Gastón: «debería oscurecer todo»): una capa `fixed inset-0` al lado de la escena, en su misma capa (la de la cadena de
  *   la mesa), así queda debajo de la escena y de la pregunta («¿Respondés?») y encima de las manos, las chapas, las barras, los paneles y el menú lateral; sólo `opacity`; no ataja toques.
@@ -459,7 +459,7 @@ export function ChainStage({
     <>
       <div aria-hidden="true" data-chain-veil="" className={cx('pointer-events-none fixed inset-0 bg-chain-veil/65 transition-opacity duration-200 ease-out starting:opacity-0 motion-reduce:transition-opacity', hidden ? 'opacity-0' : 'opacity-100')} />
       {/* Mientras entra un eslabón, el campo baja todavía más. */}
-      {hidden ? null : <div key={`veil-${rows.length}`} aria-hidden="true" data-chain-dim="" className="pointer-events-none fixed inset-0 animate-chain-veil bg-chain-veil/45 motion-reduce:hidden" />}
+      {hidden ? null : <div key={`veil-${rows.length}`} aria-hidden="true" data-chain-dim="" className="pointer-events-none fixed inset-0 anim-chain-veil bg-chain-veil/45 motion-reduce:hidden" />}
       <div
         data-testid={over ? undefined : 'chain-notice'}
         data-chain-stage=""
@@ -506,8 +506,8 @@ export function ChainStage({
               <CardArt remoteUrl={link.art} name={link.name} {...(link.frame ? { frame: link.frame } : {})} className="block size-full object-cover" />
               {link.art ? null : <span data-chain-name="" className="absolute inset-x-1 top-1 truncate bg-background/85 px-1 text-micro font-semibold text-foreground">{link.name}</span>}
               {/* La que espera respuesta late (Master Duel, cada 1333 ms): un marco celeste que va de 1 a 0,5 de opacidad, no la carta, que se seguiría leyendo; se corta al resolver. */}
-              {newest ? <span aria-hidden="true" data-chain-wait="" className="absolute -inset-1 animate-chain-wait border-2 border-chain-glow motion-reduce:hidden" /> : null}
-              {newest ? <span aria-hidden="true" data-chain-glow=""className="absolute -inset-2 animate-fx-flash border-4 border-chain-flash motion-reduce:hidden" /> : null}
+              {newest ? <span aria-hidden="true" data-chain-wait="" className="absolute -inset-1 anim-chain-wait border-2 border-chain-glow motion-reduce:hidden" /> : null}
+              {newest ? <span aria-hidden="true" data-chain-glow=""className="absolute -inset-2 anim-fx-flash border-4 border-chain-flash motion-reduce:hidden" /> : null}
               <svg aria-hidden="true" viewBox="0 0 100 146" preserveAspectRatio="none" data-chain-ties="" className="absolute inset-0 size-full overflow-visible">
                 {CORNER_TIES.map(([from, to], i) => (
                   <Links key={i} links={hangingLinks(from, to, 2, 7.5)} size={0.7} />
@@ -515,7 +515,7 @@ export function ChainStage({
               </svg>
               <span aria-hidden="true" data-chain-number={link.number} className="contents">
                 <ChainNumber value={link.number} className={corner} />
-                {newest ? <ChainNumber value={link.number} flash className={cx(corner, 'animate-fx-flash motion-reduce:hidden')} /> : null}
+                {newest ? <ChainNumber value={link.number} flash className={cx(corner, 'anim-fx-flash motion-reduce:hidden')} /> : null}
               </span>
             </div>
           )

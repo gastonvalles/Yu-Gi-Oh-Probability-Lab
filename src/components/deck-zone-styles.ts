@@ -12,14 +12,14 @@ const MARCHING_ANTS = [
   'after:pointer-events-none after:absolute after:inset-0 after:z-1 after:opacity-0 after:transition-opacity after:duration-120 after:motion-reduce:transition-none',
   'after:[background-image:linear-gradient(90deg,#000_50%,#fff_50%),linear-gradient(90deg,#000_50%,#fff_50%),linear-gradient(0deg,#000_50%,#fff_50%),linear-gradient(0deg,#000_50%,#fff_50%)]',
   'after:[background-repeat:repeat-x,repeat-x,repeat-y,repeat-y] after:[background-size:9px_2px,9px_2px,2px_9px,2px_9px] after:[background-position:0_0,0_100%,0_0,100%_0]',
-  '[@media(hover:hover)_and_(pointer:fine)]:hover:after:animate-marching-ants [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-100 motion-reduce:hover:after:animate-none',
+  '[@media(hover:hover)_and_(pointer:fine)]:hover:after:anim-marching-ants [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-100 motion-reduce:hover:after:anim-none',
 ].join(' ')
 
 /** Táctil: sin menú nativo del long-press; la imagen no recibe el toque. */
 const TOUCH = [
   'relative min-w-0 touch-pan-y select-none bg-transparent p-0 [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]',
   '[&_img]:pointer-events-none [&_img]:select-none [&_img]:[-webkit-user-drag:none]',
-  'data-[drag-armed=true]:animate-card-armed',
+  'data-[drag-armed=true]:anim-card-armed',
 ].join(' ')
 
 /** Carta en la vista mobile. */
@@ -30,7 +30,7 @@ const HIGHLIGHTED = 'data-[highlighted=true]:inset-ring-2 data-[highlighted=true
 const KEYBOARD_FOCUS = 'focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-foreground'
 
 export function deckCardMobile(dragging: boolean): string {
-  return cx(TOUCH, MARCHING_ANTS, HIGHLIGHTED, KEYBOARD_FOCUS, 'cursor-grab motion-safe:animate-card-in', dragging && 'opacity-35')
+  return cx(TOUCH, MARCHING_ANTS, HIGHLIGHTED, KEYBOARD_FOCUS, 'cursor-grab motion-safe:anim-card-in', dragging && 'opacity-35')
 }
 
 /** Carta en el builder clásico de desktop: contorno punteado al pasar / arrastrar y marco al elegirla. */
@@ -39,7 +39,7 @@ export const DECK_CARD_CLASSIC = [
   MARCHING_ANTS,
   HIGHLIGHTED,
   KEYBOARD_FOCUS,
-  'motion-safe:animate-card-in',
+  'motion-safe:anim-card-in',
   'cursor-pointer outline-2 -outline-offset-2 outline-dashed outline-foreground/0 transition-[outline-color] duration-150 hover:z-1 hover:outline-foreground/75',
   'data-[selected=true]:shadow-[inset_0_0_0_1.5px_rgb(var(--info-rgb)/0.56)] data-[selected=true]:hover:outline-info/85',
   'data-[dragging=true]:bg-tint/6 data-[dragging=true]:outline-foreground/75',

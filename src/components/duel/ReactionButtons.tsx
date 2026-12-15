@@ -6,7 +6,7 @@ import { GOOD_MESSAGE, thinkingMessage } from '../../app/duel-signals'
 
 /**
  * Los mensajes rápidos del duelo, sólo con su emoji (🤔 pensando, 👍 continuá): sin texto, grandes y al alcance del pulgar.
- * Al apretarlos rebotan y el emoji sube y se desvanece (`animate-reaction-press` y `animate-reaction-rise`; con movimiento reducido quedan quietos).
+ * Al apretarlos rebotan y el emoji sube y se desvanece (`anim-reaction-press` y `anim-reaction-rise`; con movimiento reducido quedan quietos).
  * Viajan como mensajes de chat (ver `DuelChat`).
  */
 const REACTIONS = {
@@ -60,11 +60,11 @@ export function ReactionButtons({ onSend, disabled = false, readyAt = 0, classNa
               onSend(text())
             }}
           >
-            <span key={`press-${bursts[emoji] ?? 0}`} aria-hidden="true" className={cx('block', (bursts[emoji] ?? 0) > 0 && 'motion-safe:animate-reaction-press')}>
+            <span key={`press-${bursts[emoji] ?? 0}`} aria-hidden="true" className={cx('block', (bursts[emoji] ?? 0) > 0 && 'motion-safe:anim-reaction-press')}>
               {emoji}
             </span>
             {(bursts[emoji] ?? 0) > 0 ? (
-              <span key={`rise-${bursts[emoji]}`} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1 -translate-x-1/2 text-display leading-none opacity-0 motion-safe:animate-reaction-rise">
+              <span key={`rise-${bursts[emoji]}`} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1 -translate-x-1/2 text-display leading-none opacity-0 motion-safe:anim-reaction-rise">
                 {emoji}
               </span>
             ) : null}

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { EASE_OUT } from '../app/motion'
+import { NAMED } from '../app/named-frames'
 import { DraggableFab } from '../components/ui/DraggableFab'
 
 beforeEach(() => {
@@ -96,14 +97,13 @@ describe('el aro de los botones flotantes', () => {
     expect(vi.getTimerCount()).toBe(running - 1)
   })
 
-  it('el latido no es una animación infinita, y sólo corre con movimiento permitido y sin arrastrar (la regla del latido es más específica que un `animate-none` suelto)', () => {
+  it('el latido no es una animación infinita, y sólo corre con movimiento permitido y sin arrastrar (la regla del latido es más específica que un `anim-none` suelto)', () => {
     const { button } = mount()
-    const css = readFileSync('src/index.css', 'utf8')
 
-    expect(css).toContain('--animate-fab-pulse: fab-pulse 700ms var(--ease-out);')
-    expect(css).not.toMatch(/--animate-fab-pulse:[^;]*infinite/)
-    expect(button.className).toContain('motion-safe:data-pulse:not-data-[dragging=true]:after:animate-fab-pulse')
-    expect(button.className).not.toMatch(/(?<![:\w-])after:animate-fab-pulse/)
-    expect(button.className).not.toContain('after:animate-none')
+    expect(NAMED['fab-pulse']).toMatchObject({ ms: 700, easing: EASE_OUT })
+    expect(NAMED['fab-pulse']!.iterations ?? 1).toBe(1)
+    expect(button.className).toContain('motion-safe:data-pulse:not-data-[dragging=true]:after:anim-fab-pulse')
+    expect(button.className).not.toMatch(/(?<![:\w-])after:anim-fab-pulse/)
+    expect(button.className).not.toContain('after:anim-none')
   })
 })

@@ -66,7 +66,7 @@ export function TurnDial({ clock, owner, me, names }: TurnDialProps) {
           className={cx(
             'absolute inset-0 grid place-items-center text-center text-micro font-bold tabular-nums leading-none min-[1101px]:text-body',
             urgent ? 'text-danger-soft' : 'text-foreground',
-            urgent && !ended && 'motion-safe:animate-turn-blink',
+            urgent && !ended && 'motion-safe:anim-turn-blink',
           )}
         >
           {formatTurnTime(left)}
