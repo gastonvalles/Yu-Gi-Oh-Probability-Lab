@@ -127,6 +127,19 @@ describe('PhaseBand', () => {
     expect(bands()).toHaveLength(0)
   })
 
+  it('si llega la banda del otro lado mientras la tuya sale, el final de esa salida no borra la nueva', async () => {
+    const motion = withMotion()
+    const view = render(<PhaseBand cue={{ key: 1, phase: 'main1', side: 'mine' }} />)
+
+    advance(PHASE_BAND_HOLD_MS)
+    const exit = motion.calls.at(-1)!
+
+    view.rerender(<PhaseBand cue={{ key: 2, phase: 'draw', side: 'theirs' }} />)
+    await exit.finish()
+    expect(bands()).toHaveLength(1)
+    expect(bands()[0]).toHaveAttribute('data-side', 'theirs')
+  })
+
   it('al pasar el turno al rival sale antes «Cambio de turno», más alta y lima, y enseguida su fase más nueva (su turno se ve fase por fase); el primer turno no la tiene', () => {
     const view = render(<PhaseBand cue={{ key: 1, phase: 'draw', side: 'mine' }} />)
 

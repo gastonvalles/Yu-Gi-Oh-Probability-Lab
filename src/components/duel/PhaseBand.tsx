@@ -71,9 +71,15 @@ function Slide({ fromLeft, size, ms, delay, leaving = false, onGone, className, 
   const gone = useEffectEvent(() => onGone?.())
 
   useLayoutEffect(() => {
-    if (leaving) play(ref.current, [REST, { opacity: 0, translate: side(!fromLeft, size) }], ms, { easing: EASE_IN_OUT, done: () => gone() })
+    let live = true
+
+    if (leaving) play(ref.current, [REST, { opacity: 0, translate: side(!fromLeft, size) }], ms, { easing: EASE_IN_OUT, done: () => live && gone() })
     else play(ref.current, left.current ? [REST] : [{ opacity: 0, translate: side(fromLeft, size) }, REST], ms, { delay, easing: EASE_OUT, fill: 'backwards' })
     left.current = leaving
+    // Si la reemplazan (otra banda, otra clave) o vuelve, su salida ya no avisa: no borra a la que llegó.
+    return () => {
+      live = false
+    }
   }, [leaving, fromLeft, size, ms, delay])
 
   return (
