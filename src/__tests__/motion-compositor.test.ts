@@ -101,7 +101,7 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
   })
 
   // Lo que el dedo toca al arrastrar y lo que cambia con cada pregunta: un borde o una sombra que transiciona corre en el hilo principal en cada cuadro.
-  // La carta que se enciende destella con `filter` (`animate-card-glow`): si el atenuado también transiciona `filter`, son dos animaciones de la misma propiedad y ninguna va en la GPU.
+  // La carta que se enciende destella con `filter` (`anim-card-glow`): si el atenuado también transiciona `filter`, son dos animaciones de la misma propiedad y ninguna va en la GPU.
   it('las cartas de la mano sólo transicionan lo que se mueve y las casillas del campo no transicionan `box-shadow` ni el color del borde', () => {
     const hand = read('components', 'probability', 'PracticeHand.tsx')
     const transitions = [...hand.matchAll(/\[transition:([^\]]*)\]/g)].map((match) => match[1]!)

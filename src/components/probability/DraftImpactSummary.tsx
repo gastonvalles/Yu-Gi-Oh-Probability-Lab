@@ -40,7 +40,7 @@ export function DraftImpactSummary({ kind, complete, impact, pending }: DraftImp
     return (
       <div className={BLOCK} aria-live="polite" aria-busy={calculating}>
         <ProgressRing unmeasured value={0} size={56} label={t(calculating ? 'builder.impact.calculating' : 'builder.impact.unmeasured')}>
-          <span className={cx('text-lead font-bold text-soft', calculating && 'motion-safe:animate-pulse')}>{calculating ? '…' : '—'}</span>
+          <span className={cx('text-lead font-bold text-soft', calculating && 'motion-safe:anim-pulse')}>{calculating ? '…' : '—'}</span>
         </ProgressRing>
         <span className="grid min-w-0 gap-0.5">
           <strong className="font-semibold text-foreground">

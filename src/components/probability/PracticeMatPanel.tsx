@@ -643,10 +643,10 @@ const StepTile = memo(function StepTile({ index, label, divider, cards, after, i
         {/* Angosta (la columna de la mesa, el celular), el tablero va abajo; ancha (el diálogo en una tableta), a la derecha, como en la referencia. */}
         <div className="grid gap-2.5 @min-[30rem]:grid-cols-[minmax(0,1fr)_15rem] @min-[30rem]:items-start">
           <div className="grid min-w-0 content-start gap-2.5">
-            {active ? <p className="m-0 animate-step-in text-micro font-semibold uppercase tracking-wide text-info-soft motion-reduce:animate-none">{t('practice.steps.context', { turn: after.turn, phase })}</p> : null}
+            {active ? <p className="m-0 anim-step-in text-micro font-semibold uppercase tracking-wide text-info-soft motion-reduce:anim-none">{t('practice.steps.context', { turn: after.turn, phase })}</p> : null}
             {noted}
             {moves.length > 0 ? (
-              <div className="grid animate-step-in gap-2 border-t border-border-subtle pt-2.5 motion-reduce:animate-none">
+              <div className="grid anim-step-in gap-2 border-t border-border-subtle pt-2.5 motion-reduce:anim-none">
                 <p id={movesId} className="m-0 text-micro font-semibold uppercase tracking-wide text-soft">
                   {t('practice.moves.title')}
                 </p>

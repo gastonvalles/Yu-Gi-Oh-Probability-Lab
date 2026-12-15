@@ -30,7 +30,7 @@ const DECKS_PER_PAGE = 24
 const CARD_LAYOUT_QUERY = '(min-width: 560px)'
 /** La grilla de tarjetas (y la de lugares vacíos de abajo): tantas columnas de 16,5 rem como entren, todas del mismo ancho.
     Las tarjetas comparten filas (`grid-rows-subgrid`), así el nombre de dos líneas de una no corre la portada de las demás. */
-const GRID = 'stagger m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))] gap-3 p-0'
+const GRID = 'anim-stagger m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))] gap-3 p-0'
 
 /** Lo que pide el link: el deck abierto (`#tournaments?deck=123`, si está entre los de la ventana) y el filtro por una carta o un nombre de deck. */
 function readLink(): { requestedDeck: number | null; deck: MetaDeck | null; filter: MetaDeckFilter | null } {

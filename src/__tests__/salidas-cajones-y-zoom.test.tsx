@@ -53,7 +53,7 @@ afterEach(() => {
 function fakeAnimate() {
   const motion = fakeMotion()
   const style = Object.assign(document.createElement('style'), {
-    textContent: ['menu-in', 'pop'].map((name) => `.animate-${name} { animation-name: ${name} }`).join(' ') + ' .animate-veil-in { animation-name: nav-scrim }',
+    textContent: ['menu-in', 'pop'].map((name) => `.animate-${name} { animation-name: ${name} }`).join(' ') + ' .anim-veil-in { animation-name: nav-scrim }',
   })
   style.dataset.test = ''
   document.head.append(style)

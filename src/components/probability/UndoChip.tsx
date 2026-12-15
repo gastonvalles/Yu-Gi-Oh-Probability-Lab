@@ -40,7 +40,7 @@ export function UndoChip({ art, onUndo, className }: { art: string | null; onUnd
   const [broken, setBroken] = useState(false)
 
   return (
-    <Button variant="secondary" data-undo-chip="" aria-label={t('practice.mat.undoPlay')} className={cx('whitespace-nowrap shadow-overlay animate-sheet-in motion-reduce:animate-none min-[1101px]:motion-safe:animate-step-in', className)} onClick={onUndo}>
+    <Button variant="secondary" data-undo-chip="" aria-label={t('practice.mat.undoPlay')} className={cx('whitespace-nowrap shadow-overlay anim-sheet-in motion-reduce:anim-none min-[1101px]:motion-safe:anim-step-in', className)} onClick={onUndo}>
       {/* El arte dice qué se deshace; sin arte, el ícono de Deshacer. Los dos no: el aviso entra junto a tus vidas en el celular. */}
       {art && !broken ? <img src={cardImageSrc(art)} alt="" draggable={false} className="h-7 w-5 rounded-tag object-cover" onError={() => setBroken(true)} /> : <Icon name="undo" size={18} />}
       {t('practice.mat.undo')}

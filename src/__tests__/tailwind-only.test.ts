@@ -3,8 +3,8 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Los estilos son de Tailwind (utilidades en el TSX; los tokens, las utilidades propias y las animaciones registradas en `@theme` de `src/index.css`): no se suma CSS propio.
- * La excepción heredada es `src/foil.css` (los efectos de rareza). Un `@keyframes` que Tailwind no trae va dentro de `@theme` (`--animate-*`), no en un selector ni en un archivo nuevo.
+ * Los estilos son de Tailwind (utilidades en el TSX; los tokens y las utilidades propias en `@theme` de `src/index.css`): no se suma CSS propio.
+ * La excepción heredada es `src/foil.css` (los efectos de rareza). Las animaciones no son CSS (Motion 5/5): van en `app/named-frames.ts` y las mueve `motion` (`anim-…`, `named-motion.ts`).
  */
 const SRC = path.resolve(__dirname, '..')
 
@@ -49,5 +49,15 @@ describe('estilos: Tailwind, no CSS puro', () => {
     const plain = topLevelHeads(readFileSync(path.join(SRC, 'index.css'), 'utf8')).filter((head) => !head.startsWith('@'))
 
     expect(plain.length).toBeLessThanOrEqual(2)
+  })
+
+  it('ninguna hoja anima: sin `@keyframes` ni `animation:` (las mueve `motion`), salvo el parallax de las fotos, que sigue al scroll y `motion/mini` no lo hace', () => {
+    for (const file of cssFiles(SRC)) {
+      const css = readFileSync(path.join(SRC, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+
+      expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map(([, name]) => name), file).toEqual(file === 'index.css' ? ['parallax-media'] : [])
+      expect([...css.matchAll(/animation:\s*([^;]+);/g)].map(([, value]) => value!.trim()), file).toEqual(file === 'index.css' ? ['parallax-media linear both', 'none'] : [])
+      expect(css, file).not.toMatch(/--animate-/)
+    }
   })
 })

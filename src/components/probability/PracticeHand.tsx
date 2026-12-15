@@ -63,7 +63,7 @@ const HAND_CARD = [
   '[box-shadow:var(--card-shadow)]',
   // Sólo lo que se mueve, con una sola curva (el abanico se reacomoda y la carta se eleva igual). Sin `box-shadow`: el aro de un brillo, el del menú y la sombra al levantarla cambian de una (una transición de sombra corre en el hilo principal, y con
   // cada pregunta del núcleo cambian varias cartas a la vez). Sin `filter`: lo gris y lo atenuado también cambian de una, porque la carta que se enciende destella con su propio
-  // `filter` (`animate-card-glow`) y dos animaciones de la misma propiedad en un elemento sacan a la de la GPU (Chromium: «incompatible»).
+  // `filter` (`anim-card-glow`) y dos animaciones de la misma propiedad en un elemento sacan a la de la GPU (Chromium: «incompatible»).
   '[transition:transform_var(--motion-duration)_var(--ease-out),translate_var(--motion-duration)_var(--ease-out),scale_var(--motion-duration)_var(--ease-out)]',
   // Pasar el mouse: se eleva y su borde se enciende en blanco, tenue. La del menú, tocada o con el teclado, sube lo mismo (y crece: ver `restTransform`).
   HAND_CARD_HOVER,
@@ -76,11 +76,11 @@ const HAND_CARD = [
   'data-[muted=true]:grayscale data-[muted=true]:brightness-70',
   'data-[dim=true]:brightness-[0.42] data-[dim=true]:saturate-[0.6]',
   // Salidas en verde y problemas en rojo; en un duelo, lo que podés hacer y lo que se activa (`DUEL_GLOW`, en `FX_CARD`).
-  'motion-safe:data-[glow=true]:animate-card-glow data-[glow=true]:[--glow-rgb:var(--accent-rgb)] data-[glow-kind=problem]:[--glow-rgb:var(--danger-rgb)]',
+  'motion-safe:data-[glow=true]:anim-card-glow data-[glow=true]:[--glow-rgb:var(--accent-rgb)] data-[glow-kind=problem]:[--glow-rgb:var(--danger-rgb)]',
   'data-[glow=true]:shadow-[0_8px_18px_rgba(0,0,0,0.45),0_0_0_3px_rgb(var(--glow-rgb)),0_0_30px_5px_rgb(var(--glow-rgb)/0.7)]',
   // Activar, mostrar, declarar y marcar como objetivo: el aro de afuera (el marco de adentro y la mira son hijos de la carta).
   FX_CARD,
-  'motion-reduce:animate-none motion-reduce:transition-none',
+  'motion-reduce:anim-none motion-reduce:transition-none',
 ].join(' ')
 
 export interface HandCardData {

@@ -24,7 +24,7 @@ export function DuelMedal({ tone, numeral, className }: DuelMedalProps) {
     <div
       aria-hidden="true"
       data-medal={tone}
-      className={cx('grid size-20 shrink-0 animate-plate-in place-content-center justify-items-center gap-1 p-2 outline-4 outline-offset-4 motion-reduce:animate-none min-[1101px]:size-28', LOOK[tone], className)}
+      className={cx('grid size-20 shrink-0 anim-plate-in place-content-center justify-items-center gap-1 p-2 outline-4 outline-offset-4 motion-reduce:anim-none min-[1101px]:size-28', LOOK[tone], className)}
     >
       {numeral ? <span className="text-display font-extrabold leading-none">{numeral}</span> : null}
     </div>

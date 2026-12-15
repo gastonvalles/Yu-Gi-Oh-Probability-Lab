@@ -71,7 +71,7 @@ describe('la pantalla del duelo', () => {
 
     // Invocada, la carta todavía es un dorso para Beto: sin nombre, y dura lo de siempre.
     expect(stage()!.querySelector('figcaption')).toBeNull()
-    expect(stage()!.querySelector('[class*="animate-card-activate-linger"]')).toBeNull()
+    expect(stage()!.querySelector('[class*="anim-card-activate-linger"]')).toBeNull()
     act(() => {
       vi.advanceTimersByTime(1000)
     })
@@ -81,7 +81,7 @@ describe('la pantalla del duelo', () => {
     tap(zoneOf(host, 'Zona de monstruo 1').getAllByRole('button')[0]!)
     fireEvent.click(screen.getByRole('menuitem', { name: 'Activar efecto' }))
     flush()
-    expect(stage()!.querySelector('[class*="animate-card-activate-linger"]')).not.toBeNull()
+    expect(stage()!.querySelector('[class*="anim-card-activate-linger"]')).not.toBeNull()
     await act(async () => {})
     expect(stage()).toHaveTextContent('Ana activa una carta')
     expect(stage()!.querySelector('figcaption')).toBeNull()
@@ -129,7 +129,7 @@ describe('la pantalla del duelo', () => {
       expect(stage()).toHaveTextContent(/Ana activa el efecto 2 de Carta \d+/)
       expect(stage()).toHaveTextContent('Efecto 2 · If this card is Normal or Special Summoned')
       expect(stage()).toHaveTextContent('You can add 1 "Masked HERO" monster from your Deck or GY to your hand.')
-      expect(stage()!.querySelector('[class*="animate-card-activate-read"]')).not.toBeNull()
+      expect(stage()!.querySelector('[class*="anim-card-activate-read"]')).not.toBeNull()
       act(() => {
         vi.advanceTimersByTime(5000)
       })

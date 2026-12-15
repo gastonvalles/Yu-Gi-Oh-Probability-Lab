@@ -134,19 +134,38 @@ export const atPlace = (view: BotView, card: Pick<CardLoc, 'controller' | 'locat
 }
 export const isMine = (view: BotView, card: Pick<CardLoc, 'controller'>) => card.controller === view.seat
 /**
+ * Lo que suma a `threatOf` una carta tuya boca arriba por lo impreso (las categorías del `.cdb`), si este turno todavía no la activaste: `ENGINE` si roba, busca o Invoca de modo
+ * Especial (`DRAWS`, `SUMMONS`: la que sostiene tu jugada), sólo en tu turno (en el suyo tu jugada no corre y lo que frena su ataque es el ATK); `ANSWER` si puede sacarle una
+ * carta o negarla (`REMOVES`), en cualquier turno. Un vanilla, nada.
+ */
+const ENGINE = 500
+const ANSWER = 500
+/** Las cartas que activaste este turno (desde la última Draw Phase), por código: activar gasta el «una vez por turno» aunque la nieguen o siga en la cadena. */
+const yoursUsed = (view: BotView) => {
+  const start = view.history.findLastIndex((event) => event.kind === 'phase' && event.phase === 'draw')
+
+  return new Set(view.history.slice(start + 1).flatMap((event) => (event.kind === 'activate' && event.side === 'them' ? [event.code] : [])))
+}
+/**
  * Cuánto vale una carta tuya para sacártela (lo que se ve): un monstruo boca arriba, su ATK (más si salió del Extra Deck: suele ser el que arma tu jugada); boca abajo, poco;
- * una Mágica o Trampa boca arriba (Continua, de Campo) más que una colocada. Nunca una suya: −1.
+ * una Mágica o Trampa boca arriba (Continua, de Campo) más que una colocada. Lo boca arriba suma además lo que hace (`ENGINE`, `ANSWER`), salvo que ya la hayas activado este
+ * turno (`yoursUsed`: lo que todavía puede activarse vale más que lo que ya lo hizo). ponytail: por código, como `usedThisTurn` (dos copias cuentan como una). Nunca una suya: −1.
  */
 export function threatOf(s: Scene, card: Pick<CardLoc, 'controller' | 'location' | 'sequence' | 'code'>): number {
   if (isMine(s.view, card)) return -1
   const seen = atPlace(s.view, card)
   const code = seen?.code ?? card.code
+  const does = () => {
+    const category = yoursUsed(s.view).has(code) ? 0 : (s.facts(code)?.category ?? 0)
+
+    return ((category & (DRAWS | SUMMONS)) !== 0 && s.view.turnPlayer === 'them' ? ENGINE : 0) + ((category & REMOVES) !== 0 ? ANSWER : 0)
+  }
 
   if (card.location === LOC.MZONE) {
     if (!seen || seen.pos === 'set' || code === 0) return 400
-    return 1000 + atkOf(s, seen) + (card.sequence >= 5 ? 500 : 0)
+    return 1000 + atkOf(s, seen) + (card.sequence >= 5 ? 500 : 0) + does()
   }
-  if (card.location === LOC.SZONE) return !seen || seen.pos === 'set' || code === 0 ? 800 : 1500
+  if (card.location === LOC.SZONE) return !seen || seen.pos === 'set' || code === 0 ? 800 : 1500 + does()
 
   return 100 + (s.facts(code)?.attack ?? 0) / 10
 }

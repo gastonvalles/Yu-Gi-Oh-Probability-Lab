@@ -28,11 +28,11 @@ const TOAST_TONE: Record<ToastTone, { text: string; icon: IconName }> = {
 }
 
 const TOAST_BASE =
-  'flex max-w-[min(26rem,calc(100vw-2rem))] cursor-grab touch-pan-y select-none items-center gap-3 rounded-card border border-tint/10 bg-surface-raised py-2.5 pl-3 pr-4 text-body font-medium text-foreground shadow-overlay transition-[transform,opacity] animate-toast-in data-[dragging=true]:cursor-grabbing data-[dragging=true]:transition-none data-[visible=false]:animate-toast-out'
+  'flex max-w-[min(26rem,calc(100vw-2rem))] cursor-grab touch-pan-y select-none items-center gap-3 rounded-card border border-tint/10 bg-surface-raised py-2.5 pl-3 pr-4 text-body font-medium text-foreground shadow-overlay transition-[transform,opacity] anim-toast-in data-[dragging=true]:cursor-grabbing data-[dragging=true]:transition-none data-[visible=false]:anim-toast-out'
 
 /** Un mensaje del rival: más grande y con su color (el celeste del rival), el mismo de sus vidas y de su globo en el chat. */
 const RIVAL_FRAME =
-  'flex max-w-[min(19rem,calc(100vw-1.5rem))] cursor-grab touch-pan-y select-none items-center rounded-card border-2 border-info/70 bg-surface-raised text-lead font-semibold text-foreground shadow-[0_0_30px_rgb(var(--info-rgb)/0.45),0_14px_30px_rgba(0,0,0,0.5)] transition-[transform,opacity] animate-toast-in data-[dragging=true]:cursor-grabbing data-[dragging=true]:transition-none data-[visible=false]:animate-toast-out'
+  'flex max-w-[min(19rem,calc(100vw-1.5rem))] cursor-grab touch-pan-y select-none items-center rounded-card border-2 border-info/70 bg-surface-raised text-lead font-semibold text-foreground shadow-[0_0_30px_rgb(var(--info-rgb)/0.45),0_14px_30px_rgba(0,0,0,0.5)] transition-[transform,opacity] anim-toast-in data-[dragging=true]:cursor-grabbing data-[dragging=true]:transition-none data-[visible=false]:anim-toast-out'
 const TOAST_RIVAL = cx(RIVAL_FRAME, 'gap-3.5 py-3 pl-4 pr-5')
 /** Una reacción (sólo emojis): el emoji y el nombre en una sola fila baja (~54 px): en el celular el aviso cae sobre la fila de arriba del campo del rival y uno de dos renglones (~101 px) le tapaba la esquina. */
 const TOAST_REACTION = cx(RIVAL_FRAME, 'gap-2.5 py-1.5 pl-3 pr-4')
