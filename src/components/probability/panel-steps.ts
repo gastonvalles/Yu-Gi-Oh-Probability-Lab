@@ -1,7 +1,7 @@
 import { matArrows, type MatArrow } from '../../app/mat-arrows'
 import { describeSteps, matStates, type StepInfo } from '../../app/mat-step-info'
 import { matStepCards } from '../../app/mat-steps'
-import type { StepTurn } from '../../app/duel-step-turns'
+import { sameStepTurn, type StepTurn } from '../../app/duel-step-turns'
 import type { MatAction, MatState } from '../../app/practice-mat'
 import type { FxTone } from './practice-styles'
 import { stepTone } from './step-tone'
@@ -66,8 +66,7 @@ const cardsOf = (core: StepCore, nameOf: NameOf, artOf: ArtOf) =>
     return art ? [{ name: nameOf(id), art }] : []
   })
 
-const stepOf = (core: StepCore, label: string, cards: PanelStep['cards'], divider = core.action.type === 'phase', turn?: StepTurn): PanelStep => ({ label, divider, cards, after: core.after, info: core.info, arrows: core.arrows, tone: core.tone, ...(turn ? { turn } : {}) })
-const sameTurn = (a: StepTurn | undefined, b: StepTurn | undefined) => a === b || (a !== undefined && b !== undefined && a.turn === b.turn && a.mine === b.mine && a.phase === b.phase)
+const stepOf = (core: StepCore, label: string, cards: PanelStep['cards'], divider = core.action.type === 'phase', turn?: StepTurn): PanelStep => ({ label, divider, cards, after: core.after, info: core.info, arrows: core.arrows, tone: core.tone, turn })
 
 /**
  * Lo que la lista de pasos muestra de cada jugada (`labels` son sus frases, de `describeMatSteps`): las miniaturas (hasta tres, las que tienen imagen), la mesa de después
@@ -109,7 +108,7 @@ export function createPanelSteps() {
       const divider = frames?.dividers[index] ?? core.action.type === 'phase'
       const turn = frames?.turns[index]
 
-      return before && before.label === label && before.divider === divider && sameTurn(before.turn, turn) && sameCards(before.cards, cards) ? before : stepOf(core, label, cards, divider, turn)
+      return before && before.label === label && before.divider === divider && sameStepTurn(before.turn, turn) && sameCards(before.cards, cards) ? before : stepOf(core, label, cards, divider, turn)
     })
 
     return steps

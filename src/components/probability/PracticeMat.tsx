@@ -60,7 +60,7 @@ import type { TallyView } from '../../app/auto/tally'
 import type { AutoCardSheetProps } from '../auto/AutoPanel'
 import { NO_FIELD_STATS, fieldStatsOf, printedStat } from '../../app/field-stats'
 import { whyNotResume } from '../../app/auto/resume'
-import { duelStepFrames, type StepTurn } from '../../app/duel-step-turns'
+import { duelStepFrames, sameStepTurn, type StepTurn } from '../../app/duel-step-turns'
 import { playSfx } from '../../app/sfx'
 import { setDuelFullscreen } from '../../app/duel-fullscreen'
 import { shuffleDeck, shuffleHand, shuffling } from '../../app/shuffle-fx'
@@ -708,13 +708,7 @@ function sameMatProps(prev: PracticeMatProps, next: PracticeMatProps): boolean {
 
 /** Los turnos de los pasos se arman de nuevo con cada jugada del rival aunque no cambie ninguno de los tuyos: se comparan por lo que dicen, no por la referencia. */
 function sameStepTurns(a: ReadonlyMap<MatAction, StepTurn> | undefined, b: ReadonlyMap<MatAction, StepTurn> | undefined): boolean {
-  if (a === b) return true
-  if (!a || !b || a.size !== b.size) return false
-  for (const [action, turn] of a) {
-    const other = b.get(action)
-    if (!other || other.turn !== turn.turn || other.mine !== turn.mine || other.phase !== turn.phase) return false
-  }
-  return true
+  return a === b || (!!a && !!b && a.size === b.size && [...a].every(([action, turn]) => sameStepTurn(turn, b.get(action))))
 }
 
 export const PracticeMat = memo(PracticeMatBody, sameMatProps)

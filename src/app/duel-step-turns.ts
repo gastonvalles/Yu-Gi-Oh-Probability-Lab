@@ -35,38 +35,33 @@ export function stepTurns(
   order: readonly ('mine' | 'theirs')[],
   seat: Seat,
 ): Map<MatAction, StepTurn> {
-  let mine: Clock = { turn: initial.mine.turn, phase: initial.mine.phase }
-  let theirs: Clock = { turn: initial.theirs.turn, phase: initial.theirs.phase }
+  let mine: Clock = initial.mine
+  let theirs: Clock = initial.theirs
   let m = 0
   let r = 0
   const turns = new Map<MatAction, StepTurn>()
-  const now = (): StepTurn => {
-    const turn = mine.turn - 1 + (theirs.turn - 1) + 1
-    const yours = ((turn - 1) % 2 === 0) === (seat === 0)
-
-    return { turn, mine: yours, phase: yours ? mine.phase : theirs.phase }
-  }
-  const add = (action: MatAction) => {
-    mine = tick(mine, action)
-    turns.set(action, now())
-  }
 
   for (const who of order) {
-    if (who === 'mine') {
-      const action = mineActions[m++]
+    const action = who === 'mine' ? mineActions[m++] : theirsActs[r++]?.action
 
-      if (action) add(action)
-    } else {
-      const act = theirsActs[r++]
-
-      if (act) theirs = tick(theirs, act.action)
+    if (!action) continue
+    if (who === 'theirs') {
+      theirs = tick(theirs, action)
+      continue
     }
+    mine = tick(mine, action)
+    // Tus turnos más los del rival; el 1 es del asiento 0.
+    const turn = mine.turn + theirs.turn - 1
+    const yours = turn % 2 === (seat === 0 ? 1 : 0)
+
+    turns.set(action, { turn, mine: yours, phase: (yours ? mine : theirs).phase })
   }
-  // Por las dudas, lo que `order` no alcanzó a contar va con la cuenta del final.
-  for (; m < mineActions.length; m++) add(mineActions[m]!)
 
   return turns
 }
+
+/** Si dos pasos cuentan el mismo turno (la mesa y la lista de pasos no se redibujan si no cambia lo que dicen). */
+export const sameStepTurn = (a: StepTurn | undefined, b: StepTurn | undefined) => a === b || (!!a && !!b && a.turn === b.turn && a.mine === b.mine && a.phase === b.phase)
 
 /** Lo que la lista de pasos muestra de cada jugada en un duelo: la frase, si hace de cabecera (empieza un turno o cambia la fase) y su turno (`undefined`: el de tu mesa, como en la práctica). */
 export interface DuelStepFrames {
@@ -74,8 +69,6 @@ export interface DuelStepFrames {
   dividers: boolean[]
   turns: Array<StepTurn | undefined>
 }
-
-const phaseName = (phase: MatPhase) => PHASES.find((entry) => entry.id === phase)?.name ?? phase
 
 /**
  * Las frases de tus pasos (`labels`, de `describeMatSteps`) con el turno del duelo: el paso con que empieza un turno lo dice con su número y su dueño. El del rival es el de tu mesa
@@ -92,12 +85,13 @@ export function duelStepFrames(initial: MatState, actions: readonly MatAction[],
     let divider = action.type === 'phase'
 
     if (at && at.turn !== last) {
-      if (!at.mine && action.type === 'phase') label = t('practice.step.rivalTurn', { turn: at.turn })
-      if (at.mine && action.type === 'phase') label = t('practice.step.newTurn', { turn: at.turn, phase: phaseName(action.phase) })
+      const phase = PHASES.find((entry) => entry.id === at.phase)?.name ?? at.phase
+
+      if (action.type === 'phase') label = at.mine ? t('practice.step.newTurn', { turn: at.turn, phase }) : t('practice.step.rivalTurn', { turn: at.turn })
       if (at.mine && action.type === 'draw') {
         const top = action.ids ? action.ids[0] : state.deck[0]
 
-        label = (action.ids?.length ?? action.count) === 1 && top ? t('practice.step.newTurnDraw', { turn: at.turn, phase: phaseName(at.phase), card: nameOf(top) }) : t('practice.step.newTurn', { turn: at.turn, phase: phaseName(at.phase) })
+        label = (action.ids?.length ?? action.count) === 1 && top ? t('practice.step.newTurnDraw', { turn: at.turn, phase, card: nameOf(top) }) : t('practice.step.newTurn', { turn: at.turn, phase })
         divider = true
       }
     }
