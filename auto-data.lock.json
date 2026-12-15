@@ -1,11 +1,11 @@
 {
   "CardScripts": {
-    "commit": "f624b87324bd8ae2a9244d6b9189c5af72751379",
-    "date": "2026-12-06T10:38:46Z"
+    "commit": "87253b31f964d3c4096ce2c1092df9589b781e0b",
+    "date": "2026-12-14T23:27:47Z"
   },
   "BabelCDB": {
-    "commit": "3db6346d0e56aca4b3b9e123b625710e7423357d",
-    "date": "2026-12-04T09:04:12Z",
+    "commit": "4eb7152866260086db000741c5de3ed38d0a08d6",
+    "date": "2026-12-14T23:29:18Z",
     "files": [
       "cards.cdb",
       "release-betb.cdb",
