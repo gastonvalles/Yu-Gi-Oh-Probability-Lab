@@ -51,8 +51,8 @@ const EDGE = 'absolute inset-x-0 h-0.5 bg-linear-to-r from-transparent via-white
 const nameOf = (phase: MatPhase) => PHASES.find((entry) => entry.id === phase)?.name ?? phase
 
 /**
- * Se anima con `motion` (2026-12-15; Gastón: nada de CSS pelado): `playFrames`, sólo `translate` y `opacity`. Las clases dicen cómo queda quieta (afuera, al salir): al terminar cada animación lo
- * que se ve ya es lo de su hoja. Sin la Web Animations API (jsdom) no se anima y manda el reloj; con movimiento reducido, sólo la opacidad.
+ * Se anima con `motion` (2026-12-15; Gastón: nada de CSS pelado): `playFrames`, sólo `translate` y `opacity`. Las clases dicen cómo queda al salir: al terminar cada animación lo que se ve ya es lo
+ * de su hoja. Sin la Web Animations API (jsdom) no se anima y manda el reloj; con movimiento reducido, sólo la opacidad.
  */
 const REST = { opacity: 1, translate: 'none' }
 const side = (left: boolean, size: string) => `${left ? '-' : ''}${size} 0`
@@ -61,37 +61,23 @@ function play(element: Element | null, frames: Keyframe[], ms: number, options?:
   if (element && typeof element.animate === 'function') playFrames(element, prefersReducedMotion() ? frames.map(({ opacity }) => ({ opacity })) : frames, ms, options)
 }
 
-/** Lo que llega un instante (100 ms) después de la banda, corrido `nudge` hacia el lado de donde vino. */
-function Arrive({ fromLeft, ms, nudge, className, children }: { fromLeft: boolean; ms: number; nudge: string; className: string; children: ReactNode }) {
-  const ref = useRef<HTMLSpanElement>(null)
-
-  useLayoutEffect(() => play(ref.current, [{ opacity: 0, translate: side(fromLeft, nudge) }, REST], ms, { delay: 100, easing: EASE_OUT, fill: 'backwards' }), [fromLeft, ms, nudge])
-
-  return (
-    <span ref={ref} className={className}>
-      {children}
-    </span>
-  )
-}
-
 /**
- * La banda: entra desde su lado al montarse y, con `leaving`, sale por el otro; `onGone`, cuando terminó de salir. Si deja de salir a mitad (llegó otra fase), vuelve a quieta desde donde iba: la
- * animación nueva corta la salida, que ya no avisa.
+ * Entra desde su lado (`size` de corrido, tras `delay`) y, con `leaving`, sale por el otro; `onGone`, cuando terminó de salir. Si deja de salir a mitad (llegó otra fase), vuelve a quieta desde
+ * donde iba: la animación nueva corta la salida, que ya no avisa. Al salir queda en `opacity-0`: es lo que se ve cuando termina.
  */
-function Band({ fromLeft, leaving, ms, onGone, className, children }: { fromLeft: boolean; leaving: boolean; ms: number; onGone: () => void; className: string; children: ReactNode }) {
+function Slide({ fromLeft, size, ms, delay, leaving = false, onGone, className, children }: { fromLeft: boolean; size: string; ms: number; delay?: number; leaving?: boolean; onGone?: () => void; className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
-  const left = useRef(false)
-  const gone = useEffectEvent(onGone)
+  const left = useRef(leaving)
+  const gone = useEffectEvent(() => onGone?.())
 
-  useLayoutEffect(() => play(ref.current, [{ opacity: 0, translate: side(fromLeft, '100%') }, REST], ms, { easing: EASE_OUT }), [fromLeft, ms])
   useLayoutEffect(() => {
-    if (leaving) play(ref.current, [REST, { opacity: 0, translate: side(!fromLeft, '100%') }], ms, { easing: EASE_IN_OUT, done: () => gone() })
-    else if (left.current) play(ref.current, [REST], ms, { easing: EASE_OUT })
+    if (leaving) play(ref.current, [REST, { opacity: 0, translate: side(!fromLeft, size) }], ms, { easing: EASE_IN_OUT, done: () => gone() })
+    else play(ref.current, left.current ? [REST] : [{ opacity: 0, translate: side(fromLeft, size) }, REST], ms, { delay, easing: EASE_OUT, fill: 'backwards' })
     left.current = leaving
-  }, [leaving, fromLeft, ms])
+  }, [leaving, fromLeft, size, ms, delay])
 
   return (
-    <div ref={ref} className={cx(className, leaving && cx('opacity-0', fromLeft ? 'motion-safe:translate-x-full' : 'motion-safe:-translate-x-full'))}>
+    <div ref={ref} className={cx(className, leaving && 'opacity-0')}>
       {children}
     </div>
   )
@@ -102,9 +88,9 @@ function TurnFace({ fromLeft }: { fromLeft: boolean }) {
     <>
       <span className={cx(EDGE, 'top-0')} />
       <span className={cx(EDGE, 'bottom-0')} />
-      <Arrive fromLeft={fromLeft} ms={250} nudge="3rem" className={TURN_TEXT}>
+      <Slide fromLeft={fromLeft} size="3rem" ms={250} delay={100} className={TURN_TEXT}>
         {t('duel.phase.turnChange')}
-      </Arrive>
+      </Slide>
     </>
   )
 }
@@ -206,9 +192,8 @@ export function PhaseBand({ cue, hold = false, onIdle }: { cue: PhaseCue | null;
   const layer = useRef<HTMLDivElement>(null)
   const held = useRef(hold)
   useLayoutEffect(() => {
-    if (held.current === hold) return
+    if (held.current !== hold) play(layer.current, [{ opacity: hold ? 1 : 0 }, { opacity: hold ? 0 : 1 }], 200, { easing: EASE_OUT })
     held.current = hold
-    if (!prefersReducedMotion()) play(layer.current, [{ opacity: hold ? 1 : 0 }, { opacity: hold ? 0 : 1 }], 200, { easing: EASE_OUT })
   }, [hold])
   const layerClass = cx(LAYER, hold && 'opacity-0')
 
@@ -217,9 +202,9 @@ export function PhaseBand({ cue, hold = false, onIdle }: { cue: PhaseCue | null;
 
     return (
       <div ref={layer} aria-hidden="true" data-fx="banner" data-turn="" data-side={turn.side} className={cx(layerClass, TURN_HEIGHT)} style={PLACE}>
-        <Band key={turn.key} fromLeft={fromLeft} leaving={turnLeaving} ms={250} onGone={() => setTurn(null)} className={cx(BOX, 'relative', BAND[turn.side])}>
+        <Slide key={turn.key} fromLeft={fromLeft} size="100%" leaving={turnLeaving} ms={250} onGone={() => setTurn(null)} className={cx(BOX, 'relative', BAND[turn.side])}>
           <TurnFace fromLeft={fromLeft} />
-        </Band>
+        </Slide>
       </div>
     )
   }
@@ -228,11 +213,11 @@ export function PhaseBand({ cue, hold = false, onIdle }: { cue: PhaseCue | null;
 
   return (
     <div ref={layer} aria-hidden="true" data-fx="banner" data-side={shown.side} className={cx(layerClass, HEIGHT)} style={PLACE}>
-      <Band key={shown.side} fromLeft={fromLeft} leaving={leaving} ms={200} onGone={() => setShown(null)} className={cx(BOX, BAND[shown.side])}>
-        <Arrive key={shown.key} fromLeft={fromLeft} ms={200} nudge="2rem" className={TEXT}>
+      <Slide key={shown.side} fromLeft={fromLeft} size="100%" leaving={leaving} ms={200} onGone={() => setShown(null)} className={cx(BOX, BAND[shown.side])}>
+        <Slide key={shown.key} fromLeft={fromLeft} size="2rem" ms={200} delay={100} className={TEXT}>
           {nameOf(shown.phase)}
-        </Arrive>
-      </Band>
+        </Slide>
+      </Slide>
     </div>
   )
 }
