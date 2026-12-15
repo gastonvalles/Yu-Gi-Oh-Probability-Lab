@@ -1,21 +1,33 @@
 // @vitest-environment jsdom
 // La banda de la fase (`PhaseBand`): sale con el color de quien juega, no ataja toques, lleva su propio reloj y, si las fases van rápido, no se apila.
-import { act, fireEvent, render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PHASE_BAND_HOLD_MS, PHASE_BAND_MS, PHASE_BAND_SETTLE_MS, PhaseBand, TURN_BAND_HOLD_MS, TURN_BAND_MS, type PhaseCue } from '../components/duel/PhaseBand'
+import { fakeMotion } from './support/fake-motion'
 
 const bands = () => document.querySelectorAll('[data-fx="banner"]')
 const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms))
-/** Lo que se queda y la salida, en dos pasos, como en el navegador: la salida cuenta desde que empieza (jsdom no transiciona: termina el reloj de red). */
+/** Lo que se queda y la salida, en dos pasos, como en el navegador: la salida cuenta desde que empieza (jsdom no anima: termina el reloj de red). */
 const leave = (hold: number, total: number) => {
   advance(hold)
   advance(total - hold)
 }
 
+const original = { animate: Element.prototype.animate, matchMedia: window.matchMedia }
+
 beforeEach(() => vi.useFakeTimers())
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  Element.prototype.animate = original.animate
+  window.matchMedia = original.matchMedia
+})
+/** `motion` de mentira (sus animaciones terminan a mano) con relojes falsos que no frenan sus promesas. */
+const withMotion = (reduced = false) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  return fakeMotion({ reduced })
+}
 
 describe('PhaseBand', () => {
   it('la tuya violeta y la del rival lima, sólo con el nombre de la fase, sin atajar toques', () => {
@@ -70,7 +82,7 @@ describe('PhaseBand', () => {
 
     view.rerender(<PhaseBand cue={cue} hold />)
     expect(bands()).toHaveLength(1)
-    expect(bands()[0]).toHaveClass('opacity-0', 'transition-opacity')
+    expect(bands()[0]).toHaveClass('opacity-0')
     view.rerender(<PhaseBand cue={null} hold={false} />)
     expect(bands()[0]).not.toHaveClass('opacity-0')
     // La misma banda: sigue donde iba, sin volver a entrar.
@@ -79,18 +91,39 @@ describe('PhaseBand', () => {
     expect(bands()).toHaveLength(0)
   })
 
-  it('la salida termina con su transición; si el hilo principal se atrasa, igual sale (el reloj de red cuenta desde que empieza a salir)', () => {
-    render(<PhaseBand cue={{ key: 1, phase: 'main1', side: 'theirs' }} />)
+  it('entra con motion desde el lado de quien juega y el nombre llega detrás; con movimiento reducido, sólo se funde', () => {
+    const motion = withMotion()
+    const view = render(<PhaseBand cue={{ key: 1, phase: 'battle', side: 'mine' }} />)
+    const band = bands()[0]!.firstElementChild
+    const of = (element: Element | null | undefined) => motion.entries.find((call) => call.element === element)!
 
-    // Un atraso: los dos plazos pasan de una vez. Antes, la banda se iba sin salida; ahora queda saliendo.
+    expect(of(band).properties.translate![0]).toBe('-100% 0')
+    expect(of(band!.firstElementChild).properties.translate![0]).toBe('-2rem 0')
+    view.rerender(<PhaseBand cue={{ key: 2, phase: 'main2', side: 'theirs' }} />)
+    expect(of(bands()[0]!.firstElementChild).properties.translate![0]).toBe('100% 0')
+    view.unmount()
+
+    const still = withMotion(true)
+
+    render(<PhaseBand cue={{ key: 1, phase: 'battle', side: 'mine' }} />)
+    expect(still.entries.length).toBeGreaterThan(0)
+    for (const call of still.entries) expect(Object.keys(call.properties)).toEqual(['opacity'])
+  })
+
+  it('la salida termina con su animación; si el hilo principal se atrasa, igual sale (el reloj de red cuenta desde que empieza a salir)', async () => {
+    const motion = withMotion()
+
+    render(<PhaseBand cue={{ key: 1, phase: 'main1', side: 'theirs' }} />)
+    // Un atraso: los dos plazos pasan de una vez. Antes, la banda se iba sin salida; ahora queda saliendo, por la izquierda (la del rival entró por la derecha).
     advance(PHASE_BAND_MS + 400)
     expect(bands()).toHaveLength(1)
     expect(bands()[0]!.firstElementChild).toHaveClass('opacity-0')
-    // Termina la transición de su opacidad: se va.
-    const end = new Event('transitionend', { bubbles: true })
+    const exit = motion.calls.at(-1)!
 
-    Object.assign(end, { propertyName: 'opacity' })
-    fireEvent(bands()[0]!.firstElementChild!, end)
+    expect(exit.element).toBe(bands()[0]!.firstElementChild)
+    expect(exit.keyframes[0]).toMatchObject({ opacity: 0, translate: '-100% 0' })
+    // Termina la animación: se va.
+    await exit.finish()
     expect(bands()).toHaveLength(0)
   })
 

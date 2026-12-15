@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect, useState, type TransitionEvent } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
+import { EASE_IN_OUT, EASE_OUT, prefersReducedMotion } from '../../app/motion'
+import { playFrames, type PlayOptions } from '../../app/play-frames'
 import { PHASES, type MatPhase } from '../../app/practice-mat'
 import { t } from '../../i18n'
 import { cx } from '../ui/cx'
@@ -48,12 +50,61 @@ const EDGE = 'absolute inset-x-0 h-0.5 bg-linear-to-r from-transparent via-white
 
 const nameOf = (phase: MatPhase) => PHASES.find((entry) => entry.id === phase)?.name ?? phase
 
-function TurnFace({ className }: { className?: string }) {
+/**
+ * Se anima con `motion` (2026-12-15; Gastón: nada de CSS pelado): `playFrames`, sólo `translate` y `opacity`. Las clases dicen cómo queda quieta (afuera, al salir): al terminar cada animación lo
+ * que se ve ya es lo de su hoja. Sin la Web Animations API (jsdom) no se anima y manda el reloj; con movimiento reducido, sólo la opacidad.
+ */
+const REST = { opacity: 1, translate: 'none' }
+const side = (left: boolean, size: string) => `${left ? '-' : ''}${size} 0`
+
+function play(element: Element | null, frames: Keyframe[], ms: number, options?: PlayOptions) {
+  if (element && typeof element.animate === 'function') playFrames(element, prefersReducedMotion() ? frames.map(({ opacity }) => ({ opacity })) : frames, ms, options)
+}
+
+/** Lo que llega un instante (100 ms) después de la banda, corrido `nudge` hacia el lado de donde vino. */
+function Arrive({ fromLeft, ms, nudge, className, children }: { fromLeft: boolean; ms: number; nudge: string; className: string; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null)
+
+  useLayoutEffect(() => play(ref.current, [{ opacity: 0, translate: side(fromLeft, nudge) }, REST], ms, { delay: 100, easing: EASE_OUT, fill: 'backwards' }), [fromLeft, ms, nudge])
+
+  return (
+    <span ref={ref} className={className}>
+      {children}
+    </span>
+  )
+}
+
+/**
+ * La banda: entra desde su lado al montarse y, con `leaving`, sale por el otro; `onGone`, cuando terminó de salir. Si deja de salir a mitad (llegó otra fase), vuelve a quieta desde donde iba: la
+ * animación nueva corta la salida, que ya no avisa.
+ */
+function Band({ fromLeft, leaving, ms, onGone, className, children }: { fromLeft: boolean; leaving: boolean; ms: number; onGone: () => void; className: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const left = useRef(false)
+  const gone = useEffectEvent(onGone)
+
+  useLayoutEffect(() => play(ref.current, [{ opacity: 0, translate: side(fromLeft, '100%') }, REST], ms, { easing: EASE_OUT }), [fromLeft, ms])
+  useLayoutEffect(() => {
+    if (leaving) play(ref.current, [REST, { opacity: 0, translate: side(!fromLeft, '100%') }], ms, { easing: EASE_IN_OUT, done: () => gone() })
+    else if (left.current) play(ref.current, [REST], ms, { easing: EASE_OUT })
+    left.current = leaving
+  }, [leaving, fromLeft, ms])
+
+  return (
+    <div ref={ref} className={cx(className, leaving && cx('opacity-0', fromLeft ? 'motion-safe:translate-x-full' : 'motion-safe:-translate-x-full'))}>
+      {children}
+    </div>
+  )
+}
+
+function TurnFace({ fromLeft }: { fromLeft: boolean }) {
   return (
     <>
       <span className={cx(EDGE, 'top-0')} />
       <span className={cx(EDGE, 'bottom-0')} />
-      <span className={cx(TURN_TEXT, className)}>{t('duel.phase.turnChange')}</span>
+      <Arrive fromLeft={fromLeft} ms={250} nudge="3rem" className={TURN_TEXT}>
+        {t('duel.phase.turnChange')}
+      </Arrive>
     </>
   )
 }
@@ -61,11 +112,6 @@ function TurnFace({ className }: { className?: string }) {
 const idOf = (cue: PhaseCue | null) => (cue ? `${cue.key}:${cue.side}:${cue.phase}` : null)
 const LAYER = 'pointer-events-none absolute inset-0 z-30 my-auto overflow-hidden'
 const PLACE = { gridRow: 'p2', gridColumn: '1 / -1' }
-const fromSide = (fromLeft: boolean, leaving: boolean) =>
-  cx(
-    fromLeft ? 'motion-safe:starting:-translate-x-full' : 'motion-safe:starting:translate-x-full',
-    leaving ? cx('opacity-0 ease-in-out', fromLeft ? 'motion-safe:translate-x-full' : 'motion-safe:-translate-x-full') : 'ease-out',
-  )
 
 /**
  * El cartel de una fase nueva, como en Master Duel pero con los colores de la casa: una banda que cruza el campo de borde a borde sobre la fila del medio (la del botón de fase), entra desde el costado
@@ -73,7 +119,7 @@ const fromSide = (fromLeft: boolean, leaving: boolean) =>
  * misma banda cambia de texto y vuelve a contar (no se apilan ni vuelve a entrar); si cambia de dueño, entra la del otro. Un turno nuevo (`turn`) entra antes con «Cambio de turno», más alta y del color
  * de quien empieza (1250 ms), y después, una detrás de la otra, la banda de la fase más nueva (la Draw Phase, o la que ya llegó mientras tanto). Tu End Phase en un duelo (`settle`) espera
  * `PHASE_BAND_SETTLE_MS`: si pasa el turno, no sale. Se ubica sola en la fila `p2` de la grilla del campo (va adentro de él, debajo de la cadena y de las preguntas, que son otra capa), no ataja
- * toques y lleva su propio reloj, así que quien la monta puede sacar `cue` cuando quiera. Con movimiento reducido, sólo aparece y se va. Sólo `translate` y `opacity`.
+ * toques y lleva su propio reloj, así que quien la monta puede sacar `cue` cuando quiera. Con movimiento reducido, sólo aparece y se va. Sólo `translate` y `opacity`, con `motion`.
  * `onIdle`: ya no hay cartel en curso (ni a la vista ni tu End Phase esperando para entrar) con este `cue`; se vuelve a llamar con otro `cue` u otro `onIdle`. El automático no deja
  * jugar hasta oírlo del aviso de ahora.
  */
@@ -125,8 +171,8 @@ export function PhaseBand({ cue, hold = false, onIdle }: { cue: PhaseCue | null;
     return () => window.clearTimeout(leave)
   }, [turn])
 
-  // La salida termina con su transición (`transitionend` de la opacidad); el reloj es sólo la red, y cuenta desde que empieza a salir: si el hilo principal se atrasa (al cambiar de turno, cuando
-  // la mesa se redibuja), los dos plazos ya no pasan juntos y la banda no se va sin salida.
+  // La salida avisa al terminar (`onGone`); el reloj es sólo la red, y cuenta desde que empieza a salir: si el hilo principal se atrasa (al cambiar de turno, cuando la mesa se redibuja), los dos
+  // plazos ya no pasan juntos y la banda no se va sin salida.
   useEffect(() => {
     if (!turnLeaving) return
     const gone = window.setTimeout(() => setTurn(null), TURN_BAND_MS - TURN_BAND_HOLD_MS)
@@ -156,20 +202,24 @@ export function PhaseBand({ cue, hold = false, onIdle }: { cue: PhaseCue | null;
     if (!busy) onIdle?.()
   }, [busy, cue, onIdle])
 
-  const gone = (out: boolean, done: () => void) => (event: TransitionEvent<HTMLDivElement>) => {
-    if (out && event.target === event.currentTarget && event.propertyName === 'opacity') done()
-  }
   // Mientras una carta grande ocupa el centro (`hold`), la banda espera montada e invisible (se funde; no se corta ni vuelve a entrar desde cero al soltarse), y su reloj sigue.
-  const layer = cx(LAYER, 'transition-opacity duration-200 motion-reduce:transition-none', hold && 'opacity-0')
+  const layer = useRef<HTMLDivElement>(null)
+  const held = useRef(hold)
+  useLayoutEffect(() => {
+    if (held.current === hold) return
+    held.current = hold
+    if (!prefersReducedMotion()) play(layer.current, [{ opacity: hold ? 1 : 0 }, { opacity: hold ? 0 : 1 }], 200, { easing: EASE_OUT })
+  }, [hold])
+  const layerClass = cx(LAYER, hold && 'opacity-0')
 
   if (turn) {
     const fromLeft = turn.side === 'mine'
 
     return (
-      <div aria-hidden="true" data-fx="banner" data-turn="" data-side={turn.side} className={cx(layer, TURN_HEIGHT)} style={PLACE}>
-        <div key={turn.key} className={cx(BOX, 'relative', BAND[turn.side], 'transition-[translate,opacity] duration-250 starting:opacity-0 motion-reduce:transition-opacity', fromSide(fromLeft, turnLeaving))} onTransitionEnd={gone(turnLeaving, () => setTurn(null))}>
-          <TurnFace className={cx('transition-[translate,opacity] delay-100 duration-250 ease-out starting:opacity-0 motion-reduce:transition-opacity', fromLeft ? 'motion-safe:starting:-translate-x-12' : 'motion-safe:starting:translate-x-12')} />
-        </div>
+      <div ref={layer} aria-hidden="true" data-fx="banner" data-turn="" data-side={turn.side} className={cx(layerClass, TURN_HEIGHT)} style={PLACE}>
+        <Band key={turn.key} fromLeft={fromLeft} leaving={turnLeaving} ms={250} onGone={() => setTurn(null)} className={cx(BOX, 'relative', BAND[turn.side])}>
+          <TurnFace fromLeft={fromLeft} />
+        </Band>
       </div>
     )
   }
@@ -177,15 +227,12 @@ export function PhaseBand({ cue, hold = false, onIdle }: { cue: PhaseCue | null;
   const fromLeft = shown.side === 'mine'
 
   return (
-    <div aria-hidden="true" data-fx="banner" data-side={shown.side} className={cx(layer, HEIGHT)} style={PLACE}>
-      <div key={shown.side} className={cx(BOX, BAND[shown.side], 'transition-[translate,opacity] duration-200 starting:opacity-0 motion-reduce:transition-opacity', fromSide(fromLeft, leaving))} onTransitionEnd={gone(leaving, () => setShown(null))}>
-        <span
-          key={shown.key}
-          className={cx(TEXT, 'transition-[translate,opacity] delay-100 duration-200 ease-out starting:opacity-0 motion-reduce:transition-opacity', fromLeft ? 'motion-safe:starting:-translate-x-8' : 'motion-safe:starting:translate-x-8')}
-        >
+    <div ref={layer} aria-hidden="true" data-fx="banner" data-side={shown.side} className={cx(layerClass, HEIGHT)} style={PLACE}>
+      <Band key={shown.side} fromLeft={fromLeft} leaving={leaving} ms={200} onGone={() => setShown(null)} className={cx(BOX, BAND[shown.side])}>
+        <Arrive key={shown.key} fromLeft={fromLeft} ms={200} nudge="2rem" className={TEXT}>
           {nameOf(shown.phase)}
-        </span>
-      </div>
+        </Arrive>
+      </Band>
     </div>
   )
 }
