@@ -1,6 +1,6 @@
-import { t } from '../../i18n'
-import { matReducer, PHASES, type MatAction, type MatPhase, type MatState } from '../practice-mat'
-import type { Seat } from './protocol'
+import { t } from '../i18n'
+import { matReducer, PHASES, type MatAction, type MatPhase, type MatState } from './practice-mat'
+import type { Seat } from './auto/protocol'
 
 /**
  * Duelos automáticos · el turno de cada paso. Tu mesa cuenta sólo tus turnos (`MatState.turn`), así que en la lista de pasos el turno del rival salía como «Turno 2: Draw

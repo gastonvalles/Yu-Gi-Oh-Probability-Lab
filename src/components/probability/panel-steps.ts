@@ -1,7 +1,7 @@
 import { matArrows, type MatArrow } from '../../app/mat-arrows'
 import { describeSteps, matStates, type StepInfo } from '../../app/mat-step-info'
 import { matStepCards } from '../../app/mat-steps'
-import type { StepTurn } from '../../app/auto/step-turns'
+import type { StepTurn } from '../../app/duel-step-turns'
 import type { MatAction, MatState } from '../../app/practice-mat'
 import type { FxTone } from './practice-styles'
 import { stepTone } from './step-tone'

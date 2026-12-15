@@ -1,4 +1,4 @@
-import { duelStepFrames, stepTurns } from '../app/auto/step-turns'
+import { duelStepFrames, stepTurns } from '../app/duel-step-turns'
 import { createMatState, describeMatSteps, type MatAction, type MatPhase } from '../app/practice-mat'
 
 // Duelos automáticos · el turno de cada paso de tu lista (#66): con las dos mesas, como en el duelo. Tu mesa cuenta sólo tus turnos: sin esto el turno del bot salía como

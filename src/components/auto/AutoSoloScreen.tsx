@@ -10,7 +10,7 @@ import { REASON_DECK, REASON_LP, SCRIPT_REASON } from '../../app/auto/end-reason
 import { manualHandover, type ManualGame } from '../../app/auto/manual-handover'
 import { foldOpeningHand } from '../../app/auto/opening-hand'
 import { replayFromAuto } from '../../app/auto/auto-replay'
-import { stepTurns } from '../../app/auto/step-turns'
+import { stepTurns } from '../../app/duel-step-turns'
 import type { Seat } from '../../app/auto/protocol'
 import type { BotNote } from '../../app/auto/auto-session'
 import { seatOf, setAutoPref, useAutoPrefs } from '../../app/auto-prefs'
