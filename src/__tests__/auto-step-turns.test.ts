@@ -23,13 +23,13 @@ describe('auto · el turno de cada paso', () => {
     const turns = stepTurns({ mine, theirs }, mineActions, theirsActs, order, 0)
 
     expect(mineActions.map((action) => turns.get(action))).toEqual([
-      { turn: 1, mine: true, phase: 'standby' },
-      { turn: 1, mine: true, phase: 'main1' },
-      { turn: 1, mine: true, phase: 'end' },
-      { turn: 2, mine: false, phase: 'draw' },
-      { turn: 2, mine: false, phase: 'main1' },
-      { turn: 3, mine: true, phase: 'draw' },
-      { turn: 3, mine: true, phase: 'standby' },
+      { turn: 1, mine: true, phase: 'standby', head: false },
+      { turn: 1, mine: true, phase: 'main1', head: false },
+      { turn: 1, mine: true, phase: 'end', head: false },
+      { turn: 2, mine: false, phase: 'draw', head: true },
+      { turn: 2, mine: false, phase: 'main1', head: false },
+      { turn: 3, mine: true, phase: 'draw', head: true },
+      { turn: 3, mine: true, phase: 'standby', head: false },
     ])
 
     const frames = duelStepFrames(mine, mineActions, describeMatSteps(mine, mineActions, nameOf), turns, nameOf)
@@ -61,10 +61,21 @@ describe('auto · el turno de cada paso', () => {
     const turns = stepTurns({ mine, theirs }, mineActions, theirsActs, order, 1)
 
     expect(mineActions.map((action) => turns.get(action))).toEqual([
-      { turn: 1, mine: false, phase: 'main1' },
-      { turn: 2, mine: true, phase: 'draw' },
+      { turn: 1, mine: false, phase: 'main1', head: false },
+      { turn: 2, mine: true, phase: 'draw', head: true },
     ])
     expect(duelStepFrames(mine, mineActions, describeMatSteps(mine, mineActions, nameOf), turns, nameOf).labels[1]).toBe('Turno 2: Draw Phase, robás Maxx C')
+  })
+
+  it('un duelo retomado en el turno 5 no vuelve a contar ese turno como nuevo: su primera fase es un paso más', () => {
+    const mine = { ...createMatState(['card-1-1', 'card-2-1', 'card-3-1'], [], 2), turn: 3 }
+    const theirs = { ...createMatState([], [], 0), turn: 3 }
+    const mineActions = [to('standby'), to('main1')]
+    const turns = stepTurns({ mine, theirs }, mineActions, [], ['mine', 'mine'], 0)
+    const frames = duelStepFrames(mine, mineActions, describeMatSteps(mine, mineActions, nameOf), turns, nameOf)
+
+    expect(mineActions.map((action) => turns.get(action)?.turn)).toEqual([5, 5])
+    expect(frames.labels).toEqual(['Pasás a la Standby Phase', 'Pasás a la Main Phase 1'])
   })
 
   it('un combo cargado (jugadas que no son del duelo) se cuenta como en la práctica', () => {

@@ -13,6 +13,8 @@ export interface StepTurn {
   turn: number
   mine: boolean
   phase: MatPhase
+  /** Es la primera jugada tuya de un turno que empezó después del anterior (o del turno en que arrancó la sesión: un duelo retomado no vuelve a contar el suyo). */
+  head: boolean
 }
 
 interface Clock {
@@ -39,6 +41,7 @@ export function stepTurns(
   let theirs: Clock = initial.theirs
   let m = 0
   let r = 0
+  let last = mine.turn + theirs.turn - 1
   const turns = new Map<MatAction, StepTurn>()
 
   for (const who of order) {
@@ -54,13 +57,14 @@ export function stepTurns(
     const turn = mine.turn + theirs.turn - 1
     const yours = turn % 2 === (seat === 0 ? 1 : 0)
 
-    turns.set(action, { turn, mine: yours, phase: (yours ? mine : theirs).phase })
+    turns.set(action, { turn, mine: yours, phase: (yours ? mine : theirs).phase, head: turn !== last })
+    last = turn
   }
 
   return turns
 }
 
-/** Si dos pasos cuentan el mismo turno (la mesa y la lista de pasos no se redibujan si no cambia lo que dicen). */
+/** Si dos pasos cuentan el mismo turno (la mesa y la lista de pasos no se redibujan si no cambia lo que dicen). `head` sale de los turnos de las jugadas de antes: si ésos son iguales, también. */
 export const sameStepTurn = (a: StepTurn | undefined, b: StepTurn | undefined) => a === b || (!!a && !!b && a.turn === b.turn && a.mine === b.mine && a.phase === b.phase)
 
 /** Lo que la lista de pasos muestra de cada jugada en un duelo: la frase, si hace de cabecera (empieza un turno o cambia la fase) y su turno (`undefined`: el de tu mesa, como en la práctica). */
@@ -77,14 +81,13 @@ export interface DuelStepFrames {
 export function duelStepFrames(initial: MatState, actions: readonly MatAction[], labels: readonly string[], turns: ReadonlyMap<MatAction, StepTurn>, nameOf: (id: string) => string): DuelStepFrames {
   const frames: DuelStepFrames = { labels: [], dividers: [], turns: [] }
   let state = initial
-  let last = 1
 
   actions.forEach((action, index) => {
     const at = turns.get(action)
     let label = labels[index] ?? ''
     let divider = action.type === 'phase'
 
-    if (at && at.turn !== last) {
+    if (at?.head) {
       const phase = PHASES.find((entry) => entry.id === at.phase)?.name ?? at.phase
 
       if (action.type === 'phase') label = at.mine ? t('practice.step.newTurn', { turn: at.turn, phase }) : t('practice.step.rivalTurn', { turn: at.turn })
@@ -95,7 +98,6 @@ export function duelStepFrames(initial: MatState, actions: readonly MatAction[],
         divider = true
       }
     }
-    if (at) last = at.turn
     frames.labels.push(label)
     frames.dividers.push(divider)
     frames.turns.push(at)
