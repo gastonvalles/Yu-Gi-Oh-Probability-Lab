@@ -263,7 +263,8 @@ export function createAdapter(options: AdapterOptions): Adapter {
   const places: [Places, Places] = [emptyPlaces(), emptyPlaces()]
   const materials = new Map<Card, Card[]>()
   const realOf = new Map<number, number>()
-  const marks = new Set<Card>()
+  /** Las cartas marcadas como objetivo y quién las marcó (el que activó el efecto; `null` si no se sabe): una marca del rival en tu carta se cuenta como suya. */
+  const marks = new Map<Card, Seat | null>()
   /** Barajar vuelve bolsa una pila (el deck, y del rival la mano y el Extra): sus cartas quedan sueltas (`Card.loose`). */
   const scatter = (list: Card[]) => list.forEach((card) => (card.loose = true))
   const lasting = new Set<Card>()
@@ -317,6 +318,8 @@ export function createAdapter(options: AdapterOptions): Adapter {
   let summoning = false
   /** Lo que el núcleo contó desde el `chain_solving` del eslabón que se resuelve (puede cruzar tandas: una pregunta en medio), para su `outcome` (`chainOutcome`). */
   let solving: WireEvent[] | null = null
+  /** Quién encadenó el último eslabón: el que elige los objetivos de `become_target` (se eligen al activar). */
+  let chainer: Seat | null = null
 
   const matId = (card: Card, controller: Seat) => (card.owner === controller ? card.id : `f.${card.id}`)
   const ref = (card: Card, controller: Seat): CardRef => ({ side: controller === seat ? 'mine' : 'theirs', id: matId(card, controller) })
@@ -731,10 +734,11 @@ export function createAdapter(options: AdapterOptions): Adapter {
     list.splice(0, list.length, ...next, ...old)
   }
 
-  function mark(card: Card, controller: Seat, on: boolean) {
+  /** Pone o saca la mira de `card` en la mesa de quien la controla; `by` es quien la marcó: si es el otro, la jugada lo dice (`rival`) y el paso la cuenta como suya. */
+  function mark(card: Card, controller: Seat, on: boolean, by: Seat | null) {
     const id = matId(card, controller)
 
-    if (stateOf(controller).targeted.includes(id) !== on) emit(controller, { type: 'target', id })
+    if (stateOf(controller).targeted.includes(id) !== on) emit(controller, { type: 'target', id, ...(by !== null && by !== controller ? { rival: true as const } : {}) })
   }
 
   function where(card: Card): CorePlace | null {
@@ -898,6 +902,7 @@ export function createAdapter(options: AdapterOptions): Adapter {
         if (card) learn(card, event.code, isMaterial(event) || isPublic(event.location, event.position))
         const index = overlay.chain.length
 
+        chainer = event.controller
         overlay = { ...overlay, cause: null, activating: true, chain: [...overlay.chain, { card: card ? ref(card, event.controller) : null, code: event.code, description: event.description, state: 'chained' }], ...(index === 0 ? { negated: [] } : {}) }
         // Una Mágica o Trampa que esta tanda dio vuelta o puso boca arriba ya cuenta como activada (la jugada la anota y destella).
         if (card && !openedNow.has(card)) emit(event.controller, { type: 'activate', id: matId(card, event.controller) })
@@ -943,13 +948,14 @@ export function createAdapter(options: AdapterOptions): Adapter {
 
       case 'chain_end':
         solving = null
+        chainer = null
         overlay = { ...overlay, chain: [] }
         out.chain.push({ kind: 'end', at: out.mine.length, seq: out.order.length, index: -1 })
         // Las miras de los objetivos se van al terminar la cadena (las de `card_target` siguen hasta su `cancel_target`).
-        for (const card of [...marks]) {
+        for (const [card, by] of [...marks]) {
           const at = where(card)
 
-          if (at && !lasting.has(card) && (at.location === L.MZONE || at.location === L.SZONE)) mark(card, at.controller, false)
+          if (at && !lasting.has(card) && (at.location === L.MZONE || at.location === L.SZONE)) mark(card, at.controller, false, by)
           if (!lasting.has(card)) marks.delete(card)
         }
         return
@@ -960,8 +966,8 @@ export function createAdapter(options: AdapterOptions): Adapter {
           const spot = card && !isMaterial(item) ? spotOf(item.location, item.sequence) : null
 
           if (!card || !spot) continue
-          marks.add(card)
-          mark(card, item.controller, true)
+          marks.set(card, chainer)
+          mark(card, item.controller, true, chainer)
         }
         return
 
@@ -972,12 +978,12 @@ export function createAdapter(options: AdapterOptions): Adapter {
         if (!card || !spotOf(event.target.location, event.target.sequence)) return
         if (event.type === 'card_target') {
           lasting.add(card)
-          marks.add(card)
+          marks.set(card, event.card.controller)
         } else {
           lasting.delete(card)
           marks.delete(card)
         }
-        return mark(card, event.target.controller, event.type === 'card_target')
+        return mark(card, event.target.controller, event.type === 'card_target', event.card.controller)
       }
 
       case 'attack': {

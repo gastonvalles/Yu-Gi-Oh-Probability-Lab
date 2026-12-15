@@ -1,6 +1,7 @@
 import { matArrows, type MatArrow } from '../../app/mat-arrows'
 import { describeSteps, matStates, type StepInfo } from '../../app/mat-step-info'
 import { matStepCards } from '../../app/mat-steps'
+import type { StepTurn } from '../../app/auto/step-turns'
 import type { MatAction, MatState } from '../../app/practice-mat'
 import type { FxTone } from './practice-styles'
 import { stepTone } from './step-tone'
@@ -18,6 +19,14 @@ export interface PanelStep {
   arrows: MatArrow[]
   /** El color del paso, el de su destello en la mesa (el mismo de su pastilla en el reproductor); `null`, gris. */
   tone: FxTone | null
+  /** En un duelo automático: el turno del duelo en que pasó (y de quién era). Sin esto, el de tu mesa (`after`), como en la práctica. */
+  turn?: StepTurn
+}
+
+/** Lo que el duelo automático cambia de cada paso (`duelStepFrames`): si hace de cabecera y su turno. */
+interface StepFrames {
+  dividers: readonly boolean[]
+  turns: readonly (StepTurn | undefined)[]
 }
 
 type NameOf = (id: string) => string
@@ -57,7 +66,8 @@ const cardsOf = (core: StepCore, nameOf: NameOf, artOf: ArtOf) =>
     return art ? [{ name: nameOf(id), art }] : []
   })
 
-const stepOf = (core: StepCore, label: string, cards: PanelStep['cards']): PanelStep => ({ label, divider: core.action.type === 'phase', cards, after: core.after, info: core.info, arrows: core.arrows, tone: core.tone })
+const stepOf = (core: StepCore, label: string, cards: PanelStep['cards'], divider = core.action.type === 'phase', turn?: StepTurn): PanelStep => ({ label, divider, cards, after: core.after, info: core.info, arrows: core.arrows, tone: core.tone, ...(turn ? { turn } : {}) })
+const sameTurn = (a: StepTurn | undefined, b: StepTurn | undefined) => a === b || (a !== undefined && b !== undefined && a.turn === b.turn && a.mine === b.mine && a.phase === b.phase)
 
 /**
  * Lo que la lista de pasos muestra de cada jugada (`labels` son sus frases, de `describeMatSteps`): las miniaturas (hasta tres, las que tienen imagen), la mesa de después
@@ -81,7 +91,7 @@ export function createPanelSteps() {
   let cores: StepCore[] = []
   let steps: PanelStep[] = []
 
-  return (nextInitial: MatState, actions: readonly MatAction[], labels: readonly string[], nameOf: NameOf, artOf: ArtOf): PanelStep[] => {
+  return (nextInitial: MatState, actions: readonly MatAction[], labels: readonly string[], nameOf: NameOf, artOf: ArtOf, frames?: StepFrames): PanelStep[] => {
     let same = 0
 
     if (nextInitial === initial) {
@@ -96,8 +106,10 @@ export function createPanelSteps() {
       const label = labels[index] ?? ''
       const cards = cardsOf(core, nameOf, artOf)
       const before = index < same ? previous[index] : undefined
+      const divider = frames?.dividers[index] ?? core.action.type === 'phase'
+      const turn = frames?.turns[index]
 
-      return before && before.label === label && sameCards(before.cards, cards) ? before : stepOf(core, label, cards)
+      return before && before.label === label && before.divider === divider && sameTurn(before.turn, turn) && sameCards(before.cards, cards) ? before : stepOf(core, label, cards, divider, turn)
     })
 
     return steps
