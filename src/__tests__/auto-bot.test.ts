@@ -193,7 +193,8 @@ describe('cuándo gasta el bot con mazo una interrupción contra tu eslabón (ma
   const facts = (code: number) => FACTS[code]
   const card = (code: number, i: number, location: number): BotCard => ({ ref: { side: 'mine', id: `${location}-${i}` }, code, place: { controller: 1, location, sequence: i } })
   /** Tu turno (el bot en el asiento 1): tus eslabones del turno en orden (el último, arriba de la cadena), su mano, su campo y lo que ya activó. */
-  function view(yours: number[], hand: number[], options: { set?: number[]; used?: number[]; phase?: number; turnPlayer?: 'me' | 'them' } = {}): BotView {
+  /** `theirHand`: cuántas cartas te quedan en la mano (5 si no se dice; boca abajo para el bot); `theirGrave`, `theirBanished`: tu cementerio y tus desterradas. */
+  function view(yours: number[], hand: number[], options: { set?: number[]; used?: number[]; phase?: number; turnPlayer?: 'me' | 'them'; theirHand?: number; theirGrave?: number[]; theirBanished?: number[] } = {}): BotView {
     const side = (): BotSide => ({ hand: [], monsters: [null, null, null, null, null, null, null], spells: [null, null, null, null, null, null], grave: [], banished: [], extraFaceUp: [], extraFaceDown: 0, deckCount: 30 })
     const me = { ...side(), hand: hand.map((code, i) => card(code, i, L.HAND)), spells: [...(options.set ?? []).map((code, i) => ({ ...card(code, i, L.SZONE), pos: 'set' as const })), null, null, null, null, null, null].slice(0, 6) }
     const top = yours.at(-1)!
@@ -206,7 +207,12 @@ describe('cuándo gasta el bot con mazo una interrupción contra tu eslabón (ma
     return {
       seat: 1,
       me,
-      them: side(),
+      them: {
+        ...side(),
+        hand: Array.from({ length: options.theirHand ?? 5 }, (_, i): BotCard => ({ ref: { side: 'theirs', id: `hand-${i}` }, code: 0, place: null })),
+        grave: (options.theirGrave ?? []).map((code, i) => ({ ...card(code, i, L.GRAVE), ref: { side: 'theirs' as const, id: `grave-${i}` } })),
+        banished: (options.theirBanished ?? []).map((code, i) => ({ ...card(code, i, L.REMOVED), ref: { side: 'theirs' as const, id: `banished-${i}` } })),
+      },
       lp: { me: 8000, them: 8000 },
       turn: 2,
       turnPlayer: options.turnPlayer ?? 'them',
@@ -238,6 +244,23 @@ describe('cuándo gasta el bot con mazo una interrupción contra tu eslabón (ma
     expect(may(view([STRATOS], [ASH, RESPONDER]))).toBe(false)
     expect(may(view([STRATOS], [ASH, VEILER], { used: [VEILER] }))).toBe(false)
     expect(may(view([STRATOS], [ASH], { turnPlayer: 'me' }))).toBe(true)
+  })
+
+  it('con la última, tu eslabón de una carta que ya tenés en el cementerio o desterrada vale como una repetida (salvo que busque o salga del Extra Deck)', () => {
+    expect(may(view([SEARCH, STRATOS], [ASH]))).toBe(true)
+    expect(may(view([SEARCH, STRATOS], [ASH], { theirGrave: [STRATOS] }))).toBe(false)
+    expect(may(view([SEARCH, STRATOS], [ASH], { theirBanished: [STRATOS] }))).toBe(false)
+    expect(may(view([SEARCH, SEARCHER], [ASH], { theirGrave: [SEARCHER] }))).toBe(true)
+    expect(may(view([SEARCH, LINK], [ASH], { theirGrave: [LINK] }))).toBe(true)
+  })
+
+  it('con la última y tu mano vacía, lo que pide baja un escalón: tu primer eslabón alcanza con 2, y desde el segundo, hasta una repetida', () => {
+    expect(may(view([STRATOS], [ASH], { theirHand: 1 }))).toBe(false)
+    expect(may(view([STRATOS], [ASH], { theirHand: 0 }))).toBe(true)
+    expect(may(view([SEARCH, SEARCH], [ASH], { theirHand: 0 }))).toBe(true)
+    expect(may(view([SEARCH, STRATOS], [ASH], { theirHand: 0, theirGrave: [STRATOS] }))).toBe(true)
+    // Con dos de reserva no cambia nada: ya la usa.
+    expect(may(view([STRATOS], [ASH, VEILER], { theirHand: 0 }))).toBe(true)
   })
 
   it('handtrapBot con `spend`: la guarda y dice por qué; lo que no contesta a un eslabón (Maxx "C") no se guarda', () => {
