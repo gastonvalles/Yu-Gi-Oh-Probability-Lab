@@ -8,8 +8,8 @@ import type { SpotlightKind } from '../../app/mat-effects'
 import { DEAL_EDGE_AT, DEAL_MS, dealFrames } from '../../app/deal-flight'
 import { flatTransform, type Point } from '../../app/flat-quad'
 import { HAND_TURN_FADE_MS, HAND_TURN_MS, HAND_TURN_STAGGER_MS } from '../../app/hand-reveal'
-import { EASE_IN_OUT, EASE_OUT, prefersReducedMotion } from '../../app/motion'
-import { playFrames } from '../../app/play-frames'
+import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS, animationsOf, prefersReducedMotion } from '../../app/motion'
+import { playFrames, type Playing } from '../../app/play-frames'
 import { useMatView } from '../../app/mat-view'
 import { computeHandLayout, fanAngle } from '../../app/practice-hand-layout'
 import { PHASES, type MatPile, type MatSpot, type MatState, type Placed } from '../../app/practice-mat'
@@ -178,12 +178,6 @@ function MarkButton({ label, onMark, className }: { label: string; onMark: (rect
 }
 
 /**
- * Cómo se reacomoda la mano del rival cuando entra o sale una carta: cada dorso viaja a su nuevo lugar con el tiempo de la mesa y la curva de lo que viaja de un lugar
- * a otro (`--ease-in-out`: arranca suave y llega suave); con movimiento reducido, de un golpe. La caja no cambia de ancho (ver `TheirHand`): sólo se mueve `transform`, en la GPU.
- */
-const THEIR_HAND_BACK_MOTION = '[transition:transform_var(--motion-duration)_var(--ease-in-out)] motion-reduce:transition-none'
-
-/**
  * La mano del rival: sólo se ve cuántas cartas tiene, de dorso, en abanico y encimadas como las nuestras (ascendente: el centro más alto y los extremos más cerca del campo). `shrink-0` es lo que la deja verse: va dentro de una columna que scrollea y,
  * como la mano reserva su alto, sin él la columna la aplastaba a 0 px y sólo quedaban sus sombras, como puntitos. Con `cards` (el rival de handtraps del duelo automático) va boca arriba, en el mismo lugar y del mismo tamaño.
  * Con `null` en un lugar de `cards`, esa carta sigue de dorso: las que son de conocimiento público (se mostraron, o vinieron a la mano de una zona a la vista: `public`) van boca arriba con un aro naranja que late (el del aviso) y se abren al
@@ -269,6 +263,8 @@ export function TheirHand({
   transformAtRef.current = transformAt
   // Las cartas que se suman mientras se reparte salen del deck (`dealFrom`), como en `PracticeHand`: el camino y el giro en una sola animación, que se cancela al terminar.
   const dealtRef = useRef(shown)
+  // Las que el reparto está trayendo: el reacomodo del abanico no las toca (las deja donde las pone el reparto, que termina en su lugar de ahora).
+  const dealing = useRef(new WeakSet<Element>())
 
   useLayoutEffect(() => {
     const from = dealtRef.current
@@ -287,8 +283,10 @@ export function TheirHand({
       if (typeof card?.animate !== 'function') continue
       const to = poseAt(index)
       const start = { x: deck.left + deck.width / 2 - area.left - layout.cardWidth / 2, y: deck.top + deck.height / 2 - area.top - (below ? 0 : room - height) - height / 2 }
+      dealing.current.add(card)
       playFrames(card, dealFrames({ ...start, rotate: -10, scale: Math.max(0.3, deck.width / layout.cardWidth), opacity: 0.9 }, { ...to, scale: 1, opacity: 1 }, 24), DEAL_MS, {
         back: (property, before) => (property === 'transform' && card.isConnected ? transformAtRef.current(index) : before),
+        done: () => dealing.current.delete(card),
       })
       // Boca arriba: el dorso se ve hasta quedar de canto, con el mismo reloj que el giro.
       const back = card.querySelector('[data-deal-back]')
@@ -298,6 +296,49 @@ export function TheirHand({
     // Sólo cuando se suman cartas; la medida es la de ese dibujo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown])
+
+  // Cómo se reacomoda la mano cuando entra o sale una carta (2026-12-16, con `motion`: nada de CSS pelado): cada dorso que ya estaba viaja de su lugar de antes al de ahora con el tiempo de
+  // la mesa y la curva de lo que viaja de un lugar a otro (`EASE_IN_OUT`: arranca suave y llega suave). La caja no cambia de ancho: sólo se mueve `transform`, en la GPU. Si cambia a mitad
+  // de camino, sale de donde iba. Lo que entra lo trae el reparto, y un dorso que ya se mueve por otra cosa (el reparto, el barajado) sigue con lo suyo, como antes le ganaba a la
+  // transición. Con movimiento reducido, de un golpe.
+  const poses = Array.from({ length: shown }, (_, index) => transformAt(index))
+  const posesKey = poses.join('|')
+  const posedRef = useRef(poses)
+  const sliding = useRef(new WeakMap<Element, Playing>())
+
+  useLayoutEffect(() => {
+    const was = posedRef.current
+    const box = boxRef.current
+
+    posedRef.current = poses
+    if (!box || prefersReducedMotion()) return
+    // Primero se lee todo (de dónde sale cada una, quién ya se mueve) y después se escribe: leer entre escritura y escritura recalcula el estilo cada vez.
+    const moves = [...box.querySelectorAll<HTMLElement>('[data-their-card]')].flatMap((card, index) => {
+      const from = was[index]
+      const to = transformAtRef.current(index)
+
+      if (from === undefined || from === to || dealing.current.has(card) || typeof card.animate !== 'function') return []
+      const own = sliding.current.get(card)
+      // Lo que corre en ella, si no es el reacomodo de antes, es de otro (el barajado): sigue con lo suyo.
+      const busy = !own && animationsOf(card).some((running) => running.playState === 'running')
+
+      return busy ? [] : [{ card, index, to, own, start: own ? getComputedStyle(card).transform : from }]
+    })
+
+    for (const { card, index, to, own, start } of moves) {
+      own?.cancel()
+      sliding.current.set(
+        card,
+        playFrames(card, [{ transform: start }, { transform: to }], UI_ANIMATION_MS, {
+          easing: EASE_IN_OUT,
+          back: () => (card.isConnected ? transformAtRef.current(index) : to),
+          done: () => sliding.current.delete(card),
+        }),
+      )
+    }
+    // Sólo cuando cambia el lugar de alguna; lo de antes es el dibujo anterior.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [posesKey])
 
   // El giro de lo que se revela: la capa de encima (la cara que se va) gira hasta quedar de canto y la de abajo (la que llega) se abre del otro lado, en el mismo reloj
   // (como dar vuelta una carta en la mesa: una sola curva, así no se frena de canto). Sólo `transform` y `opacity`, adentro de la carta: su lugar en el abanico no se toca.
@@ -388,7 +429,7 @@ export function TheirHand({
               // El ancho manda y el alto sale de la proporción de la carta (nunca los dos fijos).
               // Con la mano tocable para marcarla, lo que está de dorso deja pasar el toque al botón de marcar, que queda debajo mientras haya cartas que se abren.
               // La que gira queda encima de sus vecinas mientras se muestra: encimadas en el abanico, de ella se veía una franja.
-              className={cx('absolute left-0 block aspect-[421/614] overflow-hidden', open && onMark && !card ? 'pointer-events-none' : 'pointer-events-auto', turning && 'z-1', below ? 'top-0' : 'bottom-0', CARD_SHADOW, THEIR_HAND_BACK_MOTION)}
+              className={cx('absolute left-0 block aspect-[421/614] overflow-hidden', open && onMark && !card ? 'pointer-events-none' : 'pointer-events-auto', turning && 'z-1', below ? 'top-0' : 'bottom-0', CARD_SHADOW)}
               style={{ width: layout.cardWidth, transform: transformAt(index) }}
             >
               {/* La cara (o el dorso) con su aro: giran juntos. */}

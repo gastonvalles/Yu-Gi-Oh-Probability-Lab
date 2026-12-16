@@ -7,7 +7,7 @@ import { TheirHand } from '../components/duel/DuelTable'
 import { THEIR_HAND, THEIR_HAND_CARDS, TheirHandSize } from '../components/duel/their-hand'
 import { computeHandLayout } from '../app/practice-hand-layout'
 import { HAND_TURN_FADE_MS, HAND_TURN_MS } from '../app/hand-reveal'
-import { EASE_IN_OUT } from '../app/motion'
+import { EASE_IN_OUT, UI_ANIMATION_MS } from '../app/motion'
 import { fakeAnimation, pushWaapi, type WaapiCall } from './support/motion-calls'
 import { RivalHandStrip } from '../components/probability/RivalHandStrip'
 import { readFileSync } from 'node:fs'
@@ -125,14 +125,55 @@ describe('la mano del rival', () => {
     expect(hand).not.toMatch(/height: layout\.cardHeight,/)
   })
 
-  it('al entrar o salir una carta, cada dorso se reacomoda con la transición de la mesa (y con movimiento reducido, de un golpe)', () => {
-    viewport(true)
-    render(<TheirHand count={5} />)
+  // Con `motion` (2026-12-16; nada de CSS pelado): cada dorso que ya estaba viaja de su lugar de antes al de ahora, con el tiempo de la mesa y la curva de lo que viaja.
+  describe('al entrar o salir una carta, cada dorso se reacomoda', () => {
+    const native = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate')
+    const media = (reduced: boolean) =>
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') ? reduced : true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined }))
+    const spy = () => {
+      const waapi: WaapiCall[] = []
 
-    for (const card of cardsOf()) {
-      expect(card.className).toContain('[transition:transform_var(--motion-duration)_var(--ease-in-out)]')
-      expect(card.className).toContain('motion-reduce:transition-none')
+      vi.spyOn(HTMLElement.prototype, 'animate').mockImplementation(function (this: HTMLElement, frames, options) {
+        pushWaapi(waapi, this, frames, options)
+        return fakeAnimation()
+      })
+      return waapi
     }
+
+    beforeEach(() => {
+      if (!native) HTMLElement.prototype.animate = (() => undefined) as never
+    })
+    afterEach(() => {
+      vi.restoreAllMocks()
+      if (!native) delete (HTMLElement.prototype as Partial<HTMLElement>).animate
+    })
+
+    it('de su lugar de antes al de ahora, con motion y sin transición de CSS', () => {
+      media(false)
+      const { rerender } = render(<TheirHand count={3} />)
+      const before = cardsOf().map((card) => card.style.transform)
+      const waapi = spy()
+
+      rerender(<TheirHand count={2} />)
+      const after = cardsOf().map((card) => card.style.transform)
+
+      expect(waapi).toHaveLength(2)
+      waapi.forEach((call, index) => {
+        expect(call.el).toBe(cardsOf()[index])
+        expect(call.frames.map((frame) => frame.transform)).toEqual([before[index], after[index]])
+        expect(call.options).toMatchObject({ duration: UI_ANIMATION_MS, easing: EASE_IN_OUT })
+      })
+      for (const card of cardsOf()) expect(card.className).not.toMatch(/transition/)
+    })
+
+    it('con movimiento reducido, de un golpe', () => {
+      media(true)
+      const { rerender } = render(<TheirHand count={3} />)
+      const waapi = spy()
+
+      rerender(<TheirHand count={4} />)
+      expect(waapi).toHaveLength(0)
+    })
   })
 
   // Animar el ancho de la caja rehacía el layout y la volvía a enderezar en la vista 3D (4 medidas) en cada cuadro: centrada (encima del campo), la caja mide siempre lo mismo y el
