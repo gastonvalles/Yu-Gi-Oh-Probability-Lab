@@ -163,7 +163,9 @@ describe('la mesa del duelo', () => {
     const rival = () => zone('Rival, Zona de monstruo 1')
 
     const stack = rival().querySelector<HTMLElement>('[data-material-stack]')!
-    expect(stack.children).toHaveLength(2)
+    // Las capas van en una caja que se atenúa con la carta (`useTween`); la de afuera gira.
+    expect(stack.firstElementChild!.children).toHaveLength(2)
+    expect(stack.className).not.toMatch(/transition/)
     expect(stack).toHaveClass('[transform:rotate(180deg)]', 'pointer-events-none')
     expect(stack).toHaveAttribute('aria-hidden', 'true')
     // Sólo la carta lleva el id que buscan la espada y los vuelos; la pila va antes (detrás).

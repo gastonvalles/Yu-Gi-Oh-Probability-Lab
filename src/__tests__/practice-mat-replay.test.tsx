@@ -522,7 +522,7 @@ describe('la mesa de práctica', () => {
       const card = within(zone('Zona de monstruo 1')).getByRole('button', { name: 'Zeus, con 1 material' })
       const stack = stackIn('Zona de monstruo 1')!
 
-      expect(stack.children).toHaveLength(1)
+      expect(stack.firstElementChild!.children).toHaveLength(1)
       // La pila va antes que la carta (queda detrás) y es decoración: no se toca, no la leen y no es una carta para los vuelos.
       expect(stack.nextElementSibling).toBe(card)
       expect(stack).toHaveAttribute('aria-hidden', 'true')
@@ -539,13 +539,13 @@ describe('la mesa de práctica', () => {
       const { unmount } = render(<Harness initial={xyzWith(['card-1-1', 'card-2-1', 'card-4-1'])} />)
 
       const card = within(zone('Zona de monstruo 1')).getByRole('button', { name: 'Zeus, con 3 materiales' })
-      expect(stackIn('Zona de monstruo 1')!.children).toHaveLength(3)
+      expect(stackIn('Zona de monstruo 1')!.firstElementChild!.children).toHaveLength(3)
       // Un tramo por material, más el fondo del aro.
       expect(within(card).getByRole('img', { name: '3 materiales' }).querySelectorAll('circle')).toHaveLength(4)
       unmount()
 
       render(<Harness initial={xyzWith(['card-1-1', 'card-2-1', 'card-4-1', 'card-5-1'])} />)
-      expect(stackIn('Zona de monstruo 1')!.children).toHaveLength(3)
+      expect(stackIn('Zona de monstruo 1')!.firstElementChild!.children).toHaveLength(3)
       expect(within(zone('Zona de monstruo 1')).getByRole('img', { name: '4 materiales' })).toHaveTextContent('4')
     })
 

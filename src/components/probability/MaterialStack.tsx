@@ -1,4 +1,6 @@
+import { EASE_OUT, EASE_SNAP, UI_ANIMATION_MS } from '../../app/motion'
 import { FLIGHT_MS } from '../../app/use-card-flights'
+import { useTween, type Tween } from '../../app/use-tween'
 import { t } from '../../i18n'
 import { cx } from '../ui/cx'
 import { SegmentedRing } from '../ui/SegmentedRing'
@@ -22,6 +24,15 @@ const LAYER_DIM = 0.12
 /** El giro de la pila: el de la carta (acostada en defensa) y, del lado del rival, media vuelta más (sus cartas miran hacia él). Va en `transform`, como la de la carta, para girar con ella. */
 const TURN = { 0: '', 90: '[transform:rotate(90deg)]', 180: '[transform:rotate(180deg)]', 270: '[transform:rotate(270deg)]' } as const
 
+/**
+ * Cómo acompaña la pila a su carta, con `motion` (`useTween`; antes, una transición de CSS): el giro al pasar a defensa con la curva de la carta (`EASE_SNAP`), y la atenuación
+ * de arrastrada o atenuada con `EASE_OUT`, cada una en su capa porque cada tween lleva una sola curva. Mismo tiempo que la carta (`UI_ANIMATION_MS`, el `--motion-duration`).
+ */
+const TURN_TWEEN: Tween = { ms: UI_ANIMATION_MS, ease: EASE_SNAP }
+const TURN_PROPS = ['transform'] as const
+const DIM_TWEEN: Tween = { ms: UI_ANIMATION_MS, ease: EASE_OUT }
+const DIM_PROPS = ['opacity', 'filter'] as const
+
 interface MaterialStackProps {
   count: number
   /** En defensa (o boca abajo en una zona de monstruo): la pila se acuesta con la carta. */
@@ -38,31 +49,33 @@ interface MaterialStackProps {
  */
 export function MaterialStack({ count, sideways, rival = false, className }: MaterialStackProps) {
   const layers = Math.min(MAX_LAYERS, count)
+  const turn = ((sideways ? 90 : 0) + (rival ? 180 : 0)) as keyof typeof TURN
+  const turnRef = useTween<HTMLSpanElement>(turn, TURN_PROPS, TURN_TWEEN)
+  const dimRef = useTween<HTMLSpanElement>(className ?? '', DIM_PROPS, DIM_TWEEN)
 
   if (layers <= 0) {
     return null
   }
 
-  const turn = ((sideways ? 90 : 0) + (rival ? 180 : 0)) as keyof typeof TURN
-
   return (
     <span
+      ref={turnRef}
       aria-hidden="true"
       data-material-stack={count}
       className={cx(
         // La caja de la carta de la zona (`ZONE_CARD` de la mesa: en el duelo del celular, `--field-card` y centrada en la fila).
         'pointer-events-none absolute inset-x-0 top-[var(--field-card-top,0px)] isolate mx-auto aspect-[421/614] w-[var(--field-card,68.57%)]',
-        '[transition:transform_var(--motion-duration)_var(--ease-snap),opacity_var(--motion-duration)_var(--ease-out),filter_var(--motion-duration)_var(--ease-out)] motion-reduce:transition-none',
         TURN[turn],
-        className,
       )}
     >
-      {Array.from({ length: layers }, (_, index) => {
-        // La más lejana primero: cada capa nueva va encima de la anterior.
-        const depth = layers - index
+      <span ref={dimRef} className={cx('absolute inset-0', className)}>
+        {Array.from({ length: layers }, (_, index) => {
+          // La más lejana primero: cada capa nueva va encima de la anterior.
+          const depth = layers - index
 
-        return <span key={depth} className={cx(CARD_BACK, 'anim-step-in motion-reduce:anim-none')} style={{ transform: `translateX(-${depth * LAYER_PCT}%)`, filter: `brightness(${1 - depth * LAYER_DIM})` }} data-anim-delay={FLIGHT_MS} />
-      })}
+          return <span key={depth} className={cx(CARD_BACK, 'anim-step-in motion-reduce:anim-none')} style={{ transform: `translateX(-${depth * LAYER_PCT}%)`, filter: `brightness(${1 - depth * LAYER_DIM})` }} data-anim-delay={FLIGHT_MS} />
+        })}
+      </span>
     </span>
   )
 }
