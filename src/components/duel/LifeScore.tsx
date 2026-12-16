@@ -5,6 +5,7 @@ import { DELTA_MS, LifeHold, useHeldValue, useLifeNumber, useLpDelta } from '../
 import { BUMP_FRAMES, BUMP_MS, isCritical, playCritical, playLifeChange } from '../../app/life-hit'
 import { EASE_OUT, prefersReducedMotion } from '../../app/motion'
 import { playFrames } from '../../app/play-frames'
+import { useTween, type Tween } from '../../app/use-tween'
 import { t } from '../../i18n'
 import { sacudir } from '../probability/AttackFx'
 import { cx } from '../ui/cx'
@@ -15,6 +16,10 @@ export const SIGNAL_MS = 3500
 
 /** Lo más que cuenta el número de una chapa al cambiar (el kit, F-05: 600 ms; hasta 700). */
 const BADGE_COUNT_MAX_MS = 700
+
+/** La etiqueta de la chapa se funde mientras está el «±N» en su lugar y vuelve al irse, con `motion` (`useTween`). */
+const TAG_TWEEN: Tween = { ms: 200, ease: EASE_OUT }
+const TAG_PROPS = ['opacity'] as const
 
 /**
  * Las vidas de un jugador, planas (Gastón, 2026-10-27, opción A «Marcador arriba»: las placas «no le gustan»): sin caja, chapa ni barra de 8000. Arriba el nombre chico en el color del dueño
@@ -210,6 +215,7 @@ export const LifeBadge = memo(function LifeBadge({
     box.current = node
   }
   const bump = useRef<HTMLSpanElement | null>(null)
+  const tag = useTween<HTMLSpanElement>(Boolean(change), TAG_PROPS, TAG_TWEEN)
 
   // Al bajar, la chapa tiembla como en el impacto (`sacudir`: sólo `translate`; con movimiento reducido no se mueve) y el número late (`BUMP_FRAMES`: `scale`). En layout, no passive: arrancan en el
   // mismo cuadro que la cuenta del número.
@@ -233,7 +239,7 @@ export const LifeBadge = memo(function LifeBadge({
     <>
       {/* La etiqueta y, mientras dura, el «−N» en su mismo lugar: la chapa no se ensancha. */}
       <span className={cx('relative flex min-w-0 max-w-full items-center text-micro font-bold leading-4', align === 'end' && 'flex-row-reverse')}>
-        <span aria-hidden="true" className={cx('shrink-0 px-1.5 uppercase tracking-wider transition-opacity duration-200 motion-reduce:transition-none', BADGE_TAG[owner], change && 'opacity-0')}>{label}</span>
+        <span ref={tag} aria-hidden="true" className={cx('shrink-0 px-1.5 uppercase tracking-wider', BADGE_TAG[owner], change && 'opacity-0')}>{label}</span>
         {change ? (
           <span
             key={`delta-${change.key}`}
