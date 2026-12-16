@@ -1563,7 +1563,9 @@ function PracticeMatBody({
   // Las cartas se miden de nuevo cuando todo quedó quieto (ver `useCardFlights`): si no, el reparto, una carta robada o buscada y la mano reacomodada
   // dejaban la medida de cuando todavía volaban, y la próxima jugada arrancaba de ahí (desde el mazo, con una carta gigante y estirada).
   // La carta del menú se levanta (crece un 15 %): se vuelve a medir, así al jugarla sale volando desde donde se ve.
-  const { dealsFromDeck } = useCardFlights(sectionRef, state, artById, `${isDesktop}:${dealt}:${handOrder.join(',')}:${pendingId ?? ''}:${menu?.kind === 'card' ? menu.id : ''}`)
+  // Achicar o agrandar un panel de los costados (o la ventana) corre las cartas sin jugada: también se vuelven a medir, así la próxima jugada no las hace volar desde donde estaban antes.
+  const fitKey = `${screen}:${panels.left.value}:${panels.right.value}`
+  const { dealsFromDeck } = useCardFlights(sectionRef, state, artById, `${isDesktop}:${dealt}:${handOrder.join(',')}:${pendingId ?? ''}:${menu?.kind === 'card' ? menu.id : ''}:${fitKey}`)
   // El rival tocó su deck o sumó una carta a su mano: su deck y su mano se barajan (lo ve quien mira).
   const rivalShuffle = duel?.rivalShuffle ?? 0
   useEffect(() => {
@@ -1581,7 +1583,7 @@ function PracticeMatBody({
     if (rivalHandShuffle !== 0 && !shuffling(cards)) shuffleHand(cards)
   }, [rivalHandShuffle])
   // Las cartas del rival, con sus propias marcas en el DOM (`data-rival-card-id`, `data-rival-drop`).
-  useCardFlights(sectionRef, rivalFlights?.state ?? null, rivalFlights?.artOf ?? NO_ART, 'rival', 'theirs')
+  useCardFlights(sectionRef, rivalFlights?.state ?? null, rivalFlights?.artOf ?? NO_ART, `rival:${fitKey}`, 'theirs')
 
   // El aviso de «Deshacer» de lo que acabás de activar: en la práctica, la jugada `at` (se ve mientras es la última y no se deshizo); en el automático lo arma la pantalla (`duel.undoPlay`).
   const practice = !duel
