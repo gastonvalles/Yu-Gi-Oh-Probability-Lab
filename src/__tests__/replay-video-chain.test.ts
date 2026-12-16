@@ -115,7 +115,8 @@ describe('la escena de la cadena en el video', () => {
     expect(stagePoseOf(4, 5)).toBe(BACK_POSE)
     // Las clases y los tiempos que copia el video siguen en `ChainStage`.
     const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'components', 'auto', 'ChainNotice.tsx'), 'utf8')
-    for (const text of ['starting:translate-y-full starting:opacity-0', "'-translate-y-full scale-50 opacity-0'", `'duration-${STAGE_MS.move} ease-in-out'`, `'delay-${STAGE_MS.newest} duration-${STAGE_MS.rise} ease-llegada'`, `delay-${STAGE_MS.bondDelay}`, 'left-1/3 top-2/7 aspect-[421/614] w-1/3', 'aspect-3/4 h-full max-w-full', 'bg-chain-veil/65', 'bg-chain-veil/45', 'absolute -inset-1 anim-chain-wait border-2 border-chain-glow']) expect(source).toContain(text)
+    for (const text of ["100%`, opacity: '0' }", "'-translate-y-full scale-50 opacity-0'", 'ease: EASE_LLEGADA', 'ms: STAGE_TIMES.move, ease: EASE_IN_OUT', 'left-1/3 top-2/7 aspect-[421/614] w-1/3', 'aspect-3/4 h-full max-w-full', 'bg-chain-veil/65', 'bg-chain-veil/45', 'absolute -inset-1 anim-chain-wait border-2 border-chain-glow']) expect(source).toContain(text)
+    expect(STAGE_MS).toMatchObject({ move: 350, newest: 100, rise: 280, bondDelay: 400, fade: 200 })
   })
 
   it('cada carta lleva la inclinación 3D de la mesa (`chain-tilt-*` de `index.css`, con su perspectiva): la de adelante se ve más ancha abajo y más alta del lado que se acerca', () => {
