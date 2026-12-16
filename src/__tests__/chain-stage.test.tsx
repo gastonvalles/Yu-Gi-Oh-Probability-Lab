@@ -13,7 +13,6 @@ import type { ChainMedal } from '../app/card-glow'
 import { CHAIN_LEAVE_MS, ChainStage, glyphCells, type ChainNoticeRow } from '../components/auto/ChainNotice'
 import { Presence } from '../app/use-presence'
 import { ChainBadge } from '../components/probability/MatFx'
-import { css } from './support/css-value'
 import { fakeMotion } from './support/fake-motion'
 
 // La cadena en grande (K-01 a K-03), sólo al encadenar: cartas grandes inclinadas con su número enorme y el borde de su tipo, unidas por una cadena de metal; resolviendo, no está
@@ -314,9 +313,11 @@ describe('la cadena en grande', () => {
     const view = render(<ChainBadge medals={[medal(1), medal(2)]} />)
     const at = (number: number) => document.querySelector<HTMLElement>(`[data-chain-medal="${number}"]`)
 
-    expect(at(1)).toHaveClass('starting:opacity-0', 'starting:scale-75', 'motion-reduce:transition-opacity')
-    expect(css(at(1)!.style.translate)).toBe(css('-12px 0'))
-    expect(css(at(2)!.style.translate)).toBe(css('12px 0'))
+    // Se mueven con `motion` (`useTween`), no con transiciones de CSS; la posición va en `--medal-x`.
+    expect(at(1)).toHaveClass('translate-x-(--medal-x)', 'scale-100', 'opacity-100')
+    expect(at(1)!.className).not.toMatch(/transition|starting:/)
+    expect(at(1)!.style.getPropertyValue('--medal-x')).toBe('-12px')
+    expect(at(2)!.style.getPropertyValue('--medal-x')).toBe('12px')
     // El que resuelve crece 0,75 → 0,87 → 1 (también con «Livianos») con un brillo corto (sin «Livianos»); con movimiento reducido, nada.
     expect(at(2)!.querySelector('.anim-chain-resolve')).toHaveClass('motion-reduce:anim-none')
     expect(at(2)!.querySelector('[data-chain-glint]')).toHaveClass('anim-chain-glint', 'fx-lite:hidden', 'motion-reduce:hidden')
@@ -333,7 +334,7 @@ describe('la cadena en grande', () => {
     expect(at(1)!.querySelector('[data-chain-void-flash]')).toHaveClass('anim-chain-void-flash', 'fx-lite:hidden', 'motion-reduce:hidden')
     expect(at(1)!.querySelector('.anim-chain-wait')).toBeNull()
     view.rerender(<ChainBadge medals={[medal(1)]} />)
-    expect(css(at(1)!.style.translate)).toBe(css('0px 0'))
+    expect(at(1)!.style.getPropertyValue('--medal-x')).toBe('0px')
     const leaving = document.querySelector('[data-chain-medal-leaving="2"]')
     expect(leaving).toHaveClass('scale-125', 'opacity-0')
     expect(leaving).not.toHaveAttribute('data-resolving')
@@ -351,7 +352,7 @@ describe('la cadena en grande', () => {
 
       view.rerender(<Presence>{null}</Presence>)
       const leaving = document.querySelector('[data-chain-medal-leaving="1"]')
-      expect(leaving).toHaveClass('scale-125', 'opacity-0', 'transition-[translate,scale,opacity]', 'duration-200')
+      expect(leaving).toHaveClass('scale-125', 'opacity-0')
       expect(leaving).not.toHaveAttribute('data-resolving')
       act(() => vi.advanceTimersByTime(250))
       expect(document.querySelector('[data-chain-medal-leaving]')).toBeNull()
