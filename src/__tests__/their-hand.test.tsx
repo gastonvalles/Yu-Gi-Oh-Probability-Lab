@@ -148,6 +148,8 @@ describe('la mano del rival', () => {
       if (!native) delete (HTMLElement.prototype as Partial<HTMLElement>).animate
     })
 
+    const numbers = (transform: unknown) => (String(transform).match(/-?[\d.]+/g) ?? []).map((value) => Number(Number(value).toFixed(4)))
+
     it('de su lugar de antes al de ahora, con motion y sin transición de CSS', () => {
       media(false)
       const { rerender } = render(<TheirHand count={3} />)
@@ -160,7 +162,8 @@ describe('la mano del rival', () => {
       expect(waapi).toHaveLength(2)
       waapi.forEach((call, index) => {
         expect(call.el).toBe(cardsOf()[index])
-        expect(call.frames.map((frame) => frame.transform)).toEqual([before[index], after[index]])
+        // jsdom redondea los números del `style`; los cuadros llevan los de la cuenta.
+        expect(call.frames.map((frame) => numbers(frame.transform))).toEqual([numbers(before[index]), numbers(after[index])])
         expect(call.options).toMatchObject({ duration: UI_ANIMATION_MS, easing: EASE_IN_OUT })
       })
       for (const card of cardsOf()) expect(card.className).not.toMatch(/transition/)
@@ -278,9 +281,9 @@ describe('la mano del rival', () => {
       expect(card.querySelector('[data-public]')).toBeNull()
       expect(screen.queryByRole('button', { name: 'Ash Blossom' })).toBeNull()
       expect(calls()).toHaveLength(2)
-      // La mano cambia en el medio (otra carta adelante): el giro no se repite.
+      // La mano cambia en el medio (otra carta adelante): el giro no se repite (el abanico sí se reacomoda, pero eso mueve la carta, no sus capas).
       rerender(<TheirHand count={4} cards={[null, null, ash, null]} onCard={() => {}} turn={{ key: 1, to: 'down', indices: [2] }} />)
-      expect(calls()).toHaveLength(2)
+      expect(calls().filter(({ layer }) => layer !== 'other')).toHaveLength(2)
     })
 
     it('con movimiento reducido, un fundido de 150 ms de la cara que se va, todas juntas', () => {
