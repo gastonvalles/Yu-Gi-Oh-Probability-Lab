@@ -9,7 +9,7 @@ import { DEAL_EDGE_AT, DEAL_MS, dealFrames } from '../../app/deal-flight'
 import { flatTransform, type Point } from '../../app/flat-quad'
 import { HAND_TURN_FADE_MS, HAND_TURN_MS, HAND_TURN_STAGGER_MS } from '../../app/hand-reveal'
 import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS, animationsOf, prefersReducedMotion } from '../../app/motion'
-import { playFrames, type Playing } from '../../app/play-frames'
+import { nativeOf, playFrames, type Playing } from '../../app/play-frames'
 import { useMatView } from '../../app/mat-view'
 import { computeHandLayout, fanAngle } from '../../app/practice-hand-layout'
 import { PHASES, type MatPile, type MatSpot, type MatState, type Placed } from '../../app/practice-mat'
@@ -319,10 +319,13 @@ export function TheirHand({
 
       if (from === undefined || from === to || dealing.current.has(card) || typeof card.animate !== 'function') return []
       const own = sliding.current.get(card)
-      // Lo que corre en ella, si no es el reacomodo de antes, es de otro (el barajado): sigue con lo suyo.
-      const busy = !own && animationsOf(card).some((running) => running.playState === 'running')
+      // El reacomodo de antes cuenta como nuestro sólo si sigue corriendo: si otro lo cortó (el barajado), `done` no llega y queda guardado igual.
+      const ours = own ? nativeOf(own) : []
+      const live = ours.some((running) => running.playState === 'running')
+      // Lo que corre en ella y no es nuestro es de otro (el barajado): sigue con lo suyo.
+      const busy = animationsOf(card).some((running) => running.playState === 'running' && !ours.includes(running))
 
-      return busy ? [] : [{ card, index, to, own, start: own ? getComputedStyle(card).transform : from }]
+      return busy ? [] : [{ card, index, to, own, start: live ? getComputedStyle(card).transform : from }]
     })
 
     for (const { card, index, to, own, start } of moves) {
