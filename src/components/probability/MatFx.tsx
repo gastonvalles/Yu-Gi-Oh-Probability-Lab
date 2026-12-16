@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type Ref, type RefObject } from 'react'
+import { cloneElement, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactElement, type Ref, type RefObject } from 'react'
 
 import type { PickStat } from '../../app/auto/ask-ui'
 import type { TallyView } from '../../app/auto/tally'
@@ -11,6 +11,7 @@ import { playFrames } from '../../app/play-frames'
 import { FLIGHT_MS, LANDING_AT, type CardPose } from '../../app/use-card-flights'
 import { DROP_HIT_MS } from '../../app/card-weight'
 import { EXIT_MS, useLeaving } from '../../app/use-presence'
+import { useTween, type Tween } from '../../app/use-tween'
 import { t } from '../../i18n'
 import type { ApiCardReference } from '../../types'
 import { CardArt } from '../CardArt'
@@ -198,6 +199,23 @@ const MEDAL_RING = Array.from({ length: 12 }, (_, i) => i * 30)
 const MEDAL_STEP_PX = 24
 const MEDAL_OUT_MS = 220
 const medalOffsets = (medals: readonly ChainMedal[]) => new Map(medals.map((medal, i) => [medal.number, (i - (medals.length - 1) / 2) * MEDAL_STEP_PX]))
+/** Cómo se mueve un medallón (`useTween`, con `motion`): entra creciendo desde 0,75 con opacidad, se corre con `translate` y, al romperse, crece y se apaga. */
+const MEDAL_PROPS = ['translate', 'scale', 'opacity'] as const
+const MEDAL_TWEEN: Tween = { ms: 200, ease: EASE_OUT, from: () => ({ scale: '0.75', opacity: '0' }) }
+
+/** El lugar de un medallón: corrido `x` px y, si se va, roto (crece y se apaga). La posición va en una variable, así `motion` la anima y al terminar mandan las clases. */
+function MedalSlot({ x, out, ...rest }: { x: number; out: boolean } & Omit<ComponentProps<'span'>, 'className' | 'style'>) {
+  const ref = useTween<HTMLSpanElement>(`${x}:${out}`, MEDAL_PROPS, MEDAL_TWEEN)
+
+  return (
+    <span
+      ref={ref}
+      {...rest}
+      style={{ '--medal-x': `${x}px` } as CSSProperties}
+      className={cx('relative col-start-1 row-start-1 size-9 translate-x-(--medal-x)', out ? 'scale-125 opacity-0' : 'scale-100 opacity-100')}
+    />
+  )
+}
 
 /**
  * Los medallones de la cadena (Master Duel, al resolver): uno por eslabón, centrados en el lugar donde se activó (la casilla, aunque quede vacía; la pila; la mano: quien lo usa pone
@@ -208,7 +226,7 @@ const medalOffsets = (medals: readonly ChainMedal[]) => new Map(medals.map((meda
  * (`aria-hidden`): el eslabón va en el nombre de la carta (`chainLinkLabel`). Se van del último al primero, a medida que se resuelven (`medalsOf`).
  * - **Suave** (Gastón: «la animación de las cadenas debe ser smooth»): cada uno entra creciendo con opacidad y, al resolverse, se rompe (crece y se apaga, `MEDAL_OUT_MS`) en vez
  *   de desaparecer; los que quedan en el mismo lugar se reacomodan con `translate` (cada uno, en su lugar por número), sin saltar. El último de un lugar sale igual si quien lo usa
- *   lo envuelve en `Presence` (`useLeaving`). Sólo `translate`/`scale`/`opacity`; con movimiento reducido, sólo la opacidad.
+ *   lo envuelve en `Presence` (`useLeaving`). Se mueve con `motion` (`MedalSlot`; Gastón: nada de CSS pelado): sólo `translate`/`scale`/`opacity`; con movimiento reducido, sólo la opacidad.
  */
 export function ChainBadge({ medals }: { medals: readonly ChainMedal[] }) {
   const closing = useLeaving()
@@ -240,16 +258,13 @@ export function ChainBadge({ medals }: { medals: readonly ChainMedal[] }) {
       className="pointer-events-none absolute inset-0 z-11 grid place-items-center"
     >
       {shown.map(({ number, voided, resolving, x, out }) => (
-        <span
+        <MedalSlot
           key={number}
+          x={x}
+          out={out}
           {...(out ? { 'data-chain-medal-leaving': number } : { 'data-chain-medal': number })}
           {...(resolving && !out ? { 'data-resolving': '' } : {})}
           {...(voided ? { 'data-voided': '' } : {})}
-          style={{ translate: `${x}px 0` }}
-          className={cx(
-            'relative col-start-1 row-start-1 size-9 transition-[translate,scale,opacity] duration-200 ease-out starting:scale-75 starting:opacity-0 motion-reduce:transition-opacity',
-            out && 'scale-125 opacity-0',
-          )}
         >
           {/* Al quedar negado, el medallón parpadea cuatro veces (`anim-chain-void`) tras un destello celeste corto, encima (Master Duel lo da azul `#1300ff`, que sobre el carbón no se ve). */}
           <span className={cx('grid size-full place-items-center motion-reduce:anim-none', !out && (voided ? 'anim-chain-void' : resolving ? 'anim-chain-resolve' : 'anim-chain-wait'))}>
@@ -271,7 +286,7 @@ export function ChainBadge({ medals }: { medals: readonly ChainMedal[] }) {
           {voided && !out ? <span data-chain-void-flash="" className="absolute -inset-2 anim-chain-void-flash bg-radial from-chain-glow from-30% to-transparent to-70% fx-lite:hidden motion-reduce:hidden" /> : null}
           {/* Al quedar negado, el corte (un flipbook) pasa por donde queda la tacha. */}
           {voided && !out ? <Flipbook book={CUT} className="absolute -inset-2" /> : null}
-        </span>
+        </MedalSlot>
       ))}
     </span>
   )
