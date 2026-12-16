@@ -8,7 +8,8 @@ import { matEffects, type LandingTone, type MatEffects, type ShowcaseKind, type 
 import { opaqueOfForeign } from '../../app/mat-control'
 import { SUPPORT_PLACE, asksHow, inMenuBlocks, menuPlaceOf, type MenuPlace } from '../../app/mat-menu-order'
 import { isOpaqueId } from '../../app/mat-public'
-import { EASE_IN_OUT } from '../../app/motion'
+import { EASE_IN_OUT, EASE_OUT } from '../../app/motion'
+import { useTween, type Tween } from '../../app/use-tween'
 import { DROP_MS, dropFrames } from '../../app/card-weight'
 import {
   activeScales,
@@ -4089,6 +4090,20 @@ interface PlacedCardProps {
   onOpen: (rect: DOMRect) => void
 }
 
+/** El cambio de brillo de la carta (boca abajo se ve atenuada), con `motion` (`useTween`): espera a que la carta, al darse vuelta, esté de canto. */
+const DIM_TWEEN: Tween = { ms: 150, delay: 135, ease: EASE_OUT }
+const DIM_PROPS = ['filter'] as const
+
+function PlacedArt({ set, voided, pending, children }: { set: boolean; voided: boolean; pending?: boolean; children: ReactNode }) {
+  const ref = useTween<HTMLSpanElement>(`${set}:${voided}`, DIM_PROPS, DIM_TWEEN)
+
+  return (
+    <span ref={ref} className={cx('block h-full w-full', set && 'brightness-[0.4] saturate-[0.55]', pending && 'anim-pop motion-reduce:anim-none', voided && VOIDED_ART)}>
+      {children}
+    </span>
+  )
+}
+
 /**
  * Carta en una zona del campo: es tuya, así que boca abajo se ve su imagen atenuada (como en DuelingBook); en defensa o
  * colocada en una zona de monstruo se acuesta a su tamaño y dentro de su casilla (cuadrada, ver `CELL_MONSTER`): sin achicarse ni pisar a la
@@ -4180,10 +4195,9 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
         onKeyDown={(event) => activate(event, () => onOpen(event.currentTarget.getBoundingClientRect()))}
         onContextMenu={(event) => event.preventDefault()}
       >
-        {/* El cambio de brillo (boca abajo se ve atenuada) espera a que la carta, al darse vuelta, esté de canto. */}
-        <span className={cx('block h-full w-full transition-[filter] duration-150 delay-[135ms] motion-reduce:delay-0', placed.pos === 'set' && 'brightness-[0.4] saturate-[0.55]', pending && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)}>
+        <PlacedArt set={placed.pos === 'set'} voided={Boolean(link?.voided)} pending={pending}>
           <CardArt remoteUrl={artOf(card)} name={card.name} frame={frameKindOf(card.apiCard?.frameType, card.apiCard?.cardType)} className="block h-full w-full object-cover" />
-        </span>
+        </PlacedArt>
         {placed.counters > 0 ? <span key={placed.counters} className="absolute left-0.5 top-0.5 z-2 anim-pop bg-primary px-1.5 py-px text-[0.6rem] font-extrabold leading-tight text-white motion-reduce:anim-none">{placed.counters}</span> : null}
         <MaterialCount count={materials} sideways={sideways} />
         {tally && !dragging ? <TallyChip tally={tally} /> : null}
