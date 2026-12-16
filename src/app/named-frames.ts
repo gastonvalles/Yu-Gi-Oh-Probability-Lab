@@ -48,6 +48,9 @@ const tossBounceShadow: Keyframe[] = [{ offset: 0, transform: 'scale(1)', opacit
 const feelRing: Keyframe[] = [{ offset: 0, scale: '0.5', opacity: '0.95' }, { offset: 1, scale: '1.8', opacity: '0' }]
 const feelFlash: Keyframe[] = [{ offset: 0, scale: '0.6', opacity: '0' }, { offset: 0.25, opacity: '1' }, { offset: 1, scale: '1.5', opacity: '0' }]
 const resultSlam: Keyframe[] = [{ offset: 0, scale: '3', opacity: '0' }, { offset: 0.47, scale: '0.9', opacity: '1' }, { offset: 1, scale: '1', opacity: '1' }]
+/** El final con «Efectos: Livianos»: la palabra crece de 1,5 a 1 apareciendo; el porqué y los botones suben medio rem apareciendo (antes, transiciones de CSS con `starting:`). */
+const resultGrow: Keyframe[] = [{ offset: 0, scale: '1.5', opacity: '0' }, { offset: 1, scale: '1', opacity: '1' }]
+const resultRise: Keyframe[] = [{ offset: 0, translate: '0 0.5rem', opacity: '0' }, { offset: 1, translate: '0 0', opacity: '1' }]
 const letterSlide: Keyframe[] = [{ offset: 0, translate: '-0.5em 0', opacity: '0' }, { offset: 1, translate: '0 0', opacity: '1' }]
 const ruleIn: Keyframe[] = [{ offset: 0, opacity: '0', transform: 'translateY(14px) scale(0.8)' }, { offset: 1, opacity: '1', transform: 'translateY(0) scale(1)' }]
 const reactionPress: Keyframe[] = [{ offset: 0, transform: 'scale(1)' }, { offset: 0.4, transform: 'scale(1.28) rotate(-8deg)' }, { offset: 1, transform: 'scale(1)' }]
@@ -138,6 +141,8 @@ export const NAMED: Record<string, Named> = {
   'toss-flash': { frames: feelFlash, ms: 320, easing: EASE_OUT, delay: 1080, fill: 'forwards' },
   'result-slam': { frames: resultSlam, ms: 600, easing: EASE_GOLPE, fill: 'both' },
   'letter-slide': { frames: letterSlide, ms: 300, easing: EASE_OUT, fill: 'both' },
+  'result-grow': { frames: resultGrow, ms: 300, easing: EASE_SNAP, fill: 'both' },
+  'result-rise': { frames: resultRise, ms: 300, easing: EASE_OUT, fill: 'both' },
   'rule-in': { frames: ruleIn, ms: UI_ANIMATION_MS, easing: EASE_SNAP, fill: 'both' },
   'reaction-press': { frames: reactionPress, ms: 350, easing: EASE_SNAP },
   'reaction-rise': { frames: reactionRise, ms: 800, easing: EASE_OUT, fill: 'forwards' },
