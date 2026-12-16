@@ -190,8 +190,9 @@ describe('el final del duelo', () => {
 
   // Master Duel sin alargar (TI-325): el cartel entero sigue entrando en lo que tardan los botones (su demora y su duración).
   const cartelMs = (container: HTMLElement) => {
-    const buttons = container.querySelector('[data-result-block] .grid-cols-2')!.className
-    return Number(/\bdelay-(\d+)/.exec(buttons)![1]) + Number(/\bduration-(\d+)/.exec(buttons)![1])
+    const buttons = container.querySelector('[data-result-block] .grid-cols-2')!
+    expect(buttons).toHaveClass('anim-result-rise', 'motion-reduce:anim-none')
+    return Number(buttons.getAttribute('data-anim-delay')) + NAMED['result-rise']!.ms
   }
   const actions = <button type="button">Salir</button>
 
@@ -199,7 +200,7 @@ describe('el final del duelo', () => {
     const { container } = render(<ResultHero tone="win" title="¡Ganaste!" reason="Rival se rindió." actions={actions} />)
     const word = container.querySelector('[data-result-word] p')!
 
-    expect(word).toHaveClass('anim-result-slam', 'fx-lite:anim-none', 'motion-reduce:anim-none')
+    expect(word).toHaveClass('anim-result-slam', 'fx-lite:anim-result-grow', 'motion-reduce:anim-none')
     const duration = NAMED['result-slam']!.ms
     expect(duration).toBeLessThanOrEqual(cartelMs(container))
     const frames = NAMED['result-slam']!.frames.map(({ offset, scale }) => [Math.round(Number(offset) * 100), Number(scale)])
@@ -207,8 +208,12 @@ describe('el final del duelo', () => {
     expect(frames[1]![1]).toBe(0.9)
     expect(Math.abs((frames[1]![0]! / 100) * duration! - 283)).toBeLessThan(20)
     expect(frames.at(-1)).toEqual([100, 1])
-    // Con «Livianos», lo de antes: crece de 1,5 a 1.
-    expect(word).toHaveClass('fx-lite:starting:scale-150')
+    // Con «Livianos», lo de antes: crece de 1,5 a 1, con `motion` (sin transiciones de CSS).
+    expect(NAMED['result-grow']!.frames.map(({ scale }) => scale)).toEqual(['1.5', '1'])
+    const reason = container.querySelector('[data-result-block] [role="status"]')!.parentElement!
+    for (const part of [word, reason, container.querySelector('[data-result-block] .grid-cols-2')!]) expect(part.className).not.toMatch(/starting:|transition-|duration-|delay-/)
+    expect(reason).toHaveClass('anim-result-rise')
+    expect(Number(reason.getAttribute('data-anim-delay'))).toBeLessThan(cartelMs(container))
   })
 
   it('«Derrota» y «Empate» entran letra por letra deslizándose, la última dentro del tiempo del cartel', () => {

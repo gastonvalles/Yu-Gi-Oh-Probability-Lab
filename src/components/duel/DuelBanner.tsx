@@ -46,6 +46,9 @@ const RESULT_WORD = { win: 'duel.result.word.win', lose: 'duel.result.word.lose'
 /** Lo que tarda cada letra de «Derrota» o «Empate» en deslizarse (`anim-letter-slide`) y hasta cuándo puede llegar la última: los 600 ms en que llegan los botones. */
 const LETTER_SLIDE_MS = 300
 const RESULT_IN_MS = 600
+/** Cuándo sube el porqué y cuándo los botones (`anim-result-rise`, 300 ms): los botones terminan a los `RESULT_IN_MS`. */
+const REASON_DELAY_MS = 200
+const BUTTONS_DELAY_MS = 300
 /** Cuándo arranca la letra `at` de `count`: cada 50 ms, o más juntas si son muchas, para que la última llegue a tiempo. */
 const letterDelay = (at: number, count: number) => at * Math.min(50, (RESULT_IN_MS - LETTER_SLIDE_MS) / Math.max(1, count - 1))
 
@@ -101,9 +104,9 @@ export function ResultHero({ tone, title, reason, note, role = 'dialog', onLeave
           <p
             className={cx(
               'm-0 whitespace-nowrap text-display font-extrabold uppercase italic leading-none tracking-tight [paint-order:stroke_fill] [-webkit-text-stroke:0.1875rem_var(--color-foreground)] text-shadow-[0_0_1.5rem_rgb(255_255_255/0.45)] @min-[21rem]:text-hit @min-[28rem]:text-hit-lg',
-              // Con «Efectos: Livianos», crece de 1,5 a 1 en 300 ms; si no, «Victoria» cae como un golpe y «Derrota» o «Empate» entran letra por letra (Master Duel, sin alargar).
-              'transition-[scale,opacity] duration-300 ease-snap fx-lite:starting:scale-150 fx-lite:starting:opacity-0 motion-reduce:transition-none',
-              tone === 'win' && 'anim-result-slam fx-lite:anim-none motion-reduce:anim-none',
+              // Con «Efectos: Livianos», crece de 1,5 a 1 en 300 ms (`result-grow`); si no, «Victoria» cae como un golpe y «Derrota» o «Empate» entran letra por letra (Master Duel, sin alargar). Todo con `motion`.
+              tone === 'win' && 'anim-result-slam',
+              'fx-lite:anim-result-grow motion-reduce:anim-none',
               RESULT_TEXT[tone],
             )}
           >
@@ -117,7 +120,7 @@ export function ResultHero({ tone, title, reason, note, role = 'dialog', onLeave
           </p>
         </div>
         {/* El porqué. */}
-        <div className="relative grid w-full justify-items-center gap-0.5 px-12 text-center transition-[opacity,translate] delay-200 duration-300 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none">
+        <div className="relative grid w-full justify-items-center gap-0.5 px-12 text-center anim-result-rise motion-reduce:anim-none" data-anim-delay={REASON_DELAY_MS}>
           <p role="status" className="m-0 max-w-md text-balance text-body font-semibold text-foreground">
             {reason}
           </p>
@@ -125,7 +128,7 @@ export function ResultHero({ tone, title, reason, note, role = 'dialog', onLeave
         </div>
         {/* Los botones, todos del mismo ancho y alto y en un renglón (`whitespace-nowrap`: las columnas toman el ancho del texto más largo; en lo más angosto, con menos aire a los costados para que «Watch the replay» entre a 360 px). */}
         {buttons.length > 0 ? (
-          <div className="relative mt-1 grid w-fit max-w-full grid-cols-2 gap-2 whitespace-nowrap @max-[28rem]:[&_button]:px-3 transition-[opacity,translate] delay-300 duration-300 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none @min-[36rem]:auto-cols-fr @min-[36rem]:grid-flow-col @min-[36rem]:grid-cols-none">
+          <div className="relative mt-1 grid w-fit max-w-full grid-cols-2 gap-2 whitespace-nowrap @max-[28rem]:[&_button]:px-3 anim-result-rise motion-reduce:anim-none @min-[36rem]:auto-cols-fr @min-[36rem]:grid-flow-col @min-[36rem]:grid-cols-none" data-anim-delay={BUTTONS_DELAY_MS}>
             {buttons.map((button, at) => (
               <div key={at} className={cx('grid', buttons.length % 2 === 1 && at === buttons.length - 1 && 'col-span-2 @min-[36rem]:col-span-1')}>
                 {button}
