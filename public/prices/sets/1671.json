@@ -13,7 +13,7 @@
 ["AP08-EN012","Super Rare","Unlimited",1.26,107529,35480699,"Book of Eclipse"],
 ["AP08-EN013","Super Rare","Unlimited",0.81,107530,24348804,"Lose 1 Turn"],
 ["AP08-EN014","Common","Unlimited",15.24,107531,62403074,"Rhaimundos of the Red Sword"],
-["AP08-EN015","Common","Unlimited",0.25,107532,71407486,"Fireyarou"],
+["AP08-EN015","Common","Unlimited",null,107532,71407486,"Fireyarou"],
 ["AP08-EN016","Common","Unlimited",0.12,107533,43586926,"Twin-Headed Behemoth"],
 ["AP08-EN017","Common","Unlimited",0.58,107534,16589042,"Swift Gaia the Fierce Knight"],
 ["AP08-EN018","Common","Unlimited",0.42,107535,45452224,"Kinka-byo"],
@@ -23,7 +23,7 @@
 ["AP08-EN022","Common","Unlimited",0.41,107539,50608164,"Masked HERO Koga"],
 ["AP08-EN023","Common","Unlimited",0.61,107540,63995093,"Machine Duplication"],
 ["AP08-EN024","Common","Unlimited",0.17,107541,19814508,"U.A. Stadium"],
-["AP08-EN025","Common","Unlimited",2.95,107542,50323155,"Black Horn of Heaven"],
+["AP08-EN025","Common","Unlimited",2.96,107542,50323155,"Black Horn of Heaven"],
 ["AP08-EN026","Common","Unlimited",0.54,107543,38296564,"Safe Zone"],
 ["AP08-EN027","Common","Unlimited",null,107544,25704359,"Unpossessed"]
 ]

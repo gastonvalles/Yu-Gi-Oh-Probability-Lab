@@ -1,5 +1,5 @@
 [
-["DCR-EN000","Secret Rare","Unlimited",8.3,487277,53839837,"Vampire Lord"],
+["DCR-EN000","Secret Rare","Unlimited",8.29,487277,53839837,"Vampire Lord"],
 ["DCR-EN001","Common","Unlimited",0.14,487278,48094997,"Battle Footballer"],
 ["DCR-EN002","Common","Unlimited",0.25,487279,11987744,"Nin-Ken Dog"],
 ["DCR-EN003","Common","Unlimited",0.2,487281,47372349,"Acrobat Monkey"],
@@ -35,7 +35,7 @@
 ["DCR-EN033","Common","Unlimited",0.28,487312,95638658,"Shooting Star Bow - Ceal"],
 ["DCR-EN034","Common","Unlimited",0.22,487313,32022366,"Gravity Axe - Grarl"],
 ["DCR-EN035","Rare","Unlimited",0.53,487314,68427465,"Wicked-Breaking Flamberge - Baou"],
-["DCR-EN036","Common","Unlimited",0.36,487315,95515060,"Rod of Silence - Kay'est"],
+["DCR-EN036","Common","Unlimited",0.35,487315,95515060,"Rod of Silence - Kay'est"],
 ["DCR-EN037","Common","Unlimited",0.47,487316,21900719,"Twin Swords of Flashing Light - Tryce"],
 ["DCR-EN038","Common","Unlimited",0.41,487317,68304813,"Precious Cards from Beyond"],
 ["DCR-EN039","Common","Unlimited",0.23,487318,94793422,"Rod of the Mind's Eye"],
@@ -90,7 +90,7 @@
 ["DCR-EN088","Common","Unlimited",0.6,487368,32919136,"Falling Down"],
 ["DCR-EN089","Common","Unlimited",0.14,487370,69313735,"Checkmate"],
 ["DCR-EN090","Common","Unlimited",0.31,487371,28106077,"Cestus of Dagla"],
-["DCR-EN091","Common","Unlimited",1.15,487372,95308449,"Final Countdown"],
+["DCR-EN091","Common","Unlimited",1.13,487372,95308449,"Final Countdown"],
 ["DCR-EN092","Common","Unlimited",0.23,487373,22796548,"Archfiend's Oath"],
 ["DCR-EN093","Common","Unlimited",0.18,487374,68191243,"Mustering of the Dark Scorpions"],
 ["DCR-EN094","Common","Unlimited",0.34,487375,94585852,"Pandemonium"],
@@ -101,8 +101,8 @@
 ["DCR-EN099","Common","Unlimited",0.26,487381,56246017,"Archfiend's Roar"],
 ["DCR-EN100","Common","Unlimited",0.59,487382,83241722,"Dice Re-Roll"],
 ["DCR-EN101","Super Rare","Unlimited",6.32,487383,29735721,"Spell Vanishing"],
-["DCR-EN102","Common","Unlimited",1.75,487384,56120475,"Sakuretsu Armor"],
+["DCR-EN102","Common","Unlimited",1.73,487384,56120475,"Sakuretsu Armor"],
 ["DCR-EN103","Common","Unlimited",0.16,487385,82529174,"Ray of Hope"],
 ["DCR-EN104","Ultra Rare","Unlimited",29.9,487386,89041555,"Blast Held by a Tribute"],
-["DCR-EN105","Secret Rare","Unlimited",3.34,487387,55256016,"Judgment of Anubis"]
+["DCR-EN105","Secret Rare","Unlimited",3.39,487387,55256016,"Judgment of Anubis"]
 ]

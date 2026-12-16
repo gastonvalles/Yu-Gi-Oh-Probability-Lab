@@ -1,7 +1,7 @@
 [
 ["SDMY-EN001","Super Rare","1st Edition",0.69,123799,42023223,"Alpha The Electromagnet Warrior"],
 ["SDMY-EN002","Super Rare","1st Edition",3.62,123800,79418928,"Beta The Electromagnet Warrior"],
-["SDMY-EN003","Super Rare","1st Edition",0.74,123801,15502037,"Gamma The Electromagnet Warrior"],
+["SDMY-EN003","Super Rare","1st Edition",0.71,123801,15502037,"Gamma The Electromagnet Warrior"],
 ["SDMY-EN004","Ultra Rare","1st Edition",3.43,123802,42901635,"Berserkion the Electromagna Warrior"],
 ["SDMY-EN005","Common","1st Edition",0.34,123803,78355370,"Kuribohrn"],
 ["SDMY-EN006","Common","1st Edition",0.85,123804,75347539,"Valkyrion the Magna Warrior"],
@@ -43,5 +43,5 @@
 ["SDMY-EN042","Common","1st Edition",0.42,123840,6150044,"Arcana Knight Joker"],
 ["SDMY-EN043","Common","1st Edition",0.6,123841,98502113,"Dark Paladin"],
 ["SDMY-EN044","Common","1st Edition",0.23,123842,4796100,"Chimera the Flying Mythical Beast"],
-["SDMY-EN045","Common","1st Edition",2.06,123843,86240887,"Buster Blader, the Dragon Destroyer Swordsman"]
+["SDMY-EN045","Common","1st Edition",2.04,123843,86240887,"Buster Blader, the Dragon Destroyer Swordsman"]
 ]

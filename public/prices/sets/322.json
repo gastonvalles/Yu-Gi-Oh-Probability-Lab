@@ -17,7 +17,7 @@
 ["SDDE-EN008","Common","Unlimited",0.74,32998,40133511,"Bazoo the Soul-Eater"],
 ["SDDE-EN009","Common","1st Edition",0.81,33017,74131780,"Exiled Force"],
 ["SDDE-EN009","Common","Unlimited",0.46,33017,74131780,"Exiled Force"],
-["SDDE-EN010","Common","1st Edition",1.05,33010,7572887,"D.D. Warrior Lady"],
+["SDDE-EN010","Common","1st Edition",0.98,33010,7572887,"D.D. Warrior Lady"],
 ["SDDE-EN010","Common","Unlimited",0.69,33010,7572887,"D.D. Warrior Lady"],
 ["SDDE-EN011","Common","1st Edition",0.47,33007,3773196,"D.D. Scout Plane"],
 ["SDDE-EN011","Common","Unlimited",0.69,33007,3773196,"D.D. Scout Plane"],
@@ -41,7 +41,7 @@
 ["SDDE-EN020","Common","Unlimited",0.79,33026,71044499,"Nobleman of Crossout"],
 ["SDDE-EN021","Common","1st Edition",0.79,33031,5758500,"Soul Release"],
 ["SDDE-EN021","Common","Unlimited",0.55,33031,5758500,"Soul Release"],
-["SDDE-EN022","Common","1st Edition",0.43,33027,32807846,"Reinforcement of the Army"],
+["SDDE-EN022","Common","1st Edition",0.44,33027,32807846,"Reinforcement of the Army"],
 ["SDDE-EN022","Common","Unlimited",0.41,33027,32807846,"Reinforcement of the Army"],
 ["SDDE-EN023","Common","1st Edition",0.82,33013,70231910,"Dark Core"],
 ["SDDE-EN023","Common","Unlimited",0.64,33013,70231910,"Dark Core"],
@@ -69,6 +69,6 @@
 ["SDDE-EN034","Common","Unlimited",4,33021,71587526,"Karma Cut"],
 ["SDDE-EN035","Common","1st Edition",0.87,33006,8628798,"D.D. Dynamite"],
 ["SDDE-EN035","Common","Unlimited",0.81,33006,8628798,"D.D. Dynamite"],
-["SDDE-EN036","Common","1st Edition",0.45,33024,30241314,"Macro Cosmos"],
+["SDDE-EN036","Common","1st Edition",0.44,33024,30241314,"Macro Cosmos"],
 ["SDDE-EN036","Common","Unlimited",0.2,33024,30241314,"Macro Cosmos"]
 ]

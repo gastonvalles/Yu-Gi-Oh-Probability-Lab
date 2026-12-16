@@ -44,12 +44,12 @@
 ["SDSH-EN022","Common","1st Edition",0.31,208981,69764158,"Peropero Cerperus"],
 ["SDSH-EN022","Common","Unlimited",0.14,208981,69764158,"Peropero Cerperus"],
 ["SDSH-EN023","Common","1st Edition",0.24,208986,81788994,"Curse of the Shadow Prison"],
-["SDSH-EN023","Common","Unlimited",0.14,208986,81788994,"Curse of the Shadow Prison"],
+["SDSH-EN023","Common","Unlimited",null,208986,81788994,"Curse of the Shadow Prison"],
 ["SDSH-EN024","Common","1st Edition",0.21,208987,6417578,"El Shaddoll Fusion"],
 ["SDSH-EN024","Common","Unlimited",0.07,208987,6417578,"El Shaddoll Fusion"],
 ["SDSH-EN025","Common","1st Edition",0.26,208988,60226558,"Nephe Shaddoll Fusion"],
 ["SDSH-EN025","Common","Unlimited",0.58,208988,60226558,"Nephe Shaddoll Fusion"],
-["SDSH-EN026","Common","1st Edition",6.53,208989,48130397,"Super Polymerization"],
+["SDSH-EN026","Common","1st Edition",6.46,208989,48130397,"Super Polymerization"],
 ["SDSH-EN026","Common","Unlimited",3.34,208989,48130397,"Super Polymerization"],
 ["SDSH-EN027","Common","1st Edition",0.94,208990,1845204,"Instant Fusion"],
 ["SDSH-EN027","Common","Unlimited",0.87,208990,1845204,"Instant Fusion"],
@@ -95,6 +95,6 @@
 ["SDSH-EN047","Super Rare","Unlimited",0.54,209010,94977269,"El Shaddoll Winda"],
 ["SDSH-EN048","Super Rare","1st Edition",0.3,209011,74822425,"El Shaddoll Shekhinaga"],
 ["SDSH-EN048","Super Rare","Unlimited",0.18,209011,74822425,"El Shaddoll Shekhinaga"],
-["SDSH-EN049","Super Rare","1st Edition",0.49,209012,44394295,"Shaddoll Fusion"],
+["SDSH-EN049","Super Rare","1st Edition",0.5,209012,44394295,"Shaddoll Fusion"],
 ["SDSH-EN049","Super Rare","Unlimited",0.57,209012,44394295,"Shaddoll Fusion"]
 ]
