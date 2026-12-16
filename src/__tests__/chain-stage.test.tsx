@@ -14,6 +14,7 @@ import { CHAIN_LEAVE_MS, ChainStage, glyphCells, type ChainNoticeRow } from '../
 import { Presence } from '../app/use-presence'
 import { ChainBadge } from '../components/probability/MatFx'
 import { css } from './support/css-value'
+import { fakeMotion } from './support/fake-motion'
 
 // La cadena en grande (K-01 a K-03), sólo al encadenar: cartas grandes inclinadas con su número enorme y el borde de su tipo, unidas por una cadena de metal; resolviendo, no está
 // (quedan los medallones); una sola línea arriba; una activación sola entra igual con su «1». Sin «CL» escrito, sin hexágonos ni «Cómo se resuelve», y no ataja toques.
@@ -34,7 +35,30 @@ const cards = () => [...document.querySelectorAll<HTMLElement>('[data-chain-card
 const pose = () => cards().map((card) => `${card.dataset.chainCard}:${card.dataset.pose}`)
 const bonds = () => [...document.querySelectorAll('[data-chain-bond]')].map((bond) => `${bond.getAttribute('data-chain-bond')}:${bond.getAttribute('class')?.includes('opacity-100') ? 'on' : 'off'}`)
 
-afterEach(() => vi.useRealTimers())
+const original = { animate: Element.prototype.animate, matchMedia: window.matchMedia, getComputedStyle: window.getComputedStyle.bind(window) }
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  Element.prototype.animate = original.animate
+  window.matchMedia = original.matchMedia
+})
+
+/**
+ * `motion` de mentira y lo que miden las capas de la escena: jsdom no aplica las clases, así que cada propiedad vale su nombre y las clases del elemento (cambian con ellas); `translate`
+ * queda en «12px 30px» (de ahí sale la subida: «12px 100%») y la opacidad, en 0 con `opacity-0`.
+ */
+function withMotion(reduced = false) {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const motion = fakeMotion({ reduced })
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    if (!element.closest('[data-chain-stage],[data-chain-veil]')) return original.getComputedStyle(element, pseudo)
+    const classes = element.getAttribute('class') ?? ''
+
+    return { getPropertyValue: (name: string) => (name === 'translate' ? '12px 30px' : name === 'opacity' ? (classes.includes('opacity-0') ? '0' : '1') : `${name} ${classes}`) } as CSSStyleDeclaration
+  })
+  return { motion, of: (element: Element | null | undefined) => motion.all.filter((call) => call.element === element).map((call) => call.properties) }
+}
 
 describe('la cadena en grande', () => {
   it('armando, como Master Duel: la última adelante, la más grande y a −8°, la anterior a +5°; cada una con su halo blanco, atada por dos esquinas; el número digital blanco y celeste para los dos; la cadena de metal cuelga entre ellas; el campo baja y se azula; el orden, sólo para el lector de pantalla', () => {
@@ -73,7 +97,7 @@ describe('la cadena en grande', () => {
     expect(bonds()).toEqual(['2:on', '3:on'])
     const bond = document.querySelector('[data-chain-bond="2"]')!
     expect(bond.querySelectorAll('rect').length).toBeGreaterThan(4)
-    expect(bond).toHaveClass('starting:opacity-0')
+    expect(bond).toHaveClass('opacity-100')
     // Sin la palabra al medio (con dos o más): el velo baja el campo y no ataja toques.
     expect(document.querySelector('[data-chain-word]')).toBeNull()
     // El estallido de rayos dorados, detrás de la carta que entra (sólo la nueva; con movimiento reducido, no está).
@@ -118,8 +142,8 @@ describe('la cadena en grande', () => {
     )
     // Se está yendo: sólo opacidad, y sin el oscurecido de entrar.
     expect(document.querySelector('[data-chain-stage]')).toHaveAttribute('data-leaving')
-    expect(document.querySelector('[data-chain-stage]')).toHaveClass('opacity-0', 'duration-200', 'motion-reduce:transition-opacity')
-    expect(veil()).toHaveClass('opacity-0', 'duration-200')
+    expect(document.querySelector('[data-chain-stage]')).toHaveClass('opacity-0')
+    expect(veil()).toHaveClass('opacity-0')
     expect(document.querySelector('[data-chain-dim]')).toBeNull()
     expect(CHAIN_LEAVE_MS).toBeGreaterThanOrEqual(150)
     expect(CHAIN_LEAVE_MS).toBeLessThanOrEqual(200)
@@ -146,8 +170,6 @@ describe('la cadena en grande', () => {
     expect(energy()[0]).toHaveClass('origin-left', 'anim-chain-energy', 'motion-reduce:hidden', 'pointer-events-none')
     expect(energy()[0]!.innerHTML).toContain('via-fx-energia')
     expect(energy()[0]!.style.rotate).toMatch(/deg$/)
-    // La cadena de metal asienta después de la línea (250 + 150 ms).
-    expect(document.querySelector('[data-chain-bond="2"]')).toHaveClass('delay-400')
     // Donde toca, la chispa (el flipbook): sola, sin «Livianos» ni movimiento reducido.
     const spark = document.querySelectorAll('[data-chain-stage] [data-flipbook]')
     expect(spark).toHaveLength(1)
@@ -222,8 +244,40 @@ describe('la cadena en grande', () => {
     expect(bond).toHaveAttribute('data-broken')
     const halves = [...bond.children]
     expect(halves).toHaveLength(2)
-    expect(halves[0]).toHaveClass('-translate-x-3', 'opacity-0', 'motion-reduce:transition-opacity')
+    expect(halves[0]).toHaveClass('-translate-x-3', 'opacity-0')
     expect(halves[1]).toHaveClass('translate-x-3', 'opacity-0')
+  })
+
+  it('se mueve con motion: la nueva sube desde abajo y aparece, las de antes se corren de lugar, el velo y la cadena se encienden; con movimiento reducido, sólo la opacidad', async () => {
+    const { motion, of } = withMotion()
+    const view = stage([ENGAGE, ASH])
+
+    expect(of(cards()[1])).toEqual([{ translate: ['12px 100%', '12px 30px'], opacity: ['0', '1'] }])
+    expect(of(veil())).toEqual([{ opacity: ['0', '1'] }])
+    expect(of(document.querySelector('[data-chain-bond="2"]'))).toEqual([{ opacity: ['0', '1'] }])
+    await motion.finish()
+    view.rerender(
+      <Provider store={store}>
+        <ChainStage rows={[ENGAGE, ASH, CALLED]} current={-1} />
+      </Provider>,
+    )
+    // Ash deja el lugar de adelante: se corre, gira, se achica y cambia de inclinación (sin fundirse); Called by sube.
+    expect(Object.keys(of(cards()[1]).at(-1)!)).toEqual(['rotate', 'scale', 'transform'])
+    expect(of(cards()[2])).toEqual([{ translate: ['12px 100%', '12px 30px'], opacity: ['0', '1'] }])
+    // Con «¿Respondés?», la escena se achica.
+    view.rerender(
+      <Provider store={store}>
+        <ChainStage rows={[ENGAGE, ASH, CALLED]} current={-1} answering />
+      </Provider>,
+    )
+    expect(Object.keys(of(document.querySelector('[data-chain-stage]')).at(-1)!)).toEqual(['scale'])
+    view.unmount()
+
+    const still = withMotion(true)
+
+    stage([ENGAGE, ASH])
+    expect(still.motion.all.every((call) => Object.keys(call.properties).join() === 'opacity')).toBe(true)
+    expect(still.of(cards()[1])).toEqual([{ opacity: ['0', '1'] }])
   })
 
   it('los diez dígitos, en bloques de 3 × 5 dibujados por nosotros: el 1 con su banderita y su base; dos cifras, una al lado de la otra', () => {
@@ -245,15 +299,11 @@ describe('la cadena en grande', () => {
         <ChainStage rows={[ENGAGE, ASH, CALLED]} current={-1} />
       </Provider>,
     )
-    // La nueva sube a su lugar en 280 ms frenando (dentro del eslabón: llega a los 380, antes que la línea de energía); las de antes se corren en 350.
-    expect(cards()[2]).toHaveClass('delay-100', 'duration-280', 'ease-llegada')
-    expect(cards()[1]).toHaveClass('duration-350', 'ease-in-out')
-    expect(cards()[1]).not.toHaveClass('delay-100')
     // El tramo 1-2 entre los lugares viejos, apagándose; los de ahora, con su retraso.
     const fading = [...document.querySelectorAll('[data-chain-bond][data-fading]')]
     expect(fading.map((bond) => bond.getAttribute('data-chain-bond'))).toEqual(['2'])
     expect(fading[0]).toHaveClass('opacity-0')
-    for (const bond of document.querySelectorAll('[data-chain-bond]:not([data-fading])')) expect(bond).toHaveClass('delay-400', 'starting:opacity-0')
+    for (const bond of document.querySelectorAll('[data-chain-bond]:not([data-fading])')) expect(bond).toHaveClass('opacity-100')
     act(() => vi.advanceTimersByTime(300))
     expect(document.querySelectorAll('[data-chain-bond][data-fading]')).toHaveLength(0)
   })
@@ -337,15 +387,13 @@ describe('la cadena en grande', () => {
   it('no ataja toques y sólo anima transform y opacidad; con movimiento reducido, sólo la opacidad (sin destellos)', () => {
     stage([ENGAGE])
     expect(document.querySelector('[data-chain-stage]')).toHaveClass('pointer-events-none')
-    expect(cards()[0]).toHaveClass('transition-[translate,rotate,scale,opacity,transform]', 'motion-reduce:transition-opacity')
-    // Sube desde abajo a su lugar con su fundido: sólo cambia la altura (ni de costado ni en diagonal) y llega ya inclinada y de su tamaño.
-    expect(cards()[0]).toHaveClass('starting:translate-y-full', 'starting:opacity-0')
-    expect(cards()[0]!.className).not.toMatch(/starting:(-?translate-x|-?rotate|scale)/)
+    // Se mueve con `motion`, no con transiciones de CSS (la subida, en «se mueve con motion»).
+    for (const layer of document.querySelectorAll('[data-chain-stage], [data-chain-veil], [data-chain-card], [data-chain-bond]')) expect(layer.getAttribute('class')).not.toMatch(/transition|starting:|duration-|delay-/)
 
     const code = readFileSync(path.join(__dirname, '../components/auto/ChainNotice.tsx'), 'utf8')
     // Lo que cambia entre armar e irse son clases de `translate`, `rotate`, `scale` y `opacity`: nunca `left`, `top` ni el tamaño.
     const poses = [...code.matchAll(/'([^'\n]*(?:translate|rotate|scale-)[^'\n]*)'/g)].flatMap((match) => match[1]!.split(' '))
-    for (const name of poses.filter((item) => !item.startsWith('transition-') && !item.startsWith('motion-reduce:') && !item.startsWith('starting:') && item !== '')) expect(name).toMatch(/^(-?translate-[xy]-|-?rotate-|scale-|z-5$|opacity-0$|absolute$|left-1\/3$|top-2\/7$|aspect-|w-1\/3$|p-1$|duration-|ease-|shadow-chain-halo$|bottom-0$|left-0$|right-0$|chain-tilt-(front|back)(-flip)?$)/)
+    for (const name of poses.filter((item) => !item.startsWith('transition-') && !item.startsWith('motion-reduce:') && !item.startsWith('starting:') && item !== '')) expect(name).toMatch(/^(-?translate-[xy]-|-?rotate-|scale-|z-5$|opacity-0$|absolute$|left-1\/3$|top-2\/7$|aspect-|w-1\/3$|p-1$|duration-|ease-|shadow-chain-halo$|bottom-0$|left-0$|right-0$|chain-tilt-(front|back)(-flip)?$|(translate|rotate|scale|transform|opacity)$)/)
     expect(code).not.toMatch(/transition-all|backdrop-blur|clip-path|transition-\[[^\]]*(filter|shadow)/)
     // Cada animación nueva se apaga con movimiento reducido.
     for (const match of code.matchAll(/className=\{?[`'"]([^`'"]*animate-[^`'"]*)/g)) expect(match[1]).toMatch(/motion-reduce:(hidden|anim-none)/)

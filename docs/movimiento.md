@@ -4,7 +4,7 @@ Cómo animar sin trabar la app (la mesa, en un celular); regla en `CLAUDE.md`.
 
 ## Con `motion`
 
-`animate` de `motion/mini` (`motion-liviana.test.ts`): corre en el compositor y pesa ~3 KB; `m.*` de `motion/react` suma ~37 KB y anima en el hilo principal: no sin medirlo y sin el sí de Gastón. Duración en segundos y curvas como arreglo (`bezier()` de `app/motion.ts`); cuadros armados, con `playFrames`. Una clase `anim-…`: cuadros en `named-frames.ts`, motor en `named-motion.ts` (tiempos: `data-anim-delay`/`-ms`).
+`animate` de `motion/mini` (`motion-liviana.test.ts`): corre en el compositor y pesa ~3 KB; `m.*` de `motion/react` suma ~37 KB y anima en el hilo principal: no sin medirlo y sin el sí de Gastón. Duración en segundos y curvas como arreglo (`bezier()` de `app/motion.ts`); cuadros armados, con `playFrames`. Una clase `anim-…`: cuadros en `named-frames.ts`, motor en `named-motion.ts` (tiempos: `data-anim-delay`/`-ms`). Lo que cambia de clase y antes iba con `transition-*`: `useTween` (`app/use-tween.ts`).
 
 ## Curvas
 

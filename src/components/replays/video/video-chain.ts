@@ -3,7 +3,7 @@ import { CHAIN_BEAT_MS, medalsOf } from '../../../app/card-glow'
 import { replayChainSteps, type DuelReplay, type ReplaySide } from '../../../app/duel-replay'
 import { EASE_LLEGADA, EASE_OUT, bezierEase, easeInOut } from '../../../app/motion'
 import { t } from '../../../i18n'
-import { BOND_TRIM, BURST_RAYS, CELL, CHAIN_LEAVE_MS, chainFeed, CORNER_TIES, DIGIT_STEP, ENERGY_LINE, LAYOUT, SAG, SHOWN, SIDE_LEFT, glyphCells, hangingLinks, trimmed } from '../../auto/ChainNotice'
+import { BOND_TRIM, BURST_RAYS, CELL, CHAIN_LEAVE_MS, chainFeed, CORNER_TIES, DIGIT_STEP, ENERGY_LINE, LAYOUT, SAG, SHOWN, SIDE_LEFT, STAGE_TIMES, glyphCells, hangingLinks, trimmed } from '../../auto/ChainNotice'
 import { canvasOf, drawCard, FONT, type ChainColors, type Ctx, type VideoAssets } from './video-draw'
 import { keyed, type Overlay } from './video-fx'
 import { artOfId, cellsOf, fieldRect, placeRect, type Rect, type VideoLayout } from './video-scene'
@@ -16,9 +16,9 @@ import { chainTimeline, type VideoSpeed } from './video-timeline'
  * (`fieldRect`); los colores, de `--color-chain-*`; el ritmo, de `chainTimeline`. Sólo se dibuja en el lienzo; sin cadena guardada no hay nada (el video sigue con la carta grande).
  */
 
-/** Los tiempos de `ChainStage` (sus clases): la carta viaja 350 ms (`duration-350`) y la nueva espera 100 (`delay-100`) y sube en 280 (`duration-280`); la cadena entre cartas entra 400 ms después (`delay-400`, pasada la línea de energía) en 200; el
- * velo, la salida y lo que se apaga, 200 (`duration-200`); el estallido y los destellos, `anim-fx-flash` (560); el campo baja de más `anim-chain-veil` (700). */
-export const STAGE_MS = { move: 350, newest: 100, rise: 280, bondDelay: 400, fade: 200, flash: 560, dim: 700 } as const
+/** Los tiempos de `ChainStage` (`STAGE_TIMES`): la carta viaja 350 ms y la nueva espera 100 y sube en 280; la cadena entre cartas entra 400 ms después (pasada la línea de energía) en 200;
+ * el velo, la salida y lo que se apaga, 200; el estallido y los destellos, `anim-fx-flash` (560); el campo baja de más `anim-chain-veil` (700). */
+export const STAGE_MS = { ...STAGE_TIMES, flash: 560, dim: 700 } as const
 
 /** Dónde queda una carta de la escena respecto de su lugar sin correr: cuánto se corre (en fracciones de su ancho y de su alto), cuánto gira (radianes), su escala y su opacidad. */
 export interface StagePose {
