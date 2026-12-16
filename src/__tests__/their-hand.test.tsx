@@ -148,7 +148,13 @@ describe('la mano del rival', () => {
       if (!native) delete (HTMLElement.prototype as Partial<HTMLElement>).animate
     })
 
-    const numbers = (transform: unknown) => (String(transform).match(/-?[\d.]+/g) ?? []).map((value) => Number(Number(value).toFixed(4)))
+    // jsdom deja el `style` a su manera (redondea, saca los ceros): los cuadros se pasan por un `style` para compararlos.
+    const asStyle = (transform: unknown) => {
+      const probe = document.createElement('div')
+
+      probe.style.transform = String(transform)
+      return probe.style.transform
+    }
 
     it('de su lugar de antes al de ahora, con motion y sin transición de CSS', () => {
       media(false)
@@ -162,8 +168,7 @@ describe('la mano del rival', () => {
       expect(waapi).toHaveLength(2)
       waapi.forEach((call, index) => {
         expect(call.el).toBe(cardsOf()[index])
-        // jsdom redondea los números del `style`; los cuadros llevan los de la cuenta.
-        expect(call.frames.map((frame) => numbers(frame.transform))).toEqual([numbers(before[index]), numbers(after[index])])
+        expect(call.frames.map((frame) => asStyle(frame.transform))).toEqual([before[index], after[index]])
         expect(call.options).toMatchObject({ duration: UI_ANIMATION_MS, easing: EASE_IN_OUT })
       })
       for (const card of cardsOf()) expect(card.className).not.toMatch(/transition/)
