@@ -47,11 +47,15 @@ export function useTween<T extends HTMLElement | SVGElement>(at: unknown, props:
     const run = animate(element, Object.fromEntries(moving.map((name) => [name, [start[name]!, to[name]!]])), { duration: ms / 1000, delay: delay / 1000, ease: bezier(ease) })
 
     running.current = run
-    void run.finished.then(() => {
-      if (running.current !== run) return
-      running.current = null
-      for (const name of moving) element.style.removeProperty(name)
-    })
+    // Cortada a mitad de camino (otro cambio la reemplazó), `finished` se rechaza: la que sigue se encarga del estilo.
+    run.finished.then(
+      () => {
+        if (running.current !== run) return
+        running.current = null
+        for (const name of moving) element.style.removeProperty(name)
+      },
+      () => {},
+    )
   })
 
   useLayoutEffect(() => go(), [at])
