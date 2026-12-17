@@ -41,16 +41,16 @@
 ["SS01-ENBS2","Common","1st Edition",0.27,183709,300201005,"Gravekeeper's Lot"],
 ["SS01-ENBS3","Common","1st Edition",0.3,183710,300201006,"Millennium Necklace (Skill Card)"],
 ["SS01-ENC01","Common","1st Edition",0.23,183752,91939608,"Rogue Doll"],
-["SS01-ENC02","Common","1st Edition",0.37,183753,59383041,"Toon Alligator"],
+["SS01-ENC02","Common","1st Edition",0.36,183753,59383041,"Toon Alligator"],
 ["SS01-ENC03","Common","1st Edition",0.44,183754,62762898,"Parrot Dragon"],
 ["SS01-ENC04","Common","1st Edition",1.05,183755,99261403,"Dark Rabbit"],
-["SS01-ENC05","Common","1st Edition",0.58,183756,16392422,"Toon Masked Sorcerer"],
+["SS01-ENC05","Common","1st Edition",0.6,183756,16392422,"Toon Masked Sorcerer"],
 ["SS01-ENC06","Common","1st Edition",0.66,183757,65458948,"Toon Mermaid"],
-["SS01-ENC07","Common","1st Edition",0.44,183758,91842653,"Toon Summoned Skull"],
+["SS01-ENC07","Common","1st Edition",0.43,183758,91842653,"Toon Summoned Skull"],
 ["SS01-ENC08","Common","1st Edition",0.78,183759,64631466,"Relinquished"],
 ["SS01-ENC09","Common","1st Edition",0.42,183760,41426869,"Black Illusion Ritual"],
 ["SS01-ENC10","Common","1st Edition",4.83,183761,89997728,"Toon Table of Contents"],
-["SS01-ENC11","Common","1st Edition",0.84,183762,70560957,"Toon Rollback"],
+["SS01-ENC11","Common","1st Edition",0.86,183762,70560957,"Toon Rollback"],
 ["SS01-ENC12","Common","1st Edition",0.31,183763,15259703,"Toon World"],
 ["SS01-ENC13","Common","1st Edition",0.28,183764,59197169,"Yami"],
 ["SS01-ENC14","Common","1st Edition",0.31,183765,98495314,"Sword of Deep-Seated"],
@@ -62,5 +62,5 @@
 ["SS01-ENCS3","Common","1st Edition",0.43,183713,300201009,"Millennium Eye (Skill Card)"],
 ["SS01-ENV01","Ultra Rare","1st Edition",0.46,183714,33904024,"Shard of Greed"],
 ["SS01-ENV02","Ultra Rare","1st Edition",0.44,183715,42671151,"The Golden Apples"],
-["SS01-ENV03","Ultra Rare","1st Edition",4.79,183716,88032456,"Mimicat"]
+["SS01-ENV03","Ultra Rare","1st Edition",4.85,183716,88032456,"Mimicat"]
 ]

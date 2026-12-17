@@ -1,7 +1,7 @@
 [
 ["SRL-000","Secret Rare","Unlimited",39.09,237602,53183600,"Blue-Eyes Toon Dragon"],
 ["SRL-001","Common","Unlimited",0.21,120589,36039163,"Penguin Knight"],
-["SRL-002","Ultra Rare","Unlimited",7.5,120590,40619825,"Axe of Despair"],
+["SRL-002","Ultra Rare","Unlimited",6.51,120590,40619825,"Axe of Despair"],
 ["SRL-003","Super Rare","Unlimited",0.91,120591,65169794,"Black Pendant"],
 ["SRL-004","Common","Unlimited",0.16,120592,38552107,"Horn of Light"],
 ["SRL-005","Common","Unlimited",0.21,120593,99597615,"Malevolent Nuzzler"],
@@ -37,7 +37,7 @@
 ["SRL-035","Common","Unlimited",0.14,120623,18591904,"Final Destiny"],
 ["SRL-036","Ultra Rare","Unlimited",8.7,120624,45986603,"Snatch Steal"],
 ["SRL-037","Common","Unlimited",0.25,120625,81380218,"Chorus of Sanctuary"],
-["SRL-038","Super Rare","Unlimited",1.68,120626,17375316,"Confiscation"],
+["SRL-038","Super Rare","Unlimited",1.67,120626,17375316,"Confiscation"],
 ["SRL-039","Ultra Rare","Unlimited",16.56,120627,44763025,"Delinquent Duo"],
 ["SRL-040","Common","Unlimited",0.23,120628,80168720,"Darkness Approaches"],
 ["SRL-041","Common","Unlimited",0.19,120629,17653779,"Fairy's Hand Mirror"],
@@ -62,7 +62,7 @@
 ["SRL-060","Common","Unlimited",0.17,120648,95051344,"Eternal Rest"],
 ["SRL-061","Ultra Rare","Unlimited",6.24,120649,22046459,"Megamorph"],
 ["SRL-062","Common","Unlimited",0.11,120650,43417563,"Commencement Dance"],
-["SRL-063","Common","Unlimited",0.23,120651,80811661,"Hamburger Recipe"],
+["SRL-063","Common","Unlimited",0.22,120651,80811661,"Hamburger Recipe"],
 ["SRL-064","Common","Unlimited",0.14,120652,15083728,"House of Adhesive Tape"],
 ["SRL-065","Common","Unlimited",0.23,120653,42578427,"Eatgaboon"],
 ["SRL-066","Common","Unlimited",0.18,120654,76806714,"Turtle Oath"],
@@ -73,7 +73,7 @@
 ["SRL-071","Rare","Unlimited",0.5,120659,38369349,"Manga Ryu-Ran"],
 ["SRL-072","Ultra Rare","Unlimited",17.95,120660,65458948,"Toon Mermaid"],
 ["SRL-073","Ultra Rare","Unlimited",24.36,120661,91842653,"Toon Summoned Skull"],
-["SRL-074","Common","Unlimited",0.23,120662,90020065,"Jigen Bakudan"],
+["SRL-074","Common","Unlimited",0.24,120662,90020065,"Jigen Bakudan"],
 ["SRL-075","Rare","Unlimited",0.12,120663,62397231,"Hyozanryu"],
 ["SRL-076","Super Rare","Unlimited",4.45,120664,15259703,"Toon World"],
 ["SRL-077","Rare","Unlimited",1.85,120665,34124316,"Cyber Jar"],
@@ -84,7 +84,7 @@
 ["SRL-082","Common","Unlimited",0.17,120670,96890582,"Flash Assailant"],
 ["SRL-083","Rare","Unlimited",0.21,120671,23289281,"Karate Man"],
 ["SRL-084","Common","Unlimited",0.14,120672,59784896,"Dark Zebra"],
-["SRL-085","Rare","Unlimited",0.49,120673,95178994,"Giant Germ"],
+["SRL-085","Rare","Unlimited",0.46,120673,95178994,"Giant Germ"],
 ["SRL-086","Rare","Unlimited",0.71,120674,22567609,"Nimble Momonga"],
 ["SRL-087","Common","Unlimited",0.2,120675,58551308,"Spear Cretin"],
 ["SRL-088","Rare","Unlimited",0.58,120676,95956346,"Shining Angel"],
@@ -102,5 +102,5 @@
 ["SRL-100","Common","Unlimited",0.29,120688,81777047,"Luminous Spark"],
 ["SRL-101","Common","Unlimited",0.29,120689,18161786,"Mystic Plasma Zone"],
 ["SRL-102","Super Rare","Unlimited",7.02,120690,44656491,"Messenger of Peace"],
-["SRL-103","Secret Rare","Unlimited",8,120691,66516792,"Serpent Night Dragon"]
+["SRL-103","Secret Rare","Unlimited",7.99,120691,66516792,"Serpent Night Dragon"]
 ]

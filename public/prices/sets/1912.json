@@ -7,11 +7,11 @@
 ["SR03-EN002","Super Rare","Unlimited",0.47,130072,81269231,"Ancient Gear Hydra"],
 ["SR03-EN003","Super Rare","1st Edition",5.46,130073,17663375,"Ancient Gear Wyvern"],
 ["SR03-EN003","Super Rare","Unlimited",5.53,130073,17663375,"Ancient Gear Wyvern"],
-["SR03-EN004","Common","1st Edition",2.43,130074,50933533,"Ancient Gear Gadjiltron Dragon"],
+["SR03-EN004","Common","1st Edition",2.46,130074,50933533,"Ancient Gear Gadjiltron Dragon"],
 ["SR03-EN004","Common","Unlimited",1.84,130074,50933533,"Ancient Gear Gadjiltron Dragon"],
 ["SR03-EN005","Common","1st Edition",0.39,130075,83104731,"Ancient Gear Golem"],
 ["SR03-EN005","Common","Unlimited",0.53,130075,83104731,"Ancient Gear Golem"],
-["SR03-EN006","Common","1st Edition",0.24,130076,86321248,"Ancient Gear Gadjiltron Chimera"],
+["SR03-EN006","Common","1st Edition",0.26,130076,86321248,"Ancient Gear Gadjiltron Chimera"],
 ["SR03-EN006","Common","Unlimited",0.25,130076,86321248,"Ancient Gear Gadjiltron Chimera"],
 ["SR03-EN007","Common","1st Edition",0.68,130077,10509340,"Ancient Gear Beast"],
 ["SR03-EN007","Common","Unlimited",1.29,130077,10509340,"Ancient Gear Beast"],
@@ -77,6 +77,6 @@
 ["SR03-EN037","Common","Unlimited",0.13,130107,97077563,"Call of the Haunted"],
 ["SR03-EN038","Common","1st Edition",0.48,130108,99188141,"The Huge Revolution is Over"],
 ["SR03-EN038","Common","Unlimited",0.56,130108,99188141,"The Huge Revolution is Over"],
-["SR03-ENTKN","Common","1st Edition",1.52,130069,44052075,"Ancient Gear Token"],
+["SR03-ENTKN","Common","1st Edition",1.42,130069,44052075,"Ancient Gear Token"],
 ["SR03-ENTKN","Common","Unlimited",1,130069,44052075,"Ancient Gear Token"]
 ]

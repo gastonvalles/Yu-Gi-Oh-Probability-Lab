@@ -33,7 +33,7 @@
 ["SDCR-EN015","Common","Unlimited",0.07,79497,86170989,"Falchion Beta"],
 ["SDCR-EN016","Common","1st Edition",0.37,79498,2851070,"Reflect Bounder"],
 ["SDCR-EN016","Common","Unlimited",0.36,79498,2851070,"Reflect Bounder"],
-["SDCR-EN017","Common","1st Edition",0.53,79499,15717011,"The Light - Hex-Sealed Fusion"],
+["SDCR-EN017","Common","1st Edition",0.5,79499,15717011,"The Light - Hex-Sealed Fusion"],
 ["SDCR-EN017","Common","Unlimited",0.42,79499,15717011,"The Light - Hex-Sealed Fusion"],
 ["SDCR-EN018","Common","1st Edition",0.41,79500,95956346,"Shining Angel"],
 ["SDCR-EN018","Common","Unlimited",0.18,79500,95956346,"Shining Angel"],
@@ -65,7 +65,7 @@
 ["SDCR-EN031","Common","Unlimited",0.21,79513,47594192,"Three of a Kind"],
 ["SDCR-EN032","Common","1st Edition",3.58,79514,59616123,"Trap Stun"],
 ["SDCR-EN032","Common","Unlimited",3.51,79514,59616123,"Trap Stun"],
-["SDCR-EN033","Common","1st Edition",10.16,79515,70342110,"Dimensional Prison"],
+["SDCR-EN033","Common","1st Edition",10.15,79515,70342110,"Dimensional Prison"],
 ["SDCR-EN033","Common","Unlimited",9.63,79515,70342110,"Dimensional Prison"],
 ["SDCR-EN034","Common","1st Edition",0.25,79516,1224927,"Malevolent Catastrophe"],
 ["SDCR-EN034","Common","Unlimited",0.2,79516,1224927,"Malevolent Catastrophe"],
@@ -75,6 +75,6 @@
 ["SDCR-EN036","Common","Unlimited",0.18,79518,97077563,"Call of the Haunted"],
 ["SDCR-EN037","Ultra Rare","1st Edition",0.94,79519,74157028,"Cyber Twin Dragon"],
 ["SDCR-EN037","Ultra Rare","Unlimited",0.56,79519,74157028,"Cyber Twin Dragon"],
-["SDCR-EN038","Ultra Rare","1st Edition",2.42,79520,58069384,"Cyber Dragon Nova"],
+["SDCR-EN038","Ultra Rare","1st Edition",2.4,79520,58069384,"Cyber Dragon Nova"],
 ["SDCR-EN038","Ultra Rare","Unlimited",2.26,79520,58069384,"Cyber Dragon Nova"]
 ]
