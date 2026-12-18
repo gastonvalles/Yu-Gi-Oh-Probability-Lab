@@ -126,9 +126,9 @@ import { createPanelSteps } from './panel-steps'
 import { ReplayBar, ReplayTimeline, ReplayTransport, type ReplayMark, type ReplaySpeed } from './ReplayBar'
 import { RivalHandStrip } from './RivalHandStrip'
 import { UndoChip, useUndoPlay, type UndoPlay } from './UndoChip'
-import { PileStack } from './PileStack'
+import { PILE_TOP, PileStack } from './PileStack'
 import { MaterialCount, MaterialStack } from './MaterialStack'
-import { CARD_BACK, CARD_BACK_URL, DECK_LAYERS, FX_RGB, PILE_TOP, glowFrame } from './practice-styles'
+import { CARD_BACK, CARD_BACK_URL, DECK_LAYERS, FX_RGB, glowFrame } from './practice-styles'
 import { glowOf, pileGlowOf, pileLinksOf, type ChainBadgeData, type ChainMedal } from '../../app/card-glow'
 
 export interface MatCard {

@@ -66,12 +66,6 @@ export const CARD_BACK_HD_URL = '/card-back.webp'
 export const CARD_BACK = 'absolute inset-0 z-1 overflow-hidden bg-[#1d1033] bg-cover bg-center bg-[url(/card-back-sm.webp)]'
 
 /**
- * La carta de arriba de una casilla de pila (el Extra, el GY, los desterrados, el deck del duelo), recortada. Va después de `PileStack` y a la misma altura que sus capas de dorso
- * (`CARD_BACK` es `z-1`), así la tapa: sin el `z-1`, las capas le quedaban encima y un péndulo boca arriba en el Extra se veía de dorso (card #4 del Sprint 1).
- */
-export const PILE_TOP = 'absolute inset-0 z-1 overflow-hidden'
-
-/**
  * Las capas de dorso bajo la carta de arriba del mazo (el propio y el del rival), que se barajan a la vista (`shuffleDeck`): quietas, quedan debajo de la de arriba (el canto lo dibuja
  * `PileStack`, con un solo escalón: corridas en diagonal, sumaban otro y la pila se veía despareja; Gastón, 2026-11-19); al barajar, cada una es una carta de la pila. Con la de arriba
  * son 8: bastan para leerse como una pila y son pocas capas en la GPU.

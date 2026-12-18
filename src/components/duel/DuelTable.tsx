@@ -25,8 +25,8 @@ import { CARD_HOVER, ChainBadge, FX_CARD, FxFrame, SPOTLIGHT_TONE, SolveGlow, St
 import { FieldArt, PickMarks, fieldArtSrc } from '../probability/MatArena'
 import { CardBack, PILE_TITLES } from '../probability/MatDialogs'
 import { CELL, CELL_MONSTER, CELL_SPELL, PENDULUM_GEM, PileBadge, ZONE_CARD, ZoneLines } from '../probability/PracticeMat'
-import { PileStack } from '../probability/PileStack'
-import { DECK_LAYERS, PILE_TOP } from '../probability/practice-styles'
+import { PILE_TOP, PileStack } from '../probability/PileStack'
+import { DECK_LAYERS } from '../probability/practice-styles'
 import { MaterialCount, MaterialStack } from '../probability/MaterialStack'
 
 /**

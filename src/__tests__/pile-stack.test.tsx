@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { describe, expect, it } from 'vitest'
 
-import { PileStack } from '../components/probability/PileStack'
-import { CARD_BACK, DECK_LAYERS, PILE_LAYER_PCT, PILE_TOP, pileDepth } from '../components/probability/practice-styles'
+import { PILE_TOP, PileStack } from '../components/probability/PileStack'
+import { CARD_BACK, DECK_LAYERS, PILE_LAYER_PCT, pileDepth } from '../components/probability/practice-styles'
 import { css } from './support/css-value'
 import { IconButton, TileButton } from '../components/ui/IconButton'
 
