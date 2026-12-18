@@ -17,6 +17,8 @@ export const duel: Translated<typeof es> = {
   'duel.table.label': 'Duel table',
   'duel.zone.theirs': 'Opponent, {zone}',
   'duel.zone.conflict': '{zone}: both players are using it',
+  'duel.zone.off': 'Disabled zone',
+  'duel.equip.chip': 'Equip links on this card: {count}',
   'duel.hand.theirs': "Opponent's hand: {count}",
   'duel.hand.theirsShown': "Opponent's hand: {cards}",
   'duel.hand.theirsPublic': "Opponent's hand: {count}, face up: {cards}",
