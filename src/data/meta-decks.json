@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-17T13:30:21.228Z",
+  "fetchedAt": "2026-12-18T13:03:02.818Z",
   "windowDays": 56,
   "source": "https://ygoprodeck.com/deck-search/",
   "cards": {
@@ -680,6 +680,11 @@
     }
   },
   "decks": [
+    {"id":749961,"region":"tcg","name":"Ashtra Angelechy","date":"2026-12-13","tournament":"Belfast WCQ Regional","placement":"Top 4","players":30,"player":"Owen Glennon","cover":49299410,"url":"ashtra-angelechy-749961","main":[[42141493,3],[14558127,3],[59438930,3],[94145021,1],[40366667,3]],"side":[[84192580,3],[27204311,2],[66236707,3],[97045737,3]]},
+    {"id":749960,"region":"tcg","name":"Radiant Typhoon","date":"2026-12-13","tournament":"Belfast WCQ Regional","placement":"Winner","players":30,"player":"Tom McCreary","cover":27755794,"url":"radiant-typhoon-749960","main":[[12197223,2],[42141493,3],[84192580,3],[5318639,3],[24299458,3]],"side":[[12197223,1],[33854624,1],[94145021,1],[27204311,3],[14558127,3],[2729965,1]]},
+    {"id":749957,"region":"tcg","name":"Angelechy","date":"2026-12-13","tournament":"Athens WCQ Regional","placement":"Top 8","players":87,"player":"Spyros Besias","cover":24203749,"url":"angelechy-749957","main":[[42141493,3],[59438930,3],[14558127,3],[94145021,1],[97268402,3],[97045737,3],[14883228,3]],"side":[[27204311,3],[8267140,3],[6325660,3]]},
+    {"id":749920,"region":"tcg","name":"Witchcrafter Magistus Fairy Tail","date":"2026-12-13","tournament":"Aracaju WCQ Regional","placement":"Runner-Up","players":100,"player":"Janui Janu","cover":9603252,"url":"witchcrafter-magistus-fairy-tail-749920","main":[[42141493,3],[84192580,3],[14558127,3],[59438930,3],[94145021,1],[97268402,3]],"side":[[34267821,3],[67750322,3],[27204311,3]]},
+    {"id":749916,"region":"tcg","name":"Exosister","date":"2026-12-13","tournament":"Salzgitter WCQ Regional","placement":"Runner-Up","players":160,"player":"Patrick Baumann","cover":77675029,"url":"exosister-749916","main":[[42141493,3],[14558127,3],[59438930,3],[94145021,1],[10045474,3],[97045737,3],[6325660,2]],"side":[[84192580,3],[2729965,3],[6325660,1],[14883228,3]]},
     {"id":749868,"region":"tcg","name":"Tri-Brigade Toon","date":"2026-12-13","tournament":"New Haven WCQ Regional","placement":"Winner","players":229,"player":"Matthew Torokhov","cover":29301450,"url":"tri-brigade-toon-749868","main":[[42141493,3],[14558127,3],[59438930,3],[94145021,1],[97268402,3],[67750322,3],[10045474,3]],"side":[[84192580,3],[38814750,1],[74203495,2],[2729965,2],[14883228,3]]},
     {"id":749827,"region":"tcg","name":"Angelechy Light and Darkness Ritual","date":"2026-12-13","tournament":"Auckland WCQ Regional","placement":"Winner","players":60,"player":"Jordon H.","cover":45141013,"url":"angelechy-light-and-darkness-ritual-749827","main":[[42141493,3],[14558127,3],[59438930,3],[94145021,1],[40366667,3]],"side":[[84192580,3],[2729965,2],[66236707,2],[97045737,2]]},
     {"id":749826,"region":"tcg","name":"Raise Moon","date":"2026-12-13","tournament":"Auckland WCQ Regional","placement":"Runner-Up","players":60,"player":"Dino Spasovski","cover":45725480,"url":"raise-moon-749826","main":[[27204311,1],[42141493,3],[84192580,3],[14558127,3],[59438930,2],[97268402,1]],"side":[[66236707,2],[14883228,3]]},

@@ -23,7 +23,7 @@
 ["SS04-ENA22","Common","1st Edition",0.2,213992,45939841,"Twister"],
 ["SS04-ENA23","Common","1st Edition",0.53,213995,79816536,"Summoner's Art"],
 ["SS04-ENA24","Common","1st Edition",0.25,213997,6178850,"Fighting Spirit"],
-["SS04-ENA25","Common","1st Edition",0.29,213998,18756904,"White Elephant's Gift"],
+["SS04-ENA25","Common","1st Edition",0.3,213998,18756904,"White Elephant's Gift"],
 ["SS04-ENA26","Common","1st Edition",0.18,214000,18658572,"Goblin Circus"],
 ["SS04-ENA27","Common","1st Edition",0.13,214002,28486799,"Backup Squad"],
 ["SS04-ENA28","Common","1st Edition",0.3,214004,18807109,"Spellbinding Circle"],
@@ -64,6 +64,6 @@
 ["SS04-ENS02","Common","1st Edition",0.24,214224,300204002,"Knight of Legend"],
 ["SS04-ENS03","Common","1st Edition",0.24,214225,300204003,"Thousand-Eyes Spell"],
 ["SS04-ENS04","Common","1st Edition",0.46,214226,300204004,"Toon Mayhem!"],
-["SS04-ENV01","Ultra Rare","1st Edition",1.63,214066,46052429,"Advanced Ritual Art"],
-["SS04-ENV02","Ultra Rare","1st Edition",1.87,214067,24508238,"D.D. Crow"]
+["SS04-ENV01","Ultra Rare","1st Edition",1.65,214066,46052429,"Advanced Ritual Art"],
+["SS04-ENV02","Ultra Rare","1st Edition",1.82,214067,24508238,"D.D. Crow"]
 ]

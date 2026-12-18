@@ -1,6 +1,6 @@
 [
 ["SDP-001","Ultra Rare","1st Edition",15.31,23034,64631466,"Relinquished"],
-["SDP-001","Ultra Rare","Unlimited",1.75,23034,64631466,"Relinquished"],
+["SDP-001","Ultra Rare","Unlimited",1.77,23034,64631466,"Relinquished"],
 ["SDP-002","Common","1st Edition",0.64,23035,65570596,"Red Archery Girl"],
 ["SDP-002","Common","Unlimited",0.22,23035,65570596,"Red Archery Girl"],
 ["SDP-003","Common","1st Edition",0.58,23036,2964201,"Ryu-Ran"],
@@ -33,7 +33,7 @@
 ["SDP-016","Common","Unlimited",0.3,23049,46657337,"Muka Muka"],
 ["SDP-017","Common","1st Edition",0.58,23050,13215230,"Dream Clown"],
 ["SDP-017","Common","Unlimited",0.22,23050,13215230,"Dream Clown"],
-["SDP-018","Common","1st Edition",0.52,23051,9076207,"Armed Ninja"],
+["SDP-018","Common","1st Edition",0.53,23051,9076207,"Armed Ninja"],
 ["SDP-018","Common","Unlimited",0.18,23051,9076207,"Armed Ninja"],
 ["SDP-019","Common","1st Edition",0.57,23052,81863068,"Hiro's Shadow Scout"],
 ["SDP-019","Common","Unlimited",0.28,23052,81863068,"Hiro's Shadow Scout"],
@@ -52,7 +52,7 @@
 ["SDP-026","Common","1st Edition",0.43,23059,53129443,"Dark Hole"],
 ["SDP-026","Common","Unlimited",0.42,23059,53129443,"Dark Hole"],
 ["SDP-027","Common","1st Edition",0.74,23060,84257640,"Dian Keto the Cure Master"],
-["SDP-027","Common","Unlimited",0.31,23060,84257640,"Dian Keto the Cure Master"],
+["SDP-027","Common","Unlimited",0.3,23060,84257640,"Dian Keto the Cure Master"],
 ["SDP-028","Common","1st Edition",0.48,23061,66788016,"Fissure"],
 ["SDP-028","Common","Unlimited",0.19,23061,66788016,"Fissure"],
 ["SDP-029","Common","1st Edition",0.74,23062,19159413,"De-Spell"],
@@ -78,7 +78,7 @@
 ["SDP-039","Common","1st Edition",0.59,23072,20436034,"Ring of Magnetism"],
 ["SDP-039","Common","Unlimited",0.19,23072,20436034,"Ring of Magnetism"],
 ["SDP-040","Super Rare","1st Edition",10.53,23073,79571449,"Graceful Charity"],
-["SDP-040","Super Rare","Unlimited",7.78,23073,79571449,"Graceful Charity"],
+["SDP-040","Super Rare","Unlimited",7.82,23073,79571449,"Graceful Charity"],
 ["SDP-041","Common","1st Edition",0.59,23074,4206964,"Trap Hole"],
 ["SDP-041","Common","Unlimited",0.19,23074,4206964,"Trap Hole"],
 ["SDP-042","Common","1st Edition",0.59,23075,17814387,"Reinforcements"],
@@ -97,6 +97,6 @@
 ["SDP-048","Common","Unlimited",0.38,23081,77414722,"Magic Jammer"],
 ["SDP-049","Common","1st Edition",0.72,23082,96355986,"Enchanted Javelin"],
 ["SDP-049","Common","Unlimited",0.19,23082,96355986,"Enchanted Javelin"],
-["SDP-050","Super Rare","1st Edition",0.46,23083,55608151,"Gryphon Wing"],
+["SDP-050","Super Rare","1st Edition",0.53,23083,55608151,"Gryphon Wing"],
 ["SDP-050","Super Rare","Unlimited",0.26,23083,55608151,"Gryphon Wing"]
 ]

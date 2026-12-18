@@ -54,7 +54,7 @@
 ["DR3-EN053","Rare","Unlimited",null,25848,26022485,"Enervating Mist"],
 ["DR3-EN054","Common","Unlimited",0.39,25849,52417194,"Heavy Slump"],
 ["DR3-EN055","Super Rare","Unlimited",1.8,25850,89405199,"Greed"],
-["DR3-EN056","Common","Unlimited",0.63,25851,15800838,"Mind Crush"],
+["DR3-EN056","Common","Unlimited",0.61,25851,15800838,"Mind Crush"],
 ["DR3-EN057","Super Rare","Unlimited",4,25852,80863132,"Muko"],
 ["DR3-EN058","Common","Unlimited",0.47,25853,52648457,"Gorgon's Eye"],
 ["DR3-EN059","Common","Unlimited",0.61,25854,51394546,"Cemetary Bomb"],
@@ -171,7 +171,7 @@
 ["DR3-EN170","Common","Unlimited",0.97,25965,73578229,"Pole Position"],
 ["DR3-EN171","Rare","Unlimited",1,25966,967928,"Penalty Game!"],
 ["DR3-EN172","Common","Unlimited",1.31,25967,36361633,"Threatening Roar"],
-["DR3-EN173","Rare","Unlimited",5.88,25968,63356631,"Phoenix Wing Wind Blast"],
+["DR3-EN173","Rare","Unlimited",8.91,25968,63356631,"Phoenix Wing Wind Blast"],
 ["DR3-EN174","Common","Unlimited",2.58,25969,9744376,"Good Goblin Housekeeping"],
 ["DR3-EN175","Common","Unlimited",0.14,25970,35149085,"Beast Soul Swap"],
 ["DR3-EN176","Rare","Unlimited",0.47,25971,62633180,"Assault on GHQ"],
@@ -238,5 +238,5 @@
 ["DR3-EN237","Rare","Unlimited",null,26032,83675475,"Token Feastevil"],
 ["DR3-EN238","Rare","Unlimited",null,26033,10069180,"Spell-Stopping Statute"],
 ["DR3-EN239","Rare","Unlimited",0.31,26034,56058888,"Royal Surrender"],
-["DR3-EN240","Common","Unlimited",0.28,26035,82452993,"Lone Wolf"]
+["DR3-EN240","Common","Unlimited",0.26,26035,82452993,"Lone Wolf"]
 ]

@@ -1,19 +1,19 @@
 [
-["CMC-EN001","Super Rare","Limited",30.41,23409,18318842,"Abyss Soldier","Capsule Monster Coliseum"],
+["CMC-EN001","Super Rare","Limited",29.69,23409,18318842,"Abyss Soldier","Capsule Monster Coliseum"],
 ["CMC-EN002","Super Rare","Limited",2.4,23410,17185260,"Inferno Hammer","Capsule Monster Coliseum"],
-["CMC-EN003","Super Rare","Limited",4.45,23411,16469012,"Teva","Capsule Monster Coliseum"],
+["CMC-EN003","Super Rare","Limited",4.49,23411,16469012,"Teva","Capsule Monster Coliseum"],
 ["DDS-001","Prismatic Secret Rare","Unlimited",1425.61,22940,89631139,"Blue-Eyes White Dragon","Dark Duel Stories"],
 ["DDS-002","Prismatic Secret Rare","Unlimited",399.65,22941,46986414,"Dark Magician","Dark Duel Stories"],
 ["DDS-003","Prismatic Secret Rare","Unlimited",298.55,22942,33396948,"Exodia the Forbidden One","Dark Duel Stories"],
 ["DDS-004","Prismatic Secret Rare","Unlimited",21.39,22943,6740720,"Seiyaryu","Dark Duel Stories"],
-["DDS-005","Secret Rare","Unlimited",2.87,22944,41356845,"Acid Trap Hole","Dark Duel Stories"],
+["DDS-005","Secret Rare","Unlimited",2.86,22944,41356845,"Acid Trap Hole","Dark Duel Stories"],
 ["DDS-006","Prismatic Secret Rare","Unlimited",6.76,22945,32268901,"Salamandra","Dark Duel Stories"],
 ["FMR-001","Prismatic Secret Rare","Limited",223.86,22954,64335805,"Red-Eyes Black Metal Dragon","Forbidden Memories"],
 ["FMR-002","Prismatic Secret Rare","Limited",216.32,22955,52040216,"Harpie's Pet Dragon","Forbidden Memories"],
 ["FMR-003","Prismatic Secret Rare","Limited",57.65,22956,68540059,"Metalmorph","Forbidden Memories"],
-["GX04-EN001","Super Rare","Unlimited",1.16,26535,31034919,"Mad Reloader","GX Tag Force 2"],
-["GX04-EN002","Super Rare","Unlimited",8.86,26170,77538567,"Dark Bribe","GX Tag Force 2"],
-["GX04-EN003","Super Rare","Unlimited",1.12,26536,4923662,"Chaos Burst","GX Tag Force 2"],
+["GX04-EN001","Super Rare","Unlimited",1.15,26535,31034919,"Mad Reloader","GX Tag Force 2"],
+["GX04-EN002","Super Rare","Unlimited",9.05,26170,77538567,"Dark Bribe","GX Tag Force 2"],
+["GX04-EN003","Super Rare","Unlimited",1.09,26536,4923662,"Chaos Burst","GX Tag Force 2"],
 ["LOD2-EN001","Super Rare","Unlimited",0.23,197569,52615248,"Progleo","Legacy of the Duelist: Link Evolution"],
 ["LOD2-EN002","Ultra Rare","Unlimited",0.66,197570,2347477,"Micro Coder"],
 ["LOD2-EN003","Super Rare","Unlimited",0.48,197571,60018643,"Cynet Codec","Legacy of the Duelist: Link Evolution"],
@@ -37,5 +37,5 @@
 ["WC10-EN003","Ultra Rare","Limited",0.68,83329,86137485,"Stygian Sergeants"],
 ["YDT1-EN001","Ultra Rare","Unlimited",1.57,38753,41098335,"Ape Fighter","5D's Duel Transer"],
 ["YDT1-EN002","Ultra Rare","Limited",11.36,38754,78082039,"Closed Forest","5D's Duel Transer"],
-["YDT1-EN003","Ultra Rare","Limited",0.99,38755,4587638,"Roaring Earth","5D's Duel Transer"]
+["YDT1-EN003","Ultra Rare","Limited",1.06,38755,4587638,"Roaring Earth","5D's Duel Transer"]
 ]
