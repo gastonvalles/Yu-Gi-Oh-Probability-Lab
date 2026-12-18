@@ -17,10 +17,10 @@ interface Line {
  * - la zona anulada, con el borde rojo punteado, el rayado y la señal de prohibido (entra con su opacidad);
  * - la ficha de un equipo (un eslabón y cuántos equipos lleva esa carta) en la carta equipada y en su monstruo, que entra con `anim-pop`;
  * - con el mouse encima de una de las dos (o al tocarla, o con el foco), la línea punteada que las une: crece desde la carta equipada (sólo aparece, con el movimiento reducido).
- * La línea se mide con `offset*` (lo que mide la grilla, sin la inclinación de la vista 3D, que también se la aplica a la línea).
+ * La línea se mide con `offset*` desde la capa que la contiene (lo que mide la grilla, sin la inclinación de la vista 3D, que también se la aplica a la línea).
  */
 export function FieldMarks({ off, equips }: { off: readonly string[]; equips: readonly { card: MarkSpot; target: MarkSpot }[] }) {
-  const svg = useRef<SVGSVGElement | null>(null)
+  const layer = useRef<HTMLSpanElement | null>(null)
   const [lines, setLines] = useState<Line[]>([])
   const counts = new Map<string, number>()
 
@@ -31,7 +31,7 @@ export function FieldMarks({ off, equips }: { off: readonly string[]; equips: re
   const areas = [...new Set([...off, ...counts.keys()])]
 
   useEffect(() => {
-    const box = svg.current
+    const box = layer.current
     const grid = box?.parentElement
 
     if (!box || !grid || !equips.length) return
@@ -76,7 +76,7 @@ export function FieldMarks({ off, equips }: { off: readonly string[]; equips: re
   }, [equips])
 
   useLayoutEffect(() => {
-    for (const line of svg.current?.querySelectorAll('line') ?? []) {
+    for (const line of layer.current?.querySelectorAll('line') ?? []) {
       if (typeof line.animate === 'function') animate(line, prefersReducedMotion() ? { opacity: [0, 1] } : { opacity: [0, 1], scale: [0, 1] }, { duration: UI_ANIMATION_MS / 1000, ease: bezier(EASE_SNAP) })
     }
   }, [lines])
@@ -107,11 +107,13 @@ export function FieldMarks({ off, equips }: { off: readonly string[]; equips: re
           </span>
         )
       })}
-      <svg ref={svg} aria-hidden="true" className="pointer-events-none relative z-7 h-full w-full overflow-visible" style={{ gridArea: '1 / 1 / -1 / -1' }}>
-        {lines.map((line, index) => (
-          <line key={index} {...line} className="stroke-chain-metal stroke-[2.5] [stroke-dasharray:2_5] [stroke-linecap:round]" style={{ transformBox: 'view-box', transformOrigin: `${line.x1}px ${line.y1}px` }} />
-        ))}
-      </svg>
+      <span ref={layer} aria-hidden="true" className="pointer-events-none relative z-7" style={{ gridArea: '1 / 1 / -1 / -1' }}>
+        <svg className="absolute inset-0 h-full w-full overflow-visible">
+          {lines.map((line, index) => (
+            <line key={index} {...line} className="stroke-chain-metal stroke-[2.5] [stroke-dasharray:2_5] [stroke-linecap:round]" style={{ transformBox: 'view-box', transformOrigin: `${line.x1}px ${line.y1}px` }} />
+          ))}
+        </svg>
+      </span>
     </>
   )
 }
