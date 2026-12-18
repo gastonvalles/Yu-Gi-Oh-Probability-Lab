@@ -94,8 +94,18 @@ describe('la mesa de práctica', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Zona de monstruo 1: elegir' }))
 
     const placed = within(zone('Zona de monstruo 1')).getByRole('button', { name: 'Ash Blossom' })
-    expect(placed).toHaveClass('hover:-translate-y-0.5', 'hover:scale-105', 'hover:z-10', '[box-shadow:var(--card-shadow)]')
-    expect(placed).toHaveClass('motion-reduce:hover:translate-y-0', 'motion-reduce:hover:scale-100', 'data-[dragging=true]:hover:translate-y-0', 'data-[dragging=true]:hover:scale-100')
+    expect(placed).toHaveClass('data-[lift=true]:-translate-y-0.5', 'data-[lift=true]:scale-105', 'hover:z-10', '[box-shadow:var(--card-shadow)]')
+    // Se eleva con `motion`, no con una transición de CSS; con el movimiento reducido, no se eleva.
+    expect(placed.className).not.toMatch(/\[transition:|transition-none|(^|\s)hover:(scale-|-translate-y-)/)
+    fireEvent.pointerEnter(placed)
+    expect(placed).toHaveAttribute('data-lift', 'false')
+    fireEvent.pointerLeave(placed)
+    window.matchMedia = (query: string) => ({ ...reduced(query), matches: false })
+    fireEvent.pointerEnter(placed)
+    expect(placed).toHaveAttribute('data-lift', 'true')
+    fireEvent.pointerLeave(placed)
+    expect(placed).toHaveAttribute('data-lift', 'false')
+    window.matchMedia = reduced
   })
 
   it('tocar una carta de la mano abre el menú, e invocarla la pone en la primera zona de monstruo', () => {

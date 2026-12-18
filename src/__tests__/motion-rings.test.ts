@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { NAMED } from '../app/named-frames'
 import { RULES } from '../app/named-motion'
-import { CARD_TRANSITION, FX_CARD } from '../components/probability/MatFx'
+import { FX_CARD } from '../components/probability/MatFx'
 
 // Los aros de la mesa van en capas (criterio de movimiento: en la mesa sólo se anima `transform` y `opacity`): la sombra queda fija en un pseudoelemento y se anima
 // su opacidad o su escala, que lo mueve el compositor. Animar o transicionar `box-shadow` corría en el hilo principal y repintaba el campo en cada cuadro.
@@ -70,8 +70,7 @@ describe('los aros de la mesa, en capas', () => {
     expect(NAMED.chevrons).toMatchObject({ easing: 'linear', iterations: Infinity })
   })
 
-  it('las cartas no transicionan la sombra y la mira se recorta sola', () => {
-    expect(CARD_TRANSITION).not.toMatch(/box-shadow/)
+  it('la mira se recorta sola', () => {
     expect(FX_CARD).not.toMatch(/animate-fx-(halo|target-glow)/)
     expect(MAT_FX).toMatch(/data-fx="target" className="pointer-events-none absolute inset-0 z-3 overflow-hidden"/)
   })

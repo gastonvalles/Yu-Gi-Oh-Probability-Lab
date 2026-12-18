@@ -10,6 +10,7 @@ import { flatTransform, type Point } from '../../app/flat-quad'
 import { HAND_TURN_FADE_MS, HAND_TURN_MS, HAND_TURN_STAGGER_MS } from '../../app/hand-reveal'
 import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS, animationsOf, prefersReducedMotion } from '../../app/motion'
 import { nativeOf, playFrames, type Playing } from '../../app/play-frames'
+import { useTableCard } from '../../app/use-table-card'
 import { useMatView } from '../../app/mat-view'
 import { computeHandLayout, fanAngle } from '../../app/practice-hand-layout'
 import { PHASES, type MatPile, type MatSpot, type MatState, type Placed } from '../../app/practice-mat'
@@ -20,7 +21,7 @@ import { t } from '../../i18n'
 import { CardArt } from '../CardArt'
 import { cx } from '../ui/cx'
 import { HitArea, IconButton } from '../ui/IconButton'
-import { CARD_HOVER, CARD_TRANSITION, ChainBadge, FX_CARD, FxFrame, SPOTLIGHT_TONE, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from '../probability/MatFx'
+import { CARD_HOVER, ChainBadge, FX_CARD, FxFrame, SPOTLIGHT_TONE, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from '../probability/MatFx'
 import { FieldArt, PickMarks, fieldArtSrc } from '../probability/MatArena'
 import { CardBack, PILE_TITLES } from '../probability/MatDialogs'
 import { CELL, CELL_MONSTER, CELL_SPELL, PENDULUM_GEM, PileBadge, ZONE_CARD, ZoneLines } from '../probability/PracticeMat'
@@ -602,12 +603,18 @@ function CardOnZone({ placed, spot, side, owner, label }: { placed: Placed; spot
   const stat = picked ?? side.stats?.get(placed.id) ?? null
   const tally = side.tallies?.get(placed.id) ?? null
   const named = tallyLabel(picked ? pickStatLabel(label, picked) : stat ? statLabel(label, stat) : label, tally)
+  // Se acuesta (o se para) y se eleva con el mouse encima, con `motion`.
+  const cardRef = useRef<HTMLDivElement | null>(null)
+  const { lift, hover } = useTableCard(cardRef, { sideways })
 
   return (
     <>
       {/* Antes de la carta, así queda detrás. La del rival, de media vuelta como su carta. */}
       <MaterialStack count={materials} sideways={sideways} rival={owner === 'theirs'} />
       <div
+        ref={cardRef}
+        {...hover}
+        data-lift={lift ? 'true' : 'false'}
         data-card-id={owner === 'mine' ? placed.id : undefined}
         // La carta del rival, por el id (opaco) que él le dio: de ahí sale y a ahí llega la espada de un ataque.
         data-rival-card-id={owner === 'theirs' ? placed.id : undefined}
@@ -619,7 +626,7 @@ function CardOnZone({ placed, spot, side, owner, label }: { placed: Placed; spot
         data-attack-target={side.pickable?.has(placed.id) ? 'true' : undefined}
         data-glow={acting ? 'true' : 'false'}
         data-glow-kind={acting ? 'act' : undefined}
-        className={cx(spot === 'field' ? 'absolute inset-x-0 top-0 mx-auto aspect-[421/614] w-full' : ZONE_CARD, 'overflow-hidden bg-input [--card-shadow:0_6px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgb(var(--foreground-rgb)/0.1)] [box-shadow:var(--card-shadow)]', CARD_TRANSITION, 'motion-reduce:transition-none', CARD_HOVER, FX_CARD, sideways && '[transform:rotate(90deg)]')}
+        className={cx(spot === 'field' ? 'absolute inset-x-0 top-0 mx-auto aspect-[421/614] w-full' : ZONE_CARD, 'overflow-hidden bg-input [--card-shadow:0_6px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgb(var(--foreground-rgb)/0.1)] [box-shadow:var(--card-shadow)]', CARD_HOVER, FX_CARD, sideways && '[transform:rotate(90deg)]')}
       >
         <span className={cx('block h-full w-full', owner === 'mine' && faceDown && 'brightness-[0.4] saturate-[0.55]', owner === 'theirs' && 'rotate-180', link?.voided && VOIDED_ART)}>
           {back ? <CardBack className="h-full" /> : <CardArt remoteUrl={art} name={link ? chainLinkLabel(named, link) : named} className="block h-full w-full object-cover" />}
