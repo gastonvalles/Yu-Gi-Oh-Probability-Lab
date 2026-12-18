@@ -8,8 +8,9 @@ import { matEffects, type LandingTone, type MatEffects, type ShowcaseKind, type 
 import { opaqueOfForeign } from '../../app/mat-control'
 import { SUPPORT_PLACE, asksHow, inMenuBlocks, menuPlaceOf, type MenuPlace } from '../../app/mat-menu-order'
 import { isOpaqueId } from '../../app/mat-public'
-import { EASE_IN_OUT, EASE_OUT } from '../../app/motion'
+import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS } from '../../app/motion'
 import { useTween, type Tween } from '../../app/use-tween'
+import { useTableCard } from '../../app/use-table-card'
 import { DROP_MS, dropFrames } from '../../app/card-weight'
 import {
   activeScales,
@@ -114,7 +115,7 @@ import { PhaseRow } from './PhaseRow'
 import { MAT_BAR_ROW, MatBarActions, MatExitButton, MatReplayContext, MatRulesContext, MatSaveContext } from './MatBarActions'
 import { RulesPill, type RulesSummary } from './RulesPill'
 import { ShellMenuButton } from '../shell/ShellMenu'
-import { AttackMark, CARD_HOVER, CARD_TRANSITION, ChainBadge, DUEL_GLOW, FX_CARD, FxFrame, HOLD_PRESS, LandingBurst, MATERIAL_MARK, SPOTLIGHT_TONE, landingDelay, Spotlight, SpotlightSwap, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from './MatFx'
+import { AttackMark, CARD_HOVER, ChainBadge, DUEL_GLOW, FX_CARD, FxFrame, HOLD_PRESS, LandingBurst, MATERIAL_MARK, SPOTLIGHT_TONE, landingDelay, Spotlight, SpotlightSwap, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from './MatFx'
 import { cardIdOfDrawId } from './practice'
 import { PracticeHand, type HandCardData } from './PracticeHand'
 import { PendulumPicker, type PendulumPickCard } from './PendulumPicker'
@@ -474,8 +475,7 @@ const MAT_CARD = [
   '[--card-shadow:0_6px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgb(var(--foreground-rgb)/0.1)]',
   // La sombra sale de `--card-shadow`: así el borde blanco de pasar el mouse y los aros de color se suman sin pisarse.
   '[box-shadow:var(--card-shadow)]',
-  // Al cambiar de posición la carta se acuesta (o se para) pasándose un poco y volviendo; al pasar el mouse se eleva.
-  CARD_TRANSITION,
+  // Al cambiar de posición se acuesta (o se para) y al pasar el mouse se eleva, con `motion` (`useTableCard`); atenuada, se oscurece de a poco (`useTween`).
   CARD_HOVER,
   // La carta del menú, y la soltada que espera que se elija cómo sale, se levanta con peso (`card-weight.ts`: crece un 15 %); al jugarse cae (`DROP_FRAMES`).
   'data-[selected=true]:-translate-y-1 data-[selected=true]:scale-115',
@@ -490,8 +490,11 @@ const MAT_CARD = [
   FX_CARD,
   // Mantenida apretada (en la práctica, un monstruo que cambia de posición): se hunde mientras se espera.
   HOLD_PRESS,
-  'motion-reduce:anim-none motion-reduce:transition-none',
+  'motion-reduce:anim-none',
 ].join(' ')
+
+/** Lo que cambia de a poco al atenuarse una carta de la mesa (`data-dim`). */
+const DIM_FILTER = ['filter'] as const
 
 /** Duración del destaque de una carta: lo que dura la carta grande en el centro de la pantalla (y el aro en su lugar). */
 const ACTIVATE_MS = 950
@@ -4131,6 +4134,8 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
   const cardRef = useRef<HTMLDivElement | null>(null)
   const previousPos = useRef(placed.pos)
   const wasPending = useRef(pending)
+  const { lift, hover } = useTableCard(cardRef, { sideways, selected: framed, dragging })
+  useTween(dim, DIM_FILTER, { ms: UI_ANIMATION_MS, ease: EASE_OUT, target: cardRef })
 
   // La soltada que esperaba levantada en su casilla, al jugarse ahí: la pausa en lo alto, cae y se asienta (`dropFrames`; el impacto espera a que toque, `DROP_HIT_MS`).
   useEffect(() => {
@@ -4192,7 +4197,9 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
         data-glow={glow ? 'true' : 'false'}
         data-glow-kind={glow ?? undefined}
         data-dim={dim ? 'true' : 'false'}
+        data-lift={lift ? 'true' : 'false'}
         data-still={still || undefined}
+        {...hover}
         {...bind({ id: placed.id, name: card.name, art: artOf(card), hold, still })}
         onKeyDown={(event) => activate(event, () => onOpen(event.currentTarget.getBoundingClientRect()))}
         onContextMenu={(event) => event.preventDefault()}
