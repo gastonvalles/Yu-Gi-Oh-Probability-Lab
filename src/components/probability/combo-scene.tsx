@@ -9,7 +9,7 @@ import { DUEL_AREAS, SideCells, sharedZoneCard, TheirHand, type DuelSideView } f
 import type { DuelMatLink } from './PracticeMat'
 
 /** Lo que la mesa manual dibuja de un combo grabado en «Jugar solo automático»: las mismas piezas que el repaso del automático le pasa a la mesa (`reviewRival` y la cadena de `use-auto-asks`). */
-export type ComboScene = Pick<DuelMatLink, 'areas' | 'opponent' | 'sharedZone' | 'rivalHand' | 'act' | 'links' | 'medals' | 'chain' | 'rivalFlights'>
+export type ComboScene = Pick<DuelMatLink, 'areas' | 'opponent' | 'sharedZone' | 'rivalHand' | 'act' | 'solving' | 'links' | 'medals' | 'chain' | 'rivalFlights'>
 
 const NO_RIVAL = createMatState([], [], 0)
 const NO_STEPS: ChainStep[] = []
