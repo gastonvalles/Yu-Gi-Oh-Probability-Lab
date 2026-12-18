@@ -1,5 +1,5 @@
 import { animate } from 'motion/mini'
-import { useEffectEvent, useLayoutEffect, useRef } from 'react'
+import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 
 import { bezier, prefersReducedMotion } from './motion'
 
@@ -13,13 +13,19 @@ export interface Tween {
   from?: (to: Values) => Values
 }
 
+/** Si el elemento ya tiene su `ref` (lo usa para otra cosa), se le pasa: el `ref` que devuelve es ése. */
+export interface TweenTarget<T> {
+  target?: RefObject<T | null>
+}
+
 /**
  * Una transición hecha con `motion` en vez de CSS (2026-12-16; Gastón: nada de CSS pelado): cuando cambia `at` (lo que dicen las clases del elemento), las propiedades `props` van
  * de como estaban a como las dejan ahora sus clases; si llega otro cambio a mitad de camino, salen de donde iban (lo que se ve mientras anima). `motion` deja el último cuadro en
  * el `style`: se borra al terminar, así mandan las clases. Con movimiento reducido sólo cambia la opacidad; sin la Web Animations API (jsdom), salta. Devuelve el `ref`.
  */
-export function useTween<T extends HTMLElement | SVGElement>(at: unknown, props: readonly string[], { ms, ease, delay = 0, from }: Tween) {
-  const ref = useRef<T>(null)
+export function useTween<T extends HTMLElement | SVGElement>(at: unknown, props: readonly string[], { ms, ease, delay = 0, from, target }: Tween & TweenTarget<T>) {
+  const own = useRef<T>(null)
+  const ref = target ?? own
   const last = useRef<Values | null>(null)
   const running = useRef<ReturnType<typeof animate> | null>(null)
   const go = useEffectEvent(() => {
