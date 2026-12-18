@@ -126,7 +126,7 @@ import { createPanelSteps } from './panel-steps'
 import { ReplayBar, ReplayTimeline, ReplayTransport, type ReplayMark, type ReplaySpeed } from './ReplayBar'
 import { RivalHandStrip } from './RivalHandStrip'
 import { UndoChip, useUndoPlay, type UndoPlay } from './UndoChip'
-import { PileStack } from './PileStack'
+import { PILE_TOP, PileStack } from './PileStack'
 import { MaterialCount, MaterialStack } from './MaterialStack'
 import { CARD_BACK, CARD_BACK_URL, DECK_LAYERS, FX_RGB, glowFrame } from './practice-styles'
 import { glowOf, pileGlowOf, pileLinksOf, type ChainBadgeData, type ChainMedal } from '../../app/card-glow'
@@ -2856,7 +2856,7 @@ function PracticeMatBody({
       >
         {pile === 'extra' ? <PileStack count={count} /> : null}
         {/* El recorte va en un contenedor aparte: el botón no recorta, así el área que se toca (`before` de `CELL`) puede salirse 4 px de la casilla. */}
-        <span className="absolute inset-0 overflow-hidden">
+        <span className={PILE_TOP}>
           {back ? <span key={shown} className={cx(CARD_BACK, swapped && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)} /> : shown ? <CardArt key={shown} remoteUrl={artOf(cardOf(shown))} name={cardOf(shown).name} frame={frameKindOf(cardOf(shown).apiCard?.frameType, cardOf(shown).apiCard?.cardType)} className={cx('block h-full w-full object-cover', swapped && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)} /> : null}
           <PileBadge count={count} up={up.length} />
           {/* La mira vuelve a caer cuando cambia la carta que se ve; su clave no puede ser la de la carta, que es su hermana (React las confundía). */}

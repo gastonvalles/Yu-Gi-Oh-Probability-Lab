@@ -25,7 +25,7 @@ import { CARD_HOVER, ChainBadge, FX_CARD, FxFrame, SPOTLIGHT_TONE, SolveGlow, St
 import { FieldArt, PickMarks, fieldArtSrc } from '../probability/MatArena'
 import { CardBack, PILE_TITLES } from '../probability/MatDialogs'
 import { CELL, CELL_MONSTER, CELL_SPELL, PENDULUM_GEM, PileBadge, ZONE_CARD, ZoneLines } from '../probability/PracticeMat'
-import { PileStack } from '../probability/PileStack'
+import { PILE_TOP, PileStack } from '../probability/PileStack'
 import { DECK_LAYERS } from '../probability/practice-styles'
 import { MaterialCount, MaterialStack } from '../probability/MaterialStack'
 
@@ -685,7 +685,7 @@ function Pile({ area, pile, side, owner }: { area: string; pile: Exclude<MatPile
           ))
         : null}
       {/* El recorte va en un contenedor aparte: la casilla no recorta, así el área que se toca (`before` de `CELL` y del botón de marcar) puede salirse 4 px de ella. */}
-      <span className="absolute inset-0 overflow-hidden">
+      <span className={PILE_TOP}>
       {/* La carta de arriba del rival, como las de su campo, mira hacia él. */}
       {!rivalDeck && cards.length > 0 ? (art ? <CardArt key={shown} remoteUrl={art} name={PILE_TITLES[pile]} className={cx('block h-full w-full object-cover', owner === 'theirs' && 'rotate-180', swapped && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)} /> : <CardBack key={shown} className={cx('h-full', owner === 'theirs' && 'rotate-180', swapped && 'anim-pop motion-reduce:anim-none', link?.voided && VOIDED_ART)} />) : null}
       {/* El chip de las boca arriba va fuera del arte: no gira con la carta del rival. */}
