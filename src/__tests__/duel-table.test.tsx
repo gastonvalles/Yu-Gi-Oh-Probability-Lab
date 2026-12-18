@@ -202,7 +202,8 @@ describe('la mesa del duelo', () => {
     const mine = play({ type: 'place', id: 'card-1000-1', zone: 'mz', index: 0, pos: 'atk' })
     const theirs = play({ type: 'place', id: 'card-1001-1', zone: 'mz', index: 2, pos: 'atk' })
     render(<DuelTable mine={side(mine)} theirs={side(theirs)} />)
-    const reduced = window.matchMedia
+    const original = window.matchMedia
+    const media = (matches: boolean) => (query: string) => ({ matches, media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false }) as MediaQueryList
 
     for (const card of [zone('Zona de monstruo 1').querySelector('[data-card-id]'), zone('Rival, Zona de monstruo 3').querySelector('[data-rival-card-id]')]) {
       // Sube lo justo (2 px, un poco más grande) y por delante de las vecinas.
@@ -212,16 +213,17 @@ describe('la mesa del duelo', () => {
       expect(card).toHaveClass('[box-shadow:var(--card-shadow)]')
       // Se eleva con `motion` (`translate` y `scale`, no `transform`: la rotación de una carta en defensa y los vuelos siguen igual), no con una transición de CSS.
       expect(card!.className).not.toMatch(/\[transition:|transition-none|(^|\s)hover:(scale-|-translate-y-)/)
-      // Sin movimiento (preferencia del sistema; así arrancan las pruebas) la carta no se mueve y queda sólo el borde.
+      // Sin movimiento (preferencia del sistema) la carta no se mueve y queda sólo el borde.
+      window.matchMedia = media(true)
       fireEvent.pointerEnter(card!)
       expect(card).toHaveAttribute('data-lift', 'false')
       fireEvent.pointerLeave(card!)
-      window.matchMedia = (query: string) => ({ ...reduced(query), matches: false })
+      window.matchMedia = media(false)
       fireEvent.pointerEnter(card!)
       expect(card).toHaveAttribute('data-lift', 'true')
       fireEvent.pointerLeave(card!)
       expect(card).toHaveAttribute('data-lift', 'false')
-      window.matchMedia = reduced
+      window.matchMedia = original
     }
   })
 
