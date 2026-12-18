@@ -64,6 +64,8 @@ const cardActivateLinger: Keyframe[] = [{ offset: 0, opacity: 'var(--stage-enter
 const pileDraw: Keyframe[] = [{ offset: 0, transform: 'translate(0, 0) rotate(0deg)' }, { offset: 0.4, transform: 'translate(-8px, -12px) rotate(-8deg)' }, { offset: 1, transform: 'translate(0, 0) rotate(0deg)' }]
 const holdPress: Keyframe[] = [{ offset: 1, scale: '0.93' }]
 const fxFrameIn: Keyframe[] = [{ offset: 0, opacity: '0' }]
+/** La luz de la carta que resuelve su eslabón (#70): aparece y crece de 0,96 a 1 (`scale`, que se suma al giro de la carta acostada). */
+const chainSolveIn: Keyframe[] = [{ offset: 0, opacity: '0', scale: '0.96' }, { offset: 1, opacity: '1', scale: '1' }]
 const chipDrop: Keyframe[] = [{ offset: 0, opacity: '0', transform: 'translateY(-10px) scale(0.6)' }, { offset: 0.55, opacity: '1', transform: 'translateY(1px) scale(1.1)' }]
 const chipRise: Keyframe[] = [{ offset: 0, opacity: '0', transform: 'translateY(10px) scale(0.6)' }, { offset: 0.55, opacity: '1', transform: 'translateY(-1px) scale(1.1)' }]
 const fxOrbit: Keyframe[] = [{ offset: 1, rotate: '360deg' }]
@@ -192,6 +194,7 @@ export const NAMED: Record<string, Named> = {
   'feel-hit': { frames: feelHit, ms: 220, easing: EASE_OUT_BACK, fill: 'both' },
   'fx-material': { frames: fxMaterial, ms: 800, easing: EASE_RESPIRAR, iterations: Infinity },
   'chain-energy': { frames: chainEnergy, ms: 400, easing: EASE_OUT, delay: 250, fill: 'both' },
+  'chain-solve-in': { frames: chainSolveIn, ms: 200, easing: EASE_SNAP, fill: 'both', reduced: { frames: fxFrameIn, ms: 200, easing: EASE_OUT, fill: 'both' } },
   'chain-wait': { frames: pulse, ms: 1333, easing: EASE_RESPIRAR, iterations: Infinity },
   'chain-resolve': { frames: chainResolve, ms: 517, easing: EASE_OUT, fill: 'both' },
   'chain-glint': { frames: chainGlint, ms: 517, easing: EASE_OUT, fill: 'both' },

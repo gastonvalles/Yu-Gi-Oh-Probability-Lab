@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { chainFeed, type ChainStep } from '../app/auto/chain-feed'
 import { LOCATION } from '../app/auto/protocol'
-import { FROM_HAND, MEDAL_PILES, actingOf, glowOf, linksOf, medalPlaceOf, medalsOf, pileGlowOf, pileLinksOf, type ChainMedal } from '../app/card-glow'
+import { FROM_HAND, MEDAL_PILES, actingOf, glowOf, linksOf, medalPlaceOf, medalsOf, pileGlowOf, pileLinksOf, solvingOf, type ChainMedal } from '../app/card-glow'
 import { glowFrame } from '../components/probability/practice-styles'
 
 const sets = { can: new Set(['a', 'b']), act: new Set(['b', 'c']) }
@@ -63,6 +63,23 @@ describe('el brillo de una carta en un duelo', () => {
     expect(at(6)).toEqual([])
     expect(at(7)).toEqual([])
     expect(actingOf(null)).toEqual({ mine: new Set(), theirs: new Set() })
+  })
+
+  it('crece sólo la carta del eslabón que se resuelve (#70): ninguna mientras se encadena ni entre uno y otro, del lado de cada uno (el otro vacío, para que sus cartas esperen), y ninguna al terminar', () => {
+    const link = (index: number, side: 'mine' | 'theirs', id: string): ChainStep => ({ kind: 'chain', at: 0, index, link: { card: { side, id }, code: 1, mine: side === 'mine' } })
+    const steps: ChainStep[] = [link(0, 'mine', 'm1'), link(1, 'theirs', 't1'), { kind: 'solving', at: 0, index: 1 }, { kind: 'solved', at: 0, index: 1 }, { kind: 'solving', at: 0, index: 0 }, { kind: 'solved', at: 0, index: 0 }, { kind: 'end', at: 0, index: -1 }]
+    const at = (count: number) => {
+      const solving = solvingOf(chainFeed(steps, count))
+
+      return solving && { mine: [...solving.mine], theirs: [...solving.theirs] }
+    }
+
+    expect(at(2)).toBeNull()
+    expect(at(3)).toEqual({ mine: [], theirs: ['t1'] })
+    expect(at(4)).toBeNull()
+    expect(at(5)).toEqual({ mine: ['m1'], theirs: [] })
+    expect(at(7)).toBeNull()
+    expect(solvingOf(null)).toBeNull()
   })
 })
 

@@ -48,6 +48,8 @@ export const DUEL_GLOW = [
   // El efecto que podés activar desde tu mano (`ready`): un borde amarillo quieto, separado del arte por una línea oscura (un arte claro no se lo come) y con un halo más corto que el de `act`.
   'data-[glow=true]:data-[glow-kind=ready]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(var(--background-rgb)),0_0_0_4px_rgb(var(--ready-rgb)),0_0_14px_3px_rgb(var(--ready-rgb)/0.55)]',
   'data-[glow=true]:data-[glow-kind=act]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--warning-rgb)),0_0_24px_6px_rgb(var(--warning-rgb)/0.75)]',
+  // La que espera su turno mientras otra resuelve su eslabón (#70, `data-solve=wait`): el mismo ámbar, con el halo más corto.
+  'data-[glow=true]:data-[glow-kind=act]:data-[solve=wait]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--warning-rgb)),0_0_12px_2px_rgb(var(--warning-rgb)/0.5)]',
   // El tuyo que ataca mientras elegís a quién (`aim`): el rojo del ataque, que la carta ya tiene en `--fx-rgb` (`fxVars('red')`).
   'data-[glow=true]:data-[glow-kind=aim]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--fx-rgb)),0_0_20px_5px_rgb(var(--fx-rgb)/0.65)]',
 ].join(' ')
@@ -132,6 +134,21 @@ export function FxFrame({ tone, orbit = true, shine = false, fine = false }: FxF
       {/* La luz que gira va en su propio elemento (el aro quieto, el degradé que gira adentro con `rotate`): así la anima el compositor y la mesa no recalcula estilos en cada cuadro. */}
       {orbit ? <span data-fx="orbit" /> : null}
     </span>
+  )
+}
+
+/**
+ * La luz de la carta que resuelve su eslabón (#70; Gastón, 2026-12-18: «Tus colores»): el ámbar de `act`, más grande, alrededor de la carta; aparece y crece en 200 ms con `motion`
+ * (`anim-chain-solve-in`; con movimiento reducido, sólo aparece). Va detrás de la carta, en su lugar (`className`: el de la carta, acostada o parada), porque la carta recorta lo que se le sale.
+ * Con «Livianos», sólo el borde. Decorativa: el eslabón ya va en el nombre de la carta.
+ */
+export function SolveGlow({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-chain-solve=""
+      className={cx('pointer-events-none z-5 anim-chain-solve-in [box-shadow:0_0_0_4px_rgb(var(--warning-rgb)),0_0_36px_12px_rgb(var(--warning-rgb)/0.8)] fx-lite:[box-shadow:0_0_0_4px_rgb(var(--warning-rgb))]', className)}
+    />
   )
 }
 

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { ChainStep } from '../../app/auto/chain-feed'
-import { actingOf, linksOf, medalsOf } from '../../app/card-glow'
+import { actingOf, linksOf, medalsOf, solvingOf } from '../../app/card-glow'
 import { createMatState, isToken } from '../../app/practice-mat'
 import { comboChainSteps, comboTheirReal, comboTheirsAt, type SavedCombo } from '../../app/saved-combos'
 import { ChainStage, chainFeed, outcomeLabel, usePacedChain } from '../auto/ChainNotice'
@@ -28,6 +28,7 @@ export function useComboScene(combo: Pick<SavedCombo, 'theirs' | 'chain'> | null
   const feed = useMemo(() => (steps && paced && !paced.cut ? chainFeed(steps, paced.seen) : null), [steps, paced])
   const live = feed && !(feed.done && paced?.gone === feed.key) ? feed : null
   const acting = useMemo(() => actingOf(live), [live])
+  const solving = useMemo(() => solvingOf(live), [live])
   const links = useMemo(() => linksOf(live), [live])
   const medals = useMemo(() => medalsOf(live), [live])
   const theirs = combo?.theirs
@@ -42,7 +43,7 @@ export function useComboScene(combo: Pick<SavedCombo, 'theirs' | 'chain'> | null
       const real = isToken(id) ? id : at ? comboTheirReal(id, at.known) : null
       return real ? (artOf(real) ?? artOfDrawId(real)) : null
     }
-    const side: DuelSideView = { state, artOf: artOfRival, handCount: state.hand.length, act: acting.theirs, links: links.theirs, medals: medals.theirs }
+    const side: DuelSideView = { state, artOf: artOfRival, handCount: state.hand.length, act: acting.theirs, solving: solving?.theirs, links: links.theirs, medals: medals.theirs }
     // Sus vuelos y sus escenas, como en el duelo: la jugada que hizo en este paso, si fue una sola (con sus marcas: el Péndulo, el Sacrificio, la destruida).
     const played = theirs?.steps.filter(([when]) => when === cursor) ?? []
     const action = played.length === 1 ? played[0]![1] : undefined
@@ -62,10 +63,11 @@ export function useComboScene(combo: Pick<SavedCombo, 'theirs' | 'chain'> | null
       sharedZone: (index: number) => sharedZoneCard(side, index),
       rivalHand: <TheirHand count={state.hand.length} medals={medals.theirs.get('hand') ?? null} />,
       act: acting.mine,
+      solving: solving?.mine,
       links: links.mine,
       medals: medals.mine,
       chain: live ? <ChainStage key={live.key} rows={rows} current={live.current} done={live.done} /> : null,
       ...(at ? { rivalFlights: { state, artOf: artOfRival, ...(action ? { action } : {}) } } : {}),
     }
-  }, [theirs, steps, cursor, at, live, acting, links, medals, nameOf, artOf])
+  }, [theirs, steps, cursor, at, live, acting, solving, links, medals, nameOf, artOf])
 }

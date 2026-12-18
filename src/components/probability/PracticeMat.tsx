@@ -115,7 +115,7 @@ import { PhaseRow } from './PhaseRow'
 import { MAT_BAR_ROW, MatBarActions, MatExitButton, MatReplayContext, MatRulesContext, MatSaveContext } from './MatBarActions'
 import { RulesPill, type RulesSummary } from './RulesPill'
 import { ShellMenuButton } from '../shell/ShellMenu'
-import { AttackMark, CARD_HOVER, ChainBadge, DUEL_GLOW, FX_CARD, FxFrame, HOLD_PRESS, LandingBurst, MATERIAL_MARK, SPOTLIGHT_TONE, landingDelay, Spotlight, SpotlightSwap, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from './MatFx'
+import { AttackMark, CARD_HOVER, ChainBadge, DUEL_GLOW, FX_CARD, FxFrame, HOLD_PRESS, LandingBurst, MATERIAL_MARK, SPOTLIGHT_TONE, landingDelay, SolveGlow, Spotlight, SpotlightSwap, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from './MatFx'
 import { cardIdOfDrawId } from './practice'
 import { PracticeHand, type HandCardData } from './PracticeHand'
 import { PendulumPicker, type PendulumPickCard } from './PendulumPicker'
@@ -237,6 +237,8 @@ export interface DuelMatLink {
   rivalAim?: { attackerId: string; targetId?: string }
   /** Mis cartas cuyo efecto se está activando o resolviendo (los eslabones de la cadena, paso a paso): brillan en ámbar (`act`), y la pila que tenga una adentro, también. */
   act?: ReadonlySet<string>
+  /** Mis cartas cuyo eslabón se está resolviendo ahora (`solvingOf`, #70): su luz ámbar crece (`SolveGlow`) y las otras de `act` esperan con el aro quieto. */
+  solving?: ReadonlySet<string>
   /** Mis cartas que están en la cadena a la vista, con sus eslabones (`linksOf` de `app/card-glow.ts`): llevan la insignia «CL1», «CL2»… en la carta o en la pila donde estén ahora. */
   links?: ReadonlyMap<string, ChainBadgeData>
   /** Los medallones de la cadena al resolver, por lugar (`medalsOf`: `mz:0`, `st:2`, `field`, `gy`, `deck`, `hand`…): van donde se activó cada eslabón, aunque la carta se haya ido. */
@@ -2787,6 +2789,7 @@ function PracticeMatBody({
             dragging={drag?.source.id === shown.id}
             flash={flash?.id === shown.id ? flash : null}
             glow={glowKindOf(shown.id)}
+            solve={scene?.solving ? (scene.solving.has(shown.id) ? 'now' : glowKindOf(shown.id) === 'act' ? 'wait' : null) : null}
             canAttack={duel?.attack?.has(shown.id) ?? false}
             dim={dimUnlit && !highlighted.has(shown.id)}
             chosen={chosen ? chosenLabel : null}
@@ -4071,6 +4074,8 @@ interface PlacedCardProps {
   /** El destaque en curso (activar, mostrar, declarar o marcar como objetivo), con su clave; null = quieta. */
   flash: { key: number; kind: SpotlightKind } | null
   glow: GlowKind | null
+  /** La cadena resolviéndose (#70): `now`, su eslabón es el que se resuelve (la luz crece); `wait`, está en la cadena y espera (el aro quieto); null, nada. */
+  solve: 'now' | 'wait' | null
   /** Puede atacar ahora (duelo automático, tu Battle Phase): la espada sobre el borde de arriba y «Puede atacar» en su descripción. */
   canAttack: boolean
   dim: boolean
@@ -4117,7 +4122,7 @@ function PlacedArt({ set, voided, pending, children }: { set: boolean; voided: b
  * colocada en una zona de monstruo se acuesta a su tamaño y dentro de su casilla (cuadrada, ver `CELL_MONSTER`): sin achicarse ni pisar a la
  * de al lado; los contadores y el objetivo como etiquetas, y los materiales de un Xyz detrás de ella con su cantidad en el medio (`MaterialStack`). Al darla vuelta se angosta y se abre; los contadores y los materiales rebotan al cambiar.
  */
-function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim, chosen, stat, pickStat, tally, targeted, link, selected, pending, hold, still, bind, onOpen }: PlacedCardProps) {
+function PlacedCard({ placed, spot, card, dragging, flash, glow, solve, canAttack, dim, chosen, stat, pickStat, tally, targeted, link, selected, pending, hold, still, bind, onOpen }: PlacedCardProps) {
   // Sólo un Xyz muestra sus materiales (otra carta con `materials` no dibuja nada).
   const materials = cardKindOf(card.apiCard).xyz ? placed.materials.length : 0
   // El nombre y lo que lo acompaña (boca abajo o en defensa, sus materiales, su ATK/DEF al elegir, etiqueta de elegida, con target): cada pedazo es su mensaje.
@@ -4132,7 +4137,10 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
   const sideways = spot !== 'st' && spot !== 'field' && placed.pos !== 'atk'
   // El marco celeste: la carta del menú y la que espera en la zona (tiene el menú, o los Sacrificios, todavía por delante).
   const framed = selected || pending
-  const frame = glowFrame(glow)
+  const glowed = glowFrame(glow)
+  // Mientras otra carta resuelve su eslabón, la que espera queda con el aro quieto (sin la luz que gira).
+  const frame = glowed && solve === 'wait' ? { ...glowed, orbit: false } : glowed
+  const place = spot === 'field' ? 'absolute inset-x-0 top-0 mx-auto aspect-[421/614] w-full' : ZONE_CARD
 
   const cardRef = useRef<HTMLDivElement | null>(null)
   const previousPos = useRef(placed.pos)
@@ -4176,6 +4184,7 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
     <>
       {/* Antes de la carta, así queda detrás; arrastrada o atenuada, la acompaña. */}
       <MaterialStack count={materials} sideways={sideways} className={cx(dragging && 'opacity-30', dim && 'brightness-[0.42] saturate-[0.6]')} />
+      {solve === 'now' && !dragging ? <SolveGlow className={cx(place, sideways && '[transform:rotate(90deg)]')} /> : null}
       <div
         ref={cardRef}
         // Esperando que se elija cómo sale, la carta es sólo una imagen: lo que se puede hacer lo dice el menú (o la barra de pasos).
@@ -4187,7 +4196,7 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
         title={pending ? undefined : label}
         // Rotación en `transform` (no en `rotate`): así el vuelo entre zonas la lee y la compone bien.
         // Parada, la carta ocupa el alto de la casilla y queda centrada (en la zona de campo, de la forma de una carta, es la casilla entera); acostada gira sobre su centro y entra justo.
-        className={cx(MAT_CARD, spot === 'field' ? 'absolute inset-x-0 top-0 mx-auto aspect-[421/614] w-full' : ZONE_CARD, sideways && '[transform:rotate(90deg)]', pending && 'pointer-events-none')}
+        className={cx(MAT_CARD, place, sideways && '[transform:rotate(90deg)]', pending && 'pointer-events-none')}
         // El color de su aro: el del destaque, o el rojo de la mira.
         style={fxVars(flash ? SPOTLIGHT_TONE[flash.kind] : 'red')}
         data-card-id={placed.id}
@@ -4199,6 +4208,7 @@ function PlacedCard({ placed, spot, card, dragging, flash, glow, canAttack, dim,
         data-selected={framed ? 'true' : 'false'}
         data-glow={glow ? 'true' : 'false'}
         data-glow-kind={glow ?? undefined}
+        data-solve={solve ?? undefined}
         data-dim={dim ? 'true' : 'false'}
         data-lift={lift ? 'true' : 'false'}
         data-still={still || undefined}
