@@ -17,6 +17,8 @@ export const duel = {
   'duel.table.label': 'Mesa del duelo',
   'duel.zone.theirs': 'Rival, {zone}',
   'duel.zone.conflict': '{zone}: la ocupan los dos',
+  'duel.zone.off': 'Zona anulada',
+  'duel.equip.chip': 'Equipos unidos a esta carta: {count}',
   'duel.hand.theirs': 'Mano del rival: {count}',
   // Boca arriba: la del rival de handtraps del duelo automático.
   'duel.hand.theirsShown': 'Mano del rival: {cards}',

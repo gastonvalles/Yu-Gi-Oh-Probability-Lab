@@ -57,7 +57,7 @@ export interface AutoOverlay {
   phase: number
   /** Las cartas de equipo y a qué están equipadas. */
   equips: { card: CardRef; target: CardRef }[]
-  /** Las casillas que el núcleo deshabilitó (`field_mask`, como en `select_place`). */
+  /** Las casillas que el núcleo deshabilitó (`field_mask` desde tu asiento, como en `select_place`: bytes 0 y 1 las tuyas, 2 y 3 las del rival). */
   disabled: number
   end: { winner: number; reason: number } | null
   /**
@@ -1018,7 +1018,8 @@ export function createAdapter(options: AdapterOptions): Adapter {
       }
 
       case 'field_disabled':
-        overlay = { ...overlay, disabled: event.field_mask }
+        // El núcleo la cuenta desde el asiento 0 (el cliente de EDOPro la da vuelta si no jugás primero): acá queda desde el tuyo, como la de `select_place`.
+        overlay = { ...overlay, disabled: seat === 0 ? event.field_mask : ((event.field_mask >>> 16) | (event.field_mask << 16)) >>> 0 }
         return
 
       case 'remove_cards':

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { rivalAttacks, type CardRef, type RivalAttack, type Side } from '../../app/auto/adapter'
 import { NO_FIELD_STATS, fieldStatsOf, nowStat } from '../../app/field-stats'
+import { equipSpots, offAreas } from '../../app/auto/field-marks'
 import { NO_TALLIES, NO_TALLY, talliesOf } from '../../app/auto/tally'
 import { askWhy, askWhyText, type AskWhyView } from '../../app/auto/ask-why'
 import { ATTACK_TARGET_HINT, askView, effectAskText, isMaterialPick, itemsInto, listOrder, openAsk, optionsTitle as optionsTitleOf, pickStatsOf, pickTitle, respondOffer, respondTitle, step, yesNoText, zonePlayText, zoneTitle, type AskCard, type AskGesture, type AskItem, type AskState, type AutoLink, type AutoMenuItem } from '../../app/auto/ask-ui'
@@ -45,6 +46,7 @@ import { artOfDrawId } from '../duel/duel-art'
 import type { LaneNotice } from '../duel/DuelBar'
 import { DuelCardDock, type CardPeek } from '../duel/DuelCardDock'
 import { DUEL_AREAS, SideCells, sharedZoneCard, TheirHand, type DuelSideView } from '../duel/DuelTable'
+import { FieldMarks } from '../duel/FieldMarks'
 import { TURN_BAND_MS } from '../duel/PhaseBand'
 import { RivalCardDetail, useRivalCard } from '../duel/RivalCardDetail'
 import { useDockPeek } from '../duel/use-dock-peek'
@@ -1127,6 +1129,13 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
   const attackTargets = useMemo(() => (['mz', 'emz'] as const).flatMap((zone) => theirs[zone].flatMap((placed, index) => (placed ? [{ id: placed.id, zone, index, faceDown: placed.pos === 'set' }] : []))), [theirs])
   // Lo del rival que la mesa recibe, armado una vez por mesa del rival (y no por aviso del núcleo): su campo, su mano, sus vuelos y sus Zonas Extra.
   const opponentCells = useMemo(() => <SideCells side={opponent} owner="theirs" />, [opponent])
+  // #71: las zonas anuladas y los equipos, encima de las casillas (no repasando: el núcleo los cuenta de ahora, no del momento que se repasa).
+  const fieldMarks = useMemo(() => {
+    const off = reviewing ? [] : offAreas(snap.overlay.disabled)
+    const equips = reviewing ? [] : equipSpots(snap.overlay.equips, { mine: state, theirs })
+
+    return off.length || equips.length ? <FieldMarks off={off} equips={equips} /> : null
+  }, [reviewing, snap.overlay.disabled, snap.overlay.equips, state, theirs])
   const sharedZone = useCallback((index: number) => sharedZoneCard(opponent, index), [opponent])
   // Con la última jugada suya que se muestra: la mesa lee de ahí las marcas del núcleo (el Péndulo, el Sacrificio).
   const rivalAction = snap.theirsActs[theirsShown - 1]?.action
@@ -1480,6 +1489,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
     areas: DUEL_AREAS,
     opponent: opponentCells,
     sharedZone,
+    marks: fieldMarks,
     rivalHand: rivalHandNode,
     attackTargets,
     foreignKnown,
