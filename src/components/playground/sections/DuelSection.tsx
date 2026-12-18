@@ -313,12 +313,14 @@ function ChainBadgeSample({ duel }: { duel: { mine: DuelSideView; theirs: DuelSi
 function FieldMarksSample({ duel }: { duel: { mine: DuelSideView; theirs: DuelSideView } }) {
   const [mode, setMode] = useState<'on' | 'off'>('on')
   const marks = useMemo(() => {
+    // Las cartas del rival llevan los ids opacos de su espejo (`openPublic`): se toman de sus casillas, la Mágica de la Zona 5 y el monstruo de la Zona Extra.
+    const theirs = duel.theirs.state
     const equips = [
       { card: { side: 'mine' as const, id: 'card-53129443-1' }, target: { side: 'mine' as const, id: 'card-14558127-1' } },
-      { card: { side: 'theirs' as const, id: 'card-53129443-2' }, target: { side: 'theirs' as const, id: 'card-4280258-1' } },
+      { card: { side: 'theirs' as const, id: theirs.st[4]?.id ?? '' }, target: { side: 'theirs' as const, id: theirs.emz[0]?.id ?? '' } },
     ]
 
-    return { off: offAreas((1 << 0) | (1 << 12) | (1 << 18)), equips: equipSpots(equips, { mine: duel.mine.state, theirs: duel.theirs.state }) }
+    return { off: offAreas((1 << 0) | (1 << 12) | (1 << 18)), equips: equipSpots(equips, { mine: duel.mine.state, theirs }) }
   }, [duel])
 
   return (
