@@ -78,6 +78,8 @@ test('@cadena con dos jugadores, el que tiene una Trampa colocada ve el aviso cu
       await ana.getByRole('button', { name: /^Reglas del duelo/ }).click()
       const rules = ana.getByRole('dialog', { name: 'Reglas del duelo' })
       await rules.getByRole('radio', { name: 'Manual' }).click()
+      // Sin límite: los decks llevan tres copias de cartas prohibidas o limitadas en TCG (Pot of Greed, Raigeki…) y con el formato de entrada «Estoy listo» no se podría tocar.
+      await rules.getByRole('combobox', { name: 'Formato' }).selectOption('unlimited')
       await rules.getByRole('button', { name: 'Guardar reglas' }).click()
       await expect(rules).toBeHidden()
       await ana.getByRole('button', { name: /^Retar a un amigo/ }).click()
