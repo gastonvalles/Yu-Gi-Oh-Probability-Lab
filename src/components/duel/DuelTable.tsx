@@ -21,7 +21,7 @@ import { t } from '../../i18n'
 import { CardArt } from '../CardArt'
 import { cx } from '../ui/cx'
 import { HitArea, IconButton } from '../ui/IconButton'
-import { CARD_HOVER, ChainBadge, FX_CARD, FxFrame, SPOTLIGHT_TONE, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from '../probability/MatFx'
+import { CARD_HOVER, ChainBadge, FX_CARD, FxFrame, SPOTLIGHT_TONE, SolveGlow, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from '../probability/MatFx'
 import { FieldArt, PickMarks, fieldArtSrc } from '../probability/MatArena'
 import { CardBack, PILE_TITLES } from '../probability/MatDialogs'
 import { CELL, CELL_MONSTER, CELL_SPELL, PENDULUM_GEM, PileBadge, ZONE_CARD, ZoneLines } from '../probability/PracticeMat'
@@ -65,6 +65,8 @@ export interface DuelSideView {
   zones?: { targets: readonly { zone: MatSpot; index: number }[]; onPick: (zone: MatSpot, index: number) => void }
   /** Las cartas de este lado cuyo efecto se está activando o resolviendo (los eslabones de la cadena, paso a paso): brillan en lima, y la pila que tenga una adentro, también. */
   act?: ReadonlySet<string>
+  /** Las de este lado cuyo eslabón se está resolviendo ahora (`solvingOf`, #70): su luz ámbar crece (`SolveGlow`) y las otras de `act` esperan con el aro quieto. Sin él, no se resuelve ninguna. */
+  solving?: ReadonlySet<string>
   /** Las cartas de este lado que están en la cadena a la vista, con sus eslabones: su nombre lo dice y la negada se ve gris. */
   links?: ReadonlyMap<string, ChainBadgeData>
   /** Los medallones de la cadena al resolver, por lugar (`medalsOf`): van donde se activó cada eslabón (la casilla, aunque quede vacía; la pila; la mano). */
@@ -598,6 +600,9 @@ function CardOnZone({ placed, spot, side, owner, label }: { placed: Placed; spot
   // De una carta de esta mesa se sabe su arte, no si es un Xyz; los materiales sólo se ponen debajo de uno (Invocación Xyz o «Adjuntar» a un Xyz), así que se muestran los que tenga. Boca abajo también: siguen debajo, a la vista.
   const materials = placed.materials.length
   const acting = side.act?.has(placed.id) ?? false
+  // La cadena resolviéndose (#70): la de este eslabón crece; las otras de la cadena esperan quietas.
+  const solve = side.solving ? (side.solving.has(placed.id) ? 'now' : acting ? 'wait' : null) : null
+  const place = spot === 'field' ? 'absolute inset-x-0 top-0 mx-auto aspect-[421/614] w-full' : ZONE_CARD
   const link = side.links?.get(placed.id)
   const picked = side.pickStats?.get(placed.id)
   const stat = picked ?? side.stats?.get(placed.id) ?? null
@@ -611,6 +616,7 @@ function CardOnZone({ placed, spot, side, owner, label }: { placed: Placed; spot
     <>
       {/* Antes de la carta, así queda detrás. La del rival, de media vuelta como su carta. */}
       <MaterialStack count={materials} sideways={sideways} rival={owner === 'theirs'} />
+      {solve === 'now' ? <SolveGlow className={cx(place, sideways && '[transform:rotate(90deg)]')} /> : null}
       <div
         ref={cardRef}
         {...hover}
@@ -626,14 +632,15 @@ function CardOnZone({ placed, spot, side, owner, label }: { placed: Placed; spot
         data-attack-target={side.pickable?.has(placed.id) ? 'true' : undefined}
         data-glow={acting ? 'true' : 'false'}
         data-glow-kind={acting ? 'act' : undefined}
-        className={cx(spot === 'field' ? 'absolute inset-x-0 top-0 mx-auto aspect-[421/614] w-full' : ZONE_CARD, 'overflow-hidden bg-input [--card-shadow:0_6px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgb(var(--foreground-rgb)/0.1)] [box-shadow:var(--card-shadow)]', CARD_HOVER, FX_CARD, sideways && '[transform:rotate(90deg)]')}
+        data-solve={solve ?? undefined}
+        className={cx(place, 'overflow-hidden bg-input [--card-shadow:0_6px_14px_rgba(0,0,0,0.45),0_0_0_1px_rgb(var(--foreground-rgb)/0.1)] [box-shadow:var(--card-shadow)]', CARD_HOVER, FX_CARD, sideways && '[transform:rotate(90deg)]')}
       >
         <span className={cx('block h-full w-full', owner === 'mine' && faceDown && 'brightness-[0.4] saturate-[0.55]', owner === 'theirs' && 'rotate-180', link?.voided && VOIDED_ART)}>
           {back ? <CardBack className="h-full" /> : <CardArt remoteUrl={art} name={link ? chainLinkLabel(named, link) : named} className="block h-full w-full object-cover" />}
         </span>
         {/* La cantidad queda derecha, como los contadores: es para leerla desde acá. */}
         <MaterialCount count={materials} sideways={sideways} />
-        {acting ? <FxFrame tone="gold" fine /> : null}
+        {acting ? <FxFrame tone="gold" fine orbit={solve !== 'wait'} /> : null}
         {flash && flash.kind !== 'target' ? <FxFrame key={flash.key} tone={SPOTLIGHT_TONE[flash.kind]} shine /> : null}
         {targeted ? <TargetMark /> : null}
         {side.onMark && owner === 'theirs' ? <MarkButton label={t('duel.mark.label', { place: named })} onMark={(rect) => side.onMark!({ card: placed.id }, rect, label)} /> : null}
