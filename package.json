@@ -27,6 +27,7 @@
     "test:e2e": "playwright test",
     "test:prod": "playwright test -c playwright.prod.config.ts",
     "test:prod:noche": "playwright test -c playwright.prod.config.ts --grep @noche",
+    "test:prod:cadena": "playwright test -c playwright.prod.config.ts --grep @cadena --project desktop",
     "typecheck": "tsc -p src/tsconfig.test.json"
   },
   "dependencies": {
