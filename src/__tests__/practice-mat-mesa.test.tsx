@@ -75,11 +75,18 @@ describe('la mesa de práctica', () => {
     expect(handCard).toHaveClass('data-[lift=true]:-translate-y-3.5', 'hover:z-40!', '[box-shadow:var(--card-shadow)]')
     expect(handCard.className).not.toMatch(/(^|\s)hover:(scale-|-translate-y-)/)
     expect(handCard.className).toContain('hover:[--card-shadow:0_10px_20px_rgba(0,0,0,0.5),0_0_0_1px_rgb(255_255_255/0.6),0_0_12px_rgb(255_255_255/0.2)]')
+    // Sin movimiento (así arrancan las pruebas) el mouse no la eleva; con movimiento, sí.
+    const reduced = window.matchMedia
     expect(handCard).toHaveAttribute('data-lift', 'false')
+    fireEvent.pointerEnter(handCard)
+    expect(handCard).toHaveAttribute('data-lift', 'false')
+    fireEvent.pointerLeave(handCard)
+    window.matchMedia = ((query: string) => ({ ...reduced(query), matches: false })) as typeof window.matchMedia
     fireEvent.pointerEnter(handCard)
     expect(handCard).toHaveAttribute('data-lift', 'true')
     fireEvent.pointerLeave(handCard)
     expect(handCard).toHaveAttribute('data-lift', 'false')
+    window.matchMedia = reduced
 
     // La del campo, lo justo para no salirse de su casilla.
     tap(handCard)
