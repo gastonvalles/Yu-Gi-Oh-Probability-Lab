@@ -27,6 +27,7 @@ import { OptionsGear } from '../../auto/AutoBar'
 import { ChainStage, type ChainNoticeRow } from '../../auto/ChainNotice'
 import { IconButton } from '../../ui/IconButton'
 import { DuelTable, type DuelSideView } from '../../duel/DuelTable'
+import { FieldMarks } from '../../duel/FieldMarks'
 import { TurnDial } from '../../duel/TurnDial'
 import { TURN_BANK_MS, type TurnClock } from '../../../app/duel-clock'
 import type { RoomsApi } from '../../../app/duel-rooms'
@@ -104,6 +105,7 @@ export function DuelSection() {
       <SeatsAndLineSample duel={duel} />
       <FieldArtSample duel={duel} />
       <ChainBadgeSample duel={duel} />
+      <FieldMarksSample duel={duel} />
       <StatTagSample duel={duel} />
       <TallySample duel={duel} />
       <MaterialSamples />
@@ -299,6 +301,47 @@ function ChainBadgeSample({ duel }: { duel: { mine: DuelSideView; theirs: DuelSi
     >
       <Segmented label="Cadena" variant="track" value={mode} onChange={setMode} options={[{ value: 'solve', label: 'Resolviendo' }, { value: 'off', label: 'Sin cadena' }]} />
       <DuelTable mine={sides.mine} theirs={sides.theirs} turn="mine" />
+    </Specimen>
+  )
+}
+
+/**
+ * Las zonas anuladas y los equipos del duelo automático (#71): tu Zona de Monstruo 1, tu Mágica y Trampa 5 y la Zona de Monstruo 3 del rival anuladas; tu Mágica de la Zona 3 equipada a Ash
+ * Blossom y la del rival, a su monstruo de la Zona Extra. Pasá el mouse (o tocá) una de las cartas unidas para ver la línea.
+ */
+function FieldMarksSample({ duel }: { duel: { mine: DuelSideView; theirs: DuelSideView } }) {
+  const [mode, setMode] = useState<'on' | 'off'>('on')
+  // Las áreas a mano: el catálogo no importa `app/auto` (el núcleo queda aislado, `auto-isolation.test.ts`); `field-marks.test.ts` prueba cómo se calculan. Las cartas del rival llevan los ids opacos de
+  // su espejo (`openPublic`): se toman de sus casillas, la Mágica de la Zona 5 y el monstruo de la Zona Extra (la 0 del rival, `emz2` vista desde acá).
+  const marks = useMemo(() => {
+    const theirs = duel.theirs.state
+
+    return {
+      off: ['m1', 's5', 'tm3'],
+      equips: [
+        { card: { area: 's3', key: 'mine:card-53129443-1' }, target: { area: 'm2', key: 'mine:card-14558127-1' } },
+        { card: { area: 'ts5', key: `theirs:${theirs.st[4]?.id ?? ''}` }, target: { area: 'emz2', key: `theirs:${theirs.emz[0]?.id ?? ''}` } },
+      ],
+    }
+  }, [duel])
+
+  return (
+    <Specimen
+      title="Equipos y zonas anuladas"
+      layout="column"
+      className="col-span-full"
+      note={
+        <>
+          La zona que un efecto anuló lleva el borde rojo punteado, el rayado y la señal de prohibido mientras dure. Una carta de equipo y su monstruo llevan la ficha con el eslabón y cuántos
+          equipos tienen; al pasar el mouse por una de las dos (o al tocarla en el celular) aparece la línea punteada que las une, que crece desde el equipo. Con movimiento reducido, todo sólo
+          aparece. Archivos: <Tag>duel/FieldMarks.tsx</Tag> y <Tag>app/auto/field-marks.ts</Tag>
+        </>
+      }
+    >
+      <Segmented label="Marcas" variant="track" value={mode} onChange={setMode} options={[{ value: 'on', label: 'Con marcas' }, { value: 'off', label: 'Sin marcas' }]} />
+      <DuelTable mine={duel.mine} theirs={duel.theirs} turn="mine">
+        {mode === 'on' ? <FieldMarks off={marks.off} equips={marks.equips} /> : null}
+      </DuelTable>
     </Specimen>
   )
 }
