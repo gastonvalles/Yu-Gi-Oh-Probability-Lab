@@ -85,6 +85,8 @@ const HAND_CARD = [
 /** Dónde estaba la carta que se soltó (la `transform` que le escribía el arrastre): de ahí vuelve a su lugar en el abanico (`HandCard`). */
 const releasedFrom = new WeakMap<Element, string>()
 const isRunning = (animation: Animation) => animation.playState === 'running'
+/** Si la animación mueve la `transform` (elevarla, con `translate`, no le pisa el lugar en el abanico). */
+const movesTransform = (animation: Animation) => (animation.effect as KeyframeEffect | null)?.getKeyframes?.().some((frame) => 'transform' in frame) ?? true
 
 export interface HandCardData {
   id: string
@@ -524,7 +526,7 @@ const HandCard = memo(function HandCard({
     if (!element || typeof element.animate !== 'function' || prefersReducedMotion()) return
     const ours = slideRef.current ? nativeOf(slideRef.current) : []
 
-    if (animationsOf(element).some((running) => isRunning(running) && !ours.includes(running))) return
+    if (animationsOf(element).some((running) => isRunning(running) && !ours.includes(running) && movesTransform(running))) return
     const start = released ?? (ours.some(isRunning) ? getComputedStyle(element).transform : was)
 
     if (!start || start === transform) return
