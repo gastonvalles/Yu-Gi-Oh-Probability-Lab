@@ -37,7 +37,7 @@
 ["SS03-ENB06","Common","1st Edition",0.04,196285,56283725,"Kumootoko"],
 ["SS03-ENB07","Common","1st Edition",0.2,196286,70924884,"Alinsection"],
 ["SS03-ENB08","Common","1st Edition",0.17,196287,91512835,"Insect Queen"],
-["SS03-ENB09","Common","1st Edition",0.29,196288,40240595,"Cocoon of Evolution"],
+["SS03-ENB09","Common","1st Edition",0.28,196288,40240595,"Cocoon of Evolution"],
 ["SS03-ENB10","Common","1st Edition",0.21,196289,54652250,"Man-Eater Bug"],
 ["SS03-ENB11","Common","1st Edition",0.15,196290,26185991,"Pinch Hopper"],
 ["SS03-ENB12","Common","1st Edition",0.12,196291,37957847,"Insect Princess"],
@@ -61,5 +61,5 @@
 ["SS03-ENBS1","Common","1st Edition",0.14,196235,300203003,"Hyper Metamorphosis"],
 ["SS03-ENBS2","Common","1st Edition",0.18,196236,300203004,"Hidden Parasite"],
 ["SS03-ENV01","Ultra Rare","1st Edition",0.41,196237,78986941,"Order to Charge"],
-["SS03-ENV02","Ultra Rare","1st Edition",0.46,196238,98954106,"Jar of Avarice"]
+["SS03-ENV02","Ultra Rare","1st Edition",0.45,196238,98954106,"Jar of Avarice"]
 ]

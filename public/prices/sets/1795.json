@@ -13,7 +13,7 @@
 ["YS16-EN012","Common","1st Edition",0.13,118500,15978426,"Performapal Secondonkey"],
 ["YS16-EN013","Common","1st Edition",0.09,118499,41440148,"Performapal Hip Hippo"],
 ["YS16-EN014","Common","1st Edition",null,118498,43785278,"Foucault's Cannon"],
-["YS16-EN015","Common","1st Edition",0.15,118497,57624336,"Archfiend Eccentrick"],
+["YS16-EN015","Common","1st Edition",0.1,118497,57624336,"Archfiend Eccentrick"],
 ["YS16-EN016","Common","1st Edition",0.33,118496,69247929,"Gene-Warped Warwolf"],
 ["YS16-EN017","Common","1st Edition",0.12,118495,78651105,"Beast King Barbaros"],
 ["YS16-EN018","Common","1st Edition",0.2,118494,88975532,"Pitch-Black Warwolf"],
@@ -38,8 +38,8 @@
 ["YS16-EN037","Common","1st Edition",0.89,118471,36361633,"Threatening Roar"],
 ["YS16-EN038","Common","1st Edition",0.89,118470,77538567,"Dark Bribe"],
 ["YS16-EN039","Common","1st Edition",0.23,118469,4923662,"Chaos Burst"],
-["YS16-EN040","Common","1st Edition",0.09,118467,77826734,"Pendulum Reborn"],
-["YS16-ENT01","Common","1st Edition",0.35,118517,11050416,"Hippo Token","Orange"],
+["YS16-EN040","Common","1st Edition",0.08,118467,77826734,"Pendulum Reborn"],
+["YS16-ENT01","Common","1st Edition",0.34,118517,11050416,"Hippo Token","Orange"],
 ["YS16-ENT02","Common","1st Edition",0.55,118516,11050416,"Hippo Token","Yellow"],
 ["YS16-ENT03","Common","1st Edition",0.37,118515,11050416,"Hippo Token","Blue"]
 ]
