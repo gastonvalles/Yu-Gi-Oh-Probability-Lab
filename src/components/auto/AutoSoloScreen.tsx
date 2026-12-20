@@ -10,9 +10,11 @@ import { REASON_DECK, REASON_LP, SCRIPT_REASON } from '../../app/auto/end-reason
 import { manualHandover, type ManualGame } from '../../app/auto/manual-handover'
 import { foldOpeningHand } from '../../app/auto/opening-hand'
 import { replayFromAuto } from '../../app/auto/auto-replay'
+import { stepTurns } from '../../app/duel-step-turns'
 import type { Seat } from '../../app/auto/protocol'
 import type { BotNote } from '../../app/auto/auto-session'
 import { seatOf, setAutoPref, useAutoPrefs } from '../../app/auto-prefs'
+import { beginDuel } from '../../app/mascot'
 import { setDuelFullscreen } from '../../app/duel-fullscreen'
 import { autoRival, BOT_DECK_MENU, dealRival, isBotModified, poolCount, readHandtrapConfig, rivalCardOf, rivalKindOf, withRival, writeHandtrapConfig, type AutoRival, type HandtrapConfig } from '../../app/handtraps'
 import { botDeckList } from '../../app/bot-deck-lists'
@@ -244,6 +246,8 @@ function AutoDuel({ session, seat, redeal, cardsById, deckName, onExit, onManual
   const prefs = useAutoPrefs()
   // Hasta 1100 px las vidas van en el marcador de la barra (`AutoBar`) y la mesa no lleva fila de abajo (`scoreInHeader`); en escritorio, planas en las esquinas del campo.
   const docked = useMediaQuery(DESKTOP_DECK_BUILDER_MEDIA_QUERY)
+  // Hasta 1100 px tu chapa de vidas va abajo a la izquierda, justo donde arranca una mascota flotante: ahí las mascotas esperan afuera, como en el duelo por enlace (en escritorio siguen flotando).
+  useEffect(() => (docked ? undefined : beginDuel()), [docked])
   // Con laterales (lo sabe la barra) las vidas van en el izquierdo; sin ellos, en escritorio, en las esquinas del campo.
   const [rails, setRails] = useState(false)
   // «Pasos» de la botonera (escritorio): muestra u oculta el panel de la derecha. De fábrica, abierto desde 1440 px; lo elegido con ≡ se recuerda y manda (`mat-panels`).
@@ -312,6 +316,8 @@ function AutoDuel({ session, seat, redeal, cardsById, deckName, onExit, onManual
   const [logOpen, setLogOpen] = useState(false)
   const openLog = useCallback(() => setLogOpen(true), [])
   const botLog = useMemo(() => botTurns(snap.answers), [snap.answers])
+  // La lista de pasos numera los turnos del duelo (los tuyos y los del rival), no sólo los de tu mesa (#66).
+  const turnsOfSteps = useMemo(() => stepTurns(snap.initial, snap.mineActions, snap.theirsActs, snap.order, seat), [snap.initial, snap.mineActions, snap.theirsActs, snap.order, seat])
   const skipped = foldOpeningHand(snap.initial.mine, snap.mineActions.slice(0, 1)).skip
   const { seek } = asks.review
   const pickNote = useCallback(
@@ -496,6 +502,7 @@ function AutoDuel({ session, seat, redeal, cardsById, deckName, onExit, onManual
     ...asks.mat,
     header,
     tools: null,
+    stepTurns: turnsOfSteps,
     life: myLife,
     ...(docked ? { corner } : {}),
     ...(docked ? {} : { scoreInHeader: true }),

@@ -39,9 +39,12 @@ describe('la frontera entre la mesa manual y el duelo automático', () => {
     const sheet = screen.getByRole('region', { name: 'Ash Blossom' })
 
     expect(sheet).toHaveAttribute('data-auto-panel', 'docked')
-    // Apoyada en el borde: 8 px bajo los botones más el área segura, en una sola clase (dos `pb-*` se pisaban y la fila quedaba al ras).
-    expect(sheet).toHaveClass('pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]')
-    expect(sheet.className).not.toMatch(/(^|\s)pb-(2|\[env)/)
+    // Apoyada en el borde: el pie con los botones lleva 8 px más el área segura, en una sola clase (dos `pb-*` se pisaban y la fila quedaba al ras).
+    const foot = sheet.querySelector('[data-sheet-foot]')!
+
+    expect(foot).toHaveClass('pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]')
+    expect(foot.className).not.toMatch(/(^|\s)pb-(2|\[env)/)
+    expect(within(foot as HTMLElement).getByRole('menu')).toBeInTheDocument()
     expect(within(sheet).queryByRole('menuitem', { name: /Al deck|Revelar|Más/ })).toBeNull()
   })
 
@@ -66,17 +69,22 @@ describe('la ficha de una carta en el automático', () => {
     const sheet = screen.getByRole('region', { name: 'Ash Blossom' })
     const plays = within(sheet).getAllByRole('menuitem')
 
-    expect(plays.map((play) => play.textContent)).toEqual(['Colocar', 'Invocación Normal'])
+    // En el celular (jsdom no llega a 1101 px), una sola fila con el nombre corto de cada jugada («Invocar»); el entero queda en su nombre accesible.
+    expect(plays.map((play) => play.textContent)).toEqual(['Colocar', 'Invocar'])
+    expect(plays.map((play) => play.getAttribute('aria-label') ?? play.textContent)).toEqual(['Colocar', 'Invocación Normal'])
     expect(plays[1]).toHaveClass('bg-primary', 'whitespace-nowrap')
     expect(plays[0]).not.toHaveClass('bg-primary')
     expect(plays.some((play) => play.querySelector('svg'))).toBe(false)
     expect(within(sheet).queryByText(/Más|⋯/)).toBeNull()
-    expect(within(sheet).getByRole('menu').firstElementChild).toHaveClass('grid-cols-2')
+    expect(within(sheet).getByRole('menu').firstElementChild).toHaveClass('grid-flow-col', 'auto-cols-fr')
     // Ni «Mano» ni la fase ni el turno: ya la tocaste ahí (cada dato, una vez); sin flecha de bajar.
     expect(sheet).not.toHaveTextContent(/Mano|Phase|Turno/)
     expect(sheet.querySelector('[data-panel-fold], [data-prompt-turn]')).toBeNull()
     // Esquinas rectas (los radios de los tokens en 0) y fondo al 92 % sin desenfoque.
-    expect(sheet).toHaveClass('mat-square', 'bg-card-background')
+    // El cascarón no lleva fondo (el detalle sube y baja por detrás del pie): lo llevan el detalle y el pie, opacos.
+    expect(sheet).toHaveClass('mat-square')
+    expect(sheet.querySelector('[data-sheet-detail]')).toHaveClass('bg-card-background')
+    expect(sheet.querySelector('[data-sheet-foot]')).toHaveClass('bg-card-background')
     expect(sheet.className).not.toMatch(/backdrop-/)
     expect(fixedRadii(sheet)).toEqual([])
 

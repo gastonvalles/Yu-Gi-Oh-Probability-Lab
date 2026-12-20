@@ -64,24 +64,24 @@ describe('la arena del lobby, cargando', () => {
     const button = refreshButton()
     const icon = () => button.querySelector('svg')!
 
-    expect(icon()).not.toHaveClass('motion-safe:animate-spin')
+    expect(icon()).not.toHaveClass('motion-safe:anim-spin')
     expect(relay.overview).toHaveBeenCalledTimes(1)
 
     fireEvent.click(button)
     fireEvent.click(button)
 
     expect(relay.overview).toHaveBeenCalledTimes(2)
-    expect(icon()).toHaveClass('motion-safe:animate-spin')
+    expect(icon()).toHaveClass('motion-safe:anim-spin')
     expect(arena()).toHaveAttribute('aria-busy', 'true')
     // La lista que ya estaba se queda donde está, atenuada.
     expect(screen.getByText(/Todavía no hay salas abiertas/).closest('[aria-busy]')).toHaveAttribute('aria-busy', 'true')
 
     // El relay contesta enseguida, pero el ícono sigue girando hasta completar la vuelta.
     await act(async () => relay.answer({ rooms: [open], live: [] }))
-    expect(icon()).toHaveClass('motion-safe:animate-spin')
+    expect(icon()).toHaveClass('motion-safe:anim-spin')
 
     await act(async () => void vi.advanceTimersByTime(700))
-    expect(icon()).not.toHaveClass('motion-safe:animate-spin')
+    expect(icon()).not.toHaveClass('motion-safe:anim-spin')
     expect(arena()).toHaveAttribute('aria-busy', 'false')
     expect(within(arena()).getByText('Carla')).toBeInTheDocument()
   })
@@ -94,7 +94,7 @@ describe('la arena del lobby, cargando', () => {
 
     await act(async () => void vi.advanceTimersByTime(REFRESH_MS))
     expect(relay.overview).toHaveBeenCalledTimes(2)
-    expect(refreshButton().querySelector('svg')).not.toHaveClass('motion-safe:animate-spin')
+    expect(refreshButton().querySelector('svg')).not.toHaveClass('motion-safe:anim-spin')
     expect(arena()).toHaveAttribute('aria-busy', 'false')
     expect(within(arena()).getByText('Carla')).toBeInTheDocument()
   })

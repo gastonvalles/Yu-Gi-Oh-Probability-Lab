@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type Ref, type RefObject } from 'react'
+import { cloneElement, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactElement, type Ref, type RefObject } from 'react'
 
 import type { PickStat } from '../../app/auto/ask-ui'
 import type { TallyView } from '../../app/auto/tally'
@@ -11,6 +11,7 @@ import { playFrames } from '../../app/play-frames'
 import { FLIGHT_MS, LANDING_AT, type CardPose } from '../../app/use-card-flights'
 import { DROP_HIT_MS } from '../../app/card-weight'
 import { EXIT_MS, useLeaving } from '../../app/use-presence'
+import { useTween, type Tween } from '../../app/use-tween'
 import { t } from '../../i18n'
 import type { ApiCardReference } from '../../types'
 import { CardArt } from '../CardArt'
@@ -47,6 +48,8 @@ export const DUEL_GLOW = [
   // El efecto que podés activar desde tu mano (`ready`): un borde amarillo quieto, separado del arte por una línea oscura (un arte claro no se lo come) y con un halo más corto que el de `act`.
   'data-[glow=true]:data-[glow-kind=ready]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(var(--background-rgb)),0_0_0_4px_rgb(var(--ready-rgb)),0_0_14px_3px_rgb(var(--ready-rgb)/0.55)]',
   'data-[glow=true]:data-[glow-kind=act]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--warning-rgb)),0_0_24px_6px_rgb(var(--warning-rgb)/0.75)]',
+  // La que espera su turno mientras otra resuelve su eslabón (#70, `data-solve=wait`): el mismo ámbar, con el halo más corto.
+  'data-[glow=true]:data-[glow-kind=act]:data-[solve=wait]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--warning-rgb)),0_0_12px_2px_rgb(var(--warning-rgb)/0.5)]',
   // El tuyo que ataca mientras elegís a quién (`aim`): el rojo del ataque, que la carta ya tiene en `--fx-rgb` (`fxVars('red')`).
   'data-[glow=true]:data-[glow-kind=aim]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--fx-rgb)),0_0_20px_5px_rgb(var(--fx-rgb)/0.65)]',
 ].join(' ')
@@ -61,7 +64,7 @@ export function AttackMark() {
     <span
       aria-hidden="true"
       data-attack-mark=""
-      className="pointer-events-none absolute right-[15.71%] top-0 z-11 grid aspect-square w-[26%] min-w-4 -translate-y-1/2 translate-x-1/2 animate-fx-frame-in place-items-center bg-[rgb(var(--playable-rgb))] text-background shadow-[0_0_0_1.5px_var(--background),0_2px_6px_rgb(0_0_0/0.5)] motion-reduce:animate-none"
+      className="pointer-events-none absolute right-[15.71%] top-0 z-11 grid aspect-square w-[26%] min-w-4 -translate-y-1/2 translate-x-1/2 anim-fx-frame-in place-items-center bg-[rgb(var(--playable-rgb))] text-background shadow-[0_0_0_1.5px_var(--background),0_2px_6px_rgb(0_0_0/0.5)] motion-reduce:anim-none"
     >
       <Icon name="sword" strokeWidth={2.4} className="size-[72%]" />
     </span>
@@ -89,30 +92,23 @@ export const FX_CARD = [
  * el borde se enciende en blanco, tenue, y la carta se eleva (sube un poco, crece apenas y su sombra se agranda y baja). El aro va por `--card-shadow`, la base de todos los aros de color
  * (`FX_CARD`): una carta que destella, está marcada o tiene el menú abierto lleva el borde blanco debajo de su aro y no se pisan. `hover:` ya viene dentro de `@media (hover: hover)`: en el celular no queda pegado.
  * Sin movimiento (`motion-reduce`) la carta no se mueve y queda sólo el borde. Arrastrada no se eleva. La carta del campo sube lo justo para no perderse de la casilla; la de la mano, más (`HAND_CARD_HOVER`).
- * Las dos piden `--card-shadow` y una lista de transiciones con `translate` y `scale` (`CARD_TRANSITION`, completa: Tailwind sólo lee clases literales).
+ * Las dos piden `--card-shadow`; se elevan con `motion` (`data-lift`: `useTableCard` en la mesa, `HAND_CARD` en la mano), no con transiciones de CSS.
  * **La de la mano sólo sube, no crece** (Gastón, 2026-10-20: «se levanta mal, debe ser hacia arriba, no hacia el costado»): cada carta del abanico está puesta con su `transform: translate3d(x, y) rotate(…)` y la propiedad `scale` se aplica
  * *después* de ese `transform`, desde el origen de la carta (no desde donde quedó): multiplicaba el desplazamiento `x` del abanico y cada carta se corría hacia la derecha tanto más cuanto más lejos estaba (35 px la quinta). `translate`,
  * en cambio, va por fuera: sube derecho.
  */
 const HOVER_RING = 'hover:[--card-shadow:0_10px_20px_rgba(0,0,0,0.5),0_0_0_1px_rgb(255_255_255/0.6),0_0_12px_rgb(255_255_255/0.2)]'
-const NO_LIFT = 'motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100 data-[dragging=true]:hover:translate-y-0 data-[dragging=true]:hover:scale-100 data-[state=dragging]:hover:translate-y-0 data-[state=dragging]:hover:scale-100'
 
-export const CARD_HOVER = [HOVER_RING, 'hover:z-10 hover:-translate-y-0.5 hover:scale-105', NO_LIFT].join(' ')
-export const HAND_CARD_HOVER = [HOVER_RING, 'hover:z-40! hover:-translate-y-3.5', NO_LIFT].join(' ')
+// Se eleva con `motion` (`useTableCard`, que pone `data-lift`: no arrastrada ni con el movimiento reducido).
+export const CARD_HOVER = [HOVER_RING, 'hover:z-10', 'data-[lift=true]:-translate-y-0.5 data-[lift=true]:scale-105'].join(' ')
+// La de la mano se eleva con `motion` (`data-lift`, en `HAND_CARD`): acá sólo el borde y que quede por delante.
+export const HAND_CARD_HOVER = [HOVER_RING, 'hover:z-40!'].join(' ')
 
 /**
  * Mantener apretada una carta del campo (o el deck) mientras se espera la retención (`HOLD_MS` de `use-mat-drag.ts`, que pone `data-holding` por el DOM): se hunde de a poco, como al apretarla.
  * Mientras dura le gana a los otros movimientos de la carta (el latido del Target, un destello): es lo que se está tocando. Con el movimiento reducido no se hunde: la jugada (o el menú) ya lo dice.
  */
-export const HOLD_PRESS = 'motion-safe:data-[holding=true]:animate-hold-press!'
-
-/**
- * Las transiciones de una carta de la mesa: el giro al cambiar de posición, el brillo y, para elevarse, `translate` y `scale` (propiedades individuales: no pisan el `transform` de la rotación de una carta
- * en defensa ni los vuelos). Sin `box-shadow`: el aro de un brillo cambia de una (con cada pregunta del núcleo cambian muchas cartas a la vez, y una transición de sombra corre en el hilo principal);
- * `filter` sí transiciona, que lo compone el compositor. Quien sabe qué más anima (la mano tiene su propio ritmo) escribe la suya entera.
- */
-export const CARD_TRANSITION =
-  '[transition:transform_var(--motion-duration)_var(--ease-snap),translate_var(--motion-duration)_var(--ease-snap),scale_var(--motion-duration)_var(--ease-snap),filter_var(--motion-duration)_var(--ease-out)]'
+export const HOLD_PRESS = 'motion-safe:data-[holding=true]:anim-hold-press!'
 
 interface FxFrameProps {
   tone: FxTone
@@ -132,7 +128,7 @@ export function FxFrame({ tone, orbit = true, shine = false, fine = false }: FxF
       data-fx="frame"
       data-orbit={orbit ? undefined : 'false'}
       data-shine={shine ? 'true' : undefined}
-      className={cx('fx-frame animate-fx-frame-in motion-reduce:animate-none', fine && '[box-shadow:inset_0_0_0_1.5px_rgb(var(--fx-rgb)/0.9),inset_0_0_12px_1px_rgb(var(--fx-rgb)/0.45)]!')}
+      className={cx('fx-frame anim-fx-frame-in motion-reduce:anim-none', fine && '[box-shadow:inset_0_0_0_1.5px_rgb(var(--fx-rgb)/0.9),inset_0_0_12px_1px_rgb(var(--fx-rgb)/0.45)]!')}
       style={fxVars(tone)}
     >
       {/* La luz que gira va en su propio elemento (el aro quieto, el degradé que gira adentro con `rotate`): así la anima el compositor y la mesa no recalcula estilos en cada cuadro. */}
@@ -141,15 +137,30 @@ export function FxFrame({ tone, orbit = true, shine = false, fine = false }: FxF
   )
 }
 
+/**
+ * La luz de la carta que resuelve su eslabón (#70; Gastón, 2026-12-18: «Tus colores»): el ámbar de `act`, más grande, alrededor de la carta; aparece y crece en 200 ms con `motion`
+ * (`anim-chain-solve-in`; con movimiento reducido, sólo aparece). Va detrás de la carta, en su lugar (`className`: el de la carta, acostada o parada), porque la carta recorta lo que se le sale.
+ * Con «Livianos», sólo el borde. Decorativa: el eslabón ya va en el nombre de la carta.
+ */
+export function SolveGlow({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-chain-solve=""
+      className={cx('pointer-events-none z-5 anim-chain-solve-in [box-shadow:0_0_0_4px_rgb(var(--warning-rgb)),0_0_36px_12px_rgb(var(--warning-rgb)/0.8)] fx-lite:[box-shadow:0_0_0_4px_rgb(var(--warning-rgb))]', className)}
+    />
+  )
+}
+
 /** El número de orden de una carta elegida eligiendo varias, arriba a la derecha y sobre su marco: blanco sobre oscuro (`PickGrid`, `PileViewer`). */
 export const PICK_ORDER = 'absolute right-0.5 top-0.5 z-4 grid h-5 min-w-5 place-items-center rounded-full bg-background/85 px-1 text-micro font-bold leading-none tabular-nums text-white'
 
 /**
  * El latido de un material elegido (en el campo y en la hoja de elegir cartas): un disco violeta y magenta de 1,2 cartas (el de Master Duel; 1,5 en el celular, donde la carta mide 30 a 50 px), una capa quieta que sólo cambia su opacidad
- * (de 1 a 0,25, en una curva suave). En Master Duel late a 8 Hz; acá a 1,25 Hz (`--animate-fx-material`), porque más de tres destellos por segundo no van, y de bajo contraste (un disco suave, no un
+ * (de 1 a 0,25, en una curva suave). En Master Duel late a 8 Hz; acá a 1,25 Hz (`anim-fx-material`), porque más de tres destellos por segundo no van, y de bajo contraste (un disco suave, no un
  * parpadeo): no se confunde con el foco ni con la elegida común (celeste). Con «Livianos», quieto; con movimiento reducido, nada.
  */
-export const MATERIAL_MARK = 'pointer-events-none absolute inset-x-0 top-1/2 z-3 aspect-square -translate-y-1/2 scale-150 min-[1101px]:scale-120 rounded-full bg-radial from-fx-material-brillo/90 via-fx-material/75 via-45% to-transparent to-75% mix-blend-plus-lighter animate-fx-material fx-lite:animate-none fx-lite:mix-blend-normal motion-reduce:hidden'
+export const MATERIAL_MARK = 'pointer-events-none absolute inset-x-0 top-1/2 z-3 aspect-square -translate-y-1/2 scale-150 min-[1101px]:scale-120 rounded-full bg-radial from-fx-material-brillo/90 via-fx-material/75 via-45% to-transparent to-75% mix-blend-plus-lighter anim-fx-material fx-lite:anim-none fx-lite:mix-blend-normal motion-reduce:hidden'
 
 /** Las cuatro esquinas de la mira. */
 const BRACKETS = [
@@ -167,15 +178,15 @@ export function TargetMark() {
   return (
     // Se recorta sola (la carta marcada deja ver su aro, que sale de ella: `fx-ring`), con la caja de la carta: lo que cae girando y la onda no se salen.
     <span role="img" aria-label={t('practice.card.targetMark')} data-fx="target" className="pointer-events-none absolute inset-0 z-3 overflow-hidden" style={fxVars('red')}>
-      <span className="absolute inset-0 animate-fx-lock motion-reduce:animate-none">
+      <span className="absolute inset-0 anim-fx-lock motion-reduce:anim-none">
         <span className="absolute inset-0 bg-[radial-gradient(circle,rgb(var(--fx-rgb)/0.34),transparent_72%)]" />
         {BRACKETS.map((corner) => (
           <span key={corner} className={cx('absolute aspect-square w-[22%] border-[color:rgb(var(--fx-rgb))] drop-shadow-[0_0_3px_rgb(var(--fx-rgb))]', corner)} />
         ))}
         <span className="fx-crosshair absolute left-1/2 top-1/2 aspect-square w-[64%] -translate-x-1/2 -translate-y-1/2" />
-        <span className="absolute left-1/2 top-1/2 aspect-square w-[46%] -translate-x-1/2 -translate-y-1/2 animate-fx-spin rounded-full border-2 border-dashed border-[color:rgb(var(--fx-rgb))] motion-reduce:animate-none" />
+        <span className="absolute left-1/2 top-1/2 aspect-square w-[46%] -translate-x-1/2 -translate-y-1/2 anim-fx-spin rounded-full border-2 border-dashed border-[color:rgb(var(--fx-rgb))] motion-reduce:anim-none" />
         <span className="absolute left-1/2 top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:rgb(var(--fx-rgb))] shadow-[0_0_8px_3px_rgb(var(--fx-rgb)/0.9)]" />
-        <span className="absolute left-1/2 top-1/2 aspect-square w-[56%] -translate-x-1/2 -translate-y-1/2 animate-fx-ping rounded-full border-2 border-[color:rgb(var(--fx-rgb))] motion-reduce:hidden" />
+        <span className="absolute left-1/2 top-1/2 aspect-square w-[56%] -translate-x-1/2 -translate-y-1/2 anim-fx-ping rounded-full border-2 border-[color:rgb(var(--fx-rgb))] motion-reduce:hidden" />
       </span>
     </span>
   )
@@ -198,6 +209,23 @@ const MEDAL_RING = Array.from({ length: 12 }, (_, i) => i * 30)
 const MEDAL_STEP_PX = 24
 const MEDAL_OUT_MS = 220
 const medalOffsets = (medals: readonly ChainMedal[]) => new Map(medals.map((medal, i) => [medal.number, (i - (medals.length - 1) / 2) * MEDAL_STEP_PX]))
+/** Cómo se mueve un medallón (`useTween`, con `motion`): entra creciendo desde 0,75 con opacidad, se corre con `translate` y, al romperse, crece y se apaga. */
+const MEDAL_PROPS = ['translate', 'scale', 'opacity'] as const
+const MEDAL_TWEEN: Tween = { ms: 200, ease: EASE_OUT, from: () => ({ scale: '0.75', opacity: '0' }) }
+
+/** El lugar de un medallón: corrido `x` px y, si se va, roto (crece y se apaga). La posición va en una variable, así `motion` la anima y al terminar mandan las clases. */
+function MedalSlot({ x, out, ...rest }: { x: number; out: boolean } & Omit<ComponentProps<'span'>, 'className' | 'style'>) {
+  const ref = useTween<HTMLSpanElement>(`${x}:${out}`, MEDAL_PROPS, MEDAL_TWEEN)
+
+  return (
+    <span
+      ref={ref}
+      {...rest}
+      style={{ '--medal-x': `${x}px` } as CSSProperties}
+      className={cx('relative col-start-1 row-start-1 size-9 translate-x-(--medal-x)', out ? 'scale-125 opacity-0' : 'scale-100 opacity-100')}
+    />
+  )
+}
 
 /**
  * Los medallones de la cadena (Master Duel, al resolver): uno por eslabón, centrados en el lugar donde se activó (la casilla, aunque quede vacía; la pila; la mano: quien lo usa pone
@@ -208,7 +236,7 @@ const medalOffsets = (medals: readonly ChainMedal[]) => new Map(medals.map((meda
  * (`aria-hidden`): el eslabón va en el nombre de la carta (`chainLinkLabel`). Se van del último al primero, a medida que se resuelven (`medalsOf`).
  * - **Suave** (Gastón: «la animación de las cadenas debe ser smooth»): cada uno entra creciendo con opacidad y, al resolverse, se rompe (crece y se apaga, `MEDAL_OUT_MS`) en vez
  *   de desaparecer; los que quedan en el mismo lugar se reacomodan con `translate` (cada uno, en su lugar por número), sin saltar. El último de un lugar sale igual si quien lo usa
- *   lo envuelve en `Presence` (`useLeaving`). Sólo `translate`/`scale`/`opacity`; con movimiento reducido, sólo la opacidad.
+ *   lo envuelve en `Presence` (`useLeaving`). Se mueve con `motion` (`MedalSlot`; Gastón: nada de CSS pelado): sólo `translate`/`scale`/`opacity`; con movimiento reducido, sólo la opacidad.
  */
 export function ChainBadge({ medals }: { medals: readonly ChainMedal[] }) {
   const closing = useLeaving()
@@ -240,19 +268,16 @@ export function ChainBadge({ medals }: { medals: readonly ChainMedal[] }) {
       className="pointer-events-none absolute inset-0 z-11 grid place-items-center"
     >
       {shown.map(({ number, voided, resolving, x, out }) => (
-        <span
+        <MedalSlot
           key={number}
+          x={x}
+          out={out}
           {...(out ? { 'data-chain-medal-leaving': number } : { 'data-chain-medal': number })}
           {...(resolving && !out ? { 'data-resolving': '' } : {})}
           {...(voided ? { 'data-voided': '' } : {})}
-          style={{ translate: `${x}px 0` }}
-          className={cx(
-            'relative col-start-1 row-start-1 size-9 transition-[translate,scale,opacity] duration-200 ease-out starting:scale-75 starting:opacity-0 motion-reduce:transition-opacity',
-            out && 'scale-125 opacity-0',
-          )}
         >
-          {/* Al quedar negado, el medallón parpadea cuatro veces (`animate-chain-void`) tras un destello celeste corto, encima (Master Duel lo da azul `#1300ff`, que sobre el carbón no se ve). */}
-          <span className={cx('grid size-full place-items-center motion-reduce:animate-none', !out && (voided ? 'animate-chain-void' : resolving ? 'animate-chain-resolve' : 'animate-chain-wait'))}>
+          {/* Al quedar negado, el medallón parpadea cuatro veces (`anim-chain-void`) tras un destello celeste corto, encima (Master Duel lo da azul `#1300ff`, que sobre el carbón no se ve). */}
+          <span className={cx('grid size-full place-items-center motion-reduce:anim-none', !out && (voided ? 'anim-chain-void' : resolving ? 'anim-chain-resolve' : 'anim-chain-wait'))}>
             <svg viewBox="0 0 40 40" className="absolute inset-0 size-full overflow-visible">
               <circle cx={20} cy={20} r={18} className="fill-background" />
               {MEDAL_RING.map((angle, i) =>
@@ -266,12 +291,12 @@ export function ChainBadge({ medals }: { medals: readonly ChainMedal[] }) {
             </svg>
             <span className="relative text-lead font-extrabold leading-none tabular-nums text-white text-shadow-md text-shadow-chain-glow">{number}</span>
             {/* Al resolver, el brillo corto (Master Duel: +0,2 en 100 ms): la opacidad de una capa, sin `filter`. */}
-            {resolving && !voided && !out ? <span data-chain-glint="" className="absolute inset-0 animate-chain-glint bg-radial from-white/25 from-30% to-transparent to-70% fx-lite:hidden motion-reduce:hidden" /> : null}
+            {resolving && !voided && !out ? <span data-chain-glint="" className="absolute inset-0 anim-chain-glint bg-radial from-white/25 from-30% to-transparent to-70% fx-lite:hidden motion-reduce:hidden" /> : null}
           </span>
-          {voided && !out ? <span data-chain-void-flash="" className="absolute -inset-2 animate-chain-void-flash bg-radial from-chain-glow from-30% to-transparent to-70% fx-lite:hidden motion-reduce:hidden" /> : null}
+          {voided && !out ? <span data-chain-void-flash="" className="absolute -inset-2 anim-chain-void-flash bg-radial from-chain-glow from-30% to-transparent to-70% fx-lite:hidden motion-reduce:hidden" /> : null}
           {/* Al quedar negado, el corte (un flipbook) pasa por donde queda la tacha. */}
           {voided && !out ? <Flipbook book={CUT} className="absolute -inset-2" /> : null}
-        </span>
+        </MedalSlot>
       ))}
     </span>
   )
@@ -300,8 +325,6 @@ const BADGE_MARK = { level: '★', rank: 'R', link: 'LINK' } as const
 
 /** Lo que tarda la ficha de arriba en aparecer con su carta: lo que tarda la carta que viene volando en tocar su casilla (`LANDING_AT`); el ATK/DEF, 70 ms después. */
 const STAT_ARRIVAL_MS = Math.round(FLIGHT_MS * LANDING_AT)
-const BADGE_ARRIVAL: CSSProperties = { animationDelay: `${STAT_ARRIVAL_MS}ms` }
-const STAT_ARRIVAL: CSSProperties = { animationDelay: `${STAT_ARRIVAL_MS + 70}ms` }
 
 /** El Nivel, Rango o LINK impreso de una carta para su ficha («Nivel 4», «Rango 4», «LINK-2»; `printedBadge`), o null: en la mesa no va (sólo mientras se elige, `StatTag`). */
 export function levelText(card: ApiCardReference | null | undefined): string | null {
@@ -318,8 +341,8 @@ const SHIFT_TONE = { up: 'text-success-soft', down: 'text-danger-soft' } as cons
  * un Link, sólo el ATK. Nada más va sobre la carta: la ficha (`badge`: ★ Nivel, R Rango o LINK) sale de la mesa y vive en la ficha de la carta (`levelText`); vuelve, arriba y al centro, sólo mientras se
  * elige (la de `pickStatsOf`, o la casilla con `data-pick`: Sacrificios y materiales de la mesa manual), que es cuando el Nivel decide. No cambian la caja de la carta ni la de la casilla. El número que
  * cambió respecto del impreso (`printed`, sólo los de ahora), en menta si subió y en rojo claro si bajó; un «?» y la mesa manual, sin color. La DEF que no cambió, apagada. Sólo se mira (`aria-hidden`): lo
- * que se lee va en el nombre de la carta (`statLabel`, `pickStatLabel`). Se monta con la carta (también sin `stat`) y entra cuando la carta llega volando a su casilla (`animate-chip-drop`,
- * `animate-chip-rise` 70 ms después); con movimiento reducido, quietas.
+ * que se lee va en el nombre de la carta (`statLabel`, `pickStatLabel`). Se monta con la carta (también sin `stat`) y entra cuando la carta llega volando a su casilla (`anim-chip-drop`,
+ * `anim-chip-rise` 70 ms después); con movimiento reducido, quietas.
  */
 export function StatTag({ stat, className }: { stat: PickStat | null; className?: string }) {
   const badge = stat?.badge
@@ -328,12 +351,12 @@ export function StatTag({ stat, className }: { stat: PickStat | null; className?
 
   return (
     <>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[16%] z-11 grid justify-items-center animate-chip-drop motion-reduce:animate-none" style={BADGE_ARRIVAL}>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[16%] z-11 grid justify-items-center anim-chip-drop motion-reduce:anim-none" data-anim-delay={STAT_ARRIVAL_MS}>
         {badge ? (
           <span data-stat-badge={badge.kind} className={cx(STAT_CHIP, stat.resting ? 'hidden in-data-[pick=true]:block' : 'block')}>{`${BADGE_MARK[badge.kind]}\u2009${badge.value}`}</span>
         ) : null}
       </span>
-      <span aria-hidden="true" className={cx('pointer-events-none absolute inset-x-0 bottom-0 z-11 grid justify-items-center animate-chip-rise motion-reduce:animate-none', className)} style={STAT_ARRIVAL}>
+      <span aria-hidden="true" className={cx('pointer-events-none absolute inset-x-0 bottom-0 z-11 grid justify-items-center anim-chip-rise motion-reduce:anim-none', className)} data-anim-delay={STAT_ARRIVAL_MS + 70}>
         {stat ? (
           <span data-pick-stat="" className={cx(STAT_CHIP, 'block')}>
             <span data-shift={atkShift ?? undefined} className={cx(atkShift && SHIFT_TONE[atkShift])}>{stat.attack}</span>
@@ -359,7 +382,7 @@ export const tallyLabel = (name: string, tally: TallyView | null | undefined) =>
 /**
  * El número que cuenta una carta (Angelechy Shatranga en las Mágicas y Trampas, Nibiru en tu mano: `tally.ts`), arriba a la derecha (los contadores van a la izquierda), en carbón como la placa del
  * ATK/DEF y derecho también en el campo del rival. Al llegar a su umbral, en ámbar con su aro: «ojo», el rival ya no puede (Shatranga) o vos ya podés (Nibiru). Cada número nuevo entra con un rebote
- * corto (`animate-pop`: la `key` es el número); con movimiento reducido, quieto. Sólo se mira: lo que se lee va en el nombre de la carta (`tallyLabel`).
+ * corto (`anim-pop`: la `key` es el número); con movimiento reducido, quieto. Sólo se mira: lo que se lee va en el nombre de la carta (`tallyLabel`).
  */
 export function TallyChip({ tally }: { tally: TallyView }) {
   const reached = tally.count >= tally.limit
@@ -370,7 +393,7 @@ export function TallyChip({ tally }: { tally: TallyView }) {
       aria-hidden="true"
       data-tally={tally.count}
       data-tally-reached={reached ? 'true' : 'false'}
-      className={cx('pointer-events-none absolute right-0.5 top-0.5 z-2 grid h-4.5 min-w-4.5 animate-pop place-items-center bg-background/92 px-0.5 text-micro font-extrabold leading-none tabular-nums motion-reduce:animate-none', reached ? 'text-warning-soft ring-2 ring-warning' : 'text-foreground ring-1 ring-border-subtle')}
+      className={cx('pointer-events-none absolute right-0.5 top-0.5 z-2 grid h-4.5 min-w-4.5 anim-pop place-items-center bg-background/92 px-0.5 text-micro font-extrabold leading-none tabular-nums motion-reduce:anim-none', reached ? 'text-warning-soft ring-2 ring-warning' : 'text-foreground ring-1 ring-border-subtle')}
     >
       {tally.count}
     </span>
@@ -385,10 +408,10 @@ const STAT_SEPARATOR = '/'
 
 /**
  * El arte de una carta cuyo eslabón quedó negado o sin efecto (Gastón: «una carta negada debe verse gris parpadeando»), mientras se ve el aviso de la cadena: en escala de grises y con el pulso
- * de opacidad de `animate-fx-void` (1 s el ciclo: se ve latir en los 1,2 s del aviso y queda lejos de los 3 destellos por segundo de WCAG 2.3.1). Con movimiento reducido queda gris y quieta. Va en
+ * de opacidad de `anim-fx-void` (1 s el ciclo: se ve latir en los 1,2 s del aviso y queda lejos de los 3 destellos por segundo de WCAG 2.3.1). Con movimiento reducido queda gris y quieta. Va en
  * el arte y no en la carta: no le pisa las animaciones (destello, mira, retención), ni el aro, ni el giro 3D, y no cambia su caja. Lo que pasó lo dice el nombre (`chainLinkLabel`) y la insignia tachada.
  */
-export const VOIDED_ART = 'grayscale motion-safe:animate-fx-void'
+export const VOIDED_ART = 'grayscale motion-safe:anim-fx-void'
 
 /** Adónde salen las chispas de una invocación (en rem, desde el centro de la zona): un hexágono. */
 const SPARKS = [
@@ -408,21 +431,22 @@ export const landingDelay = (flies: boolean, dropped: boolean) => (flies ? Math.
  * Especial celeste, Fusión violeta, Sincronía blanca, Xyz azul, Enlace verde agua) y chispas, cuando la carta, que viene volando, toca la zona (`LANDING_AT` del vuelo).
  */
 export function LandingBurst({ tone, flies, dropped = false }: { tone: LandingTone; flies: boolean; /** La carta esperaba levantada ahí y cae (`dropFrames`): el golpe, cuando toca. */ dropped?: boolean }) {
-  // El retraso va en línea en cada pieza: una variable en el token de la animación se resolvería en la raíz, no acá.
-  const delay = (extra = 0): CSSProperties => ({ animationDelay: `${landingDelay(flies, dropped) + extra}ms` })
+  // El retraso va en cada pieza (`data-anim-delay`, ms).
+  const delay = (extra = 0) => landingDelay(flies, dropped) + extra
 
   return (
     <span aria-hidden="true" data-fx="landing" data-tone={tone} className="pointer-events-none absolute inset-0 z-4 motion-reduce:hidden" style={fxVars(LANDING_TONE[tone])}>
-      <span className="absolute inset-0 animate-fx-flash bg-[radial-gradient(circle,rgb(255_255_255/0.95),rgb(var(--fx-rgb)/0.75)_35%,transparent_72%)]" style={delay()} />
+      <span className="absolute inset-0 anim-fx-flash bg-[radial-gradient(circle,rgb(255_255_255/0.95),rgb(var(--fx-rgb)/0.75)_35%,transparent_72%)]" data-anim-delay={delay()} />
       {/* El golpe: un aro lima que se abre desde la casilla cuando la carta la toca, y detrás otro del color de cómo llegó. */}
-      <span className="absolute inset-0 animate-fx-shock border-[3px] border-info bg-[radial-gradient(closest-side,transparent_60%,rgb(var(--info-rgb)/0.4))] opacity-0" style={delay()} />
+      <span className="absolute inset-0 anim-fx-shock border-[3px] border-info bg-[radial-gradient(closest-side,transparent_60%,rgb(var(--info-rgb)/0.4))] opacity-0" data-anim-delay={delay()} />
       {/* Con «Livianos», menos destellos a la vez: sin el segundo aro ni las chispas. */}
-      <span className="absolute inset-0 animate-fx-shock border-2 opacity-0 border-[color:rgb(var(--fx-rgb))] bg-[radial-gradient(closest-side,transparent_60%,rgb(var(--fx-rgb)/0.4))] fx-lite:hidden" style={delay(110)} />
+      <span className="absolute inset-0 anim-fx-shock border-2 opacity-0 border-[color:rgb(var(--fx-rgb))] bg-[radial-gradient(closest-side,transparent_60%,rgb(var(--fx-rgb)/0.4))] fx-lite:hidden" data-anim-delay={delay(110)} />
       {SPARKS.map(([x, y]) => (
         <span
           key={`${x}:${y}`}
-          className="absolute left-1/2 top-1/2 -ml-2 -mt-2 size-4 animate-fx-spark bg-[radial-gradient(circle,#fff_20%,rgb(var(--fx-rgb)/0.8)_40%,transparent_70%)] opacity-0 fx-lite:hidden"
-          style={{ ...delay(), '--dx': `${x}rem`, '--dy': `${y}rem` } as CSSProperties}
+          className="absolute left-1/2 top-1/2 -ml-2 -mt-2 size-4 anim-fx-spark bg-[radial-gradient(circle,#fff_20%,rgb(var(--fx-rgb)/0.8)_40%,transparent_70%)] opacity-0 fx-lite:hidden"
+          data-anim-delay={delay()}
+          style={{ '--dx': `${x}rem`, '--dy': `${y}rem` } as CSSProperties}
         />
       ))}
     </span>
@@ -487,7 +511,7 @@ function showArtAtOnce(face: HTMLElement): () => void {
     if (image.naturalWidth > 0) {
       image.style.transition = 'none'
       image.style.opacity = '1'
-      for (const placeholder of face.querySelectorAll<HTMLElement>('[class*="animate-shimmer"]')) placeholder.style.visibility = 'hidden'
+      for (const placeholder of face.querySelectorAll<HTMLElement>('[class*="anim-shimmer"]')) placeholder.style.visibility = 'hidden'
     }
 
     face.style.removeProperty('visibility')
@@ -510,7 +534,7 @@ function showArtAtOnce(face: HTMLElement): () => void {
  * La carta grande sale de su carta (Gastón, 2026-10-21: «animaciones y transiciones suaves y fluidas»; la idea de YGOPocket, la carta grande unida a la suya):
  * cada carta que se ve en la mesa (`origin`) arranca encima de ella, de su tamaño y con su giro (la del rival, de cabeza), y viaja al centro en
  * `SPOTLIGHT_TRAVEL_MS` con la curva de lo que viaja; el cartel, los nombres, el efecto y la que no tiene de dónde salir aparecen en la segunda mitad, y el
- * resplandor y la onda esperan a que llegue. El CSS de la carta (`animate-card-activate-*`) queda sólo para la espera y la salida: `--stage-entered` le saca la
+ * resplandor y la onda esperan a que llegue. El CSS de la carta (`anim-card-activate-*`) queda sólo para la espera y la salida: `--stage-entered` le saca la
  * entrada. Sin ninguna carta a la vista (o con movimiento reducido) no se toca nada: aparecen en el centro como siempre.
  */
 function useStageTravel(rootRef: RefObject<HTMLDivElement | null>, origin: SpotlightProps['origin']) {
@@ -553,13 +577,13 @@ function useStageTravel(rootRef: RefObject<HTMLDivElement | null>, origin: Spotl
 
     for (const text of root.querySelectorAll<HTMLElement>('[data-stage-text]')) animations.push(playFrames(text, [{ opacity: 0 }, { opacity: 1 }], SPOTLIGHT_TRAVEL_MS / 2, appear))
     // El resplandor y la onda del centro, cuando la carta llega (con relleno hacia atrás o de base transparentes: no se ven mientras esperan).
-    for (const glow of glows) glow.style.animationDelay = `${SPOTLIGHT_TRAVEL_MS}ms`
+    for (const glow of glows) glow.setAttribute('data-anim-delay', String(SPOTLIGHT_TRAVEL_MS))
 
     // Todo vuelve a como estaba (en desarrollo, React monta dos veces: la segunda mide la carta quieta, no a mitad del viaje).
     return () => {
       for (const animation of animations) animation.cancel()
       for (const restore of restores) restore()
-      for (const glow of glows) glow.style.removeProperty('animation-delay')
+      for (const glow of glows) glow.removeAttribute('data-anim-delay')
       root.style.removeProperty('--stage-entered')
     }
     // Sólo al aparecer: el nombre que llega después (la carta del rival) no la hace viajar de nuevo.
@@ -618,10 +642,10 @@ export function Spotlight({ kind, cards, caption, detail, flip = false, linger =
       className={cx('pointer-events-none grid place-items-center overflow-hidden @container', className, detail && 'max-sm:bottom-auto max-sm:h-[var(--stage-room,100%)] max-sm:items-end max-sm:pb-2')}
       style={fxVars(tone)}
     >
-      <span data-stage-glow className="absolute left-1/2 top-1/2 aspect-square w-[min(100cqw,30rem)] -translate-x-1/2 -translate-y-1/2 animate-fx-stage rounded-full bg-[radial-gradient(circle,rgb(var(--fx-rgb)/0.6),rgb(var(--fx-rgb)/0.18)_42%,transparent_68%)] motion-reduce:hidden" />
-      <span data-stage-glow className="absolute left-1/2 top-1/2 aspect-square w-[min(56cqw,14rem)] -translate-x-1/2 -translate-y-1/2 animate-fx-shock rounded-full border-[3px] border-[color:rgb(var(--fx-rgb))] opacity-0 motion-reduce:hidden" />
+      <span data-stage-glow className="absolute left-1/2 top-1/2 aspect-square w-[min(100cqw,30rem)] -translate-x-1/2 -translate-y-1/2 anim-fx-stage rounded-full bg-[radial-gradient(circle,rgb(var(--fx-rgb)/0.6),rgb(var(--fx-rgb)/0.18)_42%,transparent_68%)] motion-reduce:hidden" />
+      <span data-stage-glow className="absolute left-1/2 top-1/2 aspect-square w-[min(56cqw,14rem)] -translate-x-1/2 -translate-y-1/2 anim-fx-shock rounded-full border-[3px] border-[color:rgb(var(--fx-rgb))] opacity-0 motion-reduce:hidden" />
       {/* En el celular el efecto escrito va al lado de la carta, no debajo: el conjunto entra arriba de la fila del medio. */}
-      <div className={cx('relative motion-reduce:animate-none', detail ? 'animate-card-activate-read max-sm:flex max-sm:items-start max-sm:gap-2' : linger ? 'animate-card-activate-linger' : 'animate-card-activate-center')}>
+      <div className={cx('relative motion-reduce:anim-none', detail ? 'anim-card-activate-read max-sm:flex max-sm:items-start max-sm:gap-2' : linger ? 'anim-card-activate-linger' : 'anim-card-activate-center')}>
         {caption ? (
           <span data-stage-text className="absolute bottom-full left-1/2 mb-3 max-w-[88cqw] max-sm:mb-1.5 -translate-x-1/2 truncate whitespace-nowrap border border-[color:rgb(var(--fx-rgb)/0.9)] bg-background/90 px-3.5 py-1 text-micro font-bold text-foreground shadow-[0_0_18px_rgb(var(--fx-rgb)/0.5)]">
             {caption}
@@ -632,7 +656,7 @@ export function Spotlight({ kind, cards, caption, detail, flip = false, linger =
             <figure key={card.id} className={cx('m-0 grid justify-items-center gap-2', detail && 'max-sm:max-w-23', detail && shown.length === 1 ? STAGE_CARD_WIDTH_WITH_DETAIL : STAGE_CARD_WIDTH[shown.length])}>
               {/* Dos caras: la de adelante (la carta) y la de atrás (el dorso), que se muestra primero y se da vuelta en 3D. */}
               <div data-stage-card={card.id} className="relative aspect-[421/614] w-full [perspective:900px]">
-                <div className={cx('absolute inset-0 [transform-style:preserve-3d]', flip && 'animate-fx-flip-in motion-reduce:animate-none')}>
+                <div className={cx('absolute inset-0 [transform-style:preserve-3d]', flip && 'anim-fx-flip-in motion-reduce:anim-none')}>
                   <div className={cx(STAGE_FACE, '[backface-visibility:hidden]')}>
                     {card.back ? <span className={CARD_BACK} /> : <CardArt remoteUrl={card.art} name={card.name} className="block h-full w-full object-cover" />}
                     <FxFrame tone={tone} shine />

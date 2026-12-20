@@ -247,7 +247,8 @@ export interface AutoLink {
   itemsFor: (id: string, drop?: MatTarget) => AutoMenuItem[] | null
   phaseItems: AutoMenuItem[]
   endTurn: (() => void) | null
-  zonePick: { label: string; targets: MatTarget[]; onPick: (zone: MatSpot, index: number) => void } | null
+  /** `detail`: debajo de la frase en el celular, qué jugada la pidió y de qué carta (`zonePlayText`). */
+  zonePick: { label: string; detail?: string; targets: MatTarget[]; onPick: (zone: MatSpot, index: number) => void } | null
   /** `stats`: el ATK/DEF de ahora de tus monstruos del campo que se eligen (`pickStatsOf`), debajo de cada uno mientras se elige. `material`: se eligen materiales (`isMaterialPick`): las elegidas laten. */
   cardPick: { label: string; eligible: ReadonlySet<string>; chosen: readonly string[]; onToggle: (id: string) => void; done: { label: string; onSelect: () => void } | null; cancel: (() => void) | null; stats?: ReadonlyMap<string, PickStat>; material?: true } | null
   /** El ATK/DEF de ahora de tus monstruos boca arriba del campo, siempre (`fieldStatsOf`): la etiqueta de cada uno. Estable por valor: cambia sólo si cambia un número. */
@@ -514,6 +515,53 @@ export function distinctLabels<T extends { label: string; answer?: unknown }>(it
     seen.set(item.label, n)
     return { ...item, label: t('auto.play.numbered', { label: item.label, n }) }
   })
+}
+
+/** El verbo corto de cada jugada de nombre largo (la fila de la ficha del celular): las demás («Colocar», «Activar», «Atacar») ya son cortas. */
+const SHORT_PLAYS = [
+  ['practice.menu.normalSummon', 'auto.play.short.normalSummon'],
+  ['practice.menu.specialSummon', 'auto.play.short.specialSummon'],
+  ['practice.menu.pendulumSummon', 'auto.play.short.pendulumSummon'],
+  ['practice.menu.flipSummon', 'auto.play.short.flipSummon'],
+  ['practice.menu.activateEffect', 'auto.play.short.activateEffect'],
+  ['practice.menu.toAttack', 'auto.play.short.toAttack'],
+  ['practice.menu.toDefense', 'auto.play.short.toDefense'],
+] as const
+/** Qué dice «Elegí una casilla» debajo, por la jugada que la pidió: invocar (Normal, Especial o de Péndulo), colocar o activar. */
+const ZONE_PLAYS = [
+  ['practice.menu.normalSummon', 'auto.pick.zoneFor.summon'],
+  ['practice.menu.specialSummon', 'auto.pick.zoneFor.summon'],
+  ['practice.menu.pendulumSummon', 'auto.pick.zoneFor.summon'],
+  ['practice.menu.set', 'auto.pick.zoneFor.set'],
+  ['practice.menu.activate', 'auto.pick.zoneFor.activate'],
+] as const
+
+/** Una jugada numerada por `distinctLabels` («Invocación Especial 2»): su número (null sin número); null si no es esa jugada. */
+function numberOf(label: string, base: string): { n: string | null } | null {
+  if (label === base) return { n: null }
+  const rest = label.startsWith(`${base} `) ? label.slice(base.length + 1) : ''
+
+  return /^\d+$/.test(rest) ? { n: rest } : null
+}
+
+/**
+ * El nombre corto de una jugada para la fila de la ficha del celular (tres en un renglón a 360 px): «Invocación Normal» → «Invocar», «Activar efecto» → «Efecto»; una numerada conserva su número
+ * («Especial 2»). Lo que no está en la tabla (lo ya corto, el texto de un efecto) queda igual.
+ */
+export function shortPlayLabel(label: string): string {
+  for (const [long, short] of SHORT_PLAYS) {
+    const numbered = numberOf(label, t(long))
+
+    if (numbered) return numbered.n === null ? t(short) : t('auto.play.numbered', { label: t(short), n: numbered.n })
+  }
+  return label
+}
+
+/** Debajo de «Elegí una casilla» (celular): para qué jugada y de qué carta («para Invocar a Tri-Brigade Fraktall»); null si la jugada no saca la carta a una casilla. */
+export function zonePlayText(label: string, name: string): string | null {
+  const found = ZONE_PLAYS.find(([long]) => numberOf(label, t(long)) !== null)
+
+  return found ? t(found[1], { name }) : null
 }
 
 /**

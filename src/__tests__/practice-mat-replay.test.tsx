@@ -89,7 +89,7 @@ describe('la mesa de práctica', () => {
     expect(spotlight()).not.toHaveTextContent('Robás')
     expect(spotlight()?.querySelector('figcaption')).toHaveTextContent('Imperm')
     // Sale del deck: aparece de dorso y se da vuelta en 3D; la mano se enmarca porque recibió una carta.
-    expect(spotlight()?.querySelector('.animate-fx-flip-in')).not.toBeNull()
+    expect(spotlight()?.querySelector('.anim-fx-flip-in')).not.toBeNull()
     expect(document.querySelector('[data-fx="hand"]')).not.toBeNull()
 
     // De la mano al cementerio es la única jugada que no se muestra grande: la carta viaja a su pila, el paso queda en el registro y el centro se despeja.
@@ -153,7 +153,7 @@ describe('la mesa de práctica', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Zona de monstruo 1: elegir' }))
       const burst = zone('Zona de monstruo 1').querySelector('[data-fx="landing"]')
       expect(burst).toHaveAttribute('data-tone', 'normal')
-      expect(burst?.querySelector('span')?.style.animationDelay).toBe(`${Math.round(FLIGHT_MS * LANDING_AT)}ms`)
+      expect(burst?.querySelector('span')).toHaveAttribute('data-anim-delay', String(Math.round(FLIGHT_MS * LANDING_AT)))
       expect(zone('Zona de monstruo 2').querySelector('[data-fx="landing"]')).toBeNull()
 
       // Una fase nueva: la banda con su nombre y nada más, también de la End Phase a la Draw Phase (el turno nuevo no se escribe); en la práctica, siempre la tuya.
@@ -522,7 +522,7 @@ describe('la mesa de práctica', () => {
       const card = within(zone('Zona de monstruo 1')).getByRole('button', { name: 'Zeus, con 1 material' })
       const stack = stackIn('Zona de monstruo 1')!
 
-      expect(stack.children).toHaveLength(1)
+      expect(stack.firstElementChild!.children).toHaveLength(1)
       // La pila va antes que la carta (queda detrás) y es decoración: no se toca, no la leen y no es una carta para los vuelos.
       expect(stack.nextElementSibling).toBe(card)
       expect(stack).toHaveAttribute('aria-hidden', 'true')
@@ -539,13 +539,13 @@ describe('la mesa de práctica', () => {
       const { unmount } = render(<Harness initial={xyzWith(['card-1-1', 'card-2-1', 'card-4-1'])} />)
 
       const card = within(zone('Zona de monstruo 1')).getByRole('button', { name: 'Zeus, con 3 materiales' })
-      expect(stackIn('Zona de monstruo 1')!.children).toHaveLength(3)
+      expect(stackIn('Zona de monstruo 1')!.firstElementChild!.children).toHaveLength(3)
       // Un tramo por material, más el fondo del aro.
       expect(within(card).getByRole('img', { name: '3 materiales' }).querySelectorAll('circle')).toHaveLength(4)
       unmount()
 
       render(<Harness initial={xyzWith(['card-1-1', 'card-2-1', 'card-4-1', 'card-5-1'])} />)
-      expect(stackIn('Zona de monstruo 1')!.children).toHaveLength(3)
+      expect(stackIn('Zona de monstruo 1')!.firstElementChild!.children).toHaveLength(3)
       expect(within(zone('Zona de monstruo 1')).getByRole('img', { name: '4 materiales' })).toHaveTextContent('4')
     })
 

@@ -126,7 +126,7 @@ function RowDetail({ id, row, view, moversOf }: { id: string; row: MirrorRowData
   })
 
   return (
-    <div id={id} className="grid gap-3 px-1 pb-3 motion-safe:animate-step-in">
+    <div id={id} className="grid gap-3 px-1 pb-3 motion-safe:anim-step-in">
       <div className="grid gap-1" aria-busy={status === 'loading'}>
         <p className={cx(overline, 'm-0 text-center')}>{t('meta.compare.row.movers')}</p>
         {movers.length > 0 ? (
@@ -206,7 +206,7 @@ function SameRows({ rows, view, moversOf }: { rows: MirrorRowData[]; view: TurnV
         <Icon name="chevron-down" size={14} className={cx('shrink-0 text-soft transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-180')} />
       </button>
       {open ? (
-        <div id={panelId} className="motion-safe:animate-step-in">
+        <div id={panelId} className="motion-safe:anim-step-in">
           {rows.map((row) => (
             <MirrorRow key={row.key} row={row} view={view} moversOf={moversOf} />
           ))}

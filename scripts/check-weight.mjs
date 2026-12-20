@@ -11,7 +11,10 @@ import { gzipSync } from 'node:zlib'
 
 // Topes en KB (1 KB = 1024 bytes): lo medido el 2026-11-20 (inicio 349,4; duelo 1041,6 contando el wasm y no las copias en base64) más un 2 %, redondeado al KB.
 // El número sólo baja (la Fase 4 lo recorta); subirlo es una decisión que se le cuenta a Gastón, no un ajuste para que pase el CI.
-const BUDGET_KB = { inicio: 359, duelo: 1062 }
+// 2026-12-16: duelo de 1068 a 1069 por decisión de Gastón, para el cartel de fase con motion (#53), que quedaba a menos de 50 bytes del tope.
+// 2026-12-16: duelo de 1069 a 1070 por decisión de Gastón, para la escena de la cadena con motion (#54), que pasaba el tope por 0,1 KB.
+// 2026-12-18: duelo de 1070 a 1074 por decisión del dueño del proyecto, para pasar a motion lo que quedaba en CSS en el duelo (la mano propia y las cartas de la mesa).
+const BUDGET_KB = { inicio: 364, duelo: 1074 }
 
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
 const ASSETS = join(DIST, 'assets')

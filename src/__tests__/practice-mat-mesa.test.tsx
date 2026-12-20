@@ -71,10 +71,22 @@ describe('la mesa de práctica', () => {
     // La de la mano sube 14 px, derecho, por delante de las vecinas (el abanico las encima). No crece: la propiedad `scale` se aplica después del `transform: translate3d(x, …) rotate(…)` del abanico
     // y multiplicaba su desplazamiento `x` (Gastón: «se levanta mal, debe ser hacia arriba, no hacia el costado»); `translate`, que va por fuera, sube derecho.
     const handCard = within(hand()).getByRole('listitem', { name: 'Ash Blossom' })
-    expect(handCard).toHaveClass('hover:-translate-y-3.5', 'hover:z-40!', '[box-shadow:var(--card-shadow)]')
-    expect(handCard.className).not.toMatch(/(^|\s)hover:scale-/)
+    // Se eleva con `motion` (`data-lift`, que pone el mouse al entrar), no con `:hover` de CSS.
+    expect(handCard).toHaveClass('data-[lift=true]:-translate-y-3.5', 'hover:z-40!', '[box-shadow:var(--card-shadow)]')
+    expect(handCard.className).not.toMatch(/(^|\s)hover:(scale-|-translate-y-)/)
     expect(handCard.className).toContain('hover:[--card-shadow:0_10px_20px_rgba(0,0,0,0.5),0_0_0_1px_rgb(255_255_255/0.6),0_0_12px_rgb(255_255_255/0.2)]')
-    expect(handCard).toHaveClass('motion-reduce:hover:translate-y-0', 'data-[state=dragging]:hover:translate-y-0')
+    // Sin movimiento (así arrancan las pruebas) el mouse no la eleva; con movimiento, sí.
+    const reduced = window.matchMedia
+    expect(handCard).toHaveAttribute('data-lift', 'false')
+    fireEvent.pointerEnter(handCard)
+    expect(handCard).toHaveAttribute('data-lift', 'false')
+    fireEvent.pointerLeave(handCard)
+    window.matchMedia = ((query: string) => ({ ...reduced(query), matches: false })) as typeof window.matchMedia
+    fireEvent.pointerEnter(handCard)
+    expect(handCard).toHaveAttribute('data-lift', 'true')
+    fireEvent.pointerLeave(handCard)
+    expect(handCard).toHaveAttribute('data-lift', 'false')
+    window.matchMedia = reduced
 
     // La del campo, lo justo para no salirse de su casilla.
     tap(handCard)
@@ -82,8 +94,18 @@ describe('la mesa de práctica', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Zona de monstruo 1: elegir' }))
 
     const placed = within(zone('Zona de monstruo 1')).getByRole('button', { name: 'Ash Blossom' })
-    expect(placed).toHaveClass('hover:-translate-y-0.5', 'hover:scale-105', 'hover:z-10', '[box-shadow:var(--card-shadow)]')
-    expect(placed).toHaveClass('motion-reduce:hover:translate-y-0', 'motion-reduce:hover:scale-100', 'data-[dragging=true]:hover:translate-y-0', 'data-[dragging=true]:hover:scale-100')
+    expect(placed).toHaveClass('data-[lift=true]:-translate-y-0.5', 'data-[lift=true]:scale-105', 'hover:z-10', '[box-shadow:var(--card-shadow)]')
+    // Se eleva con `motion`, no con una transición de CSS; con el movimiento reducido, no se eleva.
+    expect(placed.className).not.toMatch(/\[transition:|transition-none|(^|\s)hover:(scale-|-translate-y-)/)
+    fireEvent.pointerEnter(placed)
+    expect(placed).toHaveAttribute('data-lift', 'false')
+    fireEvent.pointerLeave(placed)
+    window.matchMedia = (query: string) => ({ ...reduced(query), matches: false })
+    fireEvent.pointerEnter(placed)
+    expect(placed).toHaveAttribute('data-lift', 'true')
+    fireEvent.pointerLeave(placed)
+    expect(placed).toHaveAttribute('data-lift', 'false')
+    window.matchMedia = reduced
   })
 
   it('tocar una carta de la mano abre el menú, e invocarla la pone en la primera zona de monstruo', () => {
@@ -658,7 +680,7 @@ describe('la mesa de práctica', () => {
     expect(within(zone('Zona de monstruo 1')).getByRole('button', { name: 'Ash Blossom, en defensa' })).toBeInTheDocument()
     expect(within(status()).getByText('Invocación Especial de Ash Blossom en defensa')).toBeInTheDocument()
     // Ya estaba en la zona: el destello no espera ningún vuelo desde la mano, sólo que caiga ahí mismo (la pausa en lo alto y la caída, `dropFrames`).
-    expect(mz1.querySelector<HTMLElement>('[data-fx="landing"] span')?.style.animationDelay).toBe('110ms')
+    expect(mz1.querySelector<HTMLElement>('[data-fx="landing"] span')).toHaveAttribute('data-anim-delay', '110')
 
     // Soltada en una zona extra de monstruo, una carta de la mano no cae: esa zona es para lo que viene del Extra Deck.
     const emz1 = zone('Zona extra de monstruo 1')

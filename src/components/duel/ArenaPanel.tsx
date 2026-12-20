@@ -91,7 +91,7 @@ const dotted = (parts: string[]) =>
 function ArenaStatus({ children }: { children: ReactNode }) {
   return (
     <p className="m-0 flex items-center gap-2 text-micro text-muted" role="status">
-      <i aria-hidden="true" className="size-2 shrink-0 rounded-full bg-success motion-safe:animate-pulse" />
+      <i aria-hidden="true" className="size-2 shrink-0 rounded-full bg-success motion-safe:anim-pulse" />
       {children}
     </p>
   )
@@ -118,7 +118,7 @@ export function ArenaPanel({ rooms, busy, deckReady, onJoin }: ArenaPanelProps) 
         link={{
           label: (
             <>
-              <Icon name="refresh" size={16} className={cx('mr-1', refreshing && 'motion-safe:animate-spin')} />
+              <Icon name="refresh" size={16} className={cx('mr-1', refreshing && 'motion-safe:anim-spin')} />
               {t('duel.arena.refresh')}
             </>
           ),

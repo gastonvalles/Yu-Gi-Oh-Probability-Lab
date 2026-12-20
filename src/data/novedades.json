@@ -1,6 +1,215 @@
 {
   "entries": [
     {
+      "id": "2026-12-15-1-bots-eligen-blanco",
+      "date": "2026-12-15",
+      "tags": [
+        "mejora"
+      ],
+      "es": {
+        "title": "Los bots eligen mejor qué sacarte y cuándo interrumpirte",
+        "novedades": [
+          "Cuando un bot te saca o te niega una carta en tu turno, ahora va antes por la que busca, roba o Invoca que por un monstruo sin efecto del mismo ATK; y en cualquier turno, antes por la que puede sacarle o negarle cartas. Si esa carta ya activó su efecto este turno, deja de ser su prioridad.",
+          "Para gastar su última interrupción (una handtrap o un efecto que niega) en tu turno, ahora también mira cuántas cartas te quedan en la mano y tu cementerio: con tu mano vacía la usa antes, y contra una carta de la que ya tenés una copia en el cementerio o desterrada, la guarda."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [],
+        "ojo": [
+          "Es un ajuste fino: en las pruebas de 30 manos ningún bot perdió más duelos que antes, y Sky Striker ganó uno menos contra otro bot."
+        ]
+      },
+      "en": {
+        "title": "Bots choose better what to take from you and when to interrupt",
+        "novedades": [
+          "When a bot removes or negates one of your cards during your turn, it now goes for the one that searches, draws or Summons before a non-effect monster with the same ATK; and on any turn, for the one that can remove or negate its cards. If that card already activated its effect this turn, it stops being the priority.",
+          "To spend its last interruption (a handtrap or a negating effect) during your turn, it now also looks at how many cards you have left in hand and at your Graveyard: with your hand empty it uses it sooner, and against a card you already have a copy of in the Graveyard or banished, it holds it."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [],
+        "ojo": [
+          "It is a fine adjustment: in the 30-hand tests no bot lost more duels than before, and Sky Striker won one fewer against another bot."
+        ]
+      }
+    },
+    {
+      "id": "2026-12-14-2-genesys-al-dia",
+      "date": "2026-12-14",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "Genesys al día: las cartas nuevas ya se pueden usar",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Las cartas que salieron después de marzo, como Blue-Eyes White Dragon, the White Phantom Beast, ya se pueden agregar a un mazo Genesys y la sala de duelo ya no frena un mazo que las lleve.",
+          "Los puntos de Genesys se actualizaron con la lista oficial de hoy: cambiaron los puntos de varias cartas."
+        ],
+        "ojo": [
+          "La lista se actualiza a mano: si sale una carta nueva y todavía no te la deja usar, avisanos."
+        ]
+      },
+      "en": {
+        "title": "Genesys up to date: new cards are usable now",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Cards released after March, like Blue-Eyes White Dragon, the White Phantom Beast, can now be added to a Genesys deck, and the duel room no longer stops a deck that includes them.",
+          "Genesys points were refreshed from today's official list: several cards changed their points."
+        ],
+        "ojo": [
+          "The list is refreshed by hand: if a new card comes out and it still won't let you use it, let us know."
+        ]
+      }
+    },
+    {
+      "id": "2026-12-14-1-deshacer-seguido",
+      "date": "2026-12-14",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "Deshacer varias jugadas seguidas, sin trabarse",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "En el duelo automático, tocar Deshacer muchas veces seguidas dejaba la mesa «pensando» un buen rato: el motor rehacía la partida una vez por cada toque. Ahora vuelve directo a la jugada que pediste.",
+          "Mientras el motor rearma la partida, la mesa sigue mostrando lo de antes hasta que termina: las cartas del rival ya no se ven a medio armar ni pierden su imagen en el medio."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "Undo several plays in a row without freezing",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "In the automatic duel, tapping Undo many times in a row left the table \"thinking\" for a long while: the engine replayed the game once per tap. Now it goes straight to the play you asked for.",
+          "While the engine rebuilds the game, the table keeps showing what it had until it finishes: the rival's cards no longer show up half-rebuilt or lose their art in between."
+        ],
+        "ojo": []
+      }
+    },
+    {
+      "id": "2026-12-14-1-menu-carta-botones-fijos",
+      "date": "2026-12-14",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "Menú de la carta: los botones siempre a mano",
+        "novedades": [
+          "Tocá la miniatura de la carta en su menú (abierto o cerrado) y la ves en grande."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Las jugadas del menú de la carta ya no se esconden al abrir o cerrar el detalle: quedan abajo, al alcance del pulgar, y lo que se desplaza es el texto de la carta, aunque sea larguísimo."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "Card menu: buttons always at hand",
+        "novedades": [
+          "Tap the card thumbnail in its menu (open or closed) to see it full size."
+        ],
+        "comoSeUsa": [],
+        "arreglos": [
+          "The card menu's plays no longer hide when you open or close the details: they stay at the bottom, within thumb reach, and the card text scrolls instead, however long it is."
+        ],
+        "ojo": []
+      }
+    },
+    {
+      "id": "2026-12-14-1-mano-rival-sin-hueco",
+      "date": "2026-12-14",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "La mano del rival, pareja",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Al repartirse la mano del rival al empezar el duelo, a veces quedaba una carta sola a un costado y las demás amontonadas del otro, con un hueco en el medio. Ahora sus cartas quedan centradas y parejas."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "The rival's hand, evenly spaced",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "When the rival's hand was dealt at the start of a duel, one card could end up alone on one side with the rest bunched on the other, leaving a gap. Now their cards end up centered and evenly spaced."
+        ],
+        "ojo": []
+      }
+    },
+    {
+      "id": "2026-12-13-2-carta-buscada-de-frente",
+      "date": "2026-12-13",
+      "tags": [
+        "arreglo"
+      ],
+      "es": {
+        "title": "La carta que buscás se ve de frente en tu mano",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "Cuando una carta llegaba del deck a tu mano y enseguida se barajaba tu mano (por ejemplo, la que busca y revela Lunalight Gold Leo, o «A la mano» desde el visor del deck), a veces quedaba de dorso en tu propia mano. Ahora la ves de frente, como las demás."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "The card you search shows face-up in your hand",
+        "novedades": [],
+        "comoSeUsa": [],
+        "arreglos": [
+          "When a card came from your deck to your hand and your hand was shuffled right away (for example, the one Lunalight Gold Leo searches and reveals, or \"To hand\" from the deck viewer), it could stay face-down in your own hand. Now you see it face-up, like the rest."
+        ],
+        "ojo": []
+      }
+    },
+    {
+      "id": "2026-12-13-1-menu-carta-celular",
+      "date": "2026-12-13",
+      "tags": [
+        "mejora"
+      ],
+      "es": {
+        "title": "Menú de la carta en el celular, más bajo",
+        "novedades": [
+          "Al tocar una carta en el duelo automático, su menú sale abajo y bajo: ves el campo y tu mano, con la carta elegida levantada.",
+          "Todas las jugadas van en una sola fila con nombres cortos («Colocar», «Efecto», «Invocar»); la principal, en lima a la derecha.",
+          "Al elegir Invocar o Colocar, el menú se achica a una tira con «Cancelar» y te dice para qué es la casilla («para Invocar a…»)."
+        ],
+        "comoSeUsa": [
+          "Tocá una carta de tu mano o del campo.",
+          "Para leerla entera, tocá «detalle» o deslizá el menú hacia arriba; hacia abajo se achica de nuevo.",
+          "Para cerrarlo, deslizalo hacia abajo o tocá afuera."
+        ],
+        "arreglos": [
+          "El menú de la carta ya no es una ventana que tapa la mitad de abajo de la mesa, ni con «Menús flotantes» prendido."
+        ],
+        "ojo": []
+      },
+      "en": {
+        "title": "A lower card menu on phones",
+        "novedades": [
+          "When you tap a card in the automatic duel, its menu shows up low at the bottom: you still see the field and your hand, with the chosen card raised.",
+          "All plays fit in one row with short names (\"Set\", \"Effect\", \"Summon\"); the main one is lime, on the right.",
+          "When you pick Summon or Set, the menu shrinks to a strip with \"Cancel\" and tells you what the zone is for (\"to Summon…\")."
+        ],
+        "comoSeUsa": [
+          "Tap a card in your hand or on the field.",
+          "To read it in full, tap \"details\" or swipe the menu up; swipe down to shrink it again.",
+          "To close it, swipe it down or tap outside."
+        ],
+        "arreglos": [
+          "The card menu is no longer a window covering the bottom half of the mat, even with \"Floating menus\" on."
+        ],
+        "ojo": []
+      }
+    },
+    {
       "id": "2026-12-12-1-duelo-ya-no-se-traba",
       "date": "2026-12-12",
       "tags": [

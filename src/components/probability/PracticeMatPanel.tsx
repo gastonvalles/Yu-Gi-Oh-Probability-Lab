@@ -135,6 +135,7 @@ export const PracticeMatPanel = memo(function PracticeMatPanel({ steps, initial,
                     index={index + 1}
                     label={step.label}
                     divider={step.divider}
+                    turn={step.turn}
                     cards={step.cards}
                     after={step.after}
                     info={step.info}
@@ -447,6 +448,8 @@ interface StepTileProps {
   index: number
   label: string
   divider: boolean
+  /** El turno del duelo del paso (el automático); sin esto, el de la mesa de después. */
+  turn?: PanelStep['turn'] | undefined
   cards: PanelStep['cards']
   after: MatState
   /** `null` en la mano inicial. */
@@ -478,7 +481,7 @@ interface StepTileProps {
  * El botón es sólo el número y la frase (lo que se lee y lo que dicen las pruebas); su `::after` cubre la ficha entera, así se toca en cualquier lado y el foco la rodea. Es `memo`
  * con props estables: al avanzar un combo sólo cambian `active` y `past` de dos fichas.
  */
-const StepTile = memo(function StepTile({ index, label, divider, cards, after, info, arrows, tone, active, past, details, onSeek, nameOf, artOf, note, onNote, branch, onBranch }: StepTileProps) {
+const StepTile = memo(function StepTile({ index, label, divider, turn, cards, after, info, arrows, tone, active, past, details, onSeek, nameOf, artOf, note, onNote, branch, onBranch }: StepTileProps) {
   const ref = useRef<HTMLLIElement | null>(null)
   const originId = useId()
   const movesId = useId()
@@ -488,7 +491,8 @@ const StepTile = memo(function StepTile({ index, label, divider, cards, after, i
   // «Robar» ya dice que sale del deck.
   const origin = kind && kind !== 'draw' ? info?.origin ?? null : null
   const moves = boxed && active ? (info?.moves ?? []) : []
-  const phase = PHASES.find((entry) => entry.id === after.phase)?.name ?? after.phase
+  const phase = PHASES.find((entry) => entry.id === (turn ?? after).phase)?.name ?? (turn ?? after).phase
+  const context = turn ? t(turn.mine ? 'practice.steps.context' : 'practice.steps.contextRival', { turn: turn.turn, phase }) : t('practice.steps.context', { turn: after.turn, phase })
 
   // El paso actual se mantiene a la vista mientras un combo se reproduce solo: la lista se desplaza suave hasta él. Al abrirse la lista el paso
   // actual ya está activo y va de un salto (no se barre la lista entera); con movimiento reducido, siempre de un salto.
@@ -643,10 +647,10 @@ const StepTile = memo(function StepTile({ index, label, divider, cards, after, i
         {/* Angosta (la columna de la mesa, el celular), el tablero va abajo; ancha (el diálogo en una tableta), a la derecha, como en la referencia. */}
         <div className="grid gap-2.5 @min-[30rem]:grid-cols-[minmax(0,1fr)_15rem] @min-[30rem]:items-start">
           <div className="grid min-w-0 content-start gap-2.5">
-            {active ? <p className="m-0 animate-step-in text-micro font-semibold uppercase tracking-wide text-info-soft motion-reduce:animate-none">{t('practice.steps.context', { turn: after.turn, phase })}</p> : null}
+            {active ? <p className="m-0 anim-step-in text-micro font-semibold uppercase tracking-wide text-info-soft motion-reduce:anim-none">{context}</p> : null}
             {noted}
             {moves.length > 0 ? (
-              <div className="grid animate-step-in gap-2 border-t border-border-subtle pt-2.5 motion-reduce:animate-none">
+              <div className="grid anim-step-in gap-2 border-t border-border-subtle pt-2.5 motion-reduce:anim-none">
                 <p id={movesId} className="m-0 text-micro font-semibold uppercase tracking-wide text-soft">
                   {t('practice.moves.title')}
                 </p>

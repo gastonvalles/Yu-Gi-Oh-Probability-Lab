@@ -374,7 +374,7 @@ function UndoBar({ message, kind, onUndo, onExpire }: { message: string; kind: P
   return (
     <div
       role="status"
-      className="fixed inset-x-4 z-160 flex animate-toast-in items-center gap-3 rounded-card border border-tint/10 bg-surface-raised py-1.5 pl-4 pr-1.5 text-body text-foreground shadow-overlay motion-reduce:animate-none min-[1101px]:left-auto min-[1101px]:right-6 min-[1101px]:w-110"
+      className="fixed inset-x-4 z-160 flex anim-toast-in items-center gap-3 rounded-card border border-tint/10 bg-surface-raised py-1.5 pl-4 pr-1.5 text-body text-foreground shadow-overlay motion-reduce:anim-none min-[1101px]:left-auto min-[1101px]:right-6 min-[1101px]:w-110"
       style={{ bottom: `calc(env(safe-area-inset-bottom, 0px) + ${bottom}px + 0.75rem)` }}
     >
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{message}</span>

@@ -22,7 +22,8 @@ interface Swipe {
   samples: Array<readonly [number, number]>
 }
 
-export function useSwipeFold({ dir, onFold, follow }: { dir: 'down' | 'up'; onFold: (from: number) => void; follow?: (dy: number | null) => void }) {
+/** `onOpposite`: el gesto al revés (hacia arriba en una franja que baja), como en la ficha cerrada del celular: hacia abajo se cierra y hacia arriba se abre. Decide igual (`settleLowered`). */
+export function useSwipeFold({ dir, onFold, follow, onOpposite }: { dir: 'down' | 'up'; onFold: (from: number) => void; follow?: (dy: number | null) => void; onOpposite?: () => void }) {
   const swipe = useRef<Swipe | null>(null)
   const frame = useRef(0)
   const moved = useRef(false)
@@ -85,6 +86,7 @@ export function useSwipeFold({ dir, onFold, follow }: { dir: 'down' | 'up'; onFo
 
       end()
       if (active && (dir === 'down' ? settleLowered(false, dy, velocity, 0) : !settleLowered(true, dy, velocity, 0))) onFold(from)
+      else if (active && onOpposite && (dir === 'down' ? !settleLowered(true, dy, velocity, 0) : settleLowered(false, dy, velocity, 0))) onOpposite()
     },
     onPointerCancel: end,
     // Lo que deja un arrastre no es un toque: el clic que viene detrás se descarta.

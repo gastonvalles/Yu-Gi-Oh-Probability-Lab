@@ -2,6 +2,7 @@ import { animate } from 'motion/mini'
 import { createContext, createElement, useCallback, useContext, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefCallback } from 'react'
 
 import { bezier, EASE_OUT, EASE_OUT_BACK, EASE_SNAP, prefersReducedMotion } from './motion'
+import { namedOn } from './named-motion'
 
 /**
  * Lo que se cierra también sale (2026-10-21; Gastón: «animaciones y transiciones suaves y fluidas»): un menú, una hoja, un cajón o un diálogo sigue montado mientras hace
@@ -35,10 +36,13 @@ export const ENTRIES = {
 export type EntryName = keyof typeof ENTRIES
 type Frame = Readonly<Partial<Record<'opacity' | 'transform', string | number>>>
 
-/** La salida de cada entrada, por su nombre: su primer cuadro. `pop` todavía entra con su `@keyframes` de `index.css` (lo vigila `use-presence.test.tsx`). Lo que no está acá no se anima al salir. */
+/** La salida de cada entrada, por su nombre: su primer cuadro. `pop`, `veil-in` y `reveal` entran con su clase `anim-…` (`named-motion.ts`; lo vigila `use-presence.test.tsx`). Lo que no está acá no se anima al salir. */
 export const EXITS: Readonly<Record<string, Frame>> = {
   ...Object.fromEntries(Object.entries(ENTRIES).map(([name, { from }]) => [name, from])),
   pop: { opacity: 0, transform: 'scale(0.7)' },
+  // Las clases `anim-…` que entran con los cuadros de otra (`named-frames.ts`): el velo de un modal, con los del velo del cajón; el resultado de la calculadora, con los de `pop`.
+  'veil-in': { opacity: 0 },
+  reveal: { opacity: 0, transform: 'scale(0.7)' },
 }
 
 /** Lo que vale cada propiedad quieta (al terminar de entrar, o de donde arranca la salida). */
@@ -167,14 +171,14 @@ function useKept<T>(open: boolean, view: T) {
 
 /**
  * Arranca la salida de cada raíz y de sus hijos directos (ahí van el velo y el panel) y devuelve cómo volver atrás si se abre de nuevo mientras sale. La entrada de cada uno
- * es la de su `enter`, o la que avisó su `animationstart` (lo que todavía entra con CSS): leer el estilo computado al cerrar obligaba a recalcular el de toda la página en la
- * tarea del toque o de Escape (100–160 ms en un celular). Sólo lo que lleva una animación (`animate-…`) y no la avisó (se cerró antes de que arrancara, o en jsdom) lee el estilo.
+ * es la de su `enter`, o la de su clase `anim-…` (`namedOn`, de `named-motion.ts`): ninguna lee el estilo computado, que al cerrar obligaba a recalcular el de toda la página en
+ * la tarea del toque o de Escape (100–160 ms en un celular).
  * La salida arranca de su cuadro quieto (`REST`), sin leer el estilo; si todavía entraba, `motion` la corta y sale desde donde iba.
  */
-function startExit(roots: ReadonlyArray<HTMLElement | null | undefined>, cssEntered: WeakMap<Element, string>, done: () => void): () => void {
+function startExit(roots: ReadonlyArray<HTMLElement | null | undefined>, done: () => void): () => void {
   const elements = roots.filter((root): root is HTMLElement => root instanceof HTMLElement)
   const running = elements.flatMap((root) => [root, ...Array.from(root.children)]).flatMap((element) => {
-    const name = entered.get(element) ?? cssEntered.get(element) ?? (element.getAttribute('class')?.includes('animate-') ? getComputedStyle(element).animationName : undefined)
+    const name = entered.get(element) ?? namedOn(element)
     const frame = name === undefined ? undefined : EXITS[name]
 
     if (!frame || !(element instanceof HTMLElement || element instanceof SVGElement)) return []
@@ -232,20 +236,8 @@ function startExit(roots: ReadonlyArray<HTMLElement | null | undefined>, cssEnte
  */
 export function usePresence<T>(open: boolean, view: T, roots: () => ReadonlyArray<HTMLElement | null | undefined>): T | null {
   const { shown, leaving, stop } = useKept(open, view)
-  const cssEntered = useRef(new WeakMap<Element, string>())
-  const leave = useEffectEvent(() => startExit(roots(), cssEntered.current, stop))
-  const listen = useEffectEvent(() => {
-    const elements = roots().filter((root): root is HTMLElement => root instanceof HTMLElement)
-    // El nombre de la entrada de CSS de cada raíz y de lo de adentro (el evento sube), sin leer estilos: es el que la salida da vuelta.
-    const record = (event: AnimationEvent) => {
-      if (event.target instanceof Element) cssEntered.current.set(event.target, event.animationName)
-    }
+  const leave = useEffectEvent(() => startExit(roots(), stop))
 
-    elements.forEach((element) => element.addEventListener('animationstart', record))
-    return () => elements.forEach((element) => element.removeEventListener('animationstart', record))
-  })
-
-  useLayoutEffect(() => (open ? listen() : undefined), [open])
   useLayoutEffect(() => (leaving ? leave() : undefined), [leaving])
 
   return shown

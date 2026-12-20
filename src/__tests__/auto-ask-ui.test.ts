@@ -1,6 +1,6 @@
 import { applyLocale, loadLocale, t } from '../i18n'
 import type { CardRef, Side } from '../app/auto/adapter'
-import { askView, distinctLabels, effectAskText, itemsInto, listOrder, namesList, openAsk, optionsTitle, pickStatsOf, pickTitle, placeLabel, respondOffer, respondTitle, step, yesNoText, zoneTitle, type AskCard, type CardPick, type AskContext, type AskGesture, type AskOptionsView, type AskQueries, type AskState, type AskView } from '../app/auto/ask-ui'
+import { askView, distinctLabels, effectAskText, itemsInto, listOrder, namesList, openAsk, optionsTitle, pickStatsOf, pickTitle, placeLabel, respondOffer, respondTitle, shortPlayLabel, step, yesNoText, zonePlayText, zoneTitle, type AskCard, type CardPick, type AskContext, type AskGesture, type AskOptionsView, type AskQueries, type AskState, type AskView } from '../app/auto/ask-ui'
 import { ASK_SHAPES, LOCATION as L, parseAnswer, type CoreAnswer, type CoreAsk, type Seat } from '../app/auto/protocol'
 import { createMatState, listCardActions, TOKEN_KIND, type MatCardKind, type MatPile, type MatPos, type MatState } from '../app/practice-mat'
 import { PLAY_PLACE, inMenuBlocks, menuPlaceOf } from '../app/mat-menu-order'
@@ -208,6 +208,20 @@ describe('ask-ui: las 21 preguntas del núcleo en la mesa de siempre', () => {
     expect(distinctLabels([play('A', 0), play('A', 0), play('B', 1)] as never).map((item) => item.label)).toEqual(['A', 'B'])
     expect(distinctLabels([play('A', 0), play('B', 1), play('A', 2)] as never).map((item) => [item.label, (item as { answer: { index: number } }).answer.index])).toEqual([['A', 0], ['B', 1]])
     expect(distinctLabels([play('A'), play('A')]).map((item) => item.label)).toEqual(['A 1', 'A 2'])
+  })
+
+  it('shortPlayLabel: la fila de la ficha del celular dice el verbo corto (con su número si lo lleva); lo ya corto y el texto de un efecto, intactos', () => {
+    expect(['Invocación Normal', 'Activar efecto', 'Colocar', 'Activar', 'Invocación Especial 2', 'Pasar a defensa', 'Special Summon this card from your hand'].map(shortPlayLabel)).toEqual(['Invocar', 'Efecto', 'Colocar', 'Activar', 'Especial 2', 'A defensa', 'Special Summon this card from your hand'])
+    // Un número que no es el de `distinctLabels` no se toca.
+    expect(shortPlayLabel('Invocación Normal x')).toBe('Invocación Normal x')
+  })
+
+  it('zonePlayText: debajo de «Elegí una casilla», para qué jugada y de qué carta; null si la jugada no la saca a una casilla', () => {
+    expect(zonePlayText('Invocación Normal', 'Tri-Brigade Fraktall')).toBe('para Invocar a Tri-Brigade Fraktall')
+    expect(zonePlayText('Invocación Especial 1', 'Dragón')).toBe('para Invocar a Dragón')
+    expect(zonePlayText('Colocar', 'Ookazi')).toBe('para Colocar Ookazi')
+    expect(zonePlayText('Activar', 'Ookazi')).toBe('para Activar Ookazi')
+    expect(zonePlayText('Activar efecto', 'Fraktall')).toBeNull()
   })
 
   it('las jugadas del turno: cada carta con sus palabras de siempre, «¿cuál efecto?» en un segundo paso, todo lo legal a un toque (menos barajar la mano) y brilla lo que se invoca o se activa', () => {

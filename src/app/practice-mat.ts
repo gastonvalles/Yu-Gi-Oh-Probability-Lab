@@ -131,8 +131,8 @@ export type MatAction =
   | { type: 'reveal'; id: string }
   /** Declarar el nombre de una carta (para efectos que lo piden): sólo queda anotado. */
   | { type: 'declare'; id: string }
-  /** Target (o quitar el target) de una carta: el objetivo de un efecto, con una mira encima. */
-  | { type: 'target'; id: string }
+  /** Target (o quitar el target) de una carta: el objetivo de un efecto, con una mira encima. `rival`: la pone (o la saca) un efecto del rival, no vos (el duelo automático), y el paso lo cuenta como suyo. */
+  | { type: 'target'; id: string; rival?: true }
   /**
    * Atacar con un monstruo en ataque durante la Battle Phase: sólo queda anotado (el daño y la destrucción se cuentan a mano, como en la mesa).
    * `target` es un monstruo del rival, con el id que el rival le dio (en un duelo); sin `target`, es un ataque directo.
@@ -832,6 +832,7 @@ function describePlay(before: MatState, action: MatAction, name: (id: string) =>
       return action.target === undefined ? t('practice.step.attackDirect', { card: name(action.id) }) : t('practice.step.attack', { card: name(action.id), target: name(action.target) })
 
     case 'target':
+      if (action.rival) return t(before.targeted.includes(action.id) ? 'practice.step.rivalUntarget' : 'practice.step.rivalTarget', { card: name(action.id) })
       return before.targeted.includes(action.id) ? t('practice.step.untarget', { card: name(action.id) }) : t('practice.step.target', { card: name(action.id) })
 
     case 'phase': {

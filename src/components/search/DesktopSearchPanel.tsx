@@ -155,7 +155,7 @@ export function DesktopSearchPanel({
             />
           ) : null}
           {status === 'loading' ? (
-            <span className="pointer-events-none absolute right-11 top-1/2 -mt-2 size-4 animate-spin rounded-full border-2 border-foreground/20 border-t-info" />
+            <span className="pointer-events-none absolute right-11 top-1/2 -mt-2 size-4 anim-spin rounded-full border-2 border-foreground/20 border-t-info" />
           ) : null}
         </label>
         <SearchFiltersToggle open={filtersOpen} activeCount={search.activeFilterCount} className="size-10 pointer-coarse:size-11" onToggle={() => setFiltersOpen((current) => !current)} />

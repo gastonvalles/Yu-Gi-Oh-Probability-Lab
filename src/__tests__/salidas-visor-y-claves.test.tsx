@@ -34,7 +34,7 @@ beforeEach(() => {
   }
   window.cancelAnimationFrame = () => {}
   // jsdom no carga index.css: las dos entradas del `Modal`, la del visor de una pila en escritorio (`sheet-in`) y la de la hoja de abajo del celular (`sheet-up`), como en la app.
-  const style = Object.assign(document.createElement('style'), { textContent: '.animate-nav-scrim { animation-name: nav-scrim } .animate-dialog-enter { animation-name: dialog-enter } .animate-sheet-in { animation-name: sheet-in } .motion-safe\\:animate-sheet-up { animation-name: sheet-up }' })
+  const style = Object.assign(document.createElement('style'), { textContent: '.animate-nav-scrim { animation-name: nav-scrim } .animate-dialog-enter { animation-name: dialog-enter } .anim-sheet-in { animation-name: sheet-in } .motion-safe\\:animate-sheet-up { animation-name: sheet-up }' })
   style.dataset.test = ''
   document.head.append(style)
 })

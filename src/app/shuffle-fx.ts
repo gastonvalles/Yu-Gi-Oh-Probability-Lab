@@ -1,4 +1,5 @@
 import { EASE_IN_OUT, EASE_OUT, EASE_SNAP, animationsOf, ownTransform, prefersReducedMotion, transformTransition } from './motion'
+import { isNamedAnimation } from './named-motion'
 import { playFrames, type Playing } from './play-frames'
 
 /** El barajado que corre en cada carta (con `motion`, Motion 3/5): uno nuevo corta el que siga en curso en esa carta, y `shuffling` lo mira. */
@@ -153,8 +154,8 @@ function placeOf(own: string): { x: number; y: number; angle: number } {
 }
 
 const isCss = (animation: Animation) =>
-  (typeof CSSTransition === 'function' && animation instanceof CSSTransition) || (typeof CSSAnimation === 'function' && animation instanceof CSSAnimation)
-/** Lo que todavía trae a la carta (el reparto, un vuelo entre zonas): se baraja cuando aterriza, no en el aire. Las transiciones y las animaciones de CSS no se esperan, ni la que ya terminó y se queda con su `fill` (`getAnimations` la sigue devolviendo y su `finished` ya está resuelto: esperarla volvía a llamar a `shuffle` sin parar y la página se colgaba). */
+  (typeof CSSTransition === 'function' && animation instanceof CSSTransition) || (typeof CSSAnimation === 'function' && animation instanceof CSSAnimation) || isNamedAnimation(animation)
+/** Lo que todavía trae a la carta (el reparto, un vuelo entre zonas): se baraja cuando aterriza, no en el aire. Las transiciones y las animaciones con nombre (`anim-…`) no se esperan, ni la que ya terminó y se queda con su `fill` (`getAnimations` la sigue devolviendo y su `finished` ya está resuelto: esperarla volvía a llamar a `shuffle` sin parar y la página se colgaba). */
 const arriving = (animations: readonly Animation[]) =>
   animations.filter((animation) => !isCss(animation) && animation.playState !== 'finished' && animation.playState !== 'idle' && animation.finished !== undefined && Number.isFinite(Number(animation.effect?.getComputedTiming?.().endTime)))
 

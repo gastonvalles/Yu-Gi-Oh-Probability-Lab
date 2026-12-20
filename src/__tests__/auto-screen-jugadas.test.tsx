@@ -36,9 +36,11 @@ describe('auto-screen · las jugadas', () => {
 
     core(() => fake.ask(IDLE))
     tap(handCard('Ash Blossom'))
-    const items = screen.getAllByRole('menuitem').map((item) => item.textContent)
+    // En el celular el botón dice el nombre corto («Invocar»); el entero es su nombre accesible.
+    const items = screen.getAllByRole('menuitem').map((item) => item.getAttribute('aria-label') ?? item.textContent)
 
     expect(items).toEqual(['Colocar', 'Invocación Normal'])
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Colocar', 'Invocar'])
     fireEvent.click(screen.getByRole('menuitem', { name: 'Invocación Normal' }))
     expect(fake.answers).toEqual([{ type: 'select_idlecmd', action: 0, index: 0 }])
     expect(screen.queryByRole('menuitem')).toBeNull()
@@ -77,7 +79,7 @@ describe('auto-screen · las jugadas', () => {
     expect(document.querySelector('[data-attack-mark]')).toBeNull()
     expect(screen.getByRole('button', { name: 'Maxx C' })).not.toHaveAttribute('aria-description')
     tap(handCard('Ash Blossom'))
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Colocar', 'Invocación Normal'])
+    expect(screen.getAllByRole('menuitem').map((item) => item.getAttribute('aria-label') ?? item.textContent)).toEqual(['Colocar', 'Invocación Normal'])
   })
 
   it('idle: una Mágica de la mano dice «Activar» (y «Colocar»)', () => {
@@ -334,6 +336,8 @@ describe('auto-screen · las jugadas', () => {
 
     expect(within(sheet).queryByRole('menuitem')).toBeNull()
     expect(sheet).toHaveTextContent('Ahora no tiene jugadasEl automático no ofrece jugadas para esta carta ahora.')
+    // En el celular sale cerrada: abierta («detalle»), la carta grande se toca.
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Ver el detalle' }))
     fireEvent.click(within(sheet).getByRole('button', { name: 'Ver carta' }))
     expect(screen.getByRole('dialog', { name: 'Detalle de Ash Blossom' })).toBeInTheDocument()
     // La ficha se esconde mientras la carta está en grande y, al cerrar el visor, vuelve (no se cierra con él).
@@ -369,6 +373,7 @@ describe('auto-screen · las jugadas', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: 'Main: 2' }), { key: 'Enter' })
     expect(screen.queryByRole('menu')).toBeNull()
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Main · 2' })).getByRole('button', { name: /^Droll/ }))
+    fireEvent.click(within(screen.getByRole('region', { name: 'Droll' })).getByRole('button', { name: 'Ver el detalle' }))
     fireEvent.click(within(screen.getByRole('region', { name: 'Droll' })).getByRole('button', { name: 'Ver carta' }))
     expect(screen.getByRole('dialog', { name: 'Detalle de Droll' })).toBeInTheDocument()
     expect(dispatches).toBe(0)
@@ -452,7 +457,7 @@ describe('auto-screen · soltar una carta de la mano en una casilla', () => {
 
     // Sin el nombre de la casilla (M-01: la carta ya está ahí, a la vista).
     expect(sheet).not.toHaveTextContent('Zona de monstruo 2')
-    expect(within(sheet).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Colocar', 'Invocación Normal'])
+    expect(within(sheet).getAllByRole('menuitem').map((item) => item.getAttribute('aria-label') ?? item.textContent)).toEqual(['Colocar', 'Invocación Normal'])
     fireEvent.click(within(sheet).getByRole('menuitem', { name: 'Invocación Normal' }))
     expect(fake.answers).toEqual([{ type: 'select_idlecmd', action: 0, index: 0 }])
     core(() => fake.thinking())
@@ -564,7 +569,7 @@ describe('auto-screen · soltar una carta de la mano en una casilla', () => {
     fireEvent.pointerMove(dragged, { ...pointer, clientX: 80, clientY: 120 })
     fireEvent.pointerUp(dragged, { ...pointer, clientX: 80, clientY: 120 })
     expect(waitingIn(mz2)).toHaveAttribute('data-card-id', 'card-100-1')
-    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Colocar', 'Invocación Normal'])
+    expect(screen.getAllByRole('menuitem').map((item) => item.getAttribute('aria-label') ?? item.textContent)).toEqual(['Colocar', 'Invocación Normal'])
   })
 
   it('mientras se arrastra se enciende sólo la casilla donde la carta tiene jugada', () => {

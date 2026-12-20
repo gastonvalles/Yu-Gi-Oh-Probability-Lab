@@ -201,7 +201,7 @@ function ActiveMascot({ id, slot }: { id: MascotId; slot: number }) {
             className={cx(
               'h-full w-full transition-transform duration-150 ease-out motion-reduce:transition-none',
               dragging && 'scale-110 -rotate-6',
-              dropping && 'animate-mascot-drop motion-reduce:animate-none',
+              dropping && 'anim-mascot-drop motion-reduce:anim-none',
             )}
             onAnimationEnd={() => setDropping(false)}
           >

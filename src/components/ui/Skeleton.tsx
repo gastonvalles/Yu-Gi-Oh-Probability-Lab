@@ -30,7 +30,7 @@ export function Skeleton({
       aria-hidden="true"
       className={cx(
         'relative overflow-hidden bg-tint/6 before:absolute before:inset-0 before:bg-linear-to-r before:from-transparent before:via-tint/10 before:to-transparent',
-        !still && 'before:animate-shimmer motion-reduce:before:animate-none',
+        !still && 'before:anim-shimmer motion-reduce:before:anim-none',
         RADIUS[radius],
         className,
       )}

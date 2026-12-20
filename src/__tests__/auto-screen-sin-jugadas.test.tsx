@@ -42,9 +42,11 @@ describe('auto-screen · una carta sin jugadas dice por qué', () => {
     const sheet = screen.getByRole('region', { name: 'Called by the Grave' })
 
     expect(within(sheet).getByTestId('no-plays')).toHaveTextContent(/^Ahora no tiene jugadasEl automático no ofrece jugadas para esta carta ahora\.También rige \(puede no ser la causa\):Destroy a monster$/)
-    // Sin «Seguir en modo manual» (ni en el pie ni en el porqué): la ficha no lleva botones de jugada. Ya no hay «Ver carta» visible: la miniatura de la cabeza es el botón.
+    // Sin «Seguir en modo manual» (ni en el pie ni en el porqué): la ficha no lleva botones de jugada. Ya no hay «Ver carta» visible: abierta («detalle»), la carta grande es el botón.
     expect(within(sheet).queryByRole('button', { name: 'Seguir en modo manual' })).toBeNull()
     expect(within(sheet).queryByText('¿No coincide con lo que esperabas?')).toBeNull()
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Ver el detalle' }))
+    expect(within(sheet).getByTestId('no-plays')).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: 'Ver carta' })).toHaveTextContent('')
     // Sigue en Opciones (el ⚙).
     expect(screen.getByRole('button', { name: 'Opciones' })).toBeInTheDocument()
