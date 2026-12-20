@@ -1,7 +1,7 @@
 [
 ["SBLS-EN001","Common","1st Edition",0.3,186717,78193831,"Buster Blader"],
 ["SBLS-EN002","Common","1st Edition",0.1,186718,91996584,"Whiptail Crow"],
-["SBLS-EN003","Common","1st Edition",0.48,186719,52860176,"Possessed Dark Soul"],
+["SBLS-EN003","Common","1st Edition",0.47,186719,52860176,"Possessed Dark Soul"],
 ["SBLS-EN004","Common","1st Edition",0.1,186721,25652259,"Queen's Knight"],
 ["SBLS-EN005","Super Rare","1st Edition",1.67,186722,64788463,"King's Knight"],
 ["SBLS-EN006","Common","1st Edition",0.18,186723,90876561,"Jack's Knight"],
@@ -25,11 +25,11 @@
 ["SBLS-EN024","Common","1st Edition",0.2,186766,31000575,"Conscription"],
 ["SBLS-EN025","Common","1st Edition",0.96,186768,32274490,"Skull Servant"],
 ["SBLS-EN026","Common","1st Edition",0.39,186769,29491031,"The Snake Hair"],
-["SBLS-EN027","Common","1st Edition",0.2,186771,20277860,"Armored Zombie"],
+["SBLS-EN027","Common","1st Edition",0.21,186771,20277860,"Armored Zombie"],
 ["SBLS-EN028","Common","1st Edition",0.66,186772,66672569,"Dragon Zombie"],
 ["SBLS-EN029","Common","1st Edition",0.58,186773,92667214,"Clown Zombie"],
 ["SBLS-EN030","Common","1st Edition",0.15,186774,46474915,"Magical Ghost"],
-["SBLS-EN031","Super Rare","1st Edition",6.05,186775,36021814,"King of the Skull Servants"],
+["SBLS-EN031","Super Rare","1st Edition",5.99,186775,36021814,"King of the Skull Servants"],
 ["SBLS-EN032","Common","1st Edition",0.11,186776,10209545,"Decayed Commander"],
 ["SBLS-EN033","Common","1st Edition",0.15,186777,47693640,"Zombie Tiger"],
 ["SBLS-EN034","Common","1st Edition",0.27,186778,54622031,"Great Mammoth of Goldfine"],
@@ -47,6 +47,6 @@
 ["SBLS-ENS01","Super Rare","1st Edition",0.6,186712,300101001,"Ectoplasmic Fortification!"],
 ["SBLS-ENS02","Super Rare","1st Edition",0.46,186713,300101002,"Straight to the Grave"],
 ["SBLS-ENS03","Ultra Rare","1st Edition",1.84,186714,300101003,"Call of the Haunted (Skill Card)","Skill Card"],
-["SBLS-ENS04","Super Rare","1st Edition",0.66,186715,300101004,"Royal Flush"],
+["SBLS-ENS04","Super Rare","1st Edition",0.65,186715,300101004,"Royal Flush"],
 ["SBLS-ENS05","Ultra Rare","1st Edition",0.67,186716,300101005,"Tomb of the Pharaoh"]
 ]

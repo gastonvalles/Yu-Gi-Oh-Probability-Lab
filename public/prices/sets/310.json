@@ -19,7 +19,7 @@
 ["SD8-EN009","Common","Unlimited",null,25465,45547649,"Birdface"],
 ["SD8-EN010","Common","1st Edition",0.21,25466,73001017,"Silpheed"],
 ["SD8-EN010","Common","Unlimited",0.27,25466,73001017,"Silpheed"],
-["SD8-EN011","Common","1st Edition",2.19,25467,82005435,"Lady Ninja Yae"],
+["SD8-EN011","Common","1st Edition",2.18,25467,82005435,"Lady Ninja Yae"],
 ["SD8-EN011","Common","Unlimited",3,25467,82005435,"Lady Ninja Yae"],
 ["SD8-EN012","Common","1st Edition",0.24,25468,28143906,"Roc from the Valley of Haze"],
 ["SD8-EN012","Common","Unlimited",null,25468,28143906,"Roc from the Valley of Haze"],
@@ -36,8 +36,8 @@
 ["SD8-EN018","Common","1st Edition",0.45,25474,72892473,"Card Destruction"],
 ["SD8-EN018","Common","Unlimited",0.49,25474,72892473,"Card Destruction"],
 ["SD8-EN019","Common","1st Edition",0.28,25475,5318639,"Mystical Space Typhoon"],
-["SD8-EN019","Common","Unlimited",null,25475,5318639,"Mystical Space Typhoon"],
-["SD8-EN020","Common","1st Edition",1.04,25476,71044499,"Nobleman of Crossout"],
+["SD8-EN019","Common","Unlimited",0.49,25475,5318639,"Mystical Space Typhoon"],
+["SD8-EN020","Common","1st Edition",1.03,25476,71044499,"Nobleman of Crossout"],
 ["SD8-EN020","Common","Unlimited",1,25476,71044499,"Nobleman of Crossout"],
 ["SD8-EN021","Common","1st Edition",0.24,25477,90219263,"Elegant Egotist"],
 ["SD8-EN021","Common","Unlimited",0.15,25477,90219263,"Elegant Egotist"],
@@ -69,6 +69,6 @@
 ["SD8-EN034","Common","Unlimited",0.2,25490,56120475,"Sakuretsu Armor"],
 ["SD8-EN035","Common","1st Edition",0.17,25491,70861343,"Ninjitsu Art of Transformation"],
 ["SD8-EN035","Common","Unlimited",null,25491,70861343,"Ninjitsu Art of Transformation"],
-["SD8-EN036","Common","1st Edition",0.53,25492,53567095,"Icarus Attack"],
+["SD8-EN036","Common","1st Edition",0.56,25492,53567095,"Icarus Attack"],
 ["SD8-EN036","Common","Unlimited",0.7,25492,53567095,"Icarus Attack"]
 ]
