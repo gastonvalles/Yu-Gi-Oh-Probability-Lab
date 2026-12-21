@@ -11,7 +11,7 @@
 ["SDLI-EN010","Common","1st Edition",1.14,91001,58996430,"Wulf, Lightsworn Beast"],
 ["SDLI-EN011","Common","1st Edition",0.88,91002,44178886,"Ehren, Lightsworn Monk"],
 ["SDLI-EN012","Common","1st Edition",0.14,91000,95503687,"Lumina, Lightsworn Summoner"],
-["SDLI-EN013","Common","1st Edition",1.26,91003,7183277,"Aurkus, Lightsworn Druid"],
+["SDLI-EN013","Common","1st Edition",1.38,91003,7183277,"Aurkus, Lightsworn Druid"],
 ["SDLI-EN014","Common","1st Edition",0.33,91004,2420921,"Shire, Lightsworn Spirit"],
 ["SDLI-EN015","Common","1st Edition",0.48,91005,21502796,"Ryko, Lightsworn Hunter"],
 ["SDLI-EN016","Common","1st Edition",0.23,91006,37742478,"Honest"],
@@ -34,5 +34,5 @@
 ["SDLI-EN033","Common","1st Edition",0.32,91023,16255442,"Beckoning Light"],
 ["SDLI-EN034","Common","1st Edition",0.16,91024,73729209,"Skill Successor"],
 ["SDLI-EN035","Common","1st Edition",0.92,91025,78474168,"Breakthrough Skill"],
-["SDLI-EN036","Ultra Rare","1st Edition",0.84,91026,4779823,"Michael, the Arch-Lightsworn"]
+["SDLI-EN036","Ultra Rare","1st Edition",0.82,91026,4779823,"Michael, the Arch-Lightsworn"]
 ]
