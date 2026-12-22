@@ -6,6 +6,16 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const SUFFIX = 'YGOUltraLab-QA'
+// `npm run test:prod:celular` (el workflow «QA en celulares») suma más celulares al de siempre: un iPhone en WebKit, el motor de Safari (Playwright no
+// corre Safari; WebKit es lo más cercano y necesita su navegador instalado), un iPhone SE y un Android de 360 px. Existen sólo si se piden por
+// `--project` (o con `E2E_CELULAR=1`): el smoke de cada día sigue con Chromium solo.
+const PHONES = ['iphone', 'iphone-se', 'android-chico']
+const CELULAR = process.env.E2E_CELULAR === '1' || process.argv.some((arg, i) => PHONES.includes(arg.replace(/^--project=/, '')) && (arg.startsWith('--project=') || process.argv[i - 1] === '--project'))
+const phone = (name: string, device: (typeof devices)[string], viewport?: { width: number; height: number }) => ({
+  name,
+  // `browserName` explícito: el de arriba (`chromium`) le gana a `defaultBrowserType`.
+  use: { ...device, browserName: device.defaultBrowserType, userAgent: `${device.userAgent} ${SUFFIX}`, ...(viewport ? { viewport } : {}) },
+})
 
 export default defineConfig({
   testDir: 'e2e/prod',
@@ -38,6 +48,13 @@ export default defineConfig({
       name: 'mobile',
       use: { userAgent: `${devices['Pixel 7'].userAgent} ${SUFFIX}`, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
     },
+    ...(CELULAR
+      ? [
+          phone('iphone', devices['iPhone 15']),
+          phone('iphone-se', devices['iPhone SE (3rd gen)']),
+          phone('android-chico', devices['Galaxy S9+'], { width: 360, height: 740 }),
+        ]
+      : []),
     {
       name: 'desktop',
       use: { userAgent: `${devices['Desktop Chrome'].userAgent} ${SUFFIX}`, viewport: { width: 1440, height: 900 } },
