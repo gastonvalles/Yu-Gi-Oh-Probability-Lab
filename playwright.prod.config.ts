@@ -11,6 +11,8 @@ const SUFFIX = 'YGOUltraLab-QA'
 // `--project` (o con `E2E_CELULAR=1`): el smoke de cada día sigue con Chromium solo.
 const PHONES = ['iphone', 'iphone-se', 'android-chico']
 const CELULAR = process.env.E2E_CELULAR === '1' || process.argv.some((arg, i) => PHONES.includes(arg.replace(/^--project=/, '')) && (arg.startsWith('--project=') || process.argv[i - 1] === '--project'))
+// Los workers no reciben los argumentos: heredan el entorno, así también ven los celulares.
+if (CELULAR) process.env.E2E_CELULAR = '1'
 const phone = (name: string, device: (typeof devices)[string], viewport?: { width: number; height: number }) => ({
   name,
   // `browserName` explícito: el de arriba (`chromium`) le gana a `defaultBrowserType`.
