@@ -471,9 +471,11 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
       expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight), 'scroll vertical del documento').toBeLessThanOrEqual(0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'desborde horizontal del documento').toBeLessThanOrEqual(0)
       if (isMobile) {
-        // Casillas con forma de carta y sin hueco entre el campo y la mano.
+        // Casillas con forma de carta y sin hueco entre el campo y la mano. En un celular bajo (el iPhone con las barras de Safari, 659 px; el SE, 667) la fila baja
+        // hasta cuadrada para que tu mano entre (`phoneDuelLayout`): ahí la casilla es por lo menos cuadrada.
         const ratio = await mat(page).locator('[data-drop="mz:2"]').first().evaluate((node) => (node as HTMLElement).offsetHeight / (node as HTMLElement).offsetWidth)
-        expect(ratio, 'alto/ancho de la casilla del medio (forma de carta)').toBeGreaterThanOrEqual(1.4)
+        const tall = page.viewportSize()!.height >= 780
+        expect(ratio, tall ? 'alto/ancho de la casilla del medio (forma de carta)' : 'alto/ancho de la casilla del medio (al menos cuadrada en un celular bajo)').toBeGreaterThanOrEqual(tall ? 1.4 : 0.99)
         const hand = (await boxOf(page, '[role=list][aria-label=Mano]'))!
         expect(hand.y - (field!.y + field!.h), 'del borde de abajo del campo al de arriba de tu mano').toBeLessThanOrEqual(40)
         expect((await boxOf(page, '[data-lp=theirs]'))!.y + (await boxOf(page, '[data-lp=theirs]'))!.h, 'las vidas del rival en la barra de arriba, sobre el campo').toBeLessThanOrEqual(field!.y)
