@@ -251,13 +251,48 @@ describe('los datos del duelo automático en producción (scripts/build-auto-dat
 
     mkdirSync(dir)
     writeFileSync(join(dir, 'data.json'), '{}')
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } }))))
+    const fetchMock = vi.fn(async () => Promise.reject(new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } })))
 
-    expect(await buildAutoData({ outDir: dir, env: { VERCEL: '1' } })).toBe(false)
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await buildAutoData({ outDir: dir, env: { VERCEL: '1' }, lock: testLock, retryDelays: [0, 0] })).toBe(false)
     // Nada a medias ni de antes: la función contesta 503.
     expect(existsSync(dir)).toBe(false)
-    expect(warn.mock.calls.join('\n')).toMatch(/AVISO: no se armaron los datos del duelo automático \(beta\): fetch failed \(ENOTFOUND\)[^]*Redeploy/)
-    await expect(buildAutoData({ outDir: dir, env: { VERCEL: '1', AUTO_DATA_STRICT: '1' } })).rejects.toThrow('fetch failed')
+    // Cada una de las 4 bajadas (el tarball y las 3 bases), 3 veces.
+    expect(fetchMock).toHaveBeenCalledTimes(12)
+    expect(warn.mock.calls.join('\n')).toMatch(/falló el intento 2 de 3 de bajar [^]*AVISO: no se armaron los datos del duelo automático \(beta\): fetch failed \(ENOTFOUND\), tras 3 intentos\.[^]*Redeploy/)
+    await expect(buildAutoData({ outDir: dir, env: { VERCEL: '1', AUTO_DATA_STRICT: '1' }, lock: testLock, retryDelays: [0, 0] })).rejects.toThrow('fetch failed')
+  })
+
+  it('una bajada que falla una vez (se corta, tarda o GitHub da 5xx) se reintenta y deja los datos armados; el log dice cuántos intentos hizo', async () => {
+    const real = stubDownloads()
+    const dir = join(work, 'reintento')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const failed = new Set<string>()
+    const flaky = vi.fn(async (url: string) => {
+      if (failed.has(url)) return real(url)
+      failed.add(url)
+      return url.endsWith('cards.cdb') ? new Response('', { status: 503, statusText: 'Service Unavailable' }) : Promise.reject(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
+    })
+
+    vi.stubGlobal('fetch', flaky)
+    expect(await buildAutoData({ outDir: dir, env: { VERCEL: '1' }, lock: testLock, retryDelays: [0, 0] })).toBe(true)
+    expect(existsSync(join(dir, 'data.json'))).toBe(true)
+    expect(flaky).toHaveBeenCalledTimes(8)
+    expect(warn.mock.calls.join('\n')).toMatch(/falló el intento 1 de 3 de bajar \S+cards\.cdb: \S+ 503 Service Unavailable\. Reintento en 0 s\./)
+    expect(log.mock.calls.join('\n')).toMatch(/auto-data: \d+ cartas y \d+ scripts [^]* en 2 intentos$/)
+  })
+
+  it('una bajada que no existe (404) no se reintenta: falla enseguida con el aviso de siempre', async () => {
+    const dir = join(work, 'no-existe')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetchMock = vi.fn(async () => new Response('not found', { status: 404, statusText: 'Not Found' }))
+
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await buildAutoData({ outDir: dir, env: { VERCEL: '1' }, lock: testLock, retryDelays: [0, 0] })).toBe(false)
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+    expect(warn.mock.calls.join('\n')).not.toMatch(/Reintento/)
+    expect(warn.mock.calls.join('\n')).toMatch(/AVISO: no se armaron [^]*: 404 Not Found\./)
   })
 
   it('el lock sólo guarda commits, fechas, qué bases se juntan y los passcodes de las de preestreno, y los datos armados nunca se suben', () => {
