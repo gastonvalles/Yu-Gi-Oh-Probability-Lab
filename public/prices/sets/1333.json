@@ -1,6 +1,6 @@
 [
 ["DT07-EN001","Duel Terminal Normal Parallel Rare","Limited",0.2,81532,62476815,"Gogogo Golem"],
-["DT07-EN002","Duel Terminal Normal Parallel Rare","Limited",0.42,81533,51254277,"Big Jaws"],
+["DT07-EN002","Duel Terminal Normal Parallel Rare","Limited",0.39,81533,51254277,"Big Jaws"],
 ["DT07-EN003","Duel Terminal Normal Parallel Rare","Limited",0.23,81534,29116732,"Daybreaker"],
 ["DT07-EN004","Duel Terminal Normal Parallel Rare","Limited",1.74,81535,29654737,"Amazoness Chain Master"],
 ["DT07-EN005","Duel Terminal Rare Parallel Rare","Limited",6.18,81536,37742478,"Honest"],
@@ -20,9 +20,9 @@
 ["DT07-EN019","Duel Terminal Normal Parallel Rare","Limited",0.35,81550,15871676,"Constellar Aldebaran"],
 ["DT07-EN020","Duel Terminal Normal Parallel Rare","Limited",2.79,81551,41269771,"Constellar Algiedi"],
 ["DT07-EN021","Duel Terminal Rare Parallel Rare","Limited",5.91,81552,78364470,"Constellar Pollux"],
-["DT07-EN022","Duel Terminal Rare Parallel Rare","Limited",12.39,81553,14759024,"Constellar Zubeneschamali"],
+["DT07-EN022","Duel Terminal Rare Parallel Rare","Limited",10.82,81553,14759024,"Constellar Zubeneschamali"],
 ["DT07-EN023","Duel Terminal Super Parallel Rare","Limited",0.45,81554,40143123,"Constellar Virgo"],
-["DT07-EN024","Duel Terminal Normal Parallel Rare","Limited",4.51,81555,77542832,"Evilswarm Heliotrope"],
+["DT07-EN024","Duel Terminal Normal Parallel Rare","Limited",4.62,81555,77542832,"Evilswarm Heliotrope"],
 ["DT07-EN025","Duel Terminal Rare Parallel Rare","Limited",0.6,81556,3536537,"Evilswarm Zahak"],
 ["DT07-EN026","Duel Terminal Rare Parallel Rare","Limited",0.3,81557,40921545,"Evilswarm Ketos"],
 ["DT07-EN027","Duel Terminal Normal Parallel Rare","Limited",0.45,81558,72429240,"Evilswarm O'lantern"],
@@ -86,7 +86,7 @@
 ["DT07-EN085","Duel Terminal Normal Parallel Rare","Limited",1.73,81617,48928529,"Number 83: Galaxy Queen"],
 ["DT07-EN086","Duel Terminal Normal Parallel Rare","Limited",0.47,81618,11411223,"Number 10: Illumiknight"],
 ["DT07-EN087","Duel Terminal Super Parallel Rare","Limited",0.26,81619,66506689,"Tin Archduke"],
-["DT07-EN088","Duel Terminal Super Parallel Rare","Limited",1.89,81620,2091298,"Constellar Praesepe"],
+["DT07-EN088","Duel Terminal Super Parallel Rare","Limited",1.96,81620,2091298,"Constellar Praesepe"],
 ["DT07-EN089","Duel Terminal Ultra Parallel Rare","Limited",27.62,81621,38495396,"Constellar Ptolemy M7"],
 ["DT07-EN090","Duel Terminal Super Parallel Rare","Limited",0.53,81622,65884091,"Evilswarm Thanatos"],
 ["DT07-EN091","Duel Terminal Super Parallel Rare","Limited",32.55,81623,91279700,"Evilswarm Ophion"],
@@ -96,7 +96,7 @@
 ["DT07-EN095","Duel Terminal Normal Parallel Rare","Limited",0.9,81627,90156158,"Constellar Star Cradle"],
 ["DT07-EN096","Duel Terminal Normal Parallel Rare","Limited",6.58,81628,27541267,"Infestation Pandemic"],
 ["DT07-EN097","Duel Terminal Normal Parallel Rare","Limited",18.91,81629,53341729,"Light-Imprisoning Mirror"],
-["DT07-EN098","Duel Terminal Normal Parallel Rare","Limited",4.69,81630,99735427,"Shadow-Imprisoning Mirror"],
+["DT07-EN098","Duel Terminal Normal Parallel Rare","Limited",4.67,81630,99735427,"Shadow-Imprisoning Mirror"],
 ["DT07-EN099","Duel Terminal Normal Parallel Rare","Limited",0.23,81631,63545861,"Constellar Meteor"],
 ["DT07-EN100","Duel Terminal Normal Parallel Rare","Limited",0.46,81632,90934570,"Infestation Terminus"]
 ]

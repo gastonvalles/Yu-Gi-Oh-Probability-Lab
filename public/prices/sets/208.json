@@ -57,13 +57,13 @@
 ["FOTB-EN018","Rare","Unlimited",0.36,25742,12171659,"Zeradias, Herald of Heaven"],
 ["FOTB-EN018","Ultimate Rare","1st Edition",34.82,58602,12171659,"Zeradias, Herald of Heaven"],
 ["FOTB-EN018","Ultimate Rare","Unlimited",19.05,58602,12171659,"Zeradias, Herald of Heaven"],
-["FOTB-EN019","Rare","1st Edition",0.61,25743,48675364,"Archfiend General"],
+["FOTB-EN019","Rare","1st Edition",0.63,25743,48675364,"Archfiend General"],
 ["FOTB-EN019","Rare","Unlimited",0.5,25743,48675364,"Archfiend General"],
 ["FOTB-EN019","Ultimate Rare","1st Edition",16.39,58603,48675364,"Archfiend General"],
 ["FOTB-EN019","Ultimate Rare","Unlimited",8.65,58603,48675364,"Archfiend General"],
 ["FOTB-EN020","Rare","1st Edition",0.96,25744,75064463,"Harpie Queen"],
 ["FOTB-EN020","Rare","Unlimited",0.95,25744,75064463,"Harpie Queen"],
-["FOTB-EN020","Ultimate Rare","1st Edition",110.71,58604,75064463,"Harpie Queen"],
+["FOTB-EN020","Ultimate Rare","1st Edition",112.14,58604,75064463,"Harpie Queen"],
 ["FOTB-EN020","Ultimate Rare","Unlimited",48.84,58604,75064463,"Harpie Queen"],
 ["FOTB-EN021","Super Rare","1st Edition",2.2,25745,11458071,"Sky Scourge Enrise"],
 ["FOTB-EN021","Super Rare","Unlimited",1.08,25745,11458071,"Sky Scourge Enrise"],
@@ -145,7 +145,7 @@
 ["FOTB-EN048","Common","Unlimited",0.15,25772,96331676,"Crystal Raigeki"],
 ["FOTB-EN049","Common","1st Edition",0.36,25773,33725271,"Volcanic Recharge"],
 ["FOTB-EN049","Common","Unlimited",0.31,25773,33725271,"Volcanic Recharge"],
-["FOTB-EN050","Common","1st Edition",0.28,25774,69724380,"Terrible Deal"],
+["FOTB-EN050","Common","1st Edition",0.3,25774,69724380,"Terrible Deal"],
 ["FOTB-EN050","Common","Unlimited",0.31,25774,69724380,"Terrible Deal"],
 ["FOTB-EN051","Common","1st Edition",0.23,25775,96218085,"Breakthrough!"],
 ["FOTB-EN051","Common","Unlimited",0.17,25775,96218085,"Breakthrough!"],
@@ -187,6 +187,6 @@
 ["FOTB-EN067","Secret Rare","Unlimited",8.55,25793,17589298,"Sword of Dark Rites"],
 ["FOTB-EN068","Secret Rare","1st Edition",65.91,25794,54974237,"Eradicator Epidemic Virus"],
 ["FOTB-EN068","Secret Rare","Unlimited",35.3,25794,54974237,"Eradicator Epidemic Virus"],
-["FOTB-ENSE1","Super Rare","Limited",0.35,71862,70969517,"Phantom Beast Rock-Lizard"],
-["FOTB-ENSE2","Super Rare","Limited",0.63,71861,18430390,"Winged Rhynos"]
+["FOTB-ENSE1","Super Rare","Limited",0.36,71862,70969517,"Phantom Beast Rock-Lizard"],
+["FOTB-ENSE2","Super Rare","Limited",0.65,71861,18430390,"Winged Rhynos"]
 ]

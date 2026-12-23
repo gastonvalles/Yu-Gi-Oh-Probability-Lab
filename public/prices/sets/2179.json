@@ -11,7 +11,7 @@
 ["LED2-EN009","Ultra Rare","1st Edition",5.01,161014,77840540,"Cocoon of Ultra Evolution"],
 ["LED2-EN010","Rare","1st Edition",0.29,161015,13235258,"Corrosive Scales"],
 ["LED2-EN011","Common","1st Edition",0.23,161016,26185991,"Pinch Hopper"],
-["LED2-EN012","Common","1st Edition",0.36,161017,91512835,"Insect Queen"],
+["LED2-EN012","Common","1st Edition",0.35,161017,91512835,"Insect Queen"],
 ["LED2-EN013","Common","1st Edition",0.52,161018,48579379,"Perfectly Ultimate Great Moth"],
 ["LED2-EN014","Rare","1st Edition",2.4,161063,40634253,"BM-4 Blast Spider"],
 ["LED2-EN015","Ultra Rare","1st Edition",4.77,161019,76728962,"Desperado Barrel Dragon"],
@@ -24,8 +24,8 @@
 ["LED2-EN022","Rare","1st Edition",1.89,161258,2390019,"Ojamassimilation"],
 ["LED2-EN023","Rare","1st Edition",0.52,161259,38395123,"Ojamatch"],
 ["LED2-EN024","Rare","1st Edition",2.87,161260,75884822,"Ojama Pajama"],
-["LED2-EN025","Common","1st Edition",0.35,161025,980973,"Armed Dragon LV3"],
-["LED2-EN026","Common","1st Edition",0.29,161026,46384672,"Armed Dragon LV5"],
+["LED2-EN025","Common","1st Edition",0.34,161025,980973,"Armed Dragon LV3"],
+["LED2-EN026","Common","1st Edition",0.27,161026,46384672,"Armed Dragon LV5"],
 ["LED2-EN027","Common","1st Edition",0.42,161027,73879377,"Armed Dragon LV7"],
 ["LED2-EN028","Common","1st Edition",0.36,161028,84243274,"VWXYZ-Dragon Catapult Cannon"],
 ["LED2-EN029","Common","1st Edition",0.37,161029,24643836,"Ojamagic"],
@@ -51,5 +51,5 @@
 ["LED2-EN049","Common","1st Edition",0.18,161045,23171610,"Limiter Removal"],
 ["LED2-EN050","Common","1st Edition",0.25,161046,43140791,"Worm Bait"],
 ["LED2-EN051","Rare","1st Edition",5.51,161047,88032456,"Mimicat"],
-["LED2-EN052","Rare","1st Edition",7.11,161048,43175858,"Toon Kingdom"]
+["LED2-EN052","Rare","1st Edition",7.13,161048,43175858,"Toon Kingdom"]
 ]
