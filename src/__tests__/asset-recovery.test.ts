@@ -209,6 +209,46 @@ describe('la misma cura para las pantallas que se cargan al usarlas (después de
       expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
+    it('si la página se está yendo (una recarga a mitad de la carga, Safari la corta), no baja nada, no marca y no recarga otra vez', async () => {
+      const fetchMock = vi.fn(async () => new Response(''))
+      vi.stubGlobal('fetch', fetchMock)
+      window.dispatchEvent(new Event('beforeunload'))
+      let settled = false
+      let calls = 0
+      const loading = orReload(async () => {
+        calls += 1
+        if (calls === 1) throw new TypeError('Importing a module script failed.')
+        return 'pantalla'
+      })()
+      void loading.then(() => (settled = true), () => (settled = true))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(settled).toBe(false)
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(reload).not.toHaveBeenCalled()
+      expect(sessionStorage.getItem('ygo-lab:chunk-reload')).toBeNull()
+      // Volvió (la navegación no se hizo, o desde el caché del navegador): la recuperación vuelve a andar.
+      window.dispatchEvent(new Event('pageshow'))
+      await loading
+    })
+
+    it('si la navegación se cancela (la página se queda), vuelve a cargar la pantalla en vez de quedar cargando para siempre', async () => {
+      let calls = 0
+      window.dispatchEvent(new Event('beforeunload'))
+      const loading = orReload(async () => {
+        calls += 1
+        if (calls === 1) throw new TypeError('Importing a module script failed.')
+        return 'pantalla'
+      })()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      expect(calls).toBe(1)
+
+      window.dispatchEvent(new Event('pageshow'))
+      await expect(loading).resolves.toBe('pantalla')
+      expect(calls).toBe(2)
+      expect(reload).not.toHaveBeenCalled()
+    })
+
     it('si carga bien, borra la marca y devuelve la pantalla', async () => {
       sessionStorage.setItem('ygo-lab:chunk-reload', '1')
 
