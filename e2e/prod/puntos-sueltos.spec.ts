@@ -1,6 +1,6 @@
 // Card #34: los puntos sueltos de la lista, en los cuatro celulares de la QA (Chromium y WebKit). Lo que sólo se ve en un celular de verdad (el teclado sobre la botonera,
 // la barra de la PWA en Android) sigue por los reportes de Gastón.
-// - La mesa manual: arrastrar una carta de la mano a una zona la juega ahí, y mantener apretado un monstruo del campo lo cambia de posición (sin abrir su menú).
+// - La mesa manual (sin el duelo automático): arrastrar una carta de la mano a una zona la juega ahí, y mantener apretado un monstruo del campo lo cambia de posición (sin abrir su menú).
 // - El replay de un duelo: el video se arma (WebCodecs con H.264) y, guardado en «Tus duelos», la mascota flotante no tapa ningún botón del reproductor.
 // El gesto va con el puntero del mouse: Playwright no emula un dedo que se mantiene o se arrastra en WebKit, y la mesa lee eventos de puntero, sean del dedo o del mouse.
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -47,6 +47,8 @@ test.describe('#34, puntos sueltos en los celulares', () => {
   test('la mesa manual: arrastrar una carta de la mano la juega en la zona, y mantener apretado el monstruo lo cambia de posición sin abrir su menú', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'los gestos de la mesa en un celular')
     test.setTimeout(180_000)
+    // La mesa manual (el duelo automático sigue las reglas: un monstruo recién invocado no cambia de posición en ese turno).
+    await page.addInitScript(() => localStorage.setItem('ygo-lab:auto-duel', 'off'))
     const hand = await openMat(page)
 
     // Un monstruo de la mano: el que en su menú tiene «Invocación Normal».
@@ -136,6 +138,7 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       const mascots = page.getByRole('button', { name: /^Saludar a / })
       const count = await mascots.count()
       test.info().annotations.push({ type: 'mascotas', description: `${count} a la vista` })
+      console.log(`[${test.info().project.name}] mascotas a la vista en el reproductor: ${count}`)
       const overlaps = await page.evaluate(() => {
         const rects = [...document.querySelectorAll<HTMLElement>('button[aria-label^="Saludar a "]')].map((node) => node.getBoundingClientRect())
         const viewer = document.querySelector('[role="region"][aria-label^="Replay"]') ?? document.body
