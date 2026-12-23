@@ -12,7 +12,7 @@ import { duelTurnNumber } from '../../app/duel-turn'
 import { duelClockMs, formatClock } from '../../app/life-calculator'
 import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
 import { useSwipeAway } from '../../app/use-swipe-away'
-import { MatMoreMenu, MatReplayContext } from '../probability/MatBarActions'
+import { MatMoreMenu, MatReplayContext, MatSideBar, MatSideContext } from '../probability/MatBarActions'
 import { t } from '../../i18n'
 import { ShellMenuButton } from '../shell/ShellMenu'
 import { Button } from '../ui/Button'
@@ -298,6 +298,7 @@ const ALERT_OVERLAY = 'absolute inset-x-0.5 top-full z-20 mt-1'
 export function DuelBar({ snapshot, status, turn, myName, onToggleClock, onRematch, onLeave, onAbandon, onConcede, inOptions = false, onReconnect, resultOpen = false, rivalSignal = null, rivalSignalKey, mySignal = null, mySignalKey, lane = null, onOpenLife, turnNumber = duelTurnNumber(snapshot.mine, snapshot.theirs?.state ?? null), extraSettings, resultReason }: DuelBarProps) {
   const [leaving, setLeaving] = useState(false)
   const [conceding, setConceding] = useState(false)
+  const side = useContext(MatSideContext)
   // Reconectar, Rendirse y Salir se tocan poco (y los dos últimos arruinan un duelo si se aprietan sin querer): en el celular van juntos detrás de un solo botón; en escritorio, a la vista.
   const docked = useMediaQuery(DESKTOP_DECK_BUILDER_MEDIA_QUERY)
   const rails = useDuelRails()
@@ -475,6 +476,39 @@ export function DuelBar({ snapshot, status, turn, myName, onToggleClock, onRemat
         {alert}
         {dialogs}
       </div>
+    )
+  }
+
+  // El celular acostado: la columna de la izquierda (`MatSideBar`): arriba ≡ y el reloj, y la chapa del rival; abajo el ⋯, salir y lo que manda la mesa (el chat). El resultado y los avisos van sobre el
+  // borde de arriba del campo (`float`), como parado debajo de la barra.
+  if (side) {
+    return (
+      <>
+        <MatSideBar
+          top={
+            <>
+              <ShellMenuButton />
+              {clockButton}
+            </>
+          }
+          seat={<RivalLife snapshot={snapshot} onOpen={onOpenLife} signal={rivalSignal} signalKey={rivalSignalKey} badge compact active={turn !== 'mine'} />}
+          bottom={
+            <>
+              {actions}
+              {side.foot}
+            </>
+          }
+        />
+        <div className="pointer-events-none absolute z-20 *:pointer-events-auto" style={side.float}>
+          {result && !resultOpen ? (
+            <div className="absolute inset-x-0.5 top-full mt-1">
+              <ResultStrip result={result} snapshot={snapshot} rival={rivalName} onRematch={onRematch} reason={resultReason} />
+            </div>
+          ) : null}
+          {alert}
+        </div>
+        {dialogs}
+      </>
     )
   }
 

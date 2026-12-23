@@ -10,8 +10,9 @@
  *
  * Qué hace con cada pedido (route): sólo mira GET del mismo origen; lo demás (POST, otros orígenes, WebSockets) va directo a la red.
  * - Navegar a la app (/, /index.html, /playground…) o a privacidad.html, privacy.html y 404.html: primero la red, 3 s; si falla o tarda, la página de la versión activa.
- * - Lo de FILES (/assets livianos, íconos, card-back, foil, el manifest, recover.js): del precache; si falta, la red. Un pedido con `cache: 'reload'` va siempre a
- *   la red: así public/recover.js y refreshAssets siguen pisando un 404 guardado como inmutable.
+ * - Lo de FILES (/assets livianos, íconos, card-back, foil, el manifest, recover.js): del precache; si falta, la red. Un pedido con `cache: 'reload'` va primero a
+ *   la red (`fresh`): así public/recover.js y refreshAssets siguen pisando un 404 guardado como inmutable. Sólo si no hay red sale del precache: Safari pide así los
+ *   módulos al recargar, y sin señal la página se quedaba sin sus scripts («… due to access control checks», card #76).
  * - /mascot y /cosmetics: lo guardado, y se refresca de fondo (hasta STATIC_MAX archivos; cada versión nueva lo vacía y se vuelve a llenar al usarse).
  * - Todo lo demás ni se mira y queda con el caché HTTP de siempre: /build.json, /auto-data, /api (también card-image), /prices, /pwa y los pesados de /assets.
  * Sólo crea y borra cachés `ygoul-sw-*`: los de la app (ygoprodeck-*, auto-data-*) no se tocan. Si algo falla adentro, el pedido va a la red. Un 404 nunca se guarda:
@@ -44,7 +45,7 @@ function pageOf(path) {
   return STANDALONE.includes(path) ? path : null
 }
 
-/** Cómo se atiende un pedido: 'page', 'precache', 'static' o null (no se toca: va a la red como si no hubiera service worker). */
+/** Cómo se atiende un pedido: 'page', 'precache', 'fresh', 'static' o null (no se toca: va a la red como si no hubiera service worker). */
 function route(request, origin) {
   if (request.method !== 'GET') return null
 
@@ -52,7 +53,7 @@ function route(request, origin) {
 
   if (url.origin !== origin) return null
   if (request.mode === 'navigate') return pageOf(url.pathname) ? 'page' : null
-  if (PRECACHED.has(url.pathname)) return request.cache === 'reload' ? null : 'precache'
+  if (PRECACHED.has(url.pathname)) return request.cache === 'reload' ? 'fresh' : 'precache'
   if (url.pathname.startsWith('/mascot/') || url.pathname.startsWith('/cosmetics/')) return 'static'
   return null
 }
@@ -95,6 +96,8 @@ async function respond(how, event) {
 
   if (how === 'page') return page(request, pageOf(path))
   if (how === 'precache') return (await precached(path)) || fetch(request)
+  // Salteando el caché va a la red, y lo que conteste (un 404 también) es la respuesta; sólo si no hay red, lo guardado.
+  if (how === 'fresh') return fetch(request).catch(async (error) => (await precached(path)) || Promise.reject(error))
   return stale(event)
 }
 

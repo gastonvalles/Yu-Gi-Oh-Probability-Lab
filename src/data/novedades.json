@@ -1,6 +1,45 @@
 {
   "entries": [
     {
+      "id": "2026-12-23-1-duelo-acostado",
+      "date": "2026-12-23",
+      "tags": [
+        "nuevo"
+      ],
+      "es": {
+        "title": "El duelo con el celular acostado",
+        "novedades": [
+          "Girá el celular durante un duelo y la mesa se acomoda a lo ancho: el campo entero al centro, tu mano a la derecha y la del rival a la izquierda, cada una en su columna."
+        ],
+        "comoSeUsa": [
+          "Arriba a la izquierda quedan el menú, la salida y las vidas del rival; abajo a la izquierda, el ⚙ y lo que se usa poco. Abajo a la derecha, tus vidas, Deshacer y los pasos, a mano del pulgar.",
+          "Cuando el duelo te pide elegir una casilla, el aviso aparece sobre tu mano y el campo queda libre para tocar."
+        ],
+        "arreglos": [
+          "El cartel del final del duelo ocupa menos lugar en celulares bajos y su ✕ se toca bien."
+        ],
+        "ojo": [
+          "Repasando un combo guardado, la mesa sigue como con el celular parado."
+        ]
+      },
+      "en": {
+        "title": "Duels with your phone sideways",
+        "novedades": [
+          "Turn your phone during a duel and the table spreads out: the whole field in the middle, your hand on the right and your opponent's on the left, each in its own column."
+        ],
+        "comoSeUsa": [
+          "Top left you'll find the menu, the exit and your opponent's life points; bottom left, ⚙ and what you rarely use. Bottom right, your life points, Undo and the steps, right under your thumb.",
+          "When the duel asks you to pick a zone, the prompt shows over your hand so the field stays free to tap."
+        ],
+        "arreglos": [
+          "The end-of-duel banner takes less room on short phones and its ✕ responds properly."
+        ],
+        "ojo": [
+          "While reviewing a saved combo, the table stays as it is with the phone upright."
+        ]
+      }
+    },
+    {
       "id": "2026-12-15-1-bots-eligen-blanco",
       "date": "2026-12-15",
       "tags": [

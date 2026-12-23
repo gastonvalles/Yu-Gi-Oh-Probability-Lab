@@ -122,7 +122,7 @@ describe('el service worker (src/sw.js): qué hace con cada pedido', () => {
     ['navegar a la 404', request('/404.html', { mode: 'navigate' }), 'page'],
     ['un archivo de /assets de la lista', request('/assets/index-abc123.js'), 'precache'],
     ['un archivo de public/ de la lista', request('/favicon.png'), 'precache'],
-    ['un archivo de la lista pedido salteando el caché (recover.js, refreshAssets)', request('/assets/index-abc123.js', { cache: 'reload' }), null],
+    ['un archivo de la lista pedido salteando el caché (recover.js, refreshAssets; Safari al recargar)', request('/assets/index-abc123.js', { cache: 'reload' }), 'fresh'],
     ['un pesado de /assets (no está en la lista)', request('/assets/ocgcore.sync-DM8qz6pI.wasm'), null],
     ['un chunk de una versión vieja', request('/assets/index-viejo00.js'), null],
     ['la mascota', request('/mascot/cupsy/idle.webp'), 'static'],
@@ -152,7 +152,6 @@ describe('el service worker (src/sw.js): qué hace con cada pedido', () => {
     expect(intercept(request('/build.json'))).toBeUndefined()
     expect(intercept(request('/api/bug', { method: 'POST' }))).toBeUndefined()
     expect(intercept(request('https://images.ygoprodeck.com/x.jpg'))).toBeUndefined()
-    expect(intercept(request('/assets/index-abc123.js', { cache: 'reload' }))).toBeUndefined()
   })
 })
 
@@ -255,6 +254,22 @@ describe('el service worker: las respuestas', () => {
 
     store.get(sw.CACHE)!.delete(`${ORIGIN}/favicon.png`)
     expect(await (await intercept(request('/favicon.png')))!.text()).toBe('red')
+  })
+
+  it('salteando el caché (recover.js, refreshAssets): con red, lo de la red, aunque sea un 404 (así pisa uno guardado como inmutable)', async () => {
+    const { intercept, network } = installed({ network: vi.fn(async () => new Response('no', { status: 404 })) })
+    const answer = (await intercept(request('/assets/index-abc123.js', { cache: 'reload' })))!
+
+    expect(answer.status).toBe(404)
+    expect(network).toHaveBeenCalledTimes(1)
+  })
+
+  it('salteando el caché sin red (Safari recargando sin señal): lo guardado, y si no está, el error de red de siempre', async () => {
+    const { intercept, store, sw } = installed({ network: vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))) })
+
+    expect(await (await intercept(request('/assets/index-abc123.js', { cache: 'reload' })))!.text()).toBe('guardado /assets/index-abc123.js')
+    store.get(sw.CACHE)!.delete(`${ORIGIN}/favicon.png`)
+    await expect(intercept(request('/favicon.png', { cache: 'reload' }))).rejects.toThrow('Failed to fetch')
   })
 
   it('con red, una navegación trae la página de la red', async () => {
