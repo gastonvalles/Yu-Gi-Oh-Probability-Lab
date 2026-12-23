@@ -18,6 +18,27 @@ const center = async (locator: Locator) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
+const line = (from: { x: number; y: number }, to: { x: number; y: number }, steps: number) =>
+  Array.from({ length: steps }, (_, at) => ({ x: from.x + ((to.x - from.x) * (at + 1)) / steps, y: from.y + ((to.y - from.y) * (at + 1)) / steps }))
+
+/** Hasta 10 s por paso: en WebKit un arrastre puede colgar la página, y así la prueba dice en qué paso (y no se queda hasta el tope de tiempo). */
+const within = <T,>(what: string, work: Promise<T>) => Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`${what}: más de 10 s`)), 10_000))])
+
+/** Aprieta en el primer punto, pasa por los otros y suelta en el último, con el puntero del mouse. */
+async function dragAlong(page: Page, points: readonly { x: number; y: number }[]) {
+  const who = test.info().project.name
+  try {
+    await within('mover al origen', page.mouse.move(points[0].x, points[0].y))
+    await within('apretar', page.mouse.down())
+    for (const [at, point] of points.slice(1).entries()) await within(`paso ${at + 1} de ${points.length - 1}, en (${Math.round(point.x)}, ${Math.round(point.y)})`, page.mouse.move(point.x, point.y, { steps: 3 }))
+    await within('soltar', page.mouse.up())
+  } catch (error) {
+    const alive = await within('la página responde', page.evaluate(() => document.readyState)).then(() => 'la página responde').catch((e: Error) => e.message)
+    console.log(`[${who}] ${(error as Error).message}; ${alive}`)
+    throw error
+  }
+}
+
 /** La mesa manual de «Jugar solo», contra las handtraps, con su mano repartida. */
 async function openMat(page: Page) {
   await page.goto('/#solo')
@@ -82,36 +103,9 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       const zone = await myZone(page, 3)
       const from = await center(monster!)
       const to = await center(zone)
-      const who = test.info().project.name
-      const within = <T,>(what: string, work: Promise<T>) =>
-        Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`${what}: más de 10 s`)), 10_000))])
-      console.log(`[${who}] arrastre de ${JSON.stringify(from)} a ${JSON.stringify(to)}`)
-      try {
-        await within('mover al origen', page.mouse.move(from.x, from.y))
-        await within('apretar', page.mouse.down())
-        for (let step = 1; step <= 12; step++) {
-          const x = from.x + ((to.x - from.x) * step) / 12
-          const y = from.y + ((to.y - from.y) * step) / 12
-          if (who.startsWith('iphone')) {
-            const under = await within(`mirar el paso ${step}`, page.evaluate(([x, y]) => {
-              const path: string[] = []
-              for (let node = document.elementFromPoint(x, y); node && path.length < 6; node = node.parentElement) {
-                const el = node as HTMLElement
-                path.push(`${el.tagName.toLowerCase()}${el.dataset.drop ? `[drop=${el.dataset.drop}]` : ''}${el.getAttribute('aria-label') ? `[${el.getAttribute('aria-label')}]` : ''}${el.dataset.sheet !== undefined ? '[sheet]' : ''}`)
-              }
-              return path.join(' < ')
-            }, [x, y] as const))
-            console.log(`[${who}] paso ${step} (${Math.round(x)}, ${Math.round(y)}): ${under}`)
-          }
-          await within(`paso ${step}`, page.mouse.move(x, y, { steps: 3 }))
-        }
-        await within('soltar', page.mouse.up())
-      } catch (error) {
-        console.log(`[${who}] ${(error as Error).message}`)
-        const alive = await within('la página responde', page.evaluate(() => `${document.readyState}, ${document.querySelectorAll('[data-dragging], [data-holding]').length} arrastres`)).catch((e: Error) => e.message)
-        console.log(`[${who}] ${alive}`)
-        throw error
-      }
+      // Derecho para arriba hasta salir de la mano y después a la zona: sin pasar por encima de las otras cartas (eso las reordena: lo prueba el test de abajo).
+      const top = (await hand.boundingBox())!.y - 24
+      await dragAlong(page, [from, ...line(from, { x: from.x, y: top }, 6), ...line({ x: from.x, y: top }, to, 6)])
       // Soltada en una zona libre puede preguntar cómo sale: se elige la Invocación Normal (o lo primero que ofrezca).
       const menu = page.getByRole('menu')
       if (await shows(menu.first())) {
@@ -135,6 +129,30 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       await expect.poll(async () => (await zone.getByRole('button').first().getAttribute('aria-label')) ?? '', { message: `cambia de posición (antes: «${before}»)` }).not.toBe(before)
       await expect(page.getByRole('menu'), 'mantener no abre el menú').toHaveCount(0)
     })
+  })
+
+  test('la mesa manual: arrastrar la primera carta de la mano por encima de las otras la reordena', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'los gestos de la mesa en un celular')
+    test.setTimeout(120_000)
+    await page.addInitScript(
+      ({ deck }) => {
+        if (localStorage.getItem('ygo-probability-lab:v2')) return
+        localStorage.setItem('ygo-lab:locale', 'es')
+        localStorage.setItem('ygo-lab:sounds', 'off')
+        localStorage.setItem('ygo-lab:auto-duel', 'off')
+        localStorage.setItem('ygo-probability-lab:v2', deck)
+      },
+      { deck: deckState('Deck QA') },
+    )
+    const hand = await openMat(page)
+    const cards = hand.getByRole('listitem')
+    const names = async () => cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label') ?? ''))
+    const before = await names()
+    const from = await center(cards.first())
+    const to = await center(cards.nth(2))
+    await dragAlong(page, [from, ...line(from, to, 8)])
+    await expect.poll(names, { message: 'la primera carta pasó al tercer lugar' }).not.toEqual(before)
+    expect((await names()).indexOf(before[0]), 'la primera carta ya no es la primera').toBeGreaterThan(0)
   })
 
   test('el replay de un duelo: el video se arma y, guardado, la mascota no tapa los botones del reproductor', async ({ page, isMobile }) => {
