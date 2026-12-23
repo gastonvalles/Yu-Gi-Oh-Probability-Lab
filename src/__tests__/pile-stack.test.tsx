@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { describe, expect, it } from 'vitest'
 
-import { PileStack } from '../components/probability/PileStack'
-import { DECK_LAYERS, PILE_LAYER_PCT, pileDepth } from '../components/probability/practice-styles'
+import { PILE_TOP, PileStack } from '../components/probability/PileStack'
+import { CARD_BACK, DECK_LAYERS, PILE_LAYER_PCT, pileDepth } from '../components/probability/practice-styles'
 import { css } from './support/css-value'
 import { IconButton, TileButton } from '../components/ui/IconButton'
 
@@ -47,6 +47,21 @@ describe('el volumen de las pilas de cartas', () => {
     // Hasta el borde de abajo de la capa más lejana (7 capas × 2 %), y antes que todas (debajo).
     expect(css(glow.style.bottom)).toBe(css(`-${7 * PILE_LAYER_PCT}%`))
     expect(glow.parentElement!.firstElementChild).toBe(glow)
+  })
+
+  it('la carta de arriba tapa las capas (card #4: un péndulo boca arriba en el Extra se veía de dorso): va después de la pila y a la misma altura que sus dorsos', () => {
+    const z = (classes: string) => Number(/(?:^| )z-(\d+)(?: |$)/.exec(classes)?.[1] ?? 0)
+
+    render(
+      <span data-testid="pila">
+        <PileStack count={15} />
+        <span data-testid="arriba" className={PILE_TOP} />
+      </span>,
+    )
+    expect(z(PILE_TOP)).toBeGreaterThanOrEqual(z(CARD_BACK))
+    expect(z(CARD_BACK)).toBeGreaterThan(0)
+    expect(screen.getByTestId('pila').lastElementChild).toBe(screen.getByTestId('arriba'))
+    expect(screen.getByTestId('arriba')).toHaveClass('overflow-hidden', 'absolute', 'inset-0')
   })
 
   it('sin cartas no hay nada que asome', () => {

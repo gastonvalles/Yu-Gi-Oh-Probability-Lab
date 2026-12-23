@@ -65,13 +65,18 @@ lee y mueve cards;** los agentes reportan y el Jefe lo pega. `docs/roadmap.md` g
   cada corrida. **Nunca** crea salas ni envía formularios; la única sala (privada, con código al azar y cerrada al final) es la de
   `npm run test:prod:noche` (`@noche`), que el smoke deja afuera. **Todos los días** (09:30 UTC, sin la PC) lo corre todo
   `.github/workflows/e2e-prod.yml`: si algo cae abre o comenta un issue `qa-prod-fallo` y, cuando vuelve a pasar, lo cierra.
+- **El aviso de cadena con dos jugadores** (`npm run test:prod:cadena`, `@cadena`, `e2e/prod/aviso-cadena.spec.ts`): sólo a mano, con el
+  workflow «QA del aviso de cadena» (`.github/workflows/e2e-cadena.yml`). Abre una sala privada manual en el relay publicado con dos
+  navegadores propios (Ana y Beto, contextos de la misma prueba: nunca entra nadie de afuera), Ana coloca una Trampa, Beto activa una
+  Mágica y Ana tiene que ver «Beto activó …. Podés responder con …». Al final los dos salen. El smoke y la noche lo dejan afuera.
+- **En celulares:** `npm run test:prod:celular` suma un iPhone en WebKit, un iPhone SE y un Android de 360 px; lo corre
+  `e2e-celular.yml`, a mano o en las PR que tocan `e2e/prod/`.
 - **Después de cada deploy:** `EXPECT_SHA=<commit> npm run test:prod` espera hasta 10 min a que `/build.json` (lo escribe cada
   build) sirva el commit mergeado. Una repetición por caso; si sigue rojo, card Expedite con traza y captura (`test-results/`) y,
   si falla lo crítico (portada, armador, Lab, Solo) dos veces seguidas, **el Jefe revierte el último merge** con una PR y le avisa
   a Gastón. `npm run test:e2e` (el duelo con relay y Vite locales) es otra cosa y no cambia.
 - **Revertir:** `git revert -m 1 <merge>` en una rama desde `origin/main`, gate, PR y merge desde su worktree, y el smoke con
-  `EXPECT_SHA`. Simulado con el merge de una card de prueba: aplicó sin conflictos y el gate dio verde en 58 s (el camino
-  completo, con deploy y smoke, ronda los 7 min).
+  `EXPECT_SHA`.
 
 ## Dashboard
 

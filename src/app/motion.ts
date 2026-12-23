@@ -79,7 +79,10 @@ export const easeSnap = bezierEase(EASE_SNAP)
 export const easeInOut = bezierEase(EASE_IN_OUT)
 
 const movesTransform = (animation: Animation) => (animation.effect as KeyframeEffect | null)?.getKeyframes?.().some((frame) => 'transform' in frame) ?? false
-const isTransition = (animation: Animation) => typeof CSSTransition === 'function' && animation instanceof CSSTransition
+/** Las animaciones de `motion` que hacen de transición (la carta de la mesa que se acuesta o se para: `useTableCard`): para quien anima encima cuentan como una transición de CSS. */
+const settling = new WeakSet<Animation>()
+export const asTransition = (animation: Animation) => settling.add(animation)
+const isTransition = (animation: Animation) => settling.has(animation) || (typeof CSSTransition === 'function' && animation instanceof CSSTransition)
 
 /** Las animaciones de un elemento (ninguna donde no se puede preguntar). Quien anima varias cartas las lee todas primero y después escribe: `getAnimations` recalcula el estilo si algo cambió. */
 export const animationsOf = (element: Element): Animation[] => element.getAnimations?.() ?? []

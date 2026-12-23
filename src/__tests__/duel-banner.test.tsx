@@ -165,6 +165,9 @@ describe('el final del duelo', () => {
     // TI-249: el bloque es una banda de lado a lado, opaca y recta («un fondo horizontal con la X arriba a la derecha»), con la ✕ en su esquina y los botones en un renglón.
     expect(block.querySelector('[data-result-band]')).toHaveClass('inset-0', 'bg-background/95')
     expect(within(dialog).getByRole('button', { name: 'Ver el campo' })).toHaveClass('absolute', 'right-1', 'top-1')
+    // En un celular bajo la palabra sube hasta la altura de la ✕: la ✕ va encima y la palabra (de adorno) no le ataja el toque.
+    expect(within(dialog).getByRole('button', { name: 'Ver el campo' })).toHaveClass('z-10')
+    expect(container.querySelector('[data-result-word]')).toHaveClass('pointer-events-none')
     expect(container.querySelector('[data-result-block] .grid-cols-2')).toHaveClass('whitespace-nowrap')
     expect(dialog.querySelector('[data-score]')).toBeNull()
     expect(dialog).not.toHaveTextContent(/\d+\s*a\s*\d+/)

@@ -36,6 +36,23 @@ export function actingOf(feed: ChainFeed | null): { mine: Set<string>; theirs: S
   return acting
 }
 
+/**
+ * Las cartas cuyo eslabón se está resolviendo ahora (`solving`), de cada lado (#70; Gastón, 2026-12-18, eligió sus colores): su luz ámbar crece (`SolveGlow`) y las demás cartas de la
+ * cadena, que esperan, quedan con el aro quieto. Un eslabón negado no se resuelve: no crece. Null mientras no se resuelve ninguno (al encadenar, todas siguen igual); si no, los dos lados,
+ * aunque uno quede vacío: las de ese lado que están en la cadena también esperan.
+ */
+export function solvingOf(feed: ChainFeed | null): { mine: Set<string>; theirs: Set<string> } | null {
+  const solving = { mine: new Set<string>(), theirs: new Set<string>() }
+  let any = false
+
+  for (const row of feed?.rows ?? []) {
+    if (!row.card || row.state !== 'solving') continue
+    solving[row.card.side].add(row.card.id)
+    any = true
+  }
+  return any ? solving : null
+}
+
 /** `LOCATION.HAND` del núcleo (`auto/protocol.ts`; el test los compara): copiado para que la mesa de práctica, que importa este módulo, no cargue el protocolo. */
 export const FROM_HAND = 2
 

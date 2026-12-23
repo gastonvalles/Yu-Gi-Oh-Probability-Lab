@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { configureStore } from '@reduxjs/toolkit'
-import { render as renderBare, screen, within, type RenderResult } from '@testing-library/react'
+import { fireEvent, render as renderBare, screen, within, type RenderResult } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import type { ReactElement } from 'react'
 import { Provider } from 'react-redux'
@@ -202,17 +202,28 @@ describe('la mesa del duelo', () => {
     const mine = play({ type: 'place', id: 'card-1000-1', zone: 'mz', index: 0, pos: 'atk' })
     const theirs = play({ type: 'place', id: 'card-1001-1', zone: 'mz', index: 2, pos: 'atk' })
     render(<DuelTable mine={side(mine)} theirs={side(theirs)} />)
+    const original = window.matchMedia
+    const media = (matches: boolean) => (query: string) => ({ matches, media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false }) as MediaQueryList
 
     for (const card of [zone('Zona de monstruo 1').querySelector('[data-card-id]'), zone('Rival, Zona de monstruo 3').querySelector('[data-rival-card-id]')]) {
       // Sube lo justo (2 px, un poco más grande) y por delante de las vecinas.
-      expect(card).toHaveClass('hover:-translate-y-0.5', 'hover:scale-105', 'hover:z-10')
+      expect(card).toHaveClass('data-[lift=true]:-translate-y-0.5', 'data-[lift=true]:scale-105', 'hover:z-10')
       // El borde: un aro blanco al 60 % y un resplandor tenue, con la sombra que se agranda y baja.
       expect(card!.className).toContain('hover:[--card-shadow:0_10px_20px_rgba(0,0,0,0.5),0_0_0_1px_rgb(255_255_255/0.6),0_0_12px_rgb(255_255_255/0.2)]')
       expect(card).toHaveClass('[box-shadow:var(--card-shadow)]')
+      // Se eleva con `motion` (`translate` y `scale`, no `transform`: la rotación de una carta en defensa y los vuelos siguen igual), no con una transición de CSS.
+      expect(card!.className).not.toMatch(/\[transition:|transition-none|(^|\s)hover:(scale-|-translate-y-)/)
       // Sin movimiento (preferencia del sistema) la carta no se mueve y queda sólo el borde.
-      expect(card).toHaveClass('motion-reduce:hover:translate-y-0', 'motion-reduce:hover:scale-100')
-      // Se mueve con `translate` y `scale` (no con `transform`: el de la rotación de una carta en defensa y los vuelos siguen igual), y lo anima.
-      expect(card!.className).toContain('translate_var(--motion-duration)')
+      window.matchMedia = media(true)
+      fireEvent.pointerEnter(card!)
+      expect(card).toHaveAttribute('data-lift', 'false')
+      fireEvent.pointerLeave(card!)
+      window.matchMedia = media(false)
+      fireEvent.pointerEnter(card!)
+      expect(card).toHaveAttribute('data-lift', 'true')
+      fireEvent.pointerLeave(card!)
+      expect(card).toHaveAttribute('data-lift', 'false')
+      window.matchMedia = original
     }
   })
 

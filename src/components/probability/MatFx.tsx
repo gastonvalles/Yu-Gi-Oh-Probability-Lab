@@ -48,6 +48,8 @@ export const DUEL_GLOW = [
   // El efecto que podés activar desde tu mano (`ready`): un borde amarillo quieto, separado del arte por una línea oscura (un arte claro no se lo come) y con un halo más corto que el de `act`.
   'data-[glow=true]:data-[glow-kind=ready]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(var(--background-rgb)),0_0_0_4px_rgb(var(--ready-rgb)),0_0_14px_3px_rgb(var(--ready-rgb)/0.55)]',
   'data-[glow=true]:data-[glow-kind=act]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--warning-rgb)),0_0_24px_6px_rgb(var(--warning-rgb)/0.75)]',
+  // La que espera su turno mientras otra resuelve su eslabón (#70, `data-solve=wait`): el mismo ámbar, con el halo más corto.
+  'data-[glow=true]:data-[glow-kind=act]:data-[solve=wait]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--warning-rgb)),0_0_12px_2px_rgb(var(--warning-rgb)/0.5)]',
   // El tuyo que ataca mientras elegís a quién (`aim`): el rojo del ataque, que la carta ya tiene en `--fx-rgb` (`fxVars('red')`).
   'data-[glow=true]:data-[glow-kind=aim]:[box-shadow:var(--card-shadow),0_0_0_1px_rgb(255_255_255/0.95),0_0_0_3px_rgb(var(--fx-rgb)),0_0_20px_5px_rgb(var(--fx-rgb)/0.65)]',
 ].join(' ')
@@ -90,30 +92,23 @@ export const FX_CARD = [
  * el borde se enciende en blanco, tenue, y la carta se eleva (sube un poco, crece apenas y su sombra se agranda y baja). El aro va por `--card-shadow`, la base de todos los aros de color
  * (`FX_CARD`): una carta que destella, está marcada o tiene el menú abierto lleva el borde blanco debajo de su aro y no se pisan. `hover:` ya viene dentro de `@media (hover: hover)`: en el celular no queda pegado.
  * Sin movimiento (`motion-reduce`) la carta no se mueve y queda sólo el borde. Arrastrada no se eleva. La carta del campo sube lo justo para no perderse de la casilla; la de la mano, más (`HAND_CARD_HOVER`).
- * Las dos piden `--card-shadow` y una lista de transiciones con `translate` y `scale` (`CARD_TRANSITION`, completa: Tailwind sólo lee clases literales).
+ * Las dos piden `--card-shadow`; se elevan con `motion` (`data-lift`: `useTableCard` en la mesa, `HAND_CARD` en la mano), no con transiciones de CSS.
  * **La de la mano sólo sube, no crece** (Gastón, 2026-10-20: «se levanta mal, debe ser hacia arriba, no hacia el costado»): cada carta del abanico está puesta con su `transform: translate3d(x, y) rotate(…)` y la propiedad `scale` se aplica
  * *después* de ese `transform`, desde el origen de la carta (no desde donde quedó): multiplicaba el desplazamiento `x` del abanico y cada carta se corría hacia la derecha tanto más cuanto más lejos estaba (35 px la quinta). `translate`,
  * en cambio, va por fuera: sube derecho.
  */
 const HOVER_RING = 'hover:[--card-shadow:0_10px_20px_rgba(0,0,0,0.5),0_0_0_1px_rgb(255_255_255/0.6),0_0_12px_rgb(255_255_255/0.2)]'
-const NO_LIFT = 'motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100 data-[dragging=true]:hover:translate-y-0 data-[dragging=true]:hover:scale-100 data-[state=dragging]:hover:translate-y-0 data-[state=dragging]:hover:scale-100'
 
-export const CARD_HOVER = [HOVER_RING, 'hover:z-10 hover:-translate-y-0.5 hover:scale-105', NO_LIFT].join(' ')
-export const HAND_CARD_HOVER = [HOVER_RING, 'hover:z-40! hover:-translate-y-3.5', NO_LIFT].join(' ')
+// Se eleva con `motion` (`useTableCard`, que pone `data-lift`: no arrastrada ni con el movimiento reducido).
+export const CARD_HOVER = [HOVER_RING, 'hover:z-10', 'data-[lift=true]:-translate-y-0.5 data-[lift=true]:scale-105'].join(' ')
+// La de la mano se eleva con `motion` (`data-lift`, en `HAND_CARD`): acá sólo el borde y que quede por delante.
+export const HAND_CARD_HOVER = [HOVER_RING, 'hover:z-40!'].join(' ')
 
 /**
  * Mantener apretada una carta del campo (o el deck) mientras se espera la retención (`HOLD_MS` de `use-mat-drag.ts`, que pone `data-holding` por el DOM): se hunde de a poco, como al apretarla.
  * Mientras dura le gana a los otros movimientos de la carta (el latido del Target, un destello): es lo que se está tocando. Con el movimiento reducido no se hunde: la jugada (o el menú) ya lo dice.
  */
 export const HOLD_PRESS = 'motion-safe:data-[holding=true]:anim-hold-press!'
-
-/**
- * Las transiciones de una carta de la mesa: el giro al cambiar de posición, el brillo y, para elevarse, `translate` y `scale` (propiedades individuales: no pisan el `transform` de la rotación de una carta
- * en defensa ni los vuelos). Sin `box-shadow`: el aro de un brillo cambia de una (con cada pregunta del núcleo cambian muchas cartas a la vez, y una transición de sombra corre en el hilo principal);
- * `filter` sí transiciona, que lo compone el compositor. Quien sabe qué más anima (la mano tiene su propio ritmo) escribe la suya entera.
- */
-export const CARD_TRANSITION =
-  '[transition:transform_var(--motion-duration)_var(--ease-snap),translate_var(--motion-duration)_var(--ease-snap),scale_var(--motion-duration)_var(--ease-snap),filter_var(--motion-duration)_var(--ease-out)]'
 
 interface FxFrameProps {
   tone: FxTone
@@ -139,6 +134,21 @@ export function FxFrame({ tone, orbit = true, shine = false, fine = false }: FxF
       {/* La luz que gira va en su propio elemento (el aro quieto, el degradé que gira adentro con `rotate`): así la anima el compositor y la mesa no recalcula estilos en cada cuadro. */}
       {orbit ? <span data-fx="orbit" /> : null}
     </span>
+  )
+}
+
+/**
+ * La luz de la carta que resuelve su eslabón (#70; Gastón, 2026-12-18: «Tus colores»): el ámbar de `act`, más grande, alrededor de la carta; aparece y crece en 200 ms con `motion`
+ * (`anim-chain-solve-in`; con movimiento reducido, sólo aparece). Va detrás de la carta, en su lugar (`className`: el de la carta, acostada o parada), porque la carta recorta lo que se le sale.
+ * Con «Livianos», sólo el borde. Decorativa: el eslabón ya va en el nombre de la carta.
+ */
+export function SolveGlow({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-chain-solve=""
+      className={cx('pointer-events-none z-5 anim-chain-solve-in [box-shadow:0_0_0_4px_rgb(var(--warning-rgb)),0_0_36px_12px_rgb(var(--warning-rgb)/0.8)] fx-lite:[box-shadow:0_0_0_4px_rgb(var(--warning-rgb))]', className)}
+    />
   )
 }
 

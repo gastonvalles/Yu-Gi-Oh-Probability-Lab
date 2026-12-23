@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import '@testing-library/jest-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { banlistsOf, type Banlist } from '../app/banlists'
+import { banlistsOf, isUpcoming, type Banlist } from '../app/banlists'
 import { cardSmallImageUrl } from '../app/card-prices'
 import { setMetaRegion, useMetaRegion } from '../app/use-meta-region'
 import { BanlistsScreen } from '../components/banlists/BanlistsScreen'
@@ -140,9 +140,12 @@ describe('la pantalla de banlists', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Lista anterior' }))
     fireEvent.change(screen.getByRole('combobox', { name: 'Región: TCG' }), { target: { value: 'ocg' } })
 
+    // La más nueva sale de los datos (la sincronización diaria suma las listas anunciadas): es la primera opción, con su rótulo.
+    const [newest] = within(picker()).getAllByRole('option')
+
     expect(screen.getByRole('combobox', { name: 'Región: OCG' })).toHaveDisplayValue('OCG')
-    expect(screen.getByRole('combobox', { name: 'Elegir la lista' })).toHaveDisplayValue('1 de octubre de 2026')
-    expect(screen.getByText('Vigente')).toBeInTheDocument()
+    expect(picker()).toHaveDisplayValue(newest!.textContent!)
+    expect(screen.getByText(isUpcoming(banlistsOf('ocg')[0]!) ? 'Próxima' : 'Vigente')).toBeInTheDocument()
   })
 
   it('un link a una lista (el del buscador de la app) la abre en su región; elegir otra suelta el link', () => {

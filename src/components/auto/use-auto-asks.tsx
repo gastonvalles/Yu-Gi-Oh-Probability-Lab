@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { rivalAttacks, type CardRef, type RivalAttack, type Side } from '../../app/auto/adapter'
 import { NO_FIELD_STATS, fieldStatsOf, nowStat } from '../../app/field-stats'
+import { equipSpots, offAreas } from '../../app/auto/field-marks'
 import { NO_TALLIES, NO_TALLY, talliesOf } from '../../app/auto/tally'
 import { askWhy, askWhyText, type AskWhyView } from '../../app/auto/ask-why'
 import { ATTACK_TARGET_HINT, askView, effectAskText, isMaterialPick, itemsInto, listOrder, openAsk, optionsTitle as optionsTitleOf, pickStatsOf, pickTitle, respondOffer, respondTitle, step, yesNoText, zonePlayText, zoneTitle, type AskCard, type AskGesture, type AskItem, type AskState, type AutoLink, type AutoMenuItem } from '../../app/auto/ask-ui'
@@ -11,7 +12,7 @@ import { CHAIN_LINGER_MS, chainDwell, chainFeed, linkPhrase, nextShown, stepsUpT
 import { frameKindOf, frameOfType, type CardFrame } from '../../app/card-frame'
 import { fetchCardsByIds } from '../../ygoprodeck'
 import { rivalAttackInCourse } from '../../app/attack-trail'
-import { actingOf, linksOf, medalsOf } from '../../app/card-glow'
+import { actingOf, linksOf, medalsOf, solvingOf } from '../../app/card-glow'
 import type { PhaseView } from '../../app/auto/online'
 import type { AutoCardInfo } from '../../app/auto/online-protocol'
 import { turnReasons } from '../../app/auto/no-plays'
@@ -45,6 +46,7 @@ import { artOfDrawId } from '../duel/duel-art'
 import type { LaneNotice } from '../duel/DuelBar'
 import { DuelCardDock, type CardPeek } from '../duel/DuelCardDock'
 import { DUEL_AREAS, SideCells, sharedZoneCard, TheirHand, type DuelSideView } from '../duel/DuelTable'
+import { FieldMarks } from '../duel/FieldMarks'
 import { TURN_BAND_MS } from '../duel/PhaseBand'
 import { RivalCardDetail, useRivalCard } from '../duel/RivalCardDetail'
 import { useDockPeek } from '../duel/use-dock-peek'
@@ -981,6 +983,8 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
   const gone = reviewing ? (reviewChain?.gone ?? -1) : chainGone
   // Lo que se activa o se resuelve, de los dos lados, al ritmo del aviso de la cadena.
   const acting = useMemo(() => actingOf(feed), [feed])
+  // La carta del eslabón que se resuelve ahora: su luz crece; las otras de la cadena esperan quietas (#70).
+  const solving = useMemo(() => solvingOf(feed), [feed])
   // Los medallones de la cadena, donde se activó cada eslabón: los pendientes, y se van del último al primero (`linksOf`).
   // Terminado el duelo y contada la cadena hasta el final, nada de ella (ni escena ni medallones) bajo el cartel del final (repasando, el cartel no está).
   const chainLive = feed && !(ended && settled && !reviewing) && !(feed.done && gone === feed.key) ? feed : null
@@ -1097,6 +1101,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
       tallies: tallies.theirs,
       ...(rivalZones ? { zones: rivalZones } : {}),
       act: acting.theirs,
+      solving: solving?.theirs,
       links: links.theirs,
       medals: medals.theirs,
       // Tocar una carta suya la elige (o la activa: con varios efectos, pregunta cuál) si la pregunta la ofrece; si no, la muestra. Tocar su Cementerio, su Destierro o su Extra con
@@ -1116,7 +1121,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
         else showRival(rivalPeekOf(target.card), rect)
       },
     }),
-    [theirs, artOf, gesture, rivalPicks, rivalZones, rivalPlays, showRival, rivalPeekOf, acting, links, medals, fieldStats.theirs, tallies.theirs],
+    [theirs, artOf, gesture, rivalPicks, rivalZones, rivalPlays, showRival, rivalPeekOf, acting, solving, links, medals, fieldStats.theirs, tallies.theirs],
   )
   // Lo del rival que la mesa debe poder nombrar: lo que está en su mesa y lo suyo que controlo yo (`f.c12` en la mía, ya fuera de la suya: el núcleo sigue sabiendo su código).
   const foreignKnown = useMemo(() => {
@@ -1127,6 +1132,13 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
   const attackTargets = useMemo(() => (['mz', 'emz'] as const).flatMap((zone) => theirs[zone].flatMap((placed, index) => (placed ? [{ id: placed.id, zone, index, faceDown: placed.pos === 'set' }] : []))), [theirs])
   // Lo del rival que la mesa recibe, armado una vez por mesa del rival (y no por aviso del núcleo): su campo, su mano, sus vuelos y sus Zonas Extra.
   const opponentCells = useMemo(() => <SideCells side={opponent} owner="theirs" />, [opponent])
+  // #71: las zonas anuladas y los equipos, encima de las casillas (no repasando: el núcleo los cuenta de ahora, no del momento que se repasa).
+  const fieldMarks = useMemo(() => {
+    const off = reviewing ? [] : offAreas(snap.overlay.disabled)
+    const equips = reviewing ? [] : equipSpots(snap.overlay.equips, { mine: state, theirs })
+
+    return off.length || equips.length ? <FieldMarks off={off} equips={equips} /> : null
+  }, [reviewing, snap.overlay.disabled, snap.overlay.equips, state, theirs])
   const sharedZone = useCallback((index: number) => sharedZoneCard(opponent, index), [opponent])
   // Con la última jugada suya que se muestra: la mesa lee de ahí las marcas del núcleo (el Péndulo, el Sacrificio).
   const rivalAction = snap.theirsActs[theirsShown - 1]?.action
@@ -1480,6 +1492,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
     areas: DUEL_AREAS,
     opponent: opponentCells,
     sharedZone,
+    marks: fieldMarks,
     rivalHand: rivalHandNode,
     attackTargets,
     foreignKnown,
@@ -1493,6 +1506,7 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
     ...(aim ? { aim } : {}),
     ...(rivalAim ? { rivalAim } : {}),
     act: acting.mine,
+    solving: solving?.mine,
     links: links.mine,
     medals: medals.mine,
     prompt: prompt ? (
@@ -1674,9 +1688,9 @@ export function useAutoAsks({ session, snap, cardsById, cards, seat = 0, canCanc
       return real ? (cardsById.get(real)?.art ?? artOfDrawId(real)) : null
     }
     // Con la cadena del combo, sus medallones y lo que se activa también van en su campo.
-    const side: DuelSideView = { state: at.state, artOf: artOfRival, handCount: at.state.hand.length, act: acting.theirs, links: links.theirs, medals: medals.theirs }
+    const side: DuelSideView = { state: at.state, artOf: artOfRival, handCount: at.state.hand.length, act: acting.theirs, solving: solving?.theirs, links: links.theirs, medals: medals.theirs }
     return { opponent: <SideCells side={side} owner="theirs" />, sharedZone: (index: number) => sharedZoneCard(side, index), rivalHand: <TheirHand count={at.state.hand.length} medals={medals.theirs.get('hand') ?? null} />, foreignKnown: at.known }
-  }, [review, cardsById, acting.theirs, links.theirs, medals.theirs])
+  }, [review, cardsById, acting.theirs, solving, links.theirs, medals.theirs])
   const rivalTargeted = useMemo(() => new Set(theirs.targeted), [theirs.targeted])
   const rivalViewerHidden = choosing || frozen || ended || Boolean(snap.fault)
   const rivalActing = acting.theirs

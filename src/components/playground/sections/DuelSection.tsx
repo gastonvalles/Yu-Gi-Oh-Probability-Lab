@@ -27,6 +27,7 @@ import { OptionsGear } from '../../auto/AutoBar'
 import { ChainStage, type ChainNoticeRow } from '../../auto/ChainNotice'
 import { IconButton } from '../../ui/IconButton'
 import { DuelTable, type DuelSideView } from '../../duel/DuelTable'
+import { FieldMarks } from '../../duel/FieldMarks'
 import { TurnDial } from '../../duel/TurnDial'
 import { TURN_BANK_MS, type TurnClock } from '../../../app/duel-clock'
 import type { RoomsApi } from '../../../app/duel-rooms'
@@ -104,6 +105,7 @@ export function DuelSection() {
       <SeatsAndLineSample duel={duel} />
       <FieldArtSample duel={duel} />
       <ChainBadgeSample duel={duel} />
+      <FieldMarksSample duel={duel} />
       <StatTagSample duel={duel} />
       <TallySample duel={duel} />
       <MaterialSamples />
@@ -276,11 +278,19 @@ const SAMPLE_MEDALS = {
  * monstruo del rival, el 3 (sin efecto, tachado) y el 4 (el que se resuelve, late) en tu Cementerio, y el 5, de la mano del rival, sobre su abanico.
  */
 function ChainBadgeSample({ duel }: { duel: { mine: DuelSideView; theirs: DuelSideView } }) {
-  const [mode, setMode] = useState<'solve' | 'off'>('solve')
+  const [mode, setMode] = useState<'solve' | 'glow' | 'off'>('solve')
   const sides = useMemo(() => {
     const on = mode === 'solve'
+    const base = { mine: { ...duel.mine }, theirs: { ...duel.theirs, handCount: duel.theirs.handCount ?? 5 } }
 
-    return { mine: { ...duel.mine, ...(on ? { medals: SAMPLE_MEDALS.mine } : {}) }, theirs: { ...duel.theirs, handCount: duel.theirs.handCount ?? 5, ...(on ? { medals: SAMPLE_MEDALS.theirs } : {}) } }
+    if (mode === 'glow') {
+      // #70: el monstruo del rival se resuelve (crece su luz ámbar); el tuyo espera en la cadena, con su ámbar más quieto. Los ids del rival son los opacos de su espejo: se toman de su casilla.
+      const waiting = duel.mine.state.mz.find(Boolean)?.id ?? ''
+      const solving = duel.theirs.state.mz.find(Boolean)?.id ?? ''
+
+      return { mine: { ...base.mine, act: new Set([waiting]), solving: new Set<string>() }, theirs: { ...base.theirs, act: new Set([solving]), solving: new Set([solving]) } }
+    }
+    return { mine: { ...base.mine, ...(on ? { medals: SAMPLE_MEDALS.mine } : {}) }, theirs: { ...base.theirs, ...(on ? { medals: SAMPLE_MEDALS.theirs } : {}) } }
   }, [duel, mode])
 
   return (
@@ -293,12 +303,53 @@ function ChainBadgeSample({ duel }: { duel: { mine: DuelSideView; theirs: DuelSi
           Como en Master Duel, sólo al resolver (al encadenar lo dice la escena grande): un medallón por eslabón, un aro de cadena redondo (una ficha, del metal de la escena) con su número blanco y
           luz celeste (como la escena, para los dos), de 36 px, en el lugar donde se activó, aunque la carta se haya ido: la casilla (aunque quede vacía), la pila (Cementerio, Desterradas, Deck, Extra) o la mano (la tuya o el abanico del rival).
           Varios en un mismo lugar, corridos. Del último al primero: el que se resuelve late (con movimiento reducido, quieto) y, al empezar el siguiente, se va; sólo el negado o sin efecto se
-          tacha en rojo. No ataja toques: el eslabón también va en el nombre de la carta. Archivo: <Tag>probability/MatFx.tsx</Tag> (<Tag>ChainBadge</Tag>)
+          tacha en rojo. No ataja toques: el eslabón también va en el nombre de la carta. «La que resuelve» (#70): la carta del eslabón que se resuelve agranda su luz ámbar y las que esperan en la cadena la bajan (sin la luz que gira). Archivo: <Tag>probability/MatFx.tsx</Tag> (<Tag>ChainBadge</Tag>)
         </>
       }
     >
-      <Segmented label="Cadena" variant="track" value={mode} onChange={setMode} options={[{ value: 'solve', label: 'Resolviendo' }, { value: 'off', label: 'Sin cadena' }]} />
+      <Segmented label="Cadena" variant="track" value={mode} onChange={setMode} options={[{ value: 'solve', label: 'Resolviendo' }, { value: 'glow', label: 'La que resuelve' }, { value: 'off', label: 'Sin cadena' }]} />
       <DuelTable mine={sides.mine} theirs={sides.theirs} turn="mine" />
+    </Specimen>
+  )
+}
+
+/**
+ * Las zonas anuladas y los equipos del duelo automático (#71): tu Zona de Monstruo 1, tu Mágica y Trampa 5 y la Zona de Monstruo 3 del rival anuladas; tu Mágica de la Zona 3 equipada a Ash
+ * Blossom y la del rival, a su monstruo de la Zona Extra. Pasá el mouse (o tocá) una de las cartas unidas para ver la línea.
+ */
+function FieldMarksSample({ duel }: { duel: { mine: DuelSideView; theirs: DuelSideView } }) {
+  const [mode, setMode] = useState<'on' | 'off'>('on')
+  // Las áreas a mano: el catálogo no importa `app/auto` (el núcleo queda aislado, `auto-isolation.test.ts`); `field-marks.test.ts` prueba cómo se calculan. Las cartas del rival llevan los ids opacos de
+  // su espejo (`openPublic`): se toman de sus casillas, la Mágica de la Zona 5 y el monstruo de la Zona Extra (la 0 del rival, `emz2` vista desde acá).
+  const marks = useMemo(() => {
+    const theirs = duel.theirs.state
+
+    return {
+      off: ['m1', 's5', 'tm3'],
+      equips: [
+        { card: { area: 's3', key: 'mine:card-53129443-1' }, target: { area: 'm2', key: 'mine:card-14558127-1' } },
+        { card: { area: 'ts5', key: `theirs:${theirs.st[4]?.id ?? ''}` }, target: { area: 'emz2', key: `theirs:${theirs.emz[0]?.id ?? ''}` } },
+      ],
+    }
+  }, [duel])
+
+  return (
+    <Specimen
+      title="Equipos y zonas anuladas"
+      layout="column"
+      className="col-span-full"
+      note={
+        <>
+          La zona que un efecto anuló lleva el borde rojo punteado, el rayado y la señal de prohibido mientras dure. Una carta de equipo y su monstruo llevan la ficha con el eslabón y cuántos
+          equipos tienen; al pasar el mouse por una de las dos (o al tocarla en el celular) aparece la línea punteada que las une, que crece desde el equipo. Con movimiento reducido, todo sólo
+          aparece. Archivos: <Tag>duel/FieldMarks.tsx</Tag> y <Tag>app/auto/field-marks.ts</Tag>
+        </>
+      }
+    >
+      <Segmented label="Marcas" variant="track" value={mode} onChange={setMode} options={[{ value: 'on', label: 'Con marcas' }, { value: 'off', label: 'Sin marcas' }]} />
+      <DuelTable mine={duel.mine} theirs={duel.theirs} turn="mine">
+        {mode === 'on' ? <FieldMarks off={marks.off} equips={marks.equips} /> : null}
+      </DuelTable>
     </Specimen>
   )
 }

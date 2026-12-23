@@ -102,12 +102,11 @@ describe('las animaciones de la mano, el ataque, el barajado y el dar vuelta se 
 
   // Lo que el dedo toca al arrastrar y lo que cambia con cada pregunta: un borde o una sombra que transiciona corre en el hilo principal en cada cuadro.
   // La carta que se enciende destella con `filter` (`anim-card-glow`): si el atenuado también transiciona `filter`, son dos animaciones de la misma propiedad y ninguna va en la GPU.
-  it('las cartas de la mano sólo transicionan lo que se mueve y las casillas del campo no transicionan `box-shadow` ni el color del borde', () => {
+  // Las cartas de la mano ya no transicionan nada con CSS (2026-12-16): el abanico y la carta que se eleva van con `motion`.
+  it('las cartas de la mano no transicionan con CSS y las casillas del campo no transicionan `box-shadow` ni el color del borde', () => {
     const hand = read('components', 'probability', 'PracticeHand.tsx')
-    const transitions = [...hand.matchAll(/\[transition:([^\]]*)\]/g)].map((match) => match[1]!)
-    expect(transitions).toHaveLength(1)
-    expect(transitions[0]!.split(',').map((entry) => entry.split('_')[0])).toEqual(['transform', 'translate', 'scale'])
-    expect(hand).toMatch(/'data-\[state=dragging\]:transition-none'/)
+    expect(hand).not.toMatch(/\[transition:|transition-none/)
+    expect(hand).toMatch(/useTween\(lift, \['translate'\]/)
     expect(read('components', 'probability', 'PracticeMat.tsx')).toMatch(/'relative min-w-0 transition-\[color,background-color\] duration-150'/)
   })
 

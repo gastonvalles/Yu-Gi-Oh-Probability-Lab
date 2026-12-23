@@ -1,0 +1,52 @@
+name: QA en celulares
+
+# El smoke de sólo lectura contra el sitio PUBLICADO (`npm run test:prod:celular`) en cuatro celulares: el de siempre (Chromium, 390×844), un iPhone en
+# WebKit (el motor de Safari), un iPhone SE (WebKit, 375 px) y un Android de 360 px. Igual que el smoke: nunca crea salas ni envía formularios.
+# Corre a mano (Actions › «QA en celulares» › Run workflow) y en las PR que tocan las pruebas de producción o su config. No abre issues: el resultado es
+# el de la corrida, con trazas y capturas de lo que falló en el artefacto.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'e2e/prod/**'
+      - 'playwright.prod.config.ts'
+      - 'package.json'
+      - '.github/workflows/e2e-celular.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-celular-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  celulares:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Acciones fijadas por commit (no por tag movible): lo que corre es exactamente lo que se revisó.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      # Sin scripts de instalación (`.npmrc`): los navegadores se bajan a mano, con las librerías del sistema.
+      - run: npx playwright install --with-deps chromium webkit
+
+      - name: Smoke en celulares
+        run: npm run test:prod:celular -- --reporter=list
+
+      - name: Subir test-results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qa-celulares
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14

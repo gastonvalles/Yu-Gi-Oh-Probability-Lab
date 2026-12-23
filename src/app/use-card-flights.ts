@@ -5,7 +5,7 @@ import { DUST, DUST_MS, LANDING_AT, LIFT_FADE_MS, LIFT_LIMIT, LIFT_MIN_CARDS, LI
 import { cardImageSrc } from './card-image-source'
 import { PILE_POP, banishedFromField, leaveAt, settleShake } from './field-impact'
 import { BURST, burstsOf, flipbookAt } from './flipbooks'
-import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS, easeInOut, prefersReducedMotion } from './motion'
+import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS, easeInOut, prefersReducedMotion, transformTransition } from './motion'
 import { playFrames, type Playing } from './play-frames'
 import { allMatIds, locateCard, type MatState } from './practice-mat'
 
@@ -1004,8 +1004,8 @@ export function useCardFlights(containerRef: RefObject<HTMLElement | null>, stat
 
       if (!before || near(before, rect)) continue
 
-      // Una carta que cambió de posición gira con su transición: un vuelo encima la dejaría como estaba hasta terminar y después la daría vuelta de golpe.
-      if (typeof CSSTransition === 'function' && element.getAnimations().some((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'transform')) continue
+      // Una carta que cambió de posición gira con su transición (la de `motion` de `useTableCard` cuenta como una): un vuelo encima la dejaría como estaba hasta terminar y después la daría vuelta de golpe.
+      if (transformTransition(element)) continue
 
       moves.push({ id, element, rect, before, style: getComputedStyle(element) })
     }

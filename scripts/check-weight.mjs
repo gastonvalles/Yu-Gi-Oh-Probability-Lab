@@ -13,7 +13,9 @@ import { gzipSync } from 'node:zlib'
 // El número sólo baja (la Fase 4 lo recorta); subirlo es una decisión que se le cuenta a Gastón, no un ajuste para que pase el CI.
 // 2026-12-16: duelo de 1068 a 1069 por decisión de Gastón, para el cartel de fase con motion (#53), que quedaba a menos de 50 bytes del tope.
 // 2026-12-16: duelo de 1069 a 1070 por decisión de Gastón, para la escena de la cadena con motion (#54), que pasaba el tope por 0,1 KB.
-const BUDGET_KB = { inicio: 364, duelo: 1070 }
+// 2026-12-18: duelo de 1070 a 1074 por decisión del dueño del proyecto, para pasar a motion lo que quedaba en CSS en el duelo (la mano propia y las cartas de la mesa).
+// 2026-12-23: inicio de 364 a 365 por decisión de Gastón: los datos diarios de banlists lo dejaron en 364,1 KB y el arreglo de «Jugar ahora» (#72) suma 0,1 KB.
+const BUDGET_KB = { inicio: 365, duelo: 1074 }
 
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
 const ASSETS = join(DIST, 'assets')

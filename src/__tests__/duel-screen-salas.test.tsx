@@ -206,7 +206,7 @@ describe('la pantalla del duelo', () => {
     fireEvent.click(within(rulesDialog()).getByRole('button', { name: 'Abrir duelo' }))
     await act(async () => {})
 
-    expect(rooms.register).toHaveBeenCalledWith(expect.any(String), { host: 'Ana', match: false, siding: false, format: 'genesys', limitMin: 50, genesysCap: 80 }, expect.any(String))
+    expect(rooms.register).toHaveBeenCalledWith(expect.any(String), { host: 'Ana', match: false, siding: false, format: 'genesys', limitMin: 50, genesysCap: 80, auto: false }, expect.any(String))
     expect(within(within(host.container).getByTestId('room-summary')).getByText('80 pts')).toBeInTheDocument()
   })
 
@@ -244,6 +244,18 @@ describe('la pantalla del duelo', () => {
     expect(rooms.register).not.toHaveBeenCalled()
   })
 
+  it('«Jugar ahora» en manual no entra a una sala automática, aunque sea la que más espera', async () => {
+    const automatic = { code: 'AAAAAAAA', host: 'Dani', match: false, siding: false, format: 'tcg', limitMin: 50, createdAt: 1, auto: true }
+    const manual = { code: 'K7QF2M9X', host: 'Carla', match: false, siding: false, format: 'tcg', limitMin: 50, createdAt: 2, auto: false }
+    const rooms = fakeRooms([automatic, manual])
+    const view = render(<DuelScreen {...screenProps({ rooms })} />)
+
+    click(view, 'Jugar ahora')
+    await act(async () => {})
+
+    expect(window.location.hash).toBe('#duel?room=K7QF2M9X')
+  })
+
   it('«Jugar ahora» sin sala compatible abre la tuya, pública y con tus reglas; y al cancelar (salir) se baja de la lista con su token', async () => {
     const other = { code: 'AAAAAAAA', host: 'Dani', match: false, siding: false, format: 'edison', limitMin: 50, createdAt: 1 }
     const rooms = fakeRooms([other])
@@ -257,7 +269,7 @@ describe('la pantalla del duelo', () => {
     const room = extractRoomCode(window.location.hash)!
     expect(room).not.toBe('AAAAAAAA')
     expect(rooms.register).toHaveBeenCalledTimes(1)
-    expect(rooms.register).toHaveBeenCalledWith(room, { host: 'Ana', match: false, siding: false, format: 'tcg', limitMin: 50 }, expect.stringMatching(/^[A-Za-z0-9]{16}$/))
+    expect(rooms.register).toHaveBeenCalledWith(room, { host: 'Ana', match: false, siding: false, format: 'tcg', limitMin: 50, auto: false }, expect.stringMatching(/^[A-Za-z0-9]{16}$/))
     const token = rooms.register.mock.calls[0]![2]
 
     // La X pide confirmar: «Seguir en la sala» no cierra nada.
@@ -702,7 +714,7 @@ describe('la pantalla del duelo', () => {
     fireEvent.click(within(rulesDialog()).getByRole('button', { name: 'Abrir duelo' }))
     const link = within(host.container).getByTestId('duel-link').textContent ?? ''
     const room = extractRoomCode(link)!
-    const info = { host: 'Ana', match: false, siding: false, format: 'tcg', limitMin: 50 }
+    const info = { host: 'Ana', match: false, siding: false, format: 'tcg', limitMin: 50, auto: false }
 
     expect(rooms.register).toHaveBeenCalledTimes(1)
     expect(rooms.register).toHaveBeenCalledWith(room, info, expect.stringMatching(/^[A-Za-z0-9]{16}$/))

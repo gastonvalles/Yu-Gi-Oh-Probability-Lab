@@ -12,7 +12,8 @@
  * - `scripts.pack`: los scripts que se sirven, uno detrás del otro. Viajan con la función (y no se le piden a GitHub en cada pedido): el
  *   sitio no depende de GitHub para jugar y nadie ve desde allá qué cartas se usan.
  *
- * Si algo falla (GitHub caído o limitando, un Node sin `node:sqlite`) avisa en el log y sigue sin datos: el sitio se despliega igual (la
+ * Cada bajada se reintenta (`RETRY_DELAYS_MS`: hasta 3 intentos, con espera creciente) si se corta, se pasa del tiempo o GitHub contesta
+ * 408, 429 o 5xx, y el log dice cada intento. Si algo falla igual (GitHub caído o limitando, un Node sin `node:sqlite`) avisa en el log y sigue sin datos: el sitio se despliega igual (la
  * beta es opcional) y la función contesta 503, que la beta muestra como «no disponible». Con `AUTO_DATA_STRICT=1` el fallo rompe el
  * build. `AUTO_DATA_GITHUB` reemplaza `https://github.com` (para probar el build sin GitHub).
  */
@@ -31,6 +32,8 @@ const OUT_DIR = path.join(ROOT, '.auto-data')
 const USER_AGENT = 'YGO Probability Lab build (+https://github.com/gastonvalles/Yu-Gi-Oh-Probability-Lab)'
 /** Las bajadas tardan un par de segundos; un GitHub colgado no puede dejar el build esperando. */
 const DOWNLOAD_TIMEOUT_MS = 60_000
+/** Las esperas antes de cada reintento de una bajada: un intento y dos reintentos. El 16/12 una bajada se pasó de los 60 s y el deploy salió sin datos. */
+export const RETRY_DELAYS_MS = [5_000, 15_000]
 
 /** Las columnas de una carta: las de `datas` (con `category`, las categorías de búsqueda del `.cdb`, sólo si no es 0: el bot ve si tu carta busca) y, de `texts`, el nombre y los rótulos de los efectos (`str1`…`str16`: lo que `aux.Stringid` nombra en un menú). */
 const COLUMNS = ['d.id', 'd.alias', 'd.setcode', 'd.type', 'd.atk', 'd.def', 'd.level', 'd.race', 'd.attribute', 'd.category', 't.name', ...Array.from({ length: 16 }, (_, i) => `t.str${i + 1}`)].join(', ')
@@ -191,36 +194,74 @@ const reasonOf = (error) =>
     ? `este Node (${process.version}) no trae node:sqlite sin banderas (hace falta 22.13 o más nuevo)`
     : `${error instanceof Error ? error.message : String(error)}${error?.cause ? ` (${error.cause.code ?? error.cause.message ?? error.cause})` : ''}`
 
-async function download(url) {
+/** Un error que no se arregla reintentando: una respuesta que no es 408, 429 ni 5xx (un 404 es un commit o un archivo que no existe). */
+class FinalDownloadError extends Error {}
+
+async function downloadOnce(url) {
   const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
 
-  if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`)
+  if (!response.ok) {
+    const retryable = response.status === 408 || response.status === 429 || response.status >= 500
+
+    throw new (retryable ? Error : FinalDownloadError)(`${url}: ${response.status} ${response.statusText}`)
+  }
   return Buffer.from(await response.arrayBuffer())
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Baja `url` con hasta `delays.length` reintentos (ver `RETRY_DELAYS_MS`), avisando cada uno. Devuelve el cuerpo y cuántos intentos hizo. */
+async function download(url, delays) {
+  const attempts = delays.length + 1
+
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return { body: await downloadOnce(url), attempts: attempt }
+    } catch (error) {
+      if (error instanceof FinalDownloadError || attempt === attempts) {
+        // No se toca `message` (el de un `TimeoutError` es de sólo lectura): el aviso lee `attempts`.
+        if (error && typeof error === 'object') error.attempts = attempt
+        throw error
+      }
+      const wait = delays[attempt - 1]
+
+      console.warn(`auto-data: falló el intento ${attempt} de ${attempts} de bajar ${url}: ${reasonOf(error)}. Reintento en ${wait / 1000} s.`)
+      await sleep(wait)
+    }
+  }
+}
+
 /**
- * Arma `.auto-data/` si toca (ver arriba). Devuelve si quedaron datos; sólo falla con `AUTO_DATA_STRICT`. `lock` reemplaza al del repo (las pruebas).
- * @param {{ outDir?: string, env?: Record<string, string | undefined>, lock?: ReturnType<typeof readLock> }} [options]
+ * Arma `.auto-data/` si toca (ver arriba). Devuelve si quedaron datos; sólo falla con `AUTO_DATA_STRICT`. `lock` reemplaza al del repo y
+ * `retryDelays` a `RETRY_DELAYS_MS` (las pruebas).
+ * @param {{ outDir?: string, env?: Record<string, string | undefined>, lock?: ReturnType<typeof readLock>, retryDelays?: readonly number[] }} [options]
  */
-export async function buildAutoData({ outDir = OUT_DIR, env = process.env, lock: locked } = {}) {
+export async function buildAutoData({ outDir = OUT_DIR, env = process.env, lock: locked, retryDelays = RETRY_DELAYS_MS } = {}) {
   if (!env.VERCEL && !env.AUTO_DATA_BUILD) return false
   rmSync(outDir, { recursive: true, force: true })
 
   try {
     const lock = locked ?? readLock()
     const github = env.AUTO_DATA_GITHUB ?? 'https://github.com'
-    const [tarball, ...cdbs] = await Promise.all([download(`${github}/ProjectIgnis/CardScripts/archive/${lock.CardScripts.commit}.tar.gz`), ...lock.BabelCDB.files.map((name) => download(`${github}/ProjectIgnis/BabelCDB/raw/${lock.BabelCDB.commit}/${name}`))])
+    // Se esperan todas (y no sólo hasta la primera que falla): así no queda ningún reintento andando después del aviso.
+    const settled = await Promise.allSettled([download(`${github}/ProjectIgnis/CardScripts/archive/${lock.CardScripts.commit}.tar.gz`, retryDelays), ...lock.BabelCDB.files.map((name) => download(`${github}/ProjectIgnis/BabelCDB/raw/${lock.BabelCDB.commit}/${name}`, retryDelays))])
+    const failed = settled.find((one) => one.status === 'rejected')
+
+    if (failed) throw failed.reason
+    const downloads = settled.map((one) => one.value)
+    const [tarball, ...cdbs] = downloads.map(({ body }) => body)
+    const attempts = Math.max(...downloads.map((one) => one.attempts))
     // `AUTO_ONLINE=0` apaga el duelo automático por enlace sin tocar código (un redeploy): el lobby no lo ofrece y el anfitrión de una sala vieja no lo arranca.
     const data = await writeAutoData(outDir, { cdbs, tarball, lock, features: env.AUTO_ONLINE === '0' ? { online: false } : undefined })
 
-    console.log(`auto-data: ${Object.keys(data.cards).length} cartas y ${Object.keys(data.scripts).length} scripts (versión ${data.version}) en ${outDir}`)
+    console.log(`auto-data: ${Object.keys(data.cards).length} cartas y ${Object.keys(data.scripts).length} scripts (versión ${data.version}) en ${outDir}, ${attempts === 1 ? 'al primer intento' : `en ${attempts} intentos`}`)
     return true
   } catch (error) {
     rmSync(outDir, { recursive: true, force: true })
     if (env.AUTO_DATA_STRICT) throw error
     console.warn(
       [
-        `auto-data AVISO: no se armaron los datos del duelo automático (beta): ${reasonOf(error)}.`,
+        `auto-data AVISO: no se armaron los datos del duelo automático (beta): ${reasonOf(error)}${error?.attempts > 1 ? `, tras ${error.attempts} intentos` : ''}.`,
         'auto-data AVISO: el sitio se despliega igual; la beta dice que sus datos no están disponibles hasta un despliegue que los arme.',
         'auto-data AVISO: para reintentar, volvé a desplegar (Redeploy en Vercel). Con AUTO_DATA_STRICT=1 este fallo rompe el build.',
       ].join('\n'),

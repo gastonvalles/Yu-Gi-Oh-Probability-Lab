@@ -22,8 +22,9 @@ import {
 import type { SpotlightKind } from '../../app/mat-effects'
 import { LIFT_SCALE, pushWeight, settled, stepWeight, tiltOf, weightAt, type Weight } from '../../app/card-weight'
 import { DEAL_EDGE_AT, DEAL_LAND_AT, DEAL_MS, dealFrames } from '../../app/deal-flight'
-import { EASE_IN_OUT, EASE_OUT } from '../../app/motion'
-import { playFrames } from '../../app/play-frames'
+import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS, animationsOf } from '../../app/motion'
+import { nativeOf, playFrames, type Playing } from '../../app/play-frames'
+import { useTween } from '../../app/use-tween'
 import { useElementWidth } from '../../app/use-element-width'
 import { Presence } from '../../app/use-presence'
 import { t } from '../../i18n'
@@ -61,18 +62,16 @@ const HAND_CARD = [
   '[--card-shadow:0_8px_18px_rgba(0,0,0,0.45),0_0_0_1px_rgb(var(--foreground-rgb)/0.1)]',
   // La sombra sale de `--card-shadow`: así el borde blanco de pasar el mouse y los aros de color se suman sin pisarse.
   '[box-shadow:var(--card-shadow)]',
-  // Sólo lo que se mueve, con una sola curva (el abanico se reacomoda y la carta se eleva igual). Sin `box-shadow`: el aro de un brillo, el del menú y la sombra al levantarla cambian de una (una transición de sombra corre en el hilo principal, y con
-  // cada pregunta del núcleo cambian varias cartas a la vez). Sin `filter`: lo gris y lo atenuado también cambian de una, porque la carta que se enciende destella con su propio
-  // `filter` (`anim-card-glow`) y dos animaciones de la misma propiedad en un elemento sacan a la de la GPU (Chromium: «incompatible»).
-  '[transition:transform_var(--motion-duration)_var(--ease-out),translate_var(--motion-duration)_var(--ease-out),scale_var(--motion-duration)_var(--ease-out)]',
-  // Pasar el mouse: se eleva y su borde se enciende en blanco, tenue. La del menú, tocada o con el teclado, sube lo mismo (y crece: ver `restTransform`).
+  // Lo que se mueve va con `motion` (2026-12-16: nada de CSS pelado; ver `HandCard`): el abanico que se reacomoda (`transform`) y la carta que se eleva (`translate`), con una sola curva.
+  // El aro de un brillo, el del menú, la sombra al levantarla y lo gris o atenuado cambian de una (una sombra animada corre en el hilo principal, y la carta que se enciende
+  // destella con su propio `filter`, `anim-card-glow`: dos animaciones de la misma propiedad en un elemento sacan a la de la GPU).
+  // Pasar el mouse: su borde se enciende en blanco, tenue, y se eleva (`data-lift`, que pone `HandCard`). La del menú, tocada o con el teclado, sube lo mismo (y crece: ver `restTransform`).
   HAND_CARD_HOVER,
-  'data-[selected=true]:-translate-y-3.5',
+  'data-[lift=true]:-translate-y-3.5',
   // El arte no debe capturar el toque ni arrancar el arrastre nativo de imágenes.
   '[&>:not([data-back])]:pointer-events-none [&>:not([data-back])]:[-webkit-user-drag:none]',
   'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info',
   'data-[state=dragging]:cursor-grabbing data-[state=dragging]:shadow-[0_24px_38px_rgba(0,0,0,0.55),0_0_0_2px_rgb(var(--primary-hover-rgb))]',
-  'data-[state=dragging]:transition-none',
   'data-[muted=true]:grayscale data-[muted=true]:brightness-70',
   'data-[dim=true]:brightness-[0.42] data-[dim=true]:saturate-[0.6]',
   // Salidas en verde y problemas en rojo; en un duelo, lo que podés hacer y lo que se activa (`DUEL_GLOW`, en `FX_CARD`).
@@ -80,8 +79,14 @@ const HAND_CARD = [
   'data-[glow=true]:shadow-[0_8px_18px_rgba(0,0,0,0.45),0_0_0_3px_rgb(var(--glow-rgb)),0_0_30px_5px_rgb(var(--glow-rgb)/0.7)]',
   // Activar, mostrar, declarar y marcar como objetivo: el aro de afuera (el marco de adentro y la mira son hijos de la carta).
   FX_CARD,
-  'motion-reduce:anim-none motion-reduce:transition-none',
+  'motion-reduce:anim-none',
 ].join(' ')
+
+/** Dónde estaba la carta que se soltó (la `transform` que le escribía el arrastre): de ahí vuelve a su lugar en el abanico (`HandCard`). */
+const releasedFrom = new WeakMap<Element, string>()
+const isRunning = (animation: Animation) => animation.playState === 'running'
+/** Si la animación mueve la `transform` (elevarla, con `translate`, no le pisa el lugar en el abanico). */
+const movesTransform = (animation: Animation) => (animation.effect as KeyframeEffect | null)?.getKeyframes?.().some((frame) => 'transform' in frame) ?? true
 
 export interface HandCardData {
   id: string
@@ -286,7 +291,7 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
       return
     }
 
-    // La carta pasa a "dragging" (sin transición de `transform`) ya, no después del primer cuadro: si no, el primer movimiento se vería con la transición.
+    // La carta pasa a "dragging" (corta su reacomodo) ya, no después del primer cuadro: si no, el primer movimiento se vería con el reacomodo encima.
     if (!state.moved) {
       flushSync(() => setDraggedId(state.id))
     }
@@ -320,6 +325,7 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
     }
 
     dragRef.current = null
+    if (state.moved) releasedFrom.set(state.element, state.element.style.transform)
     window.cancelAnimationFrame(moveFrameRef.current)
     moveFrameRef.current = 0
     pendingMoveRef.current = null
@@ -495,6 +501,45 @@ const HandCard = memo(function HandCard({
   const backRef = useRef<HTMLDivElement | null>(null)
   const finalTransformRef = useRef(transform)
   finalTransformRef.current = transform
+  // Pasar el mouse la eleva (`translate`, por `data-lift`), con `motion`; arrastrada o sin movimiento, no. El dedo no la eleva (en el celular no queda pegada).
+  const [hovered, setHovered] = useState(false)
+  const lift = selected || (hovered && state !== 'dragging' && !prefersReducedMotion())
+  useTween(lift, ['translate'], { ms: UI_ANIMATION_MS, ease: EASE_OUT, target: elementRef })
+
+  // El abanico se reacomoda (entra o sale una carta, se reordena, se abre su menú) y la carta que se soltó vuelve a su lugar: con `motion`, de donde estaba al lugar de ahora.
+  // Lo que ya corre en ella y no es este reacomodo (el reparto, el barajado) sigue con lo suyo: al terminar la deja donde React la puso.
+  const posedRef = useRef(transform)
+  const slideRef = useRef<Playing | null>(null)
+  useLayoutEffect(() => {
+    const element = elementRef.current
+    const was = posedRef.current
+    const released = element ? releasedFrom.get(element) : undefined
+
+    posedRef.current = transform
+    if (element) releasedFrom.delete(element)
+    if (state === 'dragging') {
+      // El arrastre escribe su `transform` cuadro por cuadro: el reacomodo no la pisa.
+      slideRef.current?.cancel()
+      slideRef.current = null
+      return
+    }
+    if (!element || typeof element.animate !== 'function' || prefersReducedMotion()) return
+    const ours = slideRef.current ? nativeOf(slideRef.current) : []
+
+    if (animationsOf(element).some((running) => isRunning(running) && !ours.includes(running) && movesTransform(running))) return
+    const start = released ?? (ours.some(isRunning) ? getComputedStyle(element).transform : was)
+
+    if (!start || start === transform) return
+    slideRef.current?.cancel()
+    const run = playFrames(element, [{ transform: start }, { transform }], UI_ANIMATION_MS, {
+      easing: EASE_OUT,
+      back: () => (element.dataset.state === 'dragging' ? null : finalTransformRef.current),
+      done: () => {
+        if (slideRef.current === run) slideRef.current = null
+      },
+    })
+    slideRef.current = run
+  }, [transform, state])
 
   // Al montarse (cuando se reparte) la carta vuela desde el mazo y se da vuelta en el camino.
   useLayoutEffect(() => {
@@ -605,7 +650,10 @@ const HandCard = memo(function HandCard({
       data-flash-kind={flash?.kind}
       data-targeted={targeted ? 'true' : 'false'}
       data-selected={selected ? 'true' : 'false'}
+      data-lift={lift ? 'true' : 'false'}
       style={style}
+      onPointerEnter={(event) => event.pointerType !== 'touch' && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
       onPointerDown={(event) => onPointerDown(event, card.id)}
       onPointerMove={onPointerMove}
       onPointerUp={(event) => onPointerEnd(event, card.id)}

@@ -211,6 +211,8 @@ export interface PublicRoomInfo {
   limitMin: number
   /** Sólo en Genesys: el total de puntos que no puede pasar el deck de nadie en esa sala (de 1 a 999). */
   genesysCap?: number
+  /** Reglas automáticas o manuales. En la lista, `null` es una sala de un anfitrión de antes (no lo dijo); sin el dato, un relay de antes que no lo publica. */
+  auto?: boolean | null
 }
 
 export interface PublicRoom extends PublicRoomInfo {
@@ -259,7 +261,9 @@ export function parsePublicRoomInfo(value: unknown): PublicRoomInfo | null {
   // El tope de Genesys es opcional (un cliente de antes no lo manda) y sólo cuenta en Genesys: si viene mal, se ignora en vez de rechazar la sala.
   const cap = value.format === 'genesys' && typeof value.genesysCap === 'number' && Number.isInteger(value.genesysCap) && value.genesysCap >= 1 && value.genesysCap <= 999 ? { genesysCap: value.genesysCap } : {}
 
-  return { host, match: value.match, siding: value.match && value.siding, format: value.format as string, limitMin: value.limitMin as number, ...cap }
+  const auto = typeof value.auto === 'boolean' || value.auto === null ? { auto: value.auto } : {}
+
+  return { host, match: value.match, siding: value.match && value.siding, format: value.format as string, limitMin: value.limitMin as number, ...cap, ...auto }
 }
 
 interface RegistryEntry {
@@ -336,7 +340,8 @@ export class RoomRegistry {
   list(now: number): PublicRoom[] {
     this.purge(now)
 
-    return [...this.entries.values()].filter((entry) => !entry.live).map((entry) => entry.room).sort((a, b) => b.createdAt - a.createdAt)
+    // Siempre con el modo: `null` si el anfitrión no lo dijo, para que «Jugar ahora» no la tome por una de un relay que no lo publica.
+    return [...this.entries.values()].filter((entry) => !entry.live).map((entry) => ({ ...entry.room, auto: entry.room.auto ?? null })).sort((a, b) => b.createdAt - a.createdAt)
   }
 
   /** Los duelos públicos en vivo, los que empezaron hace menos primero (sin los tokens). */

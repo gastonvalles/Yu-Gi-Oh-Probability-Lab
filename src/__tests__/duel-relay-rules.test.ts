@@ -327,6 +327,19 @@ describe('los duelos públicos en vivo', () => {
     expect(long.listLive(LIVE_DUEL_MAX_MS)).toHaveLength(0)
   })
 
+  it('el modo de la sala (automática o manual) se publica; la de un anfitrión de antes, que no lo dice, sale con `null`', () => {
+    const registry = new RoomRegistry()
+
+    expect(parsePublicRoomInfo({ ...info, auto: true })).toMatchObject({ auto: true })
+    expect(parsePublicRoomInfo({ ...info, auto: null })).toMatchObject({ auto: null })
+    expect(parsePublicRoomInfo(info)).not.toHaveProperty('auto')
+    expect(parsePublicRoomInfo({ ...info, auto: 'sí' })).not.toHaveProperty('auto')
+    registry.register('AAAAAAA2', { ...info, auto: true }, token, 0)
+    registry.register('BBBBBBB2', { ...info, auto: false }, other, 1)
+    registry.register('CCCCCCC2', info, 'qrstuvwxyzabcdef', 2)
+    expect(Object.fromEntries(registry.list(10).map((room) => [room.code, room.auto]))).toEqual({ AAAAAAA2: true, BBBBBBB2: false, CCCCCCC2: null })
+  })
+
   it('si el rival se va, la sala vuelve a esperar (con sus 30 minutos desde ahí); y salir la baja de las dos listas', () => {
     const registry = new RoomRegistry()
 
@@ -334,7 +347,7 @@ describe('los duelos públicos en vivo', () => {
     registry.markLive('AAAAAAA2', info, 0, token, 40 * 60_000)
     expect(registry.register('AAAAAAA2', info, token, 41 * 60_000)).toBe('ok')
     expect(registry.listLive(41 * 60_000)).toEqual([])
-    expect(registry.list(41 * 60_000)).toEqual([{ ...info, code: 'AAAAAAA2', createdAt: 41 * 60_000 }])
+    expect(registry.list(41 * 60_000)).toEqual([{ ...info, code: 'AAAAAAA2', createdAt: 41 * 60_000, auto: null }])
 
     registry.markLive('AAAAAAA2', info, 0, token, 42 * 60_000)
     expect(registry.remove('AAAAAAA2', other, 42 * 60_000)).toBe(false)
