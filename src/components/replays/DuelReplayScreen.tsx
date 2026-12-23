@@ -17,7 +17,8 @@ import { setSoundsOn, useSoundsOn } from '../../app/sound-prefs'
 import { useUnlockAudio } from '../../app/use-unlock-audio'
 import { PENDULUM_HOLD_MS, UNKNOWN_SUMMON, entranceAllowed, entranceOf, landingToneOf, playEntrance, playPendulum, surePendulum, type PendulumCard, type Scene } from '../../app/summon-entrance'
 import { useCardFlights } from '../../app/use-card-flights'
-import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, DUEL_DETAIL_DOCK_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
+import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, DUEL_DETAIL_DOCK_MEDIA_QUERY, PHONE_LANDSCAPE_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
+import { useSafeSides } from '../../app/use-safe-sides'
 import { t } from '../../i18n'
 import { ChainStage, chainDwell, chainFeed, nextShown, outcomeLabel, stepsUpTo } from '../auto/ChainNotice'
 import { artOfDrawId } from '../duel/duel-art'
@@ -25,7 +26,7 @@ import { DuelTable, TheirHand, type DuelSideView } from '../duel/DuelTable'
 import { LifeBadge } from '../duel/LifeScore'
 import { PhaseBand, type PhaseCue } from '../duel/PhaseBand'
 import { THEIR_HAND, TheirHandSize } from '../duel/their-hand'
-import { COMPACT_FIELD_MEDIA_QUERY, HAND_ROOM, HAND_TOP_ROOM, PHONE_DUEL_BAR, PHONE_DUEL_BOTTOM, matDuelLayout, phoneFieldStyle } from '../probability/compact-field'
+import { COMPACT_FIELD_MEDIA_QUERY, HAND_ROOM, HAND_TOP_ROOM, LANDSCAPE_SEAT, PHONE_DUEL_BAR, PHONE_DUEL_BOTTOM, landscapeDuelLayout, matDuelLayout, phoneFieldStyle } from '../probability/compact-field'
 import { MatScene } from '../probability/MatArena'
 import { AttackFx, measureStrike, type Strike } from '../probability/AttackFx'
 import { Spotlight, landingDelay } from '../probability/MatFx'
@@ -275,6 +276,9 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
   const desktop = useMediaQuery(DESKTOP_DECK_BUILDER_MEDIA_QUERY)
   // Desde 1440 px el duelo lleva el panel del detalle y su campo es el de sin laterales (lineCell): el replay toma esa casilla.
   const dock = useMediaQuery(DUEL_DETAIL_DOCK_MEDIA_QUERY)
+  // El celular acostado: el diseño B del duelo (`landscapeDuelLayout`, como la mesa): el campo al centro, cada mano en su columna y los controles en sus puntas.
+  const sideways = useMediaQuery(PHONE_LANDSCAPE_MEDIA_QUERY) && !desktop
+  const safe = useSafeSides(sideways)
   // El lugar de la mesa, medido: de él sale el tamaño del campo y de las manos (sin ResizeObserver, como en las pruebas, la ventana menos la barra y los controles).
   const stageRef = useRef<HTMLDivElement | null>(null)
   const [stage, setStage] = useState<{ width: number; height: number } | null>(null)
@@ -495,11 +499,12 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
 
   // Las chapas de la mesa: hasta 1100 px, la del rival chica (en la barra) y la de abajo grande (en tu fila), como en el duelo; en escritorio, las dos grandes.
   const badge = (side: ReplaySide, place: 'top' | 'bottom') => (
-    <LifeBadge name={names[side]} label={names[side]} life={frame.lp[side]} mine={place === 'bottom'} color={side === 0 ? 'mine' : 'theirs'} active={frame.turn === side} compact={!desktop && place === 'top'} />
+    <LifeBadge name={names[side]} label={names[side]} life={frame.lp[side]} mine={place === 'bottom'} color={side === 0 ? 'mine' : 'theirs'} active={frame.turn === side} compact={!desktop && (place === 'top' || sideways)} />
   )
   // El lugar fijo del campo y de las dos manos, el de la mesa del duelo: hasta 1100 px, la del celular y la tableta (`matDuelLayout`, con la barra y la fila de abajo de la mesa); en escritorio, la
   // del duelo automático con laterales (`deskLayout`). Los controles van en las franjas o los laterales del duelo: nada le saca lugar al campo.
-  const mat = stage && !desktop ? matDuelLayout(stage.width, stage.height, { tilted: false, bar: PHONE_DUEL_BAR, bottom: PHONE_DUEL_BOTTOM }) : null
+  const side = stage && sideways ? landscapeDuelLayout(stage.width - safe.left - safe.right, stage.height - safe.bottom, { tilted: false }) : null
+  const mat = stage && !desktop && !side ? matDuelLayout(stage.width, stage.height, { tilted: false, bar: PHONE_DUEL_BAR, bottom: PHONE_DUEL_BOTTOM }) : null
   const desk = stage && desktop ? deskLayout(stage.width, stage.height, dock) : null
   const viewLabel = replay.view === 'mine' ? t('meta.duels.withHand', { name: names[0] }) : t('meta.duels.public')
   const transport = {
@@ -529,7 +534,7 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
     onSpeed: setSpeed,
   }
   // Volver al principio va en la fila de los botones sólo en la tableta; en el celular y en los laterales de escritorio no entra con los demás y va en el menú (o Inicio en la línea de tiempo).
-  const restartInRow = !phone && !desktop
+  const restartInRow = !phone && !desktop && !sideways
   const items: OverflowItem[] = [
     {
       label: t('duel.watch.flip'),
@@ -551,6 +556,15 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
       <span className="truncate text-micro font-semibold text-muted tabular-nums">{cursor === 0 ? t('meta.duels.start') : result ? `${t('meta.duels.step', { n: cursor, total })} · ${result}` : t('meta.duels.step', { n: cursor, total })}</span>
       <span data-testid="replay-step-text" className="line-clamp-2 min-h-[2lh] leading-tight">
         {cursor > 0 ? describe(cursor) : null}
+      </span>
+    </p>
+  )
+  // Acostado, en el asiento de la derecha (96 px de ancho): el número de la jugada y la frase en un renglón cada uno.
+  const sideStep = (
+    <p data-testid="replay-step" className="m-0 grid min-w-0 text-micro text-foreground" aria-live={playing ? 'off' : 'polite'}>
+      <span className="truncate font-semibold text-muted tabular-nums">{cursor === 0 ? t('meta.duels.start') : t('meta.duels.step', { n: cursor, total })}</span>
+      <span data-testid="replay-step-text" className="truncate">
+        {cursor > 0 ? describe(cursor) : result ?? null}
       </span>
     </p>
   )
@@ -576,22 +590,36 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
   ) : null
 
   // El campo y las dos manos, cada uno en su lugar fijo (sin tocar, `pointer-events-none`: los controles de las franjas y los laterales quedan por encima; el campo sí se toca).
-  const place = (top: number, child: ReactNode, touch = false) => (
-    <div className={cx('absolute inset-x-0 flex justify-center', touch && 'pointer-events-auto')} style={{ top }}>
+  // Acostado, cada pieza en su columna (`left`): la mano del rival en la de la izquierda, la tuya en la de la derecha y el campo al centro.
+  const place = (top: number, child: ReactNode, touch = false, left?: number) => (
+    <div className={cx('absolute flex justify-center', left === undefined && 'inset-x-0', touch && 'pointer-events-auto')} style={left === undefined ? { top } : { top, left }}>
       {child}
     </div>
   )
-  const geometry = mat
-    ? { rivalTop: mat.rivalTop, rival: { cardWidth: mat.rivalCard, maxWidth: mat.rivalWidth, room: mat.rivalRoom }, fieldTop: mat.fieldTop, box: undefined, style: phoneFieldStyle(mat), handTop: mat.handTop, hand: { cardWidth: mat.handCard, maxWidth: (stage?.width ?? 0) - 8, room: mat.handHeight - HAND_TOP_ROOM } }
+  const geometry = side
+    ? {
+        rivalTop: side.rivalFanTop,
+        rivalLeft: safe.left + side.rivalLeft,
+        rival: { cardWidth: side.rivalCard, maxWidth: side.column, room: 0, vertical: side.rivalFanHeight },
+        fieldTop: side.fieldBoxTop,
+        fieldLeft: safe.left + side.fieldLeft,
+        box: undefined,
+        style: phoneFieldStyle(side),
+        handTop: side.mineFanTop - HAND_TOP_ROOM,
+        handLeft: safe.left + side.mineLeft,
+        hand: { cardWidth: side.handCard, maxWidth: side.column, room: 0, vertical: side.mineFanHeight },
+      }
+    : mat
+    ? { rivalLeft: undefined, fieldLeft: undefined, handLeft: undefined, rivalTop: mat.rivalTop, rival: { cardWidth: mat.rivalCard, maxWidth: mat.rivalWidth, room: mat.rivalRoom }, fieldTop: mat.fieldTop, box: undefined, style: phoneFieldStyle(mat), handTop: mat.handTop, hand: { cardWidth: mat.handCard, maxWidth: (stage?.width ?? 0) - 8, room: mat.handHeight - HAND_TOP_ROOM } }
     : desk
-      ? { rivalTop: desk.rivalTop, rival: THEIR_HAND.desktop, fieldTop: desk.fieldTop, box: { width: desk.fieldWidth, '--cell': `${desk.cell}px` } as CSSProperties, style: undefined, handTop: desk.handTop, hand: { cardWidth: desk.handCard, maxWidth: desk.handWidth, room: desk.handCard * CARD_RATIO + HAND_ROOM - HAND_TOP_ROOM } }
+      ? { rivalLeft: undefined, fieldLeft: undefined, handLeft: undefined, rivalTop: desk.rivalTop, rival: THEIR_HAND.desktop, fieldTop: desk.fieldTop, box: { width: desk.fieldWidth, '--cell': `${desk.cell}px` } as CSSProperties, style: undefined, handTop: desk.handTop, hand: { cardWidth: desk.handCard, maxWidth: desk.handWidth, room: desk.handCard * CARD_RATIO + HAND_ROOM - HAND_TOP_ROOM } }
       : null
   const stageNode = (
     <div ref={stageRef} className="pointer-events-none absolute inset-0">
       {stage ? <ReplayFlights key={`${flights}:${bottom}`} containerRef={stageRef} bottom={bottomView} top={topView} layout={`${stage.width}x${stage.height}`} /> : null}
       {geometry ? (
         <>
-          {place(geometry.rivalTop, <TheirHandSize value={geometry.rival}><TheirHand {...dealFrom(top)} count={topView.handCount ?? 0} medals={topView.medals.get('hand') ?? null} label={t('meta.duels.hand', { name: names[top], count: topView.handCount ?? 0 })} /></TheirHandSize>)}
+          {place(geometry.rivalTop, <TheirHandSize value={geometry.rival}><TheirHand {...dealFrom(top)} count={topView.handCount ?? 0} medals={topView.medals.get('hand') ?? null} label={t('meta.duels.hand', { name: names[top], count: topView.handCount ?? 0 })} /></TheirHandSize>, false, geometry.rivalLeft)}
           {place(
             geometry.fieldTop,
             // La carta grande y la cadena, encima del campo y fuera de lo que sacude un impacto (como en la mesa); la banda de la fase va en su fila del campo y se sacude con él.
@@ -618,6 +646,7 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
               ) : null}
             </div>,
             true,
+            geometry.fieldLeft,
           )}
           {/* Tu mano, como en la mesa (`PracticeHand`): sus cartas bajan `HAND_TOP_ROOM` desde su caja y se abren a lo ancho que tiene la tuya. */}
           {place(
@@ -625,6 +654,8 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
             <TheirHandSize value={geometry.hand}>
               <TheirHand below {...dealFrom(bottom)} count={bottomView.handCount ?? 0} medals={bottomView.medals.get('hand') ?? null} label={openHand ? t('meta.duels.handShown', { name: names[bottom], cards: openHand.map((card) => card.name).join(', ') }) : t('meta.duels.hand', { name: names[bottom], count: bottomView.handCount ?? 0 })} {...(openHand ? { cards: openHand } : {})} />
             </TheirHandSize>,
+            false,
+            geometry.handLeft,
           )}
         </>
       ) : null}
@@ -667,6 +698,33 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
           </div>
           {stageNode}
         </>
+      ) : sideways ? (
+        // El celular acostado, como el duelo (diseño B): el campo al centro y cada mano en su columna. En la de la izquierda, arriba volver y el menú, y la chapa del rival; abajo, los
+        // botones del replay en dos filas (donde el duelo lleva lo de pocas veces). En la de la derecha, abajo (el asiento del duelo): tu chapa, la jugada y la línea de tiempo.
+        <>
+          {stageNode}
+          {side ? (
+            <>
+              <div className="absolute z-20 grid content-start gap-1" style={{ left: safe.left + side.rivalLeft, top: SIDE_EDGE, width: side.column }}>
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  {back}
+                  {sharedSave}
+                  {menu}
+                </div>
+                <span className="sr-only">{viewLabel}</span>
+                <span className="flex [&>*]:max-w-full">{badge(top, 'top')}</span>
+              </div>
+              <div className="absolute z-20" style={{ left: safe.left + side.rivalLeft, bottom: safe.bottom + SIDE_EDGE, width: side.column }}>
+                <ReplayTransport {...transport} className="grid! grid-cols-2 justify-items-center gap-1! [&>span]:contents" />
+              </div>
+              <div className="absolute z-20 grid content-end gap-1" style={{ left: safe.left + side.mineLeft, bottom: safe.bottom + SIDE_EDGE, width: side.column, height: LANDSCAPE_SEAT - SIDE_EDGE }}>
+                <span className="flex [&>*]:max-w-full">{badge(bottom, 'bottom')}</span>
+                {sideStep}
+                <ReplayTimeline slim marks={marks} cursor={cursor} describe={describe} onSeek={jump} />
+              </div>
+            </>
+          ) : null}
+        </>
       ) : (
         // Celular y tableta: la pantalla del duelo. Arriba, en la barra (58 px): volver, la jugada, el menú (dar vuelta la mesa; en el celular, volver al principio) y la chapa del rival a la
         // derecha. Abajo, en tu fila (68 px): tu chapa a la izquierda y, a su derecha, la línea de tiempo sobre los botones.
@@ -697,6 +755,8 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
 
 /** Una carta: 1 : 1,4612. */
 const CARD_RATIO = 1.4612
+/** Acostado, la orilla de arriba y de abajo de las columnas (la de la mesa, `PracticeMat`). */
+const SIDE_EDGE = 8
 /** En escritorio: el hueco entre casillas de la mesa (`min-[1101px]:gap-2`), el aire de arriba y abajo de su columna (`pt-2`, `pb-2`) y el ancho de una pila (0,6857 de una casilla). */
 const DESK_GAP = 8
 const DESK_PAD = 8
