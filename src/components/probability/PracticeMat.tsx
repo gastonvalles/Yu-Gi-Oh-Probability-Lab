@@ -3094,8 +3094,9 @@ function PracticeMatBody({
       const area = section.getBoundingClientRect()
       const col = column.getBoundingClientRect()
       const extra = [...field.querySelectorAll('[data-drop^="emz:"]')].map((cell) => cell.getBoundingClientRect())
-      // Nunca sobre la barra de arriba (sin laterales, en un duelo, es lo primero de la columna).
-      const bar = Math.max(col.top, (isDuel && !rails ? column.firstElementChild?.getBoundingClientRect().bottom : null) ?? col.top)
+      // Nunca sobre la barra de arriba (sin laterales, en un duelo, es lo primero de la columna). Acostado no hay barra arriba (va en la columna de la izquierda): con ella, el cartel
+      // quedaba sin alto (la confirmación de «Rendirse» se abría aplastada en 2 px).
+      const bar = Math.max(col.top, (isDuel && !rails && !sideways ? column.firstElementChild?.getBoundingClientRect().bottom : null) ?? col.top)
       const spot = matSpot(extra, { top: col.top, bottom: Math.min(col.bottom, window.innerHeight), left: col.left, right: col.right }, bar)
       const boxHeight = box?.getBoundingClientRect().height ?? 0
       // Las cartas del cartel (escritorio): lo que mide todo lo demás (el cartel entero, con lo que se desplaza, menos una carta) y lo que queda para la carta, del alto de la capa.
@@ -3144,7 +3145,7 @@ function PracticeMatBody({
       cancelAnimationFrame(frame)
       for (const name of vars) page.removeProperty(name)
     }
-  }, [fieldNode, hasPrompt, hasChain, view, rails, isDesktop, isDuel])
+  }, [fieldNode, hasPrompt, hasChain, view, rails, isDesktop, isDuel, sideways])
 
   // El visor: el de una búsqueda del núcleo (sólo las candidatas) o el de la pila que se abrió. En automático el deck va por nombre: su orden en la mesa es inventado (después de barajar no lo sabe
   // nadie: `docs/duelos-automaticos.md`) y «tope primero» regalaría las próximas cartas, o el orden de las candidatas de una búsqueda; las que ya se eligieron van primero.
