@@ -16,7 +16,11 @@
           "Cuando el duelo te pide elegir una casilla, el aviso aparece sobre tu mano y el campo queda libre para tocar."
         ],
         "arreglos": [
-          "El cartel del final del duelo ocupa menos lugar en celulares bajos y su ✕ se toca bien."
+          "El cartel del final del duelo ocupa menos lugar en celulares bajos y su ✕ se toca bien.",
+          "En la mesa de práctica, las casillas son un poco más anchas en los celulares de 360 y 375 px.",
+          "Sin señal, recargar la página en Safari ya no se traba.",
+          "La calculadora de vidas entra entera en los celulares más chicos (320 × 568), sin desplazarse.",
+          "En la sala, el dado que salta ya no tapa «Listo»."
         ],
         "ojo": [
           "Repasando un combo guardado, la mesa sigue como con el celular parado."
@@ -32,7 +36,11 @@
           "When the duel asks you to pick a zone, the prompt shows over your hand so the field stays free to tap."
         ],
         "arreglos": [
-          "The end-of-duel banner takes less room on short phones and its ✕ responds properly."
+          "The end-of-duel banner takes less room on short phones and its ✕ responds properly.",
+          "On the practice mat, zones are a bit wider on 360 and 375 px phones.",
+          "Without signal, reloading the page in Safari no longer gets stuck.",
+          "The life calculator fits whole on the smallest phones (320 × 568), without scrolling.",
+          "In the room, the bouncing die no longer covers “Ready”."
         ],
         "ojo": [
           "While reviewing a saved combo, the table stays as it is with the phone upright."

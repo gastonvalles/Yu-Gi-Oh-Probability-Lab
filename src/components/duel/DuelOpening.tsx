@@ -113,10 +113,11 @@ export function PlayerCard({ side, caption, name, ready, showReady = true, renam
       <span aria-hidden="true" className={cx('hidden size-12 place-items-center rounded-full border-2 text-lead font-extrabold uppercase @[46rem]:grid', color.border, color.bubble, color.text)}>
         {Array.from((rename?.value || name).trim())[0] ?? '?'}
       </span>
-      <span className="text-micro font-semibold uppercase tracking-[0.04em] text-muted">{caption}</span>
-      {rename ? <NameInput value={rename.value} onCommit={rename.onCommit} /> : <span className="max-w-full truncate text-body font-bold text-foreground @[46rem]:text-lead">{name}</span>}
+      {/* El dado salta hasta 4 rem por arriba de su lugar mientras gira: lo de arriba (quién es, su nombre y «Listo») va por encima de él (`relative z-1`) y nunca queda tapado. */}
+      <span className="relative z-1 text-micro font-semibold uppercase tracking-[0.04em] text-muted">{caption}</span>
+      {rename ? <NameInput value={rename.value} onCommit={rename.onCommit} /> : <span className="relative z-1 max-w-full truncate text-body font-bold text-foreground @[46rem]:text-lead">{name}</span>}
       {showReady ? (
-        <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-micro font-semibold', ready ? 'bg-success/20 text-success-soft' : 'bg-tint/8 text-muted')}>
+        <span data-ready-chip="" className={cx('relative z-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-micro font-semibold', ready ? 'bg-success/20 text-success-soft' : 'bg-tint/8 text-muted')}>
           {ready ? <Icon name="check" size={12} /> : null}
           {ready ? t('duel.opening.ready') : t('duel.opening.notReady')}
         </span>

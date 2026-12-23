@@ -4,8 +4,20 @@ name: QA en celulares
 # WebKit (el motor de Safari), un iPhone SE (WebKit, 375 px) y un Android de 360 px. Igual que el smoke: nunca crea salas ni envía formularios.
 # Corre a mano (Actions › «QA en celulares» › Run workflow) y en las PR que tocan las pruebas de producción o su config. No abre issues: el resultado es
 # el de la corrida, con trazas y capturas de lo que falló en el artefacto.
+# A mano se puede probar el build de la rama elegida en vez del sitio publicado (`rama`: Vercel no arma previews): se construye con los datos del duelo
+# automático y lo sirve `scripts/servir-dist.mjs` en esta máquina. Y `filtro` corre sólo las pruebas cuyo nombre lo contiene (`--grep`).
+# Con `rama`, las de «sin conexión» no dicen nada: sin https ni relay, WebKit rechaza los módulos del service worker y Online no se arma igual que publicado.
 on:
   workflow_dispatch:
+    inputs:
+      rama:
+        description: Probar el build de la rama elegida (no el sitio publicado)
+        type: boolean
+        default: false
+      filtro:
+        description: Sólo las pruebas cuyo nombre contiene esto (vacío, todas)
+        type: string
+        default: ''
   pull_request:
     paths:
       - 'e2e/prod/**'
@@ -39,8 +51,24 @@ jobs:
       # Sin scripts de instalación (`.npmrc`): los navegadores se bajan a mano, con las librerías del sistema.
       - run: npx playwright install --with-deps chromium webkit
 
+      - name: Build de la rama
+        if: ${{ inputs.rama }}
+        run: npm run build
+        env:
+          AUTO_DATA_BUILD: '1'
+
+      - name: Servir el build de la rama
+        if: ${{ inputs.rama }}
+        run: |
+          node --experimental-strip-types scripts/servir-dist.mjs 4173 &
+          for i in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:4173 && break; sleep 1; done
+          echo "BASE_URL=http://127.0.0.1:4173" >> "$GITHUB_ENV"
+
       - name: Smoke en celulares
-        run: npm run test:prod:celular -- --reporter=list
+        # El filtro va por el entorno, nunca pegado en el comando.
+        run: npm run test:prod:celular -- --reporter=list ${FILTRO:+--grep "$FILTRO"}
+        env:
+          FILTRO: ${{ inputs.filtro }}
 
       - name: Subir test-results
         if: ${{ failure() }}
