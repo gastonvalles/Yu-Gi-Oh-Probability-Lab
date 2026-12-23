@@ -1,0 +1,37 @@
+name: Capturas acostado (temporal)
+
+# TEMPORAL (card #5): capturas del duelo con el celular acostado contra el build de la rama. Se borra antes de la PR.
+on:
+  push:
+    branches: [responsive/5-celular-acostado]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capturas-acostado
+  cancel-in-progress: true
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: (npx vite preview --port 4173 --strictPort --host 127.0.0.1 > /tmp/preview.log 2>&1 &) && sleep 5
+      - run: npx playwright test -c playwright.capturas.config.ts
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: capturas-acostado
+          path: test-results/
+          retention-days: 3
