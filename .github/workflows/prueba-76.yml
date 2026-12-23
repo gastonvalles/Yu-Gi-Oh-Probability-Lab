@@ -14,8 +14,6 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -24,6 +22,18 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: (node --experimental-strip-types e2e/capturas/servir.mjs > /tmp/servir.log 2>&1 &) && sleep 3 && curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4173/sw.js
-      - run: npx playwright test -c playwright.prod.config.ts e2e/prod/sin-conexion.spec.ts --project iphone --project iphone-se --project mobile --reporter=list
+      - name: Con el arreglo
+        continue-on-error: true
+        run: npx playwright test -c playwright.prod.config.ts e2e/prod/sin-conexion.spec.ts --project iphone --project iphone-se --project mobile --reporter=list
+        env:
+          BASE_URL: http://127.0.0.1:4173
+      - name: Sin el arreglo (sw.js de main)
+        run: |
+          pkill -f servir.mjs || true
+          git fetch --depth 1 origin main
+          git show origin/main:src/sw.js > src/sw.js
+          npm run build
+          (node --experimental-strip-types e2e/capturas/servir.mjs > /tmp/servir2.log 2>&1 &) && sleep 3
+          npx playwright test -c playwright.prod.config.ts e2e/prod/sin-conexion.spec.ts --project iphone --project iphone-se --project mobile --reporter=list || true
         env:
           BASE_URL: http://127.0.0.1:4173
