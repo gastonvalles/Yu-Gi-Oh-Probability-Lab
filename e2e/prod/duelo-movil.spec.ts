@@ -546,6 +546,11 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
         await expect(page.getByRole('dialog', { name: `Detalle de ${name}` })).toHaveCount(0)
         await expect(sheet, 'cerrar el visor vuelve a la ficha').toHaveAttribute('data-sheet', 'closed')
         // Abierta («detalle»): los botones no se mueven, ni al final ni en el pase (se muestrea cada cuadro); con un efecto larguísimo, se desplaza el texto y la fila queda dentro de la pantalla.
+        // La ficha cerrada termina de acomodarse antes de medir: en WebKit, al cerrar el visor la hoja todavía venía subiendo (su borde de abajo 137 px por debajo de la pantalla) y la fila
+        // medida ahí no era la de reposo. Apoyada abajo, su borde de abajo es el de la pantalla.
+        await expect
+          .poll(() => page.evaluate(() => Math.abs(Math.round(document.querySelector('[data-auto-panel][data-sheet]')!.getBoundingClientRect().bottom - innerHeight))), { message: 'la ficha cerrada queda apoyada abajo, dentro de la pantalla' })
+          .toBe(0)
         const rowBefore = (await boxOf(page, '[data-auto-panel] [role=menu]'))!
         // Si se mueven, el mensaje dice dónde estaba la pantalla (#77: en el iPhone con las barras de Safari la fila pasaba de 744 a 607).
         const screenNow = () => page.evaluate(() => ({ ih: innerHeight, vv: Math.round(visualViewport?.height ?? 0), vt: Math.round(visualViewport?.offsetTop ?? 0), sy: scrollY, ch: document.documentElement.clientHeight, sheet: Math.round(document.querySelector('[data-auto-panel][data-sheet]')?.getBoundingClientRect().bottom ?? -1), menus: Array.from(document.querySelectorAll('[data-auto-panel] [role=menu]')).filter((node) => node.getClientRects().length).map((node) => Math.round(node.getBoundingClientRect().top)) }))
