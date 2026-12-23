@@ -167,7 +167,11 @@ test.describe('práctica manual', () => {
     expect(deck, 'el Deck en la última columna').toBe(6)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'desborde horizontal del documento').toBeLessThanOrEqual(0)
     // Las cinco casillas del medio; en el celular (390 px), al menos 52 px (la de 390 mide ~56).
-    if (page.viewportSize()!.width <= 390) for (const width of tracks.slice(1, 6)) expect(width).toBeGreaterThanOrEqual(52)
+    if (page.viewportSize()!.width <= 390) {
+      // Si falla, el mensaje dice lo que se come el ancho: la orilla de la columna y su barra de scroll (en un iPhone de verdad, encima del contenido: no ocupa lugar).
+      const room = await page.evaluate(`(() => { let node = ${FIELD}.parentElement; while (node && getComputedStyle(node).overflowY !== 'auto') node = node.parentElement; const style = node && getComputedStyle(node); return node ? { pad: parseFloat(style.paddingLeft) + parseFloat(style.paddingRight), bar: node.offsetWidth - node.clientWidth, width: node.offsetWidth } : null })()`)
+      for (const width of tracks.slice(1, 6)) expect(width, `casilla del medio (${JSON.stringify(room)})`).toBeGreaterThanOrEqual(52)
+    }
   })
 
   test('el campo y tu mano no se mueven al tocar una carta, abrir su hoja o su menú y cerrarlos', async ({ page, isMobile }) => {

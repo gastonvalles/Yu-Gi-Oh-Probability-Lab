@@ -3409,8 +3409,9 @@ function PracticeMatBody({
           // El automático de escritorio entra entero en la pantalla desde 40 rem de alto (su casilla se achica): ahí lo que asoma un instante abajo (un aviso que entra) no hace aparecer la barra de scroll,
           // que le sacaría ancho a la columna y correría el campo. Más bajo sí scrollea (la mano no entra), y la práctica también.
           deskLine && 'min-[1101px]:[@media(min-height:40rem)]:overflow-y-clip',
-          // En el celular la orilla de 4 px de `phoneDuelLayout`. Acostado, cada pieza va en su lugar fijo (`landscapeDuelLayout`) y nada scrollea.
-          phone ? 'px-1' : 'px-1.5',
+          // En el celular la orilla de 4 px de `phoneDuelLayout`, también en la práctica (con 6 px, a 360 las casillas del medio quedaban en 51,8 y la regla es 52). Acostado, cada pieza va en su lugar fijo
+          // (`landscapeDuelLayout`) y nada scrollea.
+          phone ? 'px-1' : 'px-1.5 max-sm:px-1',
           sideways && 'relative overflow-hidden',
           rails ? 'grid grid-cols-[minmax(13rem,1fr)_minmax(0,calc(var(--cell-h)*6.3714+3rem))_minmax(13rem,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto] gap-x-4' : 'flex flex-col gap-2',
         )}
