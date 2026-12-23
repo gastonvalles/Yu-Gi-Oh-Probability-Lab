@@ -92,3 +92,47 @@ for (const size of [
     })
   })
 }
+
+// Card #79: repasar un combo guardado con el celular acostado usa también el diseño B: el campo entero y los botones del replay (abajo a la izquierda) en la pantalla.
+test.describe('celular acostado 640 × 360, repaso de un combo', () => {
+  test.use({ viewport: { width: 640, height: 360 }, isMobile: true, hasTouch: true })
+
+  test('acostado 640 × 360: un combo guardado se repasa con el campo entero y los botones del replay a mano', async ({ page }) => {
+    test.skip(test.info().project.name !== 'mobile', 'una vez, en el celular de siempre')
+    test.setTimeout(180_000)
+    await page.goto('/#solo')
+    await page.getByRole('button', { name: /^Jugar contra las handtraps/ }).click()
+    // Dos pasos (de Draw a Standby y a Main 1) para tener qué guardar.
+    await expect(page.getByRole('button', { name: /^Fases: / })).toBeEnabled({ timeout: 90_000 })
+    await page.getByRole('button', { name: /^Fases: / }).tap()
+    await page.getByText('Main 1', { exact: true }).first().tap()
+    await page.locator('[data-mat-gear]').first().tap()
+    const options = page.locator('[data-auto-panel]').filter({ hasText: 'Vista 3D' })
+    const save = options.getByRole('button', { name: /Guardar combo/ })
+    await save.scrollIntoViewIfNeeded()
+    await expect(save).toBeEnabled({ timeout: 15_000 })
+    await save.tap()
+    const dialog = page.getByRole('dialog', { name: 'Guardar combo' })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: /^Guardar/ }).last().dispatchEvent('click')
+    await page.getByRole('button', { name: 'Pasos y combos' }).first().tap()
+    const panel = page.getByRole('dialog', { name: 'Pasos y combos' })
+    await expect(panel).toBeVisible()
+    await panel.getByText(/^Combos/).first().tap()
+    await page.getByRole('button', { name: /^Cargar/ }).first().tap()
+
+    const next = page.getByRole('button', { name: 'Siguiente', exact: true })
+    await expect(next).toBeVisible({ timeout: 15_000 })
+    const field = (await page.getByLabel('Campo').first().boundingBox())!
+    expect(field.y, 'el campo entra arriba').toBeGreaterThanOrEqual(0)
+    expect(field.y + field.height, 'el campo entra abajo').toBeLessThanOrEqual(360)
+    for (const name of ['Anterior', 'Siguiente']) {
+      const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!
+      expect(box.y + box.height, `«${name}» entra en la pantalla`).toBeLessThanOrEqual(360)
+      expect(box.x + box.width, `«${name}» va en la columna de la izquierda`).toBeLessThanOrEqual(field.x)
+    }
+    const timeline = (await page.locator('[data-replay-timeline]').boundingBox())!
+    expect(timeline.x, 'la línea de tiempo va en la columna de la derecha').toBeGreaterThanOrEqual(field.x + field.width)
+    expect(timeline.y + timeline.height, 'la línea de tiempo entra en la pantalla').toBeLessThanOrEqual(360)
+  })
+})
