@@ -254,11 +254,12 @@ export function Modal({
       {minimizable || dismissible ? (
         <div className="flex shrink-0 items-center gap-1">
           {minimizable ? (
-            <IconButton tone="close" size="sm" data-sheet-minimize="" aria-label={t('duel.prompt.minimize')} title={t('duel.prompt.minimize')} onClick={() => minimize()}>
+            <IconButton tone="close" size="sm" data-sheet-minimize="" className="min-h-11 min-w-11" aria-label={t('duel.prompt.minimize')} title={t('duel.prompt.minimize')} onClick={() => minimize()}>
               <Icon name="chevron-down" />
             </IconButton>
           ) : null}
-          {dismissible ? <CloseButton size="sm" tone={square ? 'ghost' : undefined} aria-label={t('common.close')} onClick={onClose} /> : null}
+          {/* «Minimizar» y «Cerrar» miden 44 px también con el mouse (sin el mínimo, 32): son lo que se busca para salir de cualquier ventana. */}
+          {dismissible ? <CloseButton size="sm" tone={square ? 'ghost' : undefined} className="min-h-11 min-w-11" aria-label={t('common.close')} onClick={onClose} /> : null}
         </div>
       ) : null}
     </header>
