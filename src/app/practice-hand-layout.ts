@@ -59,17 +59,30 @@ export function handFloor(floor: number, span: Span, below: ReadonlyArray<Span &
   return below.reduce((min, rect) => (rect.right > span.left && rect.left < span.right ? Math.min(min, rect.top - gap) : min), floor)
 }
 
+/**
+ * La mano en abanico vertical (el duelo con el celular acostado, `landscapeDuelLayout`): la carta mide `cardWidth` (lo que le da su columna) y se enciman de arriba abajo en `height`,
+ * a lo sumo un poco separadas, como en la horizontal. `step` y `startX` miden a lo alto (la `y`): `slotLeft` da la `y` de cada carta.
+ */
+export function computeVerticalHandLayout(height: number, slots: number, cardWidth: number): HandLayout {
+  const count = Math.max(1, slots)
+  const cardHeight = cardWidth * CARD_ASPECT
+  const step = count > 1 ? Math.max(0, Math.min(cardHeight * 1.08, (height - cardHeight) / (count - 1))) : 0
+  const total = cardHeight + step * (count - 1)
+
+  return { cardWidth, cardHeight, step, startX: Math.max(0, (height - total) / 2) }
+}
+
 export function slotLeft(layout: HandLayout, index: number): number {
   return layout.startX + index * layout.step
 }
 
-/** Slot más cercano al centro de la carta arrastrada. */
-export function slotIndexAtCenter(layout: HandLayout, centerX: number, count: number): number {
+/** Slot más cercano al centro de la carta arrastrada (`vertical`: el centro es una `y` y la carta se mide a lo alto). */
+export function slotIndexAtCenter(layout: HandLayout, centerX: number, count: number, vertical = false): number {
   if (layout.step <= 0) {
     return 0
   }
 
-  const index = Math.round((centerX - layout.cardWidth / 2 - layout.startX) / layout.step)
+  const index = Math.round((centerX - (vertical ? layout.cardHeight : layout.cardWidth) / 2 - layout.startX) / layout.step)
   return Math.min(Math.max(index, 0), Math.max(0, count - 1))
 }
 

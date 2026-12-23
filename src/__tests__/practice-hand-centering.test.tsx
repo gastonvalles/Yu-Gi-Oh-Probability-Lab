@@ -13,7 +13,7 @@ const store = configureStore({ reducer: { settings: (state = { handSize: 5, deck
 
 const cards = (count: number): HandCardData[] => Array.from({ length: count }, (_, index) => ({ id: `c${index}`, name: `Carta ${index}`, apiCard: null }))
 
-function Hand({ count }: { count: number }) {
+function Hand({ count, vertical }: { count: number; vertical?: number }) {
   return (
     <Provider store={store}>
       <PracticeHand
@@ -34,6 +34,7 @@ function Hand({ count }: { count: number }) {
         onTap={() => undefined}
         onDragOver={() => undefined}
         onDrop={() => undefined}
+        vertical={vertical}
       />
     </Provider>
   )
@@ -63,5 +64,33 @@ describe('la mano en abanico', () => {
       expect(xs).toHaveLength(count)
       expect((xs[0]! + xs[count - 1]! + widthOfCard) / 2).toBeCloseTo(containerWidth / 2, 1)
     }
+  })
+})
+
+describe('la mano en abanico vertical (el celular acostado)', () => {
+  /** Dónde empieza (y) cada carta, de arriba abajo, y si está derecha. */
+  const tops = () =>
+    screen.getAllByRole('listitem').map((item) => {
+      const match = /translate3d\((-?[\d.]+)px, (-?[\d.]+)px, 0(?:px)?\) rotate\((-?[\d.]+)deg\)/.exec(item.style.transform)
+
+      return { x: Number(match?.[1]), y: Number(match?.[2]), angle: Number(match?.[3]) }
+    })
+
+  it('las cartas van de arriba abajo, derechas, centradas a lo alto de la columna y sin salirse', () => {
+    // A 568 × 320: la columna tiene 224 px de alto y la carta 60 de ancho (88 de alto).
+    for (const count of [7, 5, 2, 1]) {
+      cleanup()
+      render(<Hand count={count} vertical={224} />)
+      const placed = tops()
+      const cardHeight = 110 * 1.4612
+
+      expect(placed.every((card) => card.angle === 0)).toBe(true)
+      expect(placed.every((card, index) => index === 0 || card.y > placed[index - 1]!.y)).toBe(true)
+      expect(placed[0]!.y).toBeGreaterThanOrEqual(0)
+      if (count > 1) expect(placed.at(-1)!.y + cardHeight).toBeCloseTo(224, 0)
+      else expect(placed[0]!.y).toBeCloseTo((224 - cardHeight) / 2, 0)
+    }
+    expect(screen.getByRole('list')).toHaveStyle({ height: '224px' })
+    expect(screen.getByRole('list')).toHaveAttribute('data-axis', 'vertical')
   })
 })
