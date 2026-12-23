@@ -8,6 +8,5 @@ export default defineConfig({
   use: { baseURL: process.env.BASE_URL || 'https://yu-gi-oh-probability-lab.vercel.app', locale: 'es-AR' },
   projects: [
     { name: 'iphone', use: { ...devices['iPhone 15'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
 })

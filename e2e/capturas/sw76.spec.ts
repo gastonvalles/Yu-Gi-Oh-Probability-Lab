@@ -17,7 +17,7 @@ test('sin conexión en WebKit: qué pide, qué falla y qué contesta el service 
   await page.waitForTimeout(2_000)
   log.push('=== OFFLINE ===')
   await context.setOffline(true)
-  for (const hash of ['#inicio', '#deck-builder']) {
+  for (const hash of ['#inicio', '#deck-builder', '#probability-lab', '#life']) {
     log.push(`=== goto ${hash} ===`)
     await page.goto(`/${hash}`)
     await page.waitForTimeout(2_000)
