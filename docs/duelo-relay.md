@@ -35,7 +35,8 @@ El detalle, en los comentarios de cabecera de `duel-relay/src/index.ts` y `duel-
   texto plano para no disparar la consulta previa de CORS.
 - El anfitrión anota su sala con un token que sólo él conoce y la baja al llegar el rival o al irse; la que nadie baja vence sola.
   Con el rival adentro pasa a los duelos en vivo mientras el anfitrión avise.
-- **Qué se publica:** el nombre del anfitrión, el formato, Single o Match, el reloj y el siding; de un duelo en vivo, además,
+- **Qué se publica:** el nombre del anfitrión, el formato, Single o Match, el reloj, el siding y el modo (`auto`; `null` si el
+  anfitrión no lo dijo, y «Jugar ahora» sólo entra a salas de su modo); de un duelo en vivo, además,
   cuántos miran, desde cuándo y el nombre del rival (es lo único de quien entró que se publica). Nada de la mesa, y **una sala
   privada nunca se anota.** Los nombres se muestran como texto.
 

@@ -12,7 +12,7 @@
 ["SBSC-EN011","Common","1st Edition",0.19,196198,35282433,"Blue-Eyed Silver Zombie"],
 ["SBSC-EN012","Common","1st Edition",0.18,196199,53581214,"Fire Reaper"],
 ["SBSC-EN013","Ultra Rare","1st Edition",6.58,196200,2204140,"Book of Life"],
-["SBSC-EN014","Common","1st Edition",0.16,196201,27655513,"Skreech"],
+["SBSC-EN014","Common","1st Edition",0.17,196201,27655513,"Skreech"],
 ["SBSC-EN015","Common","1st Edition",0.24,196202,62337487,"Fortress Whale"],
 ["SBSC-EN016","Common","1st Edition",0.14,196203,77454922,"Fortress Whale's Oath"],
 ["SBSC-EN017","Common","1st Edition",0.22,196204,51934376,"Kabazauls"],
@@ -30,7 +30,7 @@
 ["SBSC-EN029","Common","1st Edition",0.14,196216,86198326,"7 Completed"],
 ["SBSC-EN030","Ultra Rare","1st Edition",11.71,196217,68540059,"Metalmorph"],
 ["SBSC-EN031","Common","1st Edition",0.09,196218,8715625,"Bokoichi the Freightening Car"],
-["SBSC-EN032","Super Rare","1st Edition",4.06,196219,87621407,"Dekoichi the Battlechanted Locomotive"],
+["SBSC-EN032","Super Rare","1st Edition",4.1,196219,87621407,"Dekoichi the Battlechanted Locomotive"],
 ["SBSC-EN033","Ultra Rare","1st Edition",12.51,196220,28933734,"Mask of Darkness"],
 ["SBSC-EN034","Common","1st Edition",0.28,196221,73431236,"Iron Blacksmith Kotetsu"],
 ["SBSC-EN035","Common","1st Edition",0.11,196222,25171661,"Infernity Dwarf"],
@@ -45,8 +45,8 @@
 ["SBSC-EN044","Common","1st Edition",0.25,196231,26533075,"Security Orb"],
 ["SBSC-EN045","Common","1st Edition",0.11,196232,32207100,"A Major Upset"],
 ["SBSC-ENS01","Ultra Rare","1st Edition",3.96,196183,300103001,"Heavy Metal Raiders (Skill Card)","Skill Card"],
-["SBSC-ENS02","Super Rare","1st Edition",1.47,196184,300103002,"Spell Proof Armor"],
-["SBSC-ENS03","Super Rare","1st Edition",0.53,196185,300103003,"Bandit"],
+["SBSC-ENS02","Super Rare","1st Edition",1.53,196184,300103002,"Spell Proof Armor"],
+["SBSC-ENS03","Super Rare","1st Edition",0.51,196185,300103003,"Bandit"],
 ["SBSC-ENS04","Super Rare","1st Edition",0.99,196186,300103004,"Servants of the Fallen King"],
 ["SBSC-ENS05","Ultra Rare","1st Edition",3.33,196187,300103005,"Double Evolution Pill (Skill Card)","Skill Card"]
 ]

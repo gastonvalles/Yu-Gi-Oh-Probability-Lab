@@ -80,11 +80,12 @@ export function writePrefs(prefs: DuelPrefs, storage: () => Storage = () => loca
 
 /**
  * La sala a la que «Jugar ahora» entra, de las que esperan rival: del mismo formato y del mismo tipo (un solo duelo o un Match: no se entra a una mejor de 3 sin saberlo) y, en Genesys,
- * con el mismo tope de puntos (si no, el deck de uno no valdría en la sala del otro). Entre ésas, la que tiene el reloj elegido y, si empatan, la que hace más que espera (la más vieja).
+ * con el mismo tope de puntos (si no, el deck de uno no valdría en la sala del otro). Del mismo modo (`auto`): una sala que no lo dijo (`null`, de un anfitrión de antes) no sirve; sin el dato
+ * (un relay que todavía no lo publica) no se filtra, para no dejar a nadie sin rival. Entre ésas, la que tiene el reloj elegido y, si empatan, la que hace más que espera (la más vieja).
  * `null` si ninguna sirve: entonces se abre una con tus reglas.
  */
-export function pickRoom(rooms: readonly PublicRoom[], prefs: DuelPrefs): PublicRoom | null {
-  const compatible = rooms.filter((room) => room.format === prefs.format && room.match === prefs.match && (prefs.format !== 'genesys' || (room.genesysCap ?? GENESYS_POINT_CAP) === prefs.genesysCap))
+export function pickRoom(rooms: readonly PublicRoom[], prefs: DuelPrefs, auto = false): PublicRoom | null {
+  const compatible = rooms.filter((room) => room.format === prefs.format && room.match === prefs.match && (prefs.format !== 'genesys' || (room.genesysCap ?? GENESYS_POINT_CAP) === prefs.genesysCap) && (room.auto === undefined || room.auto === auto))
 
   if (compatible.length === 0) {
     return null

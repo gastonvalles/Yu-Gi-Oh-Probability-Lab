@@ -207,7 +207,7 @@ describe('una sala con reglas automáticas', () => {
     const room = extractRoomCode(window.location.hash)!
 
     expect(optionsOf(room)).toMatchObject({ auto: true, isPublic: true })
-    expect(rooms.register).toHaveBeenCalledWith(room, { host: 'Ana', match: false, siding: false, format: 'tcg', limitMin: 50 }, expect.any(String))
+    expect(rooms.register).toHaveBeenCalledWith(room, { host: 'Ana', match: false, siding: false, format: 'tcg', limitMin: 50, auto: true }, expect.any(String))
     expect(rule(host, 'Quién puede entrar')).toHaveTextContent('Pública')
     const token = rooms.register.mock.calls[0]![2]
 
