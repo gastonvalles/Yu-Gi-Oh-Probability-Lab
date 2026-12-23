@@ -3260,8 +3260,8 @@ function PracticeMatBody({
         choosing && duel && 'max-[1101px]:top-auto max-[1101px]:h-14 max-[1101px]:bg-background min-[1101px]:inset-auto min-[1101px]:left-1/2 min-[1101px]:top-1/2 min-[1101px]:w-max min-[1101px]:max-w-full min-[1101px]:-translate-x-1/2 min-[1101px]:-translate-y-1/2 min-[1101px]:rounded-card min-[1101px]:border min-[1101px]:border-border-subtle min-[1101px]:bg-card-background min-[1101px]:px-3 min-[1101px]:py-1.5 min-[1101px]:shadow-card',
         // Con el visor de una pila del celular abierto, la hoja lo tapa y, bajada, su tira (44 px) también: no queda cortado ni asomando por encima de ella.
         choosing && pileSheet && 'invisible',
-        // Acostado, sobre tu mano en la columna de la derecha (arriba de tu chapa y los botones): «Cancelar» arriba y la frase debajo, en el ancho de la columna.
-        choosing && sideways && 'top-0! bottom-30! h-auto! flex-col! items-stretch! justify-center! gap-2! px-1.5! text-center',
+        // Acostado, sobre tu mano en la columna de la derecha (arriba de tu chapa y los botones): «Cancelar» arriba y la frase debajo, entera (en varios renglones, sin cortarse), en el ancho de la columna.
+        choosing && sideways && 'top-0! bottom-30! h-auto! flex-col! items-stretch! justify-start! gap-2! px-1.5! py-2! text-center [&>*]:flex-none! [&>*]:self-auto! [&_.truncate]:whitespace-normal! [&_.truncate]:overflow-visible! [&_.line-clamp-2]:line-clamp-none!',
       )}
       role="status"
       aria-label={t('practice.mat.currentStep')}
