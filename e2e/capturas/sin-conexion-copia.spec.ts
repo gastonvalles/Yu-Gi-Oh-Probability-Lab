@@ -99,6 +99,8 @@ test('sin conexión, «Inicio», el armador con deck, el Lab y `#life` abren des
     const response = await page.reload()
     expect(response?.fromServiceWorker(), `la navegación de ${hash} la contesta el service worker`).toBe(true)
     await expect(heading(page, title), `${hash} muestra «${title}»`).toBeVisible()
+    // WebKit avisa como error cada carga que corta la navegación siguiente: se espera a que termine lo que pidió esta pantalla.
+    await page.waitForLoadState('networkidle')
   }
   await open('#inicio', '¿Cuántas veces abrís tu carta?')
   await open('#deck-builder', 'Armá tu deck')
