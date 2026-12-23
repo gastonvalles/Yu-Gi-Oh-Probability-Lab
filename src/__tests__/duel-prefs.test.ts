@@ -68,6 +68,16 @@ describe('la sala a la que entra «Jugar ahora»', () => {
     expect(pickRoom([room('A', { limitMin: 0 }), room('B', { limitMin: 50 })], { ...DEFAULT_PREFS, limitMin: 0 })?.code).toBe('A')
   })
 
+  it('sólo del mismo modo: con manual nunca entra a una automática, y al revés; una sala que no dice su modo no sirve, y sin el dato (un relay de antes) no se filtra', () => {
+    const rooms = [room('A', { auto: true, createdAt: 1 }), room('M', { auto: false, createdAt: 2 }), room('X', { auto: null, createdAt: 0 })]
+
+    expect(pickRoom(rooms, DEFAULT_PREFS, false)?.code).toBe('M')
+    expect(pickRoom(rooms, DEFAULT_PREFS, true)?.code).toBe('A')
+    expect(pickRoom([room('A', { auto: true }), room('X', { auto: null })], DEFAULT_PREFS, false)).toBeNull()
+    expect(pickRoom([room('M', { auto: false })], DEFAULT_PREFS, true)).toBeNull()
+    expect(pickRoom([room('V')], DEFAULT_PREFS, true)?.code).toBe('V')
+  })
+
   it('en Genesys, sólo una sala con el mismo tope de puntos (si no, el deck de uno no valdría en la del otro); sin tope en la sala, vale el oficial de 100', () => {
     const prefs = { ...DEFAULT_PREFS, format: 'genesys' as const, genesysCap: 80 }
 
