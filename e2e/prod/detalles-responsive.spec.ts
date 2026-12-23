@@ -4,10 +4,9 @@ import { expect, test } from '@playwright/test'
 
 test.describe('celular de 320 × 568', () => {
   test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true })
-  // Un celular: con el de escritorio (y sus 1440 px de fábrica) no tiene sentido; en los celulares de la QA, una vez basta (Chromium).
-  test.skip(({ browserName }, info) => info.project.name !== 'mobile' || browserName !== 'chromium', 'una vez, en Chromium')
-
   test('la calculadora de vidas entra entera, sin scroll, con teclas de 44 px', async ({ page }) => {
+    // Un celular: con el de escritorio no tiene sentido; en los celulares de la QA, una vez basta (el de siempre, Chromium).
+    test.skip(test.info().project.name !== 'mobile', 'una vez, en el celular de siempre')
     await page.goto('/#life')
     const keypad = page.getByRole('group', { name: 'Teclado' })
     await expect(keypad).toBeVisible()
