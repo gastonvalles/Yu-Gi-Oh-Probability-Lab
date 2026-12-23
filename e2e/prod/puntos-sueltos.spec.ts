@@ -6,6 +6,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const press = (locator: Locator, isMobile: boolean) => (isMobile ? locator.tap() : locator.click())
+/** Si aparece en un rato (`isVisible` no espera). */
+const shows = (locator: Locator, timeout = 2500) =>
+  locator
+    .waitFor({ state: 'visible', timeout })
+    .then(() => true)
+    .catch(() => false)
 const center = async (locator: Locator) => {
   const box = (await locator.boundingBox())!
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -50,7 +56,7 @@ test.describe('#34, puntos sueltos en los celulares', () => {
     for (let at = 0; at < (await cards.count()) && !monster; at++) {
       await press(cards.nth(at), isMobile)
       const summon = page.getByRole('menuitem', { name: 'Invocación Normal', exact: true })
-      if (await summon.isVisible({ timeout: 1500 }).catch(() => false)) {
+      if (await shows(summon)) {
         monster = cards.nth(at)
         name = ((await monster.getAttribute('aria-label')) ?? (await monster.innerText())).split(',')[0].trim()
       }
@@ -69,7 +75,7 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       await page.mouse.up()
       // Soltada en una zona libre puede preguntar cómo sale: se elige la Invocación Normal (o lo primero que ofrezca).
       const menu = page.getByRole('menu')
-      if (await menu.first().isVisible({ timeout: 1500 }).catch(() => false)) {
+      if (await shows(menu.first())) {
         const summon = menu.getByRole('menuitem', { name: 'Invocación Normal', exact: true })
         await press((await summon.count()) ? summon : menu.getByRole('menuitem').first(), isMobile)
       }
@@ -78,6 +84,8 @@ test.describe('#34, puntos sueltos en los celulares', () => {
 
     await test.step('mantenerlo apretado lo cambia de posición, sin menú', async () => {
       const zone = await myZone(page, 3)
+      // Que termine de entrar (la invocación tiene su animación) antes de apretarla.
+      await page.waitForTimeout(2000)
       const card = zone.getByRole('button').first()
       const before = (await card.getAttribute('aria-label')) ?? ''
       const at = await center(card)
@@ -104,7 +112,7 @@ test.describe('#34, puntos sueltos en los celulares', () => {
     await page.getByRole('alertdialog', { name: '¿Rendirte en este duelo?' }).getByRole('button', { name: 'Rendirse', exact: true }).tap()
     const hero = page.getByTestId('result-hero')
     await expect(hero).toBeVisible({ timeout: 10_000 })
-    await hero.getByRole('button', { name: 'Guardar', exact: true }).tap()
+    await hero.getByRole('button', { name: 'Guardar replay', exact: true }).tap()
 
     const dialog = page.getByRole('dialog', { name: /Guardar replay|Video/ })
     await expect(dialog).toBeVisible()
