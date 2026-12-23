@@ -1,13 +1,13 @@
 [
 ["YSYR-EN001","Common","1st Edition",0.71,77787,46986414,"Dark Magician"],
 ["YSYR-EN001","Common","Unlimited",0.43,77787,46986414,"Dark Magician"],
-["YSYR-EN001","Ultimate Rare","1st Edition",9.76,77788,46986414,"Dark Magician"],
-["YSYR-EN001","Ultimate Rare","Unlimited",4.92,77788,46986414,"Dark Magician"],
+["YSYR-EN001","Ultimate Rare","1st Edition",9.71,77788,46986414,"Dark Magician"],
+["YSYR-EN001","Ultimate Rare","Unlimited",4.91,77788,46986414,"Dark Magician"],
 ["YSYR-EN002","Common","1st Edition",0.32,77789,15025844,"Mystical Elf"],
 ["YSYR-EN002","Common","Unlimited",0.2,77789,15025844,"Mystical Elf"],
 ["YSYR-EN003","Common","1st Edition",0.27,77790,13039848,"Giant Soldier of Stone"],
 ["YSYR-EN003","Common","Unlimited",0.11,77790,13039848,"Giant Soldier of Stone"],
-["YSYR-EN004","Common","1st Edition",0.72,77791,70781052,"Summoned Skull"],
+["YSYR-EN004","Common","1st Edition",0.71,77791,70781052,"Summoned Skull"],
 ["YSYR-EN004","Common","Unlimited",0.57,77791,70781052,"Summoned Skull"],
 ["YSYR-EN005","Common","1st Edition",0.71,77792,50930991,"Neo the Magic Swordsman"],
 ["YSYR-EN005","Common","Unlimited",0.33,77792,50930991,"Neo the Magic Swordsman"],
@@ -46,7 +46,7 @@
 ["YSYR-EN022","Common","1st Edition",0.52,77809,24725825,"Electric Virus"],
 ["YSYR-EN022","Common","Unlimited",0.25,77809,24725825,"Electric Virus"],
 ["YSYR-EN023","Common","1st Edition",0.8,77810,80304126,"Magician's Valkyria"],
-["YSYR-EN023","Common","Unlimited",0.37,77810,80304126,"Magician's Valkyria"],
+["YSYR-EN023","Common","Unlimited",0.38,77810,80304126,"Magician's Valkyria"],
 ["YSYR-EN024","Common","1st Edition",0.13,77811,14778250,"The Tricky"],
 ["YSYR-EN024","Common","Unlimited",0.14,77811,14778250,"The Tricky"],
 ["YSYR-EN025","Common","1st Edition",0.42,77812,53129443,"Dark Hole"],
@@ -92,5 +92,5 @@
 ["YSYR-EN045","Common","1st Edition",0.13,77832,83133491,"Zero Gravity"],
 ["YSYR-EN045","Common","Unlimited",0.13,77832,83133491,"Zero Gravity"],
 ["YSYR-EN046","Common","1st Edition",0.11,77833,78211862,"Rising Energy"],
-["YSYR-EN046","Common","Unlimited",0.32,77833,78211862,"Rising Energy"]
+["YSYR-EN046","Common","Unlimited",0.42,77833,78211862,"Rising Energy"]
 ]

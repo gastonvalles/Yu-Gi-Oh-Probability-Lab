@@ -44,7 +44,7 @@
 ["LEDD-ENA42","Common","Unlimited",0.11,606263,83743222,"Goddess Bow"],
 ["LEDD-ENA43","Common","Unlimited",0.37,606264,19747827,"Red-Eyes Black Dragon Sword"],
 ["LEDD-ENB00","Ultra Rare","Unlimited",0.22,606265,87116928,"Chimeratech Megafleet Dragon"],
-["LEDD-ENB01","Common","Unlimited",0.27,606266,70095154,"Cyber Dragon"],
+["LEDD-ENB01","Common","Unlimited",0.26,606266,70095154,"Cyber Dragon"],
 ["LEDD-ENB02","Common","Unlimited",0.09,606267,5373478,"Cyber Dragon Zwei"],
 ["LEDD-ENB03","Common","Unlimited",0.11,606268,59281922,"Cyber Dragon Drei"],
 ["LEDD-ENB04","Common","Unlimited",0.11,606269,23893227,"Cyber Dragon Core"],
@@ -93,7 +93,7 @@
 ["LEDD-ENC11","Common","Unlimited",0.1,606312,88935103,"Nobledragon Magician"],
 ["LEDD-ENC12","Common","Unlimited",0.24,606313,23851033,"Odd-Eyes Gravity Dragon"],
 ["LEDD-ENC13","Common","Unlimited",0.16,606314,27813661,"Sky Iris"],
-["LEDD-ENC14","Common","Unlimited",0.16,606315,48144509,"Odd-Eyes Fusion"],
+["LEDD-ENC14","Common","Unlimited",0.15,606315,48144509,"Odd-Eyes Fusion"],
 ["LEDD-ENC15","Common","Unlimited",0.22,606316,16494704,"Odd-Eyes Advent"],
 ["LEDD-ENC16","Common","Unlimited",0.15,606317,82768499,"Spiral Flame Strike"],
 ["LEDD-ENC17","Common","Unlimited",0.09,606318,37469904,"Duelist Alliance"],
@@ -113,5 +113,5 @@
 ["LEDD-ENC31","Common","Unlimited",0.2,606332,80696379,"Odd-Eyes Meteorburst Dragon"],
 ["LEDD-ENC32","Ultra Rare","Unlimited",0.46,606333,16195942,"Dark Rebellion Xyz Dragon"],
 ["LEDD-ENC33","Common","Unlimited",0.16,606334,42160203,"Supreme King Dragon Dark Rebellion"],
-["LEDD-ENC34","Common","Unlimited",0.45,606335,16691074,"Odd-Eyes Absolute Dragon"]
+["LEDD-ENC34","Common","Unlimited",0.46,606335,16691074,"Odd-Eyes Absolute Dragon"]
 ]

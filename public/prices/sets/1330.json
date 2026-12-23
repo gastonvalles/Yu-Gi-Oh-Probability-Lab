@@ -1,7 +1,7 @@
 [
 ["DT04-EN001","Duel Terminal Normal Parallel Rare","Limited",0.56,81203,72992744,"Jester Lord"],
 ["DT04-EN002","Duel Terminal Normal Parallel Rare","Limited",0.94,81204,41230939,"Cyberdark Horn"],
-["DT04-EN003","Duel Terminal Rare Parallel Rare","Limited",5.03,81206,39507162,"Blade Knight"],
+["DT04-EN003","Duel Terminal Rare Parallel Rare","Limited",5.04,81206,39507162,"Blade Knight"],
 ["DT04-EN004","Duel Terminal Normal Parallel Rare","Limited",0.35,81205,50939127,"Different Dimension Dragon"],
 ["DT04-EN005","Duel Terminal Normal Parallel Rare","Limited",5.1,81207,81306586,"Nightmare Penguin"],
 ["DT04-EN006","Duel Terminal Normal Parallel Rare","Limited",4.66,81208,5438492,"Warrior Lady of the Wasteland"],
@@ -47,8 +47,8 @@
 ["DT04-EN046","Duel Terminal Normal Parallel Rare","Limited",2.26,81248,20065322,"The Flute of Summoning Kuriboh"],
 ["DT04-EN047","Duel Terminal Normal Parallel Rare","Limited",11.86,81249,46480475,"Discord"],
 ["DT04-EN048","Duel Terminal Normal Parallel Rare","Limited",19.23,81250,93016201,"Royal Oppression"],
-["DT04-EN049","Duel Terminal Rare Parallel Rare","Limited",17.56,81251,53567095,"Icarus Attack"],
-["DT04-EN050","Duel Terminal Normal Parallel Rare","Limited",3.26,81252,49010598,"Divine Wrath"],
+["DT04-EN049","Duel Terminal Rare Parallel Rare","Limited",17.26,81251,53567095,"Icarus Attack"],
+["DT04-EN050","Duel Terminal Normal Parallel Rare","Limited",2.76,81252,49010598,"Divine Wrath"],
 ["DT04-EN051","Duel Terminal Normal Parallel Rare","Limited",2.52,81253,84290642,"Snipe Hunter"],
 ["DT04-EN052","Duel Terminal Normal Parallel Rare","Limited",15.79,81254,56209279,"Infernity Necromancer"],
 ["DT04-EN053","Duel Terminal Normal Parallel Rare","Limited",1.37,81255,77625948,"Cyberdark Edge"],
@@ -96,7 +96,7 @@
 ["DT04-EN095","Duel Terminal Normal Parallel Rare","Limited",5.48,81297,74848038,"Monster Reincarnation"],
 ["DT04-EN096","Duel Terminal Rare Parallel Rare","Limited",0.62,81298,88190790,"Assault Armor"],
 ["DT04-EN097","Duel Terminal Normal Parallel Rare","Limited",0.4,81299,93895605,"Hate Buster"],
-["DT04-EN098","Duel Terminal Normal Parallel Rare","Limited",24.85,81300,64697231,"Trap Dustshoot"],
+["DT04-EN098","Duel Terminal Normal Parallel Rare","Limited",24.08,81300,64697231,"Trap Dustshoot"],
 ["DT04-EN099","Duel Terminal Normal Parallel Rare","Limited",7.41,81301,63356631,"Phoenix Wing Wind Blast"],
 ["DT04-EN100","Duel Terminal Rare Parallel Rare","Limited",2.12,81302,58921041,"Anti-Spell Fragrance"]
 ]
