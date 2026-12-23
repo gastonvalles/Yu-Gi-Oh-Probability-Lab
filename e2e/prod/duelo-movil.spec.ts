@@ -760,9 +760,13 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
       expect(counted.at(-1) === '7200' || counted.at(-1) === '7201', `el número termina en 7200 (último: ${counted.at(-1)})`).toBe(true)
       const from = k.life.findIndex((entry) => entry.v !== '8000')
       expect(k.life.at(-1)!.t - k.life[from]!.t, 'el número llega al nuevo en ≤ 700 ms').toBeLessThanOrEqual(700)
+      // La cuenta dura ~330 ms y escribe un valor por cuadro: sólo se puede ver pasar por valores intermedios si el navegador dibujó cuadros mientras contaba. WebKit en CI a veces no dibuja
+      // ninguno durante más de 300 ms justo ahí (la cuenta salta del primer cuadro al último): eso se anota y no se cuenta como falla de la app.
+      const end = k.life.at(-1)!.t
+      const painted = k.frames.filter((t) => t > end - 400 && t < end).length
       const counting = k.life.slice(Math.max(0, from - 1)).map((entry) => `${entry.v}@${Math.round(entry.t)}`)
-      const frames = k.frames.filter((t) => t >= k.life[from]!.t - 200 && t <= k.life.at(-1)!.t + 200).map(Math.round)
-      expect(counted.length - from, `cuenta: pasa por valores intermedios (${counting.join(' ')}; cuadros: ${frames.join(' ')})`).toBeGreaterThan(1)
+      if (painted >= 3) expect(counted.length - from, `cuenta: pasa por valores intermedios (${counting.join(' ')}; ${painted} cuadros)`).toBeGreaterThan(1)
+      else test.info().annotations.push({ type: 'cuenta sin cuadros', description: `${painted} cuadros en los 400 ms de la cuenta (${counting.join(' ')})` })
       await expect(page.locator('[data-life-delta]:visible').filter({ hasNot: page.locator('xpath=ancestor::*[@data-life-badge]') })).toHaveCount(0)
     })
 
