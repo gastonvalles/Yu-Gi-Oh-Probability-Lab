@@ -6,6 +6,7 @@ name: QA en celulares
 # el de la corrida, con trazas y capturas de lo que falló en el artefacto.
 # A mano se puede probar el build de la rama elegida en vez del sitio publicado (`rama`: Vercel no arma previews): se construye con los datos del duelo
 # automático y lo sirve `scripts/servir-dist.mjs` en esta máquina. Y `filtro` corre sólo las pruebas cuyo nombre lo contiene (`--grep`).
+# Con `rama`, las de «sin conexión» no dicen nada: sin https ni relay, WebKit rechaza los módulos del service worker y Online no se arma igual que publicado.
 on:
   workflow_dispatch:
     inputs:
