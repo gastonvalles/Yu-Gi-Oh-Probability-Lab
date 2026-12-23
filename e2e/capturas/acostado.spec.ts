@@ -42,7 +42,14 @@ async function startAuto(page: Page) {
   await page.waitForTimeout(4_000)
 }
 
+const logs: string[] = []
+test.beforeEach(async ({ page }) => {
+  logs.length = 0
+  page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') logs.push(`${message.type()}: ${message.text()}`) })
+  page.on('pageerror', (error) => logs.push(`pageerror: ${String(error)}`))
+})
 test.afterEach(async ({ page }, info) => {
+  writeFileSync(info.outputPath('consola.json'), JSON.stringify(logs.slice(0, 40)))
   await page.screenshot({ path: info.outputPath('9-final.jpg'), type: 'jpeg', quality: 55 }).catch(() => {})
 })
 
