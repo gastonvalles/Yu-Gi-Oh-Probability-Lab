@@ -50,10 +50,11 @@ test('capturas repaso acostado', async ({ page }) => {
     await page.getByRole('button', { name: 'Pasos y combos' }).first().tap()
     const panel = page.getByRole('dialog', { name: 'Pasos y combos' })
     await expect(panel).toBeVisible()
-    await panel.getByRole('tab', { name: /Combos/ }).tap().catch(() => panel.getByText('Combos', { exact: true }).first().tap())
+    await panel.getByText(/^Combos/).first().tap()
   })
   await step('6-cargar', async () => {
-    await page.getByRole('button', { name: /^Cargar / }).first().tap()
+    console.log(`@@CARGAR ${(await page.getByRole('button').allInnerTexts()).filter((text) => /Cargar|Combo/.test(text)).join(' | ')}`)
+    await page.getByRole('button', { name: /^Cargar/ }).first().tap()
   })
   await step('7-repaso', async () => {
     await page.waitForTimeout(2500)
