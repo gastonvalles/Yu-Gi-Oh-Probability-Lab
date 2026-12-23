@@ -20,8 +20,8 @@ const center = async (locator: Locator) => {
 /** La mesa manual de «Jugar solo», contra las handtraps, con su mano repartida. */
 async function openMat(page: Page) {
   await page.goto('/#solo')
-  await page.getByRole('button', { name: /^Jugar contra las handtraps/ }).click()
-  await expect(page.getByRole('button', { name: /^Fases: / })).toBeEnabled({ timeout: 90_000 })
+  await page.getByRole('button', { name: /^Jugar contra/ }).first().click()
+  await expect(page.getByLabel('Mesa de práctica')).toBeVisible({ timeout: 90_000 })
   const hand = page.getByRole('list', { name: 'Mano' }).first()
   await expect(hand.getByRole('listitem').first()).toBeVisible()
   return hand
@@ -103,7 +103,12 @@ test.describe('#34, puntos sueltos en los celulares', () => {
   test('el replay de un duelo: el video se arma y, guardado, la mascota no tapa los botones del reproductor', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'el reproductor en un celular')
     test.setTimeout(300_000)
+    // En un celular la mascota no sale hasta que se la elige (`readActive`): se la saca, como quien la eligió en Mascotas.
+    await page.addInitScript(() => {
+      if (localStorage.getItem('ygo-lab:mascots') === null) localStorage.setItem('ygo-lab:mascots', '["cupsy"]')
+    })
     await openMat(page)
+    await expect(page.getByRole('button', { name: /^Fases: / })).toBeEnabled({ timeout: 90_000 })
 
     // Un duelo corto: rendirse enseguida.
     await page.locator('[data-mat-gear]').first().tap()
@@ -136,6 +141,7 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       const next = page.getByRole('button', { name: 'Siguiente', exact: true })
       await expect(next).toBeVisible({ timeout: 15_000 })
       const mascots = page.getByRole('button', { name: /^Saludar a / })
+      await expect(mascots.first(), 'la mascota está afuera').toBeVisible()
       const count = await mascots.count()
       test.info().annotations.push({ type: 'mascotas', description: `${count} a la vista` })
       console.log(`[${test.info().project.name}] mascotas a la vista en el reproductor: ${count}`)
