@@ -27,9 +27,9 @@ test('capturas repaso acostado', async ({ page }) => {
   })
   await step('2-fases', async () => {
     await page.getByRole('button', { name: /^Fases: / }).tap()
-    const items = page.getByRole('menuitem')
-    console.log(`@@FASES ${(await items.allInnerTexts()).join(' | ')}`)
-    await items.filter({ hasText: /Battle|Batalla|BP/ }).first().tap()
+    const main = page.getByText('Main 1', { exact: true }).first()
+    console.log(`@@FASES ${await main.evaluate((node) => node.closest('button,[role]')?.outerHTML.slice(0, 300))}`)
+    await main.tap()
   })
   await step('3-opciones', async () => {
     await page.waitForTimeout(3000)
