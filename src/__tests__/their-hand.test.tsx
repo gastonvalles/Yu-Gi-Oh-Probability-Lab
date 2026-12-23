@@ -91,6 +91,24 @@ describe('la mano del rival', () => {
     expect(container.firstElementChild).toHaveStyle({ width: '305.6px', height: '113px' })
   })
 
+  it('con el celular acostado va en abanico vertical en su columna: derechas, de arriba abajo, en la caja del alto que le da la mesa', () => {
+    viewport(false)
+    const { container } = render(
+      <TheirHandSize value={{ cardWidth: 48, maxWidth: 76, room: 0, vertical: 224 }}>
+        <TheirHand count={5} />
+      </TheirHandSize>,
+    )
+    const poses = cardsOf().map((card) => /translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\) rotate\((-?[\d.]+)deg\)/.exec(card.style.transform)!.slice(1).map((value) => Number(value ?? 0)))
+
+    expect(container.firstElementChild).toHaveStyle({ width: '76px', height: '224px' })
+    expect(container.firstElementChild).toHaveAttribute('data-axis', 'vertical')
+    expect(cardsOf()[0]).toHaveStyle({ width: '48px' })
+    expect(poses.every(([x, , angle]) => x === 14 && angle === 0)).toBe(true)
+    expect(poses.every(([, y], index) => index === 0 || y! > poses[index - 1]![1]!)).toBe(true)
+    expect(poses[0]![1]).toBeGreaterThanOrEqual(0)
+    expect(poses.at(-1)![1]! + (48 * 614) / 421).toBeLessThanOrEqual(224 + 1e-6)
+  })
+
   it('sin cartas no dibuja nada pero conserva su lugar (la mesa no se mueve cuando roba)', () => {
     viewport(true)
     const { container } = render(<TheirHand count={0} />)

@@ -12,7 +12,7 @@ import { EASE_IN_OUT, EASE_OUT, UI_ANIMATION_MS, animationsOf, prefersReducedMot
 import { nativeOf, playFrames, type Playing } from '../../app/play-frames'
 import { useTableCard } from '../../app/use-table-card'
 import { useMatView } from '../../app/mat-view'
-import { computeHandLayout, fanAngle } from '../../app/practice-hand-layout'
+import { computeHandLayout, computeVerticalHandLayout, fanAngle } from '../../app/practice-hand-layout'
 import { PHASES, type MatPile, type MatSpot, type MatState, type Placed } from '../../app/practice-mat'
 import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
 import { HAND_FAN_RISE, THEIR_FAN_RISE, THEIR_HAND, TheirHandSize } from './their-hand'
@@ -237,11 +237,14 @@ export function TheirHand({
   const desktop = useMediaQuery(DESKTOP_DECK_BUILDER_MEDIA_QUERY)
   const view = useMatView()
   const boxRef = useRef<HTMLDivElement | null>(null)
-  const { cardWidth, maxWidth, room } = useContext(TheirHandSize) ?? (desktop ? THEIR_HAND.desktop : THEIR_HAND.mobile)
+  const size = useContext(TheirHandSize)
+  const { cardWidth, maxWidth, room } = size ?? (desktop ? THEIR_HAND.desktop : THEIR_HAND.mobile)
+  // Con el celular acostado, en abanico vertical en su columna (`landscapeDuelLayout`).
+  const vertical = size?.vertical
   const shown = Math.min(cards?.length ?? count, 12)
   // El tamaño sale de una mano de 5 y no cambia al jugar; la separación sí (con más cartas se juntan más).
-  const layout = computeHandLayout(maxWidth, Math.max(1, shown), cardWidth, 5)
-  const span = layout.cardWidth + layout.step * Math.max(0, shown - 1)
+  const layout = vertical ? computeVerticalHandLayout(vertical, Math.max(1, shown), cardWidth) : computeHandLayout(maxWidth, Math.max(1, shown), cardWidth, 5)
+  const span = vertical ? layout.cardWidth : layout.cardWidth + layout.step * Math.max(0, shown - 1)
   // Centrada, la caja mide siempre lo de la mano más ancha y el abanico se corre adentro (`offset`, en la `transform` de cada dorso, que ya viaja): si la caja cambiara de
   // ancho, el layout se rehacía y la caja se volvía a enderezar (4 medidas) en cada cuadro de la transición. Arrimada a la izquierda su borde no se mueve: mide el abanico.
   const width = align === 'center' ? maxWidth : span
@@ -251,6 +254,8 @@ export function TheirHand({
   // El lugar de cada carta en el abanico: el espejo de la nuestra (Gastón, 2026-11-12): el centro es lo más cercano al campo y las puntas suben, abiertas hacia el rival.
   // Debajo del campo (la mano de abajo del replay), el de tu mano en la mesa.
   const poseAt = (index: number) => {
+    // Vertical: derechas y de arriba abajo, centradas a lo ancho de la caja.
+    if (vertical) return { x: offset, y: layout.startX + index * layout.step, rotate: 0 }
     const raise = Math.abs(index - (shown - 1) / 2) ** 2 * (below ? HAND_FAN_RISE : THEIR_FAN_RISE)
 
     return { x: offset + index * layout.step, y: below ? raise : -raise, rotate: (below ? 1 : -1) * fanAngle(index, shown, 2.2) }
@@ -285,7 +290,7 @@ export function TheirHand({
 
       if (typeof card?.animate !== 'function') continue
       const to = poseAt(index)
-      const start = { x: deck.left + deck.width / 2 - area.left - layout.cardWidth / 2, y: deck.top + deck.height / 2 - area.top - (below ? 0 : room - height) - height / 2 }
+      const start = { x: deck.left + deck.width / 2 - area.left - layout.cardWidth / 2, y: deck.top + deck.height / 2 - area.top - (below || vertical ? 0 : room - height) - height / 2 }
       dealing.current.add(card)
       playFrames(card, dealFrames({ ...start, rotate: -10, scale: Math.max(0.3, deck.width / layout.cardWidth), opacity: 0.9 }, { ...to, scale: 1, opacity: 1 }, 24), DEAL_MS, {
         back: (property, before) => (property === 'transform' && card.isConnected ? transformAtRef.current(index) : before),
@@ -416,7 +421,7 @@ export function TheirHand({
   return (
     // Sólo el abanico recibe el toque (como cuando la caja medía eso): el resto de la caja deja pasar.
     // Repartiendo (`data-dealing`), las cartas que entran las trae ella del mazo: los vuelos de la mesa (`useCardFlights`) no mandan otra encima.
-    <div ref={boxRef} {...(below ? { 'data-drop': 'hand' } : { 'data-rival-drop': 'hand' })} {...(dealFrom ? { 'data-dealing': '' } : {})} data-targeted={marked ? 'true' : 'false'} className="pointer-events-none relative isolate shrink-0" style={{ width, height: room }}>
+    <div ref={boxRef} {...(below ? { 'data-drop': 'hand' } : { 'data-rival-drop': 'hand' })} {...(dealFrom ? { 'data-dealing': '' } : {})} data-targeted={marked ? 'true' : 'false'} className="pointer-events-none relative isolate shrink-0" data-axis={vertical ? 'vertical' : undefined} style={{ width, height: vertical ?? room }}>
       {/* Debajo de las cartas, como la caja de antes: el aro de lo que se señala (que la sube a z 6: las cartas van en z 7). */}
       <div data-pointed={pointed ? 'true' : undefined} className="pointer-events-auto absolute inset-y-0" style={fanBox} />
       <div role={open ? 'group' : 'img'} aria-label={label ?? (cards ? (cards.includes(null) ? (cards.some(Boolean) ? t('duel.hand.theirsPublic', { count: cards.length, cards: cards.flatMap((card) => (card ? [card.name] : [])).join(', ') }) : t('duel.hand.theirs', { count })) : t('duel.hand.theirsShown', { cards: cards.map((card) => card!.name).join(', ') })) : t('duel.hand.theirs', { count }))} className="absolute inset-0 z-7">
@@ -435,7 +440,7 @@ export function TheirHand({
               // El ancho manda y el alto sale de la proporción de la carta (nunca los dos fijos).
               // Con la mano tocable para marcarla, lo que está de dorso deja pasar el toque al botón de marcar, que queda debajo mientras haya cartas que se abren.
               // La que gira queda encima de sus vecinas mientras se muestra: encimadas en el abanico, de ella se veía una franja.
-              className={cx('absolute left-0 block aspect-[421/614] overflow-hidden', open && onMark && !card ? 'pointer-events-none' : 'pointer-events-auto', turning && 'z-1', below ? 'top-0' : 'bottom-0', CARD_SHADOW)}
+              className={cx('absolute left-0 block aspect-[421/614] overflow-hidden', open && onMark && !card ? 'pointer-events-none' : 'pointer-events-auto', turning && 'z-1', below || vertical ? 'top-0' : 'bottom-0', CARD_SHADOW)}
               style={{ width: layout.cardWidth, transform: transformAt(index) }}
             >
               {/* La cara (o el dorso) con su aro: giran juntos. */}
