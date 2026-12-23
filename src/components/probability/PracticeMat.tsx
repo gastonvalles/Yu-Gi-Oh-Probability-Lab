@@ -108,7 +108,7 @@ import { AskWhy } from '../duel/AskWhy'
 import { PhaseBand, type PhaseCue } from '../duel/PhaseBand'
 import { artOfDrawId } from '../duel/duel-art'
 import { THEIR_HAND, THEIR_HAND_CARDS, TheirHandSize } from '../duel/their-hand'
-import { PHONE_DUEL_BAR, PHONE_DUEL_BOTTOM, landscapeDuelLayout, matDuelLayout, phoneFieldStyle } from './compact-field'
+import { LANDSCAPE_SEAT, PHONE_DUEL_BAR, PHONE_DUEL_BOTTOM, landscapeDuelLayout, matDuelLayout, phoneFieldStyle } from './compact-field'
 import { stepTone } from './step-tone'
 import { CardBack, CardMenu, LayerBackContext, NoPlays, PILE_TITLES, PileStripContext, PileViewer, PileYieldContext, PlayTag, SaveComboDialog, type MenuItem } from './MatDialogs'
 import { FieldArt, fieldArtSrc, MatScene, PickMarks } from './MatArena'
@@ -3261,7 +3261,7 @@ function PracticeMatBody({
         // Con el visor de una pila del celular abierto, la hoja lo tapa y, bajada, su tira (44 px) también: no queda cortado ni asomando por encima de ella.
         choosing && pileSheet && 'invisible',
         // Acostado, sobre tu mano en la columna de la derecha (arriba de tu chapa y los botones): «Cancelar» arriba y la frase debajo, en el ancho de la columna.
-        choosing && sideways && 'top-0! bottom-26! h-auto! flex-col! items-stretch! justify-center! gap-2! px-1.5! text-center',
+        choosing && sideways && 'top-0! bottom-30! h-auto! flex-col! items-stretch! justify-center! gap-2! px-1.5! text-center',
       )}
       role="status"
       aria-label={t('practice.mat.currentStep')}
@@ -3705,7 +3705,7 @@ function PracticeMatBody({
             data-mat-float=""
           >
             {side ? (
-              <div inert={choosing} data-mat-seat="" className="absolute inset-x-0 bottom-0 flex h-24 flex-col items-start justify-end gap-1 *:pointer-events-auto [&>[data-life-badge]]:max-w-full">
+              <div inert={choosing} data-mat-seat="" style={{ height: LANDSCAPE_SEAT }} className="absolute inset-x-0 bottom-0 flex flex-col items-start justify-end gap-1 *:pointer-events-auto [&>[data-life-badge]]:max-w-full">
                 {duel?.life}
                 <span className="flex items-center gap-1">
                   {undoButton}

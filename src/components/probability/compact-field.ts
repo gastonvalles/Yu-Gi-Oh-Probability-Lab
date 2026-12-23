@@ -142,11 +142,13 @@ const LANDSCAPE_SIDE_GAP = 4
 const LANDSCAPE_EDGE_X = 4
 /**
  * Lo que va en las puntas de las columnas, fuera de los abanicos: dos filas de botones de 44 px con 4 de hueco en cada punta. La de la izquierda lleva arriba la barra (≡, la salida o el reloj y la chapa
- * del rival) y abajo lo de pocas veces (las salidas, el ⋯, el chat, el ⚙); la de la derecha, sólo abajo: tu chapa y lo que se toca seguido (deshacer, los pasos). Así tu mano, lo que más se toca, tiene el
+ * del rival) y abajo lo de pocas veces (las salidas, el ⋯, el chat, el ⚙); la de la derecha, sólo abajo: tu chapa y lo que se toca seguido (deshacer, los pasos: `LANDSCAPE_SEAT`). Así tu mano, lo que más se toca, tiene el
  * abanico más alto. Lo reservado es fijo (no depende de qué botones haya): el campo y las manos no se mueven. La columna mide por lo menos 96 px: dos botones de 44 por fila con su hueco y 4 de orilla.
  */
 export const LANDSCAPE_CHROME = 96
 export const LANDSCAPE_COLUMN_MIN = 96
+/** Abajo a la derecha: tu chapa (con el número grande mide 61 px) y debajo deshacer y los pasos (44), con 4 de hueco. */
+export const LANDSCAPE_SEAT = 112
 /** El hueco entre los botones de una punta y el abanico. */
 const LANDSCAPE_CHROME_GAP = 4
 /** La carta de la mano acostado: hasta 72 px de ancho, y la columna le deja 12 px de cada lado. Cinco cartas tuyas muestran por lo menos 20 px cada una; las del rival, 12. */
@@ -208,7 +210,7 @@ export function landscapeDuelLayout(width: number, height: number, { tilted }: {
   const column = fieldLeft - LANDSCAPE_SIDE_GAP - LANDSCAPE_EDGE_X
   const rivalFanTop = LANDSCAPE_EDGE_Y + LANDSCAPE_CHROME + LANDSCAPE_CHROME_GAP
   const rivalFanHeight = height - rivalFanTop - LANDSCAPE_CHROME_GAP - LANDSCAPE_CHROME - LANDSCAPE_EDGE_Y
-  const mineFanHeight = height - 2 * LANDSCAPE_EDGE_Y - LANDSCAPE_CHROME_GAP - LANDSCAPE_CHROME
+  const mineFanHeight = height - 2 * LANDSCAPE_EDGE_Y - LANDSCAPE_CHROME_GAP - LANDSCAPE_SEAT
   const handCard = Math.max(HAND_CARD_MIN * 0.75, Math.min(LANDSCAPE_HAND_MAX, column - 2 * LANDSCAPE_HAND_PAD, (mineFanHeight - 4 * LANDSCAPE_HAND_PEEK) / CARD_RATIO))
 
   return {

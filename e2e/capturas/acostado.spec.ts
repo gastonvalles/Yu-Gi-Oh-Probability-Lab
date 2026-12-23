@@ -71,6 +71,15 @@ for (const view of ['3d', '2d'] as const)
       await page.getByRole('list', { name: 'Mano' }).getByRole('listitem').first().click({ force: true })
       await page.waitForTimeout(1_500)
       await page.screenshot({ path: info.outputPath('2-carta.jpg'), type: 'jpeg', quality: 55 })
+      // Invocar: si pide la casilla, la tira de «elegir» va sobre tu mano.
+      const summon = page.getByRole('button', { name: 'Invocar', exact: true })
+      if (await summon.isVisible().catch(() => false)) {
+        await summon.click({ force: true })
+        await page.waitForTimeout(1_500)
+        await page.screenshot({ path: info.outputPath('2b-invocar.jpg'), type: 'jpeg', quality: 55 })
+        await page.waitForTimeout(3_000)
+        await page.screenshot({ path: info.outputPath('2c-invocada.jpg'), type: 'jpeg', quality: 55 })
+      }
       await page.keyboard.press('Escape')
       await page.waitForTimeout(800)
       // El menú de fases.

@@ -137,7 +137,8 @@ describe('el duelo con el celular acostado: geometría fija (`landscapeDuelLayou
       expect(layout.rivalFanTop).toBeCloseTo(8 + 96 + 4, 5)
       expect(layout.rivalFanTop + layout.rivalFanHeight).toBeCloseTo(height - 8 - 96 - 4, 5)
       expect(layout.mineFanTop).toBe(8)
-      expect(layout.mineFanTop + layout.mineFanHeight).toBeCloseTo(height - 8 - 96 - 4, 5)
+      // El tuyo, hasta tu chapa: con el número grande, tu chapa y la fila de deshacer miden 112.
+      expect(layout.mineFanTop + layout.mineFanHeight).toBeCloseTo(height - 8 - 112 - 4, 5)
       // Cinco cartas tuyas entran en su abanico mostrando por lo menos 20 px de cada una; las del rival, 12.
       expect((layout.mineFanHeight - layout.handCard * 1.4612) / 4).toBeGreaterThanOrEqual(20 - 1e-6)
       expect((layout.rivalFanHeight - layout.rivalCard * 1.4612) / 4).toBeGreaterThanOrEqual(12 - 1e-6)
