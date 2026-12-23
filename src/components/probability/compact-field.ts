@@ -135,3 +135,72 @@ export function matDuelLayout(width: number, height: number, options: PhoneDuelO
 
   return { ...layout, width: w }
 }
+
+/** El celular acostado (`PHONE_LANDSCAPE_MEDIA_QUERY`): el aire de arriba y abajo del campo, el hueco entre el campo y cada columna de los costados y la orilla de los costados. */
+const LANDSCAPE_EDGE_Y = 8
+const LANDSCAPE_SIDE_GAP = 4
+const LANDSCAPE_EDGE_X = 4
+/** Lo de arriba y lo de abajo de cada columna: la chapa con las vidas (arriba la del rival, abajo la tuya) y, en la otra punta, ⚙ o deshacer; 44 px cada uno con 4 de hueco. */
+export const LANDSCAPE_CHIP = 48
+/** La carta de la mano acostado: hasta 72 px de ancho, y la columna le deja 12 px de cada lado (el abanico se inclina un poco). */
+const LANDSCAPE_HAND_MAX = 72
+const LANDSCAPE_HAND_PAD = 12
+
+export interface LandscapeDuelLayout {
+  /** La casilla (cuadrada: con el celular acostado el alto es lo que falta), la fila, la carta de adentro (ancho y alto) y cuánto baja desde el borde de la casilla. */
+  cell: number
+  row: number
+  card: number
+  cardHeight: number
+  cardTop: number
+  /** El campo: ancho, alto (de la caja; en 3D más alta), su `x`, la `y` de su caja y la que se ve, y lo que baja la perspectiva. */
+  fieldWidth: number
+  fieldHeight: number
+  fieldLeft: number
+  fieldBoxTop: number
+  fieldTop: number
+  drop: number
+  /** Las dos columnas de los costados (la del rival a la izquierda, la tuya a la derecha): su ancho y su `x`. */
+  column: number
+  rivalLeft: number
+  mineLeft: number
+  /** Las manos en abanico vertical dentro de su columna, entre las dos chapas: la carta (la del rival a 0,8), y la `y` y el alto del lugar del abanico. */
+  handCard: number
+  rivalCard: number
+  fanTop: number
+  fanHeight: number
+}
+
+/**
+ * La geometría del duelo con el celular acostado (diseño B, aprobado por Gastón el 2026-12-23: «dale, tomá tus propias recomendaciones»): el campo a todo el alto, al centro; tu mano en abanico vertical en
+ * la columna de la derecha y la del rival en la de la izquierda, con las vidas pegadas a cada mano. Pura, como `phoneDuelLayout`: sale sólo del tamaño de la pantalla, así **el campo y las manos no se
+ * mueven nunca** (los menús y las hojas se abren encima).
+ * - La fila es la que entra a lo alto (`(alto − 2 × 8 − 4 huecos de 3) / 5`) y la casilla, cuadrada, la misma; si a lo ancho no deja columnas de 60 px para las manos, se achica hasta dejarlas.
+ * - La carta de la casilla, como parado: 3 px menos que ella, sin pisar más de 11 px en defensa.
+ * - 3D: la caja crece hacia arriba lo que la perspectiva baja su borde, como en `phoneDuelLayout`.
+ */
+export function landscapeDuelLayout(width: number, height: number, { tilted }: { tilted: boolean }): LandscapeDuelLayout {
+  const minColumn = 60
+  const rowsFor = (row: number) => row * 5 + 4 * PHONE_GAP
+  const byHeight = (height - 2 * LANDSCAPE_EDGE_Y - 4 * PHONE_GAP) / 5
+  const byWidth = (width - 2 * LANDSCAPE_EDGE_X - 2 * LANDSCAPE_SIDE_GAP - 2 * minColumn - 6 * PHONE_GAP) / FIELD_CELLS
+  const cell = Math.min(byHeight, byWidth)
+  const seen = rowsFor(cell)
+  const fieldHeight = tilted ? (seen * PERSPECTIVE) / (PERSPECTIVE - seen * Math.tan(TILT)) : seen
+  const drop = fieldHeight - seen
+  const row = (fieldHeight - 4 * PHONE_GAP) / 5
+  const card = Math.min(cell - PHONE_GAP, (cell + 2 * DEFENSE_OVERLAP) / CARD_RATIO, row / CARD_RATIO)
+  const fieldWidth = cell * FIELD_CELLS + 6 * PHONE_GAP
+  const fieldLeft = (width - fieldWidth) / 2
+  const fieldTop = (height - seen) / 2
+  const column = fieldLeft - LANDSCAPE_SIDE_GAP - LANDSCAPE_EDGE_X
+  const handCard = Math.max(HAND_CARD_MIN * 0.75, Math.min(LANDSCAPE_HAND_MAX, column - 2 * LANDSCAPE_HAND_PAD))
+  const fanTop = LANDSCAPE_EDGE_Y + LANDSCAPE_CHIP
+
+  return {
+    cell, row, card, cardHeight: card * CARD_RATIO, cardTop: (row - card * CARD_RATIO) / 2,
+    fieldWidth, fieldHeight, fieldLeft, fieldBoxTop: fieldTop - drop, fieldTop, drop,
+    column, rivalLeft: LANDSCAPE_EDGE_X, mineLeft: width - LANDSCAPE_EDGE_X - column,
+    handCard, rivalCard: handCard * RIVAL_SCALE, fanTop, fanHeight: height - 2 * fanTop,
+  }
+}
