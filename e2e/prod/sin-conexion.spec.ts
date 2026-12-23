@@ -61,7 +61,8 @@ const notice = (page: Page) => page.getByRole('status').filter({ hasText: 'Sin c
 
 // Lo único que puede fallar de red sin señal: precios, el meta en vivo, el estado del build, los datos del duelo automático y el catálogo de YGOPRODeck.
 const NETWORK_ONLY = /\/prices|\/api\/live|\/build\.json|\/auto-data|db\.ygoprodeck\.com/
-const NETWORK_ERROR = /ERR_INTERNET_DISCONNECTED|Failed to load resource/
+// WebKit (Safari) avisa la red cortada como «Failed to preconnect to …» (el `preconnect` a YGOPRODeck de `index.html`).
+const NETWORK_ERROR = /ERR_INTERNET_DISCONNECTED|Failed to load resource|Failed to preconnect/
 
 /**
  * Sin señal. Con un `context.route` activo, Playwright corta los pedidos que contesta el service worker apenas se apaga la red (probado: sin ruta, el mismo `fetch`
