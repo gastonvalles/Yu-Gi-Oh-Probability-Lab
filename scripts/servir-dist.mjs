@@ -6,7 +6,7 @@
 // Uso: `node --experimental-strip-types scripts/servir-dist.mjs [puerto]` (por defecto 4173). Sólo para pruebas: nada de caché, ni CSP.
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, join, normalize } from 'node:path'
+import { extname, isAbsolute, join, normalize, relative } from 'node:path'
 
 import { autoDataHandler } from '../api/auto-data.ts'
 
@@ -47,9 +47,11 @@ createServer(async (req, res) => {
     if (url.pathname.startsWith('/auto-data/')) return await send(res, await autoData(new Request(url)))
     if (url.pathname.startsWith('/api/card-image')) return await send(res, await fetch(`${PUBLISHED}${url.pathname}${url.search}`))
 
-    // Sólo adentro de `dist/`: una ruta con `..` no sale de ahí.
+    // Sólo adentro de `dist/`: una ruta con `..` (también codificada, `%2f`) no sale de ahí, ni a una carpeta vecina que empiece igual (`dist-otra`).
     const path = normalize(join(ROOT, decodeURIComponent(url.pathname)))
-    const file = path.startsWith(ROOT) && existsSync(path) && statSync(path).isFile() ? path : join(ROOT, 'index.html')
+    const inside = relative(ROOT, path)
+    const safe = inside !== '' && !inside.startsWith('..') && !isAbsolute(inside)
+    const file = safe && existsSync(path) && statSync(path).isFile() ? path : join(ROOT, 'index.html')
 
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
     createReadStream(file).pipe(res)
