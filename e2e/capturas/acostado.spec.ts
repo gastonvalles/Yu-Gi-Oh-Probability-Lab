@@ -1,4 +1,6 @@
 // TEMPORAL (card #5): capturas del duelo automático con el celular acostado. Se borra antes de la PR.
+import { writeFileSync } from 'node:fs'
+
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 const VANILLAS: [number, string][] = [
@@ -56,7 +58,7 @@ for (const view of ['3d', '2d'] as const)
       const pick = (selector: string) => Array.from(document.querySelectorAll(selector)).map((node) => { const r = node.getBoundingClientRect(); return { selector, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } })
       return [...pick('[aria-label="Campo"]'), ...pick('[data-bar-side]'), ...pick('[data-mat-seat]'), ...pick('[data-drop="hand"]'), ...pick('[data-rival-drop="hand"]'), ...pick('[data-life-badge]'), ...pick('button')].filter((b) => b.w > 0)
     })
-    await info.attach(`cajas-${view}.json`, { body: JSON.stringify({ viewport: page.viewportSize(), boxes, errors }, null, 1), contentType: 'application/json' })
+    writeFileSync(info.outputPath(`cajas-${view}.json`), JSON.stringify({ viewport: page.viewportSize(), boxes, errors }))
     if (view === '3d') {
       // Tocar una carta de tu mano (la ficha) y la captura.
       await page.getByRole('list', { name: 'Mano' }).getByRole('listitem').first().click({ force: true })
