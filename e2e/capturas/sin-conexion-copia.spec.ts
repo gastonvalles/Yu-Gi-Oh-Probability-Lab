@@ -85,7 +85,7 @@ test('sin conexión, «Inicio», el armador con deck, el Lab y `#life` abren des
 
   await offline(context)
   const errors: string[] = []
-  page.on('pageerror', (error) => { if (!/db\.ygoprodeck\.com/.test(error.message)) errors.push(`pageerror: ${error.message}`) })
+  page.on('pageerror', (error) => { if (!/db\.ygoprodeck\.com/.test(error.message)) { if (errors.length < 2) console.log(`STACK76 ${new Date().toISOString()} ${page.url()} ${error.name}: ${error.message}\n${error.stack}`); errors.push(`pageerror: ${error.message}`) } })
   page.on('console', (message) => {
     if (message.type() !== 'error') return
     const text = message.text()
@@ -95,6 +95,7 @@ test('sin conexión, «Inicio», el armador con deck, el Lab y `#life` abren des
 
   // Cada pantalla se abre con una navegación de verdad (el hash y una recarga), que sólo puede contestar el service worker.
   const open = async (hash: string, title: string) => {
+    console.log(`PASO76 ${new Date().toISOString()} ${hash} errores=${errors.length}`)
     await page.goto(`/${hash}`)
     const response = await page.reload()
     expect(response?.fromServiceWorker(), `la navegación de ${hash} la contesta el service worker`).toBe(true)
