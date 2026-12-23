@@ -283,7 +283,7 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
   // Acostado el teclado es la grilla de afuera (`grid-*-subgrid`): «volver» queda encima de la columna de Borrar y las operaciones, y el «=» al lado de las cuatro filas.
   // Las teclas se reparten el alto que deja la pantalla (44 px o más desde 360 × 640; ~85 px en uno de 844): 44 px (`min-h-11`) es el piso táctil, y en 320 × 568 el resto de la pantalla scrollea antes que achicar una tecla.
   const keypad = (
-    <div className={cx('grid [grid-area:pad]', landscape ? 'grid-cols-subgrid grid-rows-subgrid' : 'grid-cols-4 grid-rows-[repeat(4,minmax(2.75rem,1fr))] gap-2 [@media(max-height:600px)]:gap-1.5')} role="group" aria-label={t('shell.life.keypad')}>
+    <div className={cx('grid [grid-area:pad]', landscape ? 'grid-cols-subgrid grid-rows-subgrid' : 'grid-cols-4 grid-rows-[repeat(4,minmax(2.75rem,1fr))] gap-2 [@media(max-height:600px)]:gap-1')} role="group" aria-label={t('shell.life.keypad')}>
       {KEYS.map((key) => {
         const isOperator = key === '+' || key === '-'
         const active = isOperator && operator === key
@@ -323,9 +323,9 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
           ? // El marcador: el reloj arriba, las vidas en todo lo que queda y la fila de botones abajo; sin barra de abajo de la app, deja él el margen seguro de abajo y de los costados (la muesca).
             "grid h-full min-h-0 gap-2 overflow-hidden bg-background pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] [grid-template-areas:'head'_'lp'_'bar'] [grid-template-rows:auto_minmax(0,1fr)_auto]"
           : // Entra entera en el alto que le da el armazón, sin scroll: el teclado y el «=» (una fila más de teclas) se reparten lo que dejan el reloj, las vidas y el número que se escribe. En un celular bajo (hasta 600 px de alto: 320 × 568) se aprieta todo un poco (huecos, aire, el título chico y los nombres de reiniciar y deshacer) y entra igual, con teclas de 44 px; más bajo todavía, scrollea en vez de pisarse.
-            "@container grid h-full min-h-0 gap-2 overflow-y-auto overflow-x-hidden bg-background px-3 [grid-template-areas:'head'_'lp'_'disp'_'pad'_'eq'] [grid-template-rows:auto_minmax(auto,1.2fr)_auto_minmax(auto,4fr)_minmax(3rem,1fr)] [@media(max-height:600px)]:gap-1.5 [@media(max-height:600px)]:[grid-template-rows:auto_auto_auto_minmax(auto,4fr)_minmax(2.75rem,1fr)] @xl:[grid-template-areas:'head_head'_'lp_pad'_'disp_pad'_'._pad'_'._eq'] @xl:[grid-template-columns:minmax(0,1fr)_minmax(0,1.1fr)] @xl:[grid-template-rows:auto_minmax(0,1fr)_auto_auto_auto] @xl:gap-x-4",
+            "@container grid h-full min-h-0 gap-2 overflow-y-auto overflow-x-hidden bg-background px-3 [grid-template-areas:'head'_'lp'_'disp'_'pad'_'eq'] [grid-template-rows:auto_minmax(auto,1.2fr)_auto_minmax(auto,4fr)_minmax(3rem,1fr)] [@media(max-height:600px)]:gap-1 [@media(max-height:600px)]:[grid-template-rows:auto_auto_auto_minmax(auto,4fr)_minmax(2.75rem,1fr)] @xl:[grid-template-areas:'head_head'_'lp_pad'_'disp_pad'_'._pad'_'._eq'] @xl:[grid-template-columns:minmax(0,1fr)_minmax(0,1.1fr)] @xl:[grid-template-rows:auto_minmax(0,1fr)_auto_auto_auto] @xl:gap-x-4",
         // Como vista de la app, las barras del armazón ya dejan los márgenes seguros; a pantalla completa (la del duelo), los pone ella.
-        landscape ? (onClose ? 'pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'pt-2') : onClose ? 'pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'py-2 [@media(max-height:600px)]:py-1',
+        landscape ? (onClose ? 'pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'pt-2') : onClose ? 'pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'py-2 [@media(max-height:600px)]:py-1.5',
       )}
       onPointerDown={unlockAudio}
     >
