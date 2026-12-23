@@ -34,7 +34,7 @@ const main = [
   card(44095762, 'Mirror Force', { cardType: 'Trap Card', frameType: 'trap', race: 'Normal', attribute: null, level: null, atk: null, def: null }),
 ]
 
-const deckState = (deckName: string) =>
+export const deckState = (deckName: string) =>
   JSON.stringify({ version: 16, handSize: 5, deckFormat: 'unlimited', patternsSeeded: true, patternsSeedVersion: 1, disabledGenericRuleIds: [], systemRuleNames: {}, deckBuilder: { deckName, main, extra: [], side: [] }, patterns: [] })
 
 const SHOTS = process.env.E2E_SHOTS || 'test-results/shots'

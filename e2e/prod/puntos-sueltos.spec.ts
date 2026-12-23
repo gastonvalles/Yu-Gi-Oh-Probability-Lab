@@ -4,6 +4,7 @@
 // - El replay de un duelo: el video se arma (WebCodecs con H.264) y, guardado en «Tus duelos», la mascota flotante no tapa ningún botón del reproductor.
 // El gesto va con el puntero del mouse: Playwright no emula un dedo que se mantiene o se arrastra en WebKit, y la mesa lee eventos de puntero, sean del dedo o del mouse.
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { deckState } from '../support/duelo'
 
 const press = (locator: Locator, isMobile: boolean) => (isMobile ? locator.tap() : locator.click())
 /** Si aparece en un rato (`isVisible` no espera). */
@@ -48,7 +49,17 @@ test.describe('#34, puntos sueltos en los celulares', () => {
     test.skip(!isMobile, 'los gestos de la mesa en un celular')
     test.setTimeout(180_000)
     // La mesa manual (el duelo automático sigue las reglas: un monstruo recién invocado no cambia de posición en ese turno).
-    await page.addInitScript(() => localStorage.setItem('ygo-lab:auto-duel', 'off'))
+    // Con el deck de normales de la QA del duelo: cualquier mano tiene un monstruo para invocar.
+    await page.addInitScript(
+      ({ deck }) => {
+        if (localStorage.getItem('ygo-probability-lab:v2')) return
+        localStorage.setItem('ygo-lab:locale', 'es')
+        localStorage.setItem('ygo-lab:sounds', 'off')
+        localStorage.setItem('ygo-lab:auto-duel', 'off')
+        localStorage.setItem('ygo-probability-lab:v2', deck)
+      },
+      { deck: deckState('Deck QA') },
+    )
     const hand = await openMat(page)
 
     // Un monstruo de la mano: el que en su menú tiene «Invocación Normal».
