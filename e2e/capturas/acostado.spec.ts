@@ -40,13 +40,17 @@ async function startAuto(page: Page) {
   await page.waitForTimeout(4_000)
 }
 
+test.afterEach(async ({ page }, info) => {
+  await page.screenshot({ path: info.outputPath('9-final.jpg'), type: 'jpeg', quality: 55 }).catch(() => {})
+})
+
 for (const view of ['3d', '2d'] as const)
   test(`acostado ${view}`, async ({ page, context }, info) => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(String(error)))
     await prepare(context, view)
     await startAuto(page)
-    await page.screenshot({ path: info.outputPath(`1-mesa-${view}.png`) })
+    await page.screenshot({ path: info.outputPath(`1-mesa-${view}.jpg`), type: 'jpeg', quality: 55 })
     // Las cajas de las piezas, para revisar que no se pisen.
     const boxes = await page.evaluate(() => {
       const pick = (selector: string) => Array.from(document.querySelectorAll(selector)).map((node) => { const r = node.getBoundingClientRect(); return { selector, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } })
@@ -57,7 +61,7 @@ for (const view of ['3d', '2d'] as const)
       // Tocar una carta de tu mano (la ficha) y la captura.
       await page.getByRole('list', { name: 'Mano' }).getByRole('listitem').first().click({ force: true })
       await page.waitForTimeout(1_500)
-      await page.screenshot({ path: info.outputPath('2-carta.png') })
+      await page.screenshot({ path: info.outputPath('2-carta.jpg'), type: 'jpeg', quality: 55 })
       await page.keyboard.press('Escape')
       await page.waitForTimeout(800)
       // El menú de fases.
@@ -65,7 +69,7 @@ for (const view of ['3d', '2d'] as const)
       if (await phase.isVisible().catch(() => false)) {
         await phase.click({ force: true })
         await page.waitForTimeout(1_000)
-        await page.screenshot({ path: info.outputPath('3-fases.png') })
+        await page.screenshot({ path: info.outputPath('3-fases.jpg'), type: 'jpeg', quality: 55 })
       }
     }
     expect(errors).toEqual([])
