@@ -116,7 +116,7 @@ export function phoneDuelLayout(width: number, height: number, { tilted, bar, bo
  * La caja del campo del duelo del celular (lleva `data-phone`): su ancho y su alto, las filas con forma de carta y la carta de adentro, por variables (las lee `CELL` de la mesa). La misma en la mesa
  * (`PracticeMat`) y en el replay de un duelo (`DuelTable`).
  */
-export function phoneFieldStyle(layout: PhoneDuelLayout): CSSProperties {
+export function phoneFieldStyle(layout: Pick<PhoneDuelLayout, 'fieldWidth' | 'fieldHeight' | 'row' | 'card' | 'cardTop'>): CSSProperties {
   return { width: layout.fieldWidth, height: layout.fieldHeight, gridTemplateRows: `repeat(5, ${layout.row}px)`, '--zone-aspect': 'auto', '--pile-width': '100%', '--pile-align': 'center', '--field-card': `${layout.card}px`, '--field-card-top': `${layout.cardTop}px` } as CSSProperties
 }
 
@@ -141,14 +141,19 @@ const LANDSCAPE_EDGE_Y = 8
 const LANDSCAPE_SIDE_GAP = 4
 const LANDSCAPE_EDGE_X = 4
 /**
- * Lo que va en las puntas de cada columna, fuera del abanico: dos filas de botones de 44 px con 4 de hueco (arriba a la izquierda la barra: ≡, la salida, las salidas y la chapa del rival; abajo a la
- * derecha la botonera y tu chapa). La columna mide por lo menos 96 px: dos botones de 44 por fila con su hueco y 4 de orilla.
+ * Lo que va en las puntas de las columnas, fuera de los abanicos: dos filas de botones de 44 px con 4 de hueco en cada punta. La de la izquierda lleva arriba la barra (≡, la salida o el reloj y la chapa
+ * del rival) y abajo lo de pocas veces (las salidas, el ⋯, el chat, el ⚙); la de la derecha, sólo abajo: tu chapa y lo que se toca seguido (deshacer, los pasos). Así tu mano, lo que más se toca, tiene el
+ * abanico más alto. Lo reservado es fijo (no depende de qué botones haya): el campo y las manos no se mueven. La columna mide por lo menos 96 px: dos botones de 44 por fila con su hueco y 4 de orilla.
  */
 export const LANDSCAPE_CHROME = 96
 export const LANDSCAPE_COLUMN_MIN = 96
-/** La carta de la mano acostado: hasta 72 px de ancho, y la columna le deja 12 px de cada lado (el abanico se inclina un poco). */
+/** El hueco entre los botones de una punta y el abanico. */
+const LANDSCAPE_CHROME_GAP = 4
+/** La carta de la mano acostado: hasta 72 px de ancho, y la columna le deja 12 px de cada lado. Cinco cartas tuyas muestran por lo menos 20 px cada una; las del rival, 12. */
 const LANDSCAPE_HAND_MAX = 72
 const LANDSCAPE_HAND_PAD = 12
+const LANDSCAPE_HAND_PEEK = 20
+const LANDSCAPE_RIVAL_PEEK = 12
 
 export interface LandscapeDuelLayout {
   /** La casilla (cuadrada: con el celular acostado el alto es lo que falta), la fila, la carta de adentro (ancho y alto) y cuánto baja desde el borde de la casilla. */
@@ -168,11 +173,13 @@ export interface LandscapeDuelLayout {
   column: number
   rivalLeft: number
   mineLeft: number
-  /** Las manos en abanico vertical en su columna: la carta (la del rival a 0,8), la `y` del abanico del rival (el tuyo empieza a 8 px de arriba) y el alto de los dos. */
+  /** Las manos en abanico vertical en su columna: la carta (la del rival a 0,8 o menos, si su abanico es corto), y la `y` y el alto de cada abanico. */
   handCard: number
   rivalCard: number
-  fanTop: number
-  fanHeight: number
+  rivalFanTop: number
+  rivalFanHeight: number
+  mineFanTop: number
+  mineFanHeight: number
 }
 
 /**
@@ -180,7 +187,7 @@ export interface LandscapeDuelLayout {
  * la columna de la derecha y la del rival en la de la izquierda, con las vidas pegadas a cada mano. Pura, como `phoneDuelLayout`: sale sólo del tamaño de la pantalla, así **el campo y las manos no se
  * mueven nunca** (los menús y las hojas se abren encima).
  * - La fila es la que entra a lo alto (`(alto − 2 × 8 − 4 huecos de 3) / 5`) y la casilla, cuadrada, la misma; si a lo ancho no deja columnas de 96 px (dos botones por fila), se achica hasta dejarlas.
- * - Cada abanico ocupa su columna salvo los 96 px de botones de una punta: el del rival, de `fanTop` para abajo; el tuyo, de arriba (8 px) hasta `fanHeight`.
+ * - Cada abanico ocupa su columna salvo los botones de sus puntas (`LANDSCAPE_CHROME`): el del rival, entre las dos de la izquierda; el tuyo, de arriba (8 px) hasta tu chapa.
  * - La carta de la casilla, como parado: 3 px menos que ella, sin pisar más de 11 px en defensa.
  * - 3D: la caja crece hacia arriba lo que la perspectiva baja su borde, como en `phoneDuelLayout`.
  */
@@ -199,14 +206,17 @@ export function landscapeDuelLayout(width: number, height: number, { tilted }: {
   const fieldLeft = (width - fieldWidth) / 2
   const fieldTop = (height - seen) / 2
   const column = fieldLeft - LANDSCAPE_SIDE_GAP - LANDSCAPE_EDGE_X
-  const handCard = Math.max(HAND_CARD_MIN * 0.75, Math.min(LANDSCAPE_HAND_MAX, column - 2 * LANDSCAPE_HAND_PAD))
-  const fanTop = LANDSCAPE_EDGE_Y + LANDSCAPE_CHROME
+  const rivalFanTop = LANDSCAPE_EDGE_Y + LANDSCAPE_CHROME + LANDSCAPE_CHROME_GAP
+  const rivalFanHeight = height - rivalFanTop - LANDSCAPE_CHROME_GAP - LANDSCAPE_CHROME - LANDSCAPE_EDGE_Y
+  const mineFanHeight = height - 2 * LANDSCAPE_EDGE_Y - LANDSCAPE_CHROME_GAP - LANDSCAPE_CHROME
+  const handCard = Math.max(HAND_CARD_MIN * 0.75, Math.min(LANDSCAPE_HAND_MAX, column - 2 * LANDSCAPE_HAND_PAD, (mineFanHeight - 4 * LANDSCAPE_HAND_PEEK) / CARD_RATIO))
 
   return {
     cell, row, card, cardHeight: card * CARD_RATIO, cardTop: (row - card * CARD_RATIO) / 2,
     fieldWidth, fieldHeight, fieldLeft, fieldBoxTop: fieldTop - drop, fieldTop, drop,
     column, rivalLeft: LANDSCAPE_EDGE_X, mineLeft: width - LANDSCAPE_EDGE_X - column,
-    // El abanico del rival va debajo de su barra y el tuyo arriba de tu botonera: los dos del mismo alto, en las puntas opuestas.
-    handCard, rivalCard: handCard * RIVAL_SCALE, fanTop, fanHeight: height - fanTop - LANDSCAPE_EDGE_Y,
+    // El abanico del rival va entre su barra y los botones de abajo; el tuyo, de arriba hasta tu chapa.
+    handCard, rivalCard: Math.min(handCard * RIVAL_SCALE, (rivalFanHeight - 4 * LANDSCAPE_RIVAL_PEEK) / CARD_RATIO),
+    rivalFanTop, rivalFanHeight, mineFanTop: LANDSCAPE_EDGE_Y, mineFanHeight,
   }
 }

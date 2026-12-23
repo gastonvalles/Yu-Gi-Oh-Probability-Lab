@@ -123,7 +123,7 @@ describe('el duelo con el celular acostado: geometría fija (`landscapeDuelLayou
     expect(landscapeDuelLayout(844, 390, { tilted: false }).cell).toBeCloseTo(72.4, 1)
   })
 
-  it('las dos columnas de las manos quedan a los costados del campo, sin pisarlo ni salirse, y la mano del rival es la tuya a 0,8', () => {
+  it('las dos columnas de las manos quedan a los costados del campo, sin pisarlo ni salirse, y la mano del rival es la tuya a 0,8 o menos', () => {
     for (const [width, height] of LANDSCAPE) {
       const layout = landscapeDuelLayout(width, height, { tilted: false })
 
@@ -132,10 +132,15 @@ describe('el duelo con el celular acostado: geometría fija (`landscapeDuelLayou
       expect(layout.mineLeft).toBeGreaterThanOrEqual(layout.fieldLeft + layout.fieldWidth)
       expect(layout.mineLeft + layout.column).toBeLessThanOrEqual(width)
       expect(layout.handCard).toBeLessThanOrEqual(layout.column)
-      expect(layout.rivalCard).toBeCloseTo(layout.handCard * 0.8, 5)
-      expect(layout.fanTop + layout.fanHeight).toBeLessThanOrEqual(height)
-      // Cinco cartas tuyas entran en su abanico mostrando por lo menos 20 px de cada una.
-      expect((layout.fanHeight - layout.handCard * 1.4612) / 4).toBeGreaterThanOrEqual(20)
+      expect(layout.rivalCard).toBeLessThanOrEqual(layout.handCard * 0.8 + 1e-9)
+      // Los abanicos, entre los botones de las puntas (dos filas de 44 px y su hueco): el del rival con botones arriba y abajo; el tuyo, sólo abajo.
+      expect(layout.rivalFanTop).toBeCloseTo(8 + 96 + 4, 5)
+      expect(layout.rivalFanTop + layout.rivalFanHeight).toBeCloseTo(height - 8 - 96 - 4, 5)
+      expect(layout.mineFanTop).toBe(8)
+      expect(layout.mineFanTop + layout.mineFanHeight).toBeCloseTo(height - 8 - 96 - 4, 5)
+      // Cinco cartas tuyas entran en su abanico mostrando por lo menos 20 px de cada una; las del rival, 12.
+      expect((layout.mineFanHeight - layout.handCard * 1.4612) / 4).toBeGreaterThanOrEqual(20 - 1e-6)
+      expect((layout.rivalFanHeight - layout.rivalCard * 1.4612) / 4).toBeGreaterThanOrEqual(12 - 1e-6)
     }
   })
 

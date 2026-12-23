@@ -74,7 +74,8 @@ import { PENDULUM_HOLD_MS, arrivalToneOf, entranceAllowed, entranceOf, landingTo
 import { useMatView } from '../../app/mat-view'
 import { useMatPanels } from '../../app/mat-panels'
 import { useElementFits } from '../../app/use-element-width'
-import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, DUEL_DETAIL_DOCK_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
+import { DESKTOP_DECK_BUILDER_MEDIA_QUERY, DUEL_DETAIL_DOCK_MEDIA_QUERY, PHONE_LANDSCAPE_MEDIA_QUERY, useMediaQuery } from '../../app/use-media-query'
+import { useSafeSides } from '../../app/use-safe-sides'
 import { useEscapeKey } from '../../app/use-overlay'
 import { Presence } from '../../app/use-presence'
 import { showToastMessage } from '../../app/use-toast-message'
@@ -107,12 +108,12 @@ import { AskWhy } from '../duel/AskWhy'
 import { PhaseBand, type PhaseCue } from '../duel/PhaseBand'
 import { artOfDrawId } from '../duel/duel-art'
 import { THEIR_HAND, THEIR_HAND_CARDS, TheirHandSize } from '../duel/their-hand'
-import { PHONE_DUEL_BAR, PHONE_DUEL_BOTTOM, matDuelLayout, phoneFieldStyle } from './compact-field'
+import { PHONE_DUEL_BAR, PHONE_DUEL_BOTTOM, landscapeDuelLayout, matDuelLayout, phoneFieldStyle } from './compact-field'
 import { stepTone } from './step-tone'
 import { CardBack, CardMenu, LayerBackContext, NoPlays, PILE_TITLES, PileStripContext, PileViewer, PileYieldContext, PlayTag, SaveComboDialog, type MenuItem } from './MatDialogs'
 import { FieldArt, fieldArtSrc, MatScene, PickMarks } from './MatArena'
 import { PhaseRow } from './PhaseRow'
-import { MAT_BAR_ROW, MatBarActions, MatExitButton, MatReplayContext, MatRulesContext, MatSaveContext } from './MatBarActions'
+import { MAT_BAR_ROW, MatBarActions, MatExitButton, MatReplayContext, MatRulesContext, MatSaveContext, MatSideContext } from './MatBarActions'
 import { RulesPill, type RulesSummary } from './RulesPill'
 import { ShellMenuButton } from '../shell/ShellMenu'
 import { AttackMark, CARD_HOVER, ChainBadge, DUEL_GLOW, FX_CARD, FxFrame, HOLD_PRESS, LandingBurst, MATERIAL_MARK, SPOTLIGHT_TONE, landingDelay, SolveGlow, Spotlight, SpotlightSwap, StatTag, TallyChip, TargetMark, VOIDED_ART, chainLinkLabel, fxVars, pickStatLabel, statLabel, tallyLabel } from './MatFx'
@@ -162,6 +163,8 @@ const DESKTOP_AUTO_CELL = `max(3rem, min(12rem, calc((100dvh - ${DESKTOP_AUTO_CH
 export const DESKTOP_AUTO_HAND = 80
 /** Celular: cuánto se separan las manos del campo (la del rival sube, la tuya baja) sin moverlo: se corren con `transform` y `margin` de un elemento absoluto, que no cambian el alto de lo que se centra. */
 const MOBILE_HAND_GAP = 14
+/** Acostado, el aire de arriba y abajo de las columnas de los costados (el de `landscapeDuelLayout`). */
+const SIDE_EDGE = 8
 /**
  * Repasando un combo con el replay partido (celular sin fila de abajo): tu mano al 72 %, desde su borde de arriba y 10 px más cerca del campo, entera arriba de los botones (48 px). Es una
  * transformación: no cambia el alto del grupo que se centra, así que el campo no se mueve al entrar ni al salir del repaso. Medido a 360 × 640–430 × 932: las cartas terminan 4–6 px arriba de los botones.
@@ -760,6 +763,11 @@ function PracticeMatBody({
   const dockShown = useMediaQuery(DUEL_DETAIL_DOCK_MEDIA_QUERY) && Boolean(detail)
   // «Jugar solo automático» hasta 1100 px: tus vidas y el turno van en el marcador de la barra (`scoreInHeader`) y la mesa no lleva fila de abajo.
   const bare = !isDesktop && Boolean(duel?.scoreInHeader)
+  // El celular acostado (diseño B, `landscapeDuelLayout`): el campo a todo el alto, al centro, y cada mano en abanico vertical en su columna. Repasando un combo, la mesa de siempre.
+  const phoneLandscape = useMediaQuery(PHONE_LANDSCAPE_MEDIA_QUERY)
+  const sideways = bare && phoneLandscape && !session.replay
+  // Lo que el sistema se guarda a los costados y abajo (el iPhone acostado: la isla y la barra de inicio): la geometría va en lo que queda.
+  const safe = useSafeSides(sideways)
   const screen = useSyncExternalStore(onResize, screenSize)
   // Laterales: en un duelo de escritorio, si la columna de la mesa tiene ancho de sobra, lo que rodea al campo va a sus costados (ver `duel-rails.ts`). Se mira sólo si entran: arrastrar el borde de un
   // panel le cambia el ancho a la columna en cada cuadro y la mesa no se vuelve a dibujar por eso.
@@ -1006,13 +1014,18 @@ function PracticeMatBody({
   // El duelo en el celular: geometría fija, sacada sólo del tamaño de la pantalla (`phoneDuelLayout`): el campo y tu mano no se mueven con nada de lo que aparece.
   const [screenWidth, screenHeight] = screen.split('x').map(Number) as [number, number]
   const phone = bare ? matDuelLayout(screenWidth, screenHeight, { tilted: view === '3d', bar: PHONE_DUEL_BAR, bottom: PHONE_DUEL_BOTTOM }) : null
-  // La caja del campo: arriba, el lugar de la mano del rival (en 3D, menos lo que la perspectiva baja su borde); las filas con forma de carta y la carta de adentro, por variables (ver `CELL`).
-  const phoneField = phone
-    ? ({ ...phoneFieldStyle(phone), marginInline: 'auto', marginTop: phone.rivalRoom + phone.rivalGap - phone.drop } as CSSProperties)
-    : null
-  // La mano del rival, a 0,8 de la tuya (`TheirHand` la lee).
-  const [rivalCard, rivalWidth, rivalRoom] = phone ? [phone.rivalCard, phone.rivalWidth, phone.rivalRoom] : [0, 0, 0]
-  const rivalSize = useMemo(() => (rivalCard ? { cardWidth: rivalCard, maxWidth: rivalWidth, room: rivalRoom } : null), [rivalCard, rivalWidth, rivalRoom])
+  // Acostado, la geometría del diseño B en lo que dejan los bordes del sistema; todo lo de la mesa se corre `safe.left` a la derecha.
+  const side = sideways ? landscapeDuelLayout(screenWidth - safe.left - safe.right, screenHeight - safe.bottom, { tilted: view === '3d' }) : null
+  // La caja del campo: arriba, el lugar de la mano del rival (en 3D, menos lo que la perspectiva baja su borde); las filas con forma de carta y la carta de adentro, por variables (ver `CELL`). Acostado, en
+  // su lugar fijo al centro.
+  const phoneField = side
+    ? ({ ...phoneFieldStyle(side), position: 'absolute', left: safe.left + side.fieldLeft, top: side.fieldBoxTop, margin: 0 } as CSSProperties)
+    : phone
+      ? ({ ...phoneFieldStyle(phone), marginInline: 'auto', marginTop: phone.rivalRoom + phone.rivalGap - phone.drop } as CSSProperties)
+      : null
+  // La mano del rival, a 0,8 de la tuya (`TheirHand` la lee); acostado, en abanico vertical en la columna de la izquierda.
+  const [rivalCard, rivalWidth, rivalRoom, rivalFan] = side ? [side.rivalCard, side.column, 0, side.rivalFanHeight] : phone ? [phone.rivalCard, phone.rivalWidth, phone.rivalRoom, 0] : [0, 0, 0, 0]
+  const rivalSize = useMemo(() => (rivalCard ? { cardWidth: rivalCard, maxWidth: rivalWidth, room: rivalRoom, ...(rivalFan ? { vertical: rivalFan } : {}) } : null), [rivalCard, rivalWidth, rivalRoom, rivalFan])
   const isAuto = Boolean(duel?.auto)
   // El automático desde 1101 px: la línea de abajo del campo (la cadena) y su casilla más chica.
   const deskLine = isDesktop && isAuto
@@ -3247,6 +3260,8 @@ function PracticeMatBody({
         choosing && duel && 'max-[1101px]:top-auto max-[1101px]:h-14 max-[1101px]:bg-background min-[1101px]:inset-auto min-[1101px]:left-1/2 min-[1101px]:top-1/2 min-[1101px]:w-max min-[1101px]:max-w-full min-[1101px]:-translate-x-1/2 min-[1101px]:-translate-y-1/2 min-[1101px]:rounded-card min-[1101px]:border min-[1101px]:border-border-subtle min-[1101px]:bg-card-background min-[1101px]:px-3 min-[1101px]:py-1.5 min-[1101px]:shadow-card',
         // Con el visor de una pila del celular abierto, la hoja lo tapa y, bajada, su tira (44 px) también: no queda cortado ni asomando por encima de ella.
         choosing && pileSheet && 'invisible',
+        // Acostado, sobre tu mano en la columna de la derecha (arriba de tu chapa y los botones): «Cancelar» arriba y la frase debajo, en el ancho de la columna.
+        choosing && sideways && 'top-0! bottom-26! h-auto! flex-col! items-stretch! justify-center! gap-2! px-1.5! text-center',
       )}
       role="status"
       aria-label={t('practice.mat.currentStep')}
@@ -3394,8 +3409,9 @@ function PracticeMatBody({
           // El automático de escritorio entra entero en la pantalla desde 40 rem de alto (su casilla se achica): ahí lo que asoma un instante abajo (un aviso que entra) no hace aparecer la barra de scroll,
           // que le sacaría ancho a la columna y correría el campo. Más bajo sí scrollea (la mano no entra), y la práctica también.
           deskLine && 'min-[1101px]:[@media(min-height:40rem)]:overflow-y-clip',
-          // En el celular la orilla de 4 px de `phoneDuelLayout`.
+          // En el celular la orilla de 4 px de `phoneDuelLayout`. Acostado, cada pieza va en su lugar fijo (`landscapeDuelLayout`) y nada scrollea.
           phone ? 'px-1' : 'px-1.5',
+          sideways && 'relative overflow-hidden',
           rails ? 'grid grid-cols-[minmax(13rem,1fr)_minmax(0,calc(var(--cell-h)*6.3714+3rem))_minmax(13rem,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto] gap-x-4' : 'flex flex-col gap-2',
         )}
       >
@@ -3405,7 +3421,21 @@ function PracticeMatBody({
             <MatRulesContext.Provider value={rulesPill}>
                 <MatReplayContext.Provider value={replayLink}>
                   {/* Celular: los avisos van debajo de la barra, sobre la mano del rival (como el resultado): flotan, no suman alto ni tapan la barra; la cadena va por encima (`z-[125]`). */}
-                  {phone ? (
+                  {side ? (
+                    // Acostado: la barra en la columna de la izquierda, a todo el alto (`MatSideContext`), y los avisos sobre el borde de arriba del campo.
+                    <>
+                      <MatSideContext.Provider value={{ foot: <span inert={choosing} className="contents">{dock}</span>, float: { left: side.fieldLeft - side.rivalLeft, top: side.fieldTop - SIDE_EDGE, width: side.fieldWidth } }}>
+                        <div className="absolute z-30" style={{ left: safe.left + side.rivalLeft, top: SIDE_EDGE, width: side.column, height: screenHeight - safe.bottom - 2 * SIDE_EDGE }}>
+                          {duel?.header}
+                        </div>
+                      </MatSideContext.Provider>
+                      {duel?.line ? (
+                        <div data-mat-line="" className="pointer-events-none absolute z-20 mt-1 h-11" style={{ left: safe.left + side.fieldLeft + 2, top: side.fieldTop, width: side.fieldWidth - 4 }}>
+                          {duel.line}
+                        </div>
+                      ) : null}
+                    </>
+                  ) : phone ? (
                     <div className="relative">
                       {duel?.header}
                       {duel?.line ? <div data-mat-line="" className="pointer-events-none absolute inset-x-0.5 top-full z-20 mt-1 h-11">{duel.line}</div> : null}
@@ -3419,7 +3449,7 @@ function PracticeMatBody({
         </DuelRailsContext.Provider>
         {/* En un duelo el campo y tu mano van en un mismo grupo, centrado: el aire que sobra queda arriba y abajo del grupo y no entre los dos (la mano tapa un poco de tu zona de magias y trampas). */}
         {/* En el celular el grupo va pegado abajo, sobre tu fila de 60 px (`mb-15`, en `PHONE_DUEL_BOTTOM`), y cada pieza mide lo que dice `phoneDuelLayout`: su lugar sale sólo del alto de la pantalla. */}
-        <div ref={groupRef} className={cx(duel ? (rails ? '@container col-start-2 row-span-4 row-start-1 flex flex-col gap-2 self-center' : cx('relative flex flex-col', phone ? 'mt-auto mb-15' : 'my-auto gap-2', deskLine && '@container', !bare && 'max-[1101px]:pb-12', splitReplay && REVIEW_LIFT)) : 'contents')}>
+        <div ref={groupRef} className={cx(duel ? (sideways ? 'absolute inset-0' : rails ? '@container col-start-2 row-span-4 row-start-1 flex flex-col gap-2 self-center' : cx('relative flex flex-col', phone ? 'mt-auto mb-15' : 'my-auto gap-2', deskLine && '@container', !bare && 'max-[1101px]:pb-12', splitReplay && REVIEW_LIFT)) : 'contents')}>
         {/* Escritorio sin laterales: las vidas del rival en la esquina de arriba a la derecha, apoyadas sobre el borde del campo, en el aire que se le deja a su mano (que va al centro). Flotan: no corren
             nada. En el celular van en la barra de arriba (las pone la pantalla). */}
         {duel?.corner && !rails && isDesktop ? (
@@ -3429,7 +3459,13 @@ function PracticeMatBody({
         ) : null}
         {/* Celular: la mano del rival y el campo van juntos y centrados: el alto que sobra se reparte arriba y abajo (ni pegado a la barra ni un hueco antes de tu mano). Escritorio: sin envoltorio y el campo se centra. */}
         {/* Con la mano del rival del simulador de handtraps, también en escritorio van juntos y centrados la franja y el campo (lo que va junto, se junta). */}
-        <div className={cx('flex flex-col gap-2', hasRivalStrip ? cx('my-auto', RIVAL_STRIP_GROUP) : cx('min-[1101px]:contents', !duel && 'max-[1101px]:my-auto'))}>
+        {/* Acostado, la mano del rival va en la columna de la izquierda, entre las dos puntas de botones (fuera del campo: no se inclina con él). */}
+        {side && scene?.rivalHand ? (
+          <div className="absolute z-10" style={{ left: safe.left + side.rivalLeft, top: side.rivalFanTop, width: side.column, height: side.rivalFanHeight }}>
+            <TheirHandSize value={rivalSize}>{scene.rivalHand}</TheirHandSize>
+          </div>
+        ) : null}
+        <div className={cx('flex flex-col gap-2', sideways ? 'contents' : hasRivalStrip ? cx('my-auto', RIVAL_STRIP_GROUP) : cx('min-[1101px]:contents', !duel && 'max-[1101px]:my-auto'))}>
         {/* El simulador de handtraps (sólo en «Jugar solo»): la mano del rival, en una franja fija arriba del campo. Sin él la mesa queda como siempre. */}
         {rivalHand ? (
           <RivalHandStrip
@@ -3462,7 +3498,7 @@ function PracticeMatBody({
           {/* Tu magia de campo boca arriba: su arte de fondo, sólo en tu mitad (la del rival va en `duel.opponent`). Sale de la mesa, no de la carta que espera en la zona a que se elija cómo sale. */}
           <FieldArt side="mine" src={fieldArtSrc(state.field, artById)} />
           {/* La mano del rival queda arriba del borde del campo, centrada (inclinada con él en la vista 3D: `TheirHand` se endereza), sin tapar nada de él. En el celular, tu mano espejada a 0,8. */}
-          {scene?.rivalHand ? (
+          {scene?.rivalHand && !side ? (
             <div className="absolute bottom-full left-1/2 z-10 -translate-x-1/2" style={{ marginBottom: phone ? phone.rivalGap : isDesktop ? DESKTOP_HAND_GAP : MOBILE_HAND_GAP }}>
               <TheirHandSize value={rivalSize}>{scene.rivalHand}</TheirHandSize>
             </div>
@@ -3579,7 +3615,10 @@ function PracticeMatBody({
 
         {/* Celular: sin línea entre el campo y tu mano (Gastón, 2026-11-12: «evitar espacio vacío entre campo y mano»). `data-duel-line` queda como marca de 0 px en el borde de abajo del campo (el
             techo de las hojas, `AutoPanel`); los avisos van arriba, debajo de la barra. */}
-        {phone ? (
+        {side ? (
+          // Acostado, en el borde de arriba de la mesa: las hojas suben lo que necesiten (no hay alto libre debajo del campo).
+          <div data-duel-line="" className="absolute inset-x-0 top-0 h-0" />
+        ) : phone ? (
           <div data-duel-line="" className="relative h-0 shrink-0" style={{ marginBottom: phone.gap }} />
         ) : deskLine ? (
           // Escritorio automático: tampoco hay línea. La marca de 0 px (con `-mb-2`, que anula su `gap-2`) queda en el borde de abajo del campo: es el techo de las ventanas (`AutoPanel`).
@@ -3593,7 +3632,7 @@ function PracticeMatBody({
             visor), tu mano se atenúa: la hoja es lo que se lee (pieza P-03); con la ficha baja del automático, no (queda a la vista, con la carta elegida levantada). */}
         {/* En la práctica, Deshacer va abajo a la derecha (Gastón, 2026-11-19): en el celular, en el aire de arriba de tu mano; en escritorio, a su costado, en el lugar que la mano deja a cada lado
             (`px-13`: centrada como siempre; con una mano de más de seis cartas, éstas se juntan un poco en vez de pasar por debajo del botón). */}
-        <div className={cx('relative', !duel && 'min-[1101px]:px-13', duel && 'pointer-events-none z-10', phone && 'transition-opacity duration-150 motion-reduce:transition-none', phone && ((menu !== null && menu.kind !== 'phases' && !(autoMenus && menu.kind === 'card')) || pileSheet || asking) && 'opacity-35', duel && isDesktop && replayBar && 'origin-top translate-y-1 scale-72 [@media(max-height:46rem)]:translate-y-0 [@media(max-height:46rem)]:scale-66')} style={phone ? { height: phone.handHeight, flexShrink: 0, ...(splitReplay ? REVIEW_HAND : null) } : duel ? { marginTop: isDesktop ? -MAT_GAP : -(MAT_GAP + HAND_TOP_ROOM), ...(deskLine && deskHand.extra > 0 ? { marginBottom: -deskHand.extra } : null), ...(deskLine && deskHand.inset > 0 ? { marginInline: deskHand.inset } : null), ...(isDesktop ? null : splitReplay ? REVIEW_HAND : { transform: `translateY(${MOBILE_HAND_GAP}px)` }) } : undefined} data-pointed={duel?.pointed?.pile === 'hand' ? 'true' : undefined}>
+        <div className={cx('relative', !duel && 'min-[1101px]:px-13', duel && 'pointer-events-none z-10', phone && 'transition-opacity duration-150 motion-reduce:transition-none', phone && ((menu !== null && menu.kind !== 'phases' && !(autoMenus && menu.kind === 'card')) || pileSheet || asking) && 'opacity-35', duel && isDesktop && replayBar && 'origin-top translate-y-1 scale-72 [@media(max-height:46rem)]:translate-y-0 [@media(max-height:46rem)]:scale-66')} style={side ? { position: 'absolute', left: safe.left + side.mineLeft, top: side.mineFanTop, width: side.column, height: side.mineFanHeight } : phone ? { height: phone.handHeight, flexShrink: 0, ...(splitReplay ? REVIEW_HAND : null) } : duel ? { marginTop: isDesktop ? -MAT_GAP : -(MAT_GAP + HAND_TOP_ROOM), ...(deskLine && deskHand.extra > 0 ? { marginBottom: -deskHand.extra } : null), ...(deskLine && deskHand.inset > 0 ? { marginInline: deskHand.inset } : null), ...(isDesktop ? null : splitReplay ? REVIEW_HAND : { transform: `translateY(${MOBILE_HAND_GAP}px)` }) } : undefined} data-pointed={duel?.pointed?.pile === 'hand' ? 'true' : undefined}>
           {rivalMarks?.piles.includes('hand') ? (
             <span
               role="img"
@@ -3607,8 +3646,9 @@ function PracticeMatBody({
           <PracticeHand
             cards={handCards}
             sizeSlots={handSlots}
-            maxCardWidth={phone ? phone.handCard : isDesktop ? (deskLine ? deskHand.cardWidth : duel ? 100 : 124) : duel ? 84 : 110}
+            maxCardWidth={side ? side.handCard : phone ? phone.handCard : isDesktop ? (deskLine ? deskHand.cardWidth : duel ? 100 : 124) : duel ? 84 : 110}
             fanDegrees={2.2}
+            {...(side ? { vertical: side.mineFanHeight } : {})}
             glowOf={glowKindOf}
             {...(scene?.links?.size ? { links: scene.links } : {})}
             {...(scene?.medals?.get('hand') ? { medals: scene.medals.get('hand')! } : {})}
@@ -3658,9 +3698,23 @@ function PracticeMatBody({
         {/* Sin fila de abajo («Jugar solo automático» hasta 1100 px: tus vidas van en el marcador de la barra): lo que falta elegir se apoya sobre los 44 px de abajo de tu
             mano sólo mientras está (no ocupa alto ni ataja toques si no); los botones del replay van ahí, debajo de tu mano achicada (`REVIEW_HAND`); Deshacer, los pasos y el ⚙, abajo a la derecha. */}
         {bare ? (
-          <div className={cx('pointer-events-none absolute inset-x-1.5 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] z-55', phone && !splitReplay ? 'h-15' : 'h-11')} data-mat-float="">
+          <div
+            className={cx('pointer-events-none absolute z-55', side ? null : cx('inset-x-1.5 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))]', phone && !splitReplay ? 'h-15' : 'h-11'))}
+            // Acostado: la columna de la derecha a todo el alto; abajo tu chapa y deshacer y los pasos (lo demás de la botonera va abajo a la izquierda, `MatSideContext`), y lo que falta elegir, sobre tu mano.
+            style={side ? { left: safe.left + side.mineLeft, top: SIDE_EDGE, width: side.column, height: screenHeight - safe.bottom - 2 * SIDE_EDGE } : undefined}
+            data-mat-float=""
+          >
+            {side ? (
+              <div inert={choosing} data-mat-seat="" className="absolute inset-x-0 bottom-0 flex h-24 flex-col items-start justify-end gap-1 *:pointer-events-auto [&>[data-life-badge]]:max-w-full">
+                {duel?.life}
+                <span className="flex items-center gap-1">
+                  {undoButton}
+                  {duel?.steps ? stepsButton : null}
+                </span>
+              </div>
+            ) : null}
             {/* El celular: tu fila de abajo (60 px), tu chapa a la izquierda y la botonera cuadrada a la derecha; lo que falta elegir se apoya encima (`status`). */}
-            {phone && !splitReplay ? (
+            {phone && !side && !splitReplay ? (
               // Tu chapa cede el ancho que le falta a la botonera (recorta su turno con «…»). El turno se termina desde el botón de la fase, al medio del campo.
               <div inert={choosing} data-mat-seat="" className="absolute inset-0 flex items-center justify-between gap-2 *:pointer-events-auto [&>[data-life-badge]]:min-w-0 [&>[data-life-badge]]:shrink">
                 {duel?.life}
