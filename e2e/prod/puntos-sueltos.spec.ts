@@ -89,7 +89,22 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       try {
         await within('mover al origen', page.mouse.move(from.x, from.y))
         await within('apretar', page.mouse.down())
-        for (let step = 1; step <= 12; step++) await within(`paso ${step}`, page.mouse.move(from.x + ((to.x - from.x) * step) / 12, from.y + ((to.y - from.y) * step) / 12))
+        for (let step = 1; step <= 12; step++) {
+          const x = from.x + ((to.x - from.x) * step) / 12
+          const y = from.y + ((to.y - from.y) * step) / 12
+          if (who.startsWith('iphone')) {
+            const under = await within(`mirar el paso ${step}`, page.evaluate(([x, y]) => {
+              const path: string[] = []
+              for (let node = document.elementFromPoint(x, y); node && path.length < 6; node = node.parentElement) {
+                const el = node as HTMLElement
+                path.push(`${el.tagName.toLowerCase()}${el.dataset.drop ? `[drop=${el.dataset.drop}]` : ''}${el.getAttribute('aria-label') ? `[${el.getAttribute('aria-label')}]` : ''}${el.dataset.sheet !== undefined ? '[sheet]' : ''}`)
+              }
+              return path.join(' < ')
+            }, [x, y] as const))
+            console.log(`[${who}] paso ${step} (${Math.round(x)}, ${Math.round(y)}): ${under}`)
+          }
+          await within(`paso ${step}`, page.mouse.move(x, y, { steps: 3 }))
+        }
         await within('soltar', page.mouse.up())
       } catch (error) {
         console.log(`[${who}] ${(error as Error).message}`)
