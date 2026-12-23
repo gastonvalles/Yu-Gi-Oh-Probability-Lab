@@ -144,6 +144,31 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       },
       { deck: deckState('Deck QA') },
     )
+    // Diagnóstico (WebKit se cuelga acá): cada captura del puntero y cada evento del puntero de la mano, por la consola.
+    if (test.info().project.name.startsWith('iphone')) {
+      page.on('console', (message) => {
+        if (message.text().startsWith('[sonda]')) console.log(`[${test.info().project.name}] ${message.text()}`)
+      })
+      await page.addInitScript(() => {
+        let n = 0
+        const label = (node: EventTarget | null) => (node instanceof HTMLElement ? `${node.getAttribute('aria-label') ?? node.tagName}#${node.parentElement ? [...node.parentElement.children].indexOf(node) : -1}` : String(node))
+        const say = (text: string) => {
+          n += 1
+          if (n <= 120) console.log(`[sonda] ${n} ${Math.round(performance.now())} ${text}`)
+        }
+        const set = Element.prototype.setPointerCapture
+        Element.prototype.setPointerCapture = function (id: number) {
+          say(`setPointerCapture ${label(this)}`)
+          return set.call(this, id)
+        }
+        for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'gotpointercapture', 'lostpointercapture']) document.addEventListener(type, (event) => say(`${type} ${label(event.target)}`), true)
+        let moves = 0
+        document.addEventListener('pointermove', (event) => {
+          moves += 1
+          if (moves % 5 === 1) say(`pointermove ${moves} ${label(event.target)}`)
+        }, true)
+      })
+    }
     const hand = await openMat(page)
     const cards = hand.getByRole('listitem')
     const names = async () => cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label') ?? ''))
