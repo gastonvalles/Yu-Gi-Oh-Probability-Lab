@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { COMPACT_FIELD_MEDIA_QUERY, matDuelLayout, phoneDuelLayout } from '../components/probability/compact-field'
+import { COMPACT_FIELD_MEDIA_QUERY, landscapeDuelLayout, matDuelLayout, phoneDuelLayout } from '../components/probability/compact-field'
 
 /** Lo que la mesa le pasa (`PracticeMat`): la barra (la fila de los íconos con las vidas del rival) y el hueco de la columna, y abajo tu fila con el margen. */
 const APP = { bar: 58, bottom: 68 }
@@ -102,5 +102,66 @@ describe('la mesa móvil hasta 1100 px, celular y tableta (`matDuelLayout`)', ()
   it('en vertical y en 3D, a 768 × 1024, el campo usa casi todo el ancho; en apaisada se angosta, no se sale del alto', () => {
     expect(matDuelLayout(768, 1024, { tilted: true, ...APP }).fieldWidth).toBeGreaterThan(650)
     expect(matDuelLayout(1024, 768, { tilted: true, ...APP }).fieldWidth).toBeLessThan(500)
+  })
+})
+
+/** Los cinco tamaños de las maquetas del celular acostado (card #5). */
+const LANDSCAPE = [[568, 320], [640, 360], [740, 360], [844, 390], [932, 430]] as const
+
+describe('el duelo con el celular acostado: geometría fija (`landscapeDuelLayout`, diseño B)', () => {
+  it('el campo entra a lo alto, al centro, con casillas cuadradas de 36 px o más (54 a 568 × 320, que deja columnas de 96)', () => {
+    for (const [width, height] of LANDSCAPE) {
+      const layout = landscapeDuelLayout(width, height, { tilted: false })
+
+      expect(layout.cell).toBeGreaterThanOrEqual(36)
+      expect(layout.row).toBeCloseTo(layout.cell, 5)
+      expect(layout.fieldTop).toBeGreaterThanOrEqual(0)
+      expect(layout.fieldTop + layout.fieldHeight).toBeLessThanOrEqual(height)
+      expect(layout.fieldLeft + layout.fieldWidth / 2).toBeCloseTo(width / 2, 5)
+    }
+    expect(landscapeDuelLayout(568, 320, { tilted: false }).cell).toBeCloseTo(53.7, 1)
+    expect(landscapeDuelLayout(844, 390, { tilted: false }).cell).toBeCloseTo(72.4, 1)
+  })
+
+  it('las dos columnas de las manos quedan a los costados del campo, sin pisarlo ni salirse, y la mano del rival es la tuya a 0,8 o menos', () => {
+    for (const [width, height] of LANDSCAPE) {
+      const layout = landscapeDuelLayout(width, height, { tilted: false })
+
+      expect(layout.column).toBeGreaterThanOrEqual(96 - 1e-9)
+      expect(layout.rivalLeft + layout.column).toBeLessThanOrEqual(layout.fieldLeft)
+      expect(layout.mineLeft).toBeGreaterThanOrEqual(layout.fieldLeft + layout.fieldWidth)
+      expect(layout.mineLeft + layout.column).toBeLessThanOrEqual(width)
+      expect(layout.handCard).toBeLessThanOrEqual(layout.column)
+      expect(layout.rivalCard).toBeLessThanOrEqual(layout.handCard * 0.8 + 1e-9)
+      // Los abanicos, entre los botones de las puntas (dos filas de 44 px y su hueco): el del rival con botones arriba y abajo; el tuyo, sólo abajo.
+      expect(layout.rivalFanTop).toBeCloseTo(8 + 96 + 4, 5)
+      expect(layout.rivalFanTop + layout.rivalFanHeight).toBeCloseTo(height - 8 - 96 - 4, 5)
+      expect(layout.mineFanTop).toBe(8)
+      // El tuyo, hasta tu chapa: con el número grande, tu chapa y la fila de deshacer miden 112.
+      expect(layout.mineFanTop + layout.mineFanHeight).toBeCloseTo(height - 8 - 112 - 4, 5)
+      // Cinco cartas tuyas entran en su abanico mostrando por lo menos 20 px de cada una; las del rival, 12.
+      expect((layout.mineFanHeight - layout.handCard * 1.4612) / 4).toBeGreaterThanOrEqual(20 - 1e-6)
+      expect((layout.rivalFanHeight - layout.rivalCard * 1.4612) / 4).toBeGreaterThanOrEqual(12 - 1e-6)
+    }
+  })
+
+  it('una carta en defensa pisa a lo sumo 11 px de cada lado de su casilla', () => {
+    for (const [width, height] of LANDSCAPE) {
+      const layout = landscapeDuelLayout(width, height, { tilted: false })
+
+      expect((layout.cardHeight - layout.cell) / 2).toBeLessThanOrEqual(11.01)
+      expect(layout.card).toBeLessThanOrEqual(layout.cell - 3 + 1e-9)
+    }
+  })
+
+  it('en 3D la caja crece hacia arriba lo que baja la perspectiva y lo que se ve queda en su lugar', () => {
+    for (const [width, height] of LANDSCAPE) {
+      const flat = landscapeDuelLayout(width, height, { tilted: false })
+      const tilted = landscapeDuelLayout(width, height, { tilted: true })
+
+      expect(tilted.drop).toBeGreaterThan(0)
+      expect(tilted.fieldTop).toBeCloseTo(flat.fieldTop, 5)
+      expect(tilted.fieldBoxTop).toBeCloseTo(flat.fieldTop - tilted.drop, 5)
+    }
   })
 })

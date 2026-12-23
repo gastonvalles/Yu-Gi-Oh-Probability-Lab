@@ -10,7 +10,7 @@ import { Presence } from '../../app/use-presence'
 import { t, type MessageKey } from '../../i18n'
 import { BAR_SEAT, LaneBanner, RAIL_LANE_STYLE, type LaneNotice } from '../duel/DuelBar'
 import { LifeBadge } from '../duel/LifeScore'
-import { MAT_BAR_ROW, MatExitButton, MatRulesContext, MatSaveContext, useMatTableItems } from '../probability/MatBarActions'
+import { MAT_BAR_ROW, MatExitButton, MatRulesContext, MatSaveContext, MatSideBar, MatSideContext, useMatTableItems } from '../probability/MatBarActions'
 import { PaletteSwitcher } from '../ui/PaletteSwitcher'
 import { ConfirmDialog } from '../probability/ConfirmDialog'
 import { ShellMenuButton } from '../shell/ShellMenu'
@@ -304,6 +304,7 @@ export function AutoBar({ rivalName, life, onRails, myTurn, onExit, lane = null,
   const rails = useDuelRails()
   // La píldora de las salidas va antes de la chapa del rival (toma el lugar libre).
   const rules = useContext(MatRulesContext)
+  const side = useContext(MatSideContext)
 
   useLayoutEffect(() => onRails?.(rails), [rails, onRails])
   // Con laterales (escritorio ancho), las piezas van a la grilla de la mesa como las de `DuelBar`: arriba a la izquierda la flecha y las vidas, y los avisos debajo; arriba a la derecha los íconos
@@ -342,6 +343,33 @@ export function AutoBar({ rivalName, life, onRails, myTurn, onExit, lane = null,
           </div>
         ) : null}
       </div>
+    )
+  }
+
+  // El celular acostado: la columna de la izquierda (`MatSideBar`); repasando, «Volver al duelo» va abajo, en el lugar de las salidas.
+  if (side) {
+    return (
+      <MatSideBar
+        top={
+          <>
+            <ShellMenuButton />
+            <MatExitButton onExit={onExit} />
+          </>
+        }
+        seat={seat}
+        bottom={
+          <>
+            {back ? (
+              <Button variant="secondary" size="sm" className="shrink-0" onClick={back}>
+                {t('auto.review.back')}
+              </Button>
+            ) : (
+              rules
+            )}
+            {side.foot}
+          </>
+        }
+      />
     )
   }
 

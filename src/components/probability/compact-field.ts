@@ -116,7 +116,7 @@ export function phoneDuelLayout(width: number, height: number, { tilted, bar, bo
  * La caja del campo del duelo del celular (lleva `data-phone`): su ancho y su alto, las filas con forma de carta y la carta de adentro, por variables (las lee `CELL` de la mesa). La misma en la mesa
  * (`PracticeMat`) y en el replay de un duelo (`DuelTable`).
  */
-export function phoneFieldStyle(layout: PhoneDuelLayout): CSSProperties {
+export function phoneFieldStyle(layout: Pick<PhoneDuelLayout, 'fieldWidth' | 'fieldHeight' | 'row' | 'card' | 'cardTop'>): CSSProperties {
   return { width: layout.fieldWidth, height: layout.fieldHeight, gridTemplateRows: `repeat(5, ${layout.row}px)`, '--zone-aspect': 'auto', '--pile-width': '100%', '--pile-align': 'center', '--field-card': `${layout.card}px`, '--field-card-top': `${layout.cardTop}px` } as CSSProperties
 }
 
@@ -134,4 +134,91 @@ export function matDuelLayout(width: number, height: number, options: PhoneDuelO
   if (width >= TABLET_FROM) while (w > TABLET_NARROWEST && layout.row < layout.cell * CARD_RATIO * 0.99) layout = phoneDuelLayout((w -= 8), height, options)
 
   return { ...layout, width: w }
+}
+
+/** El celular acostado (`PHONE_LANDSCAPE_MEDIA_QUERY`): el aire de arriba y abajo del campo, el hueco entre el campo y cada columna de los costados y la orilla de los costados. */
+const LANDSCAPE_EDGE_Y = 8
+const LANDSCAPE_SIDE_GAP = 4
+const LANDSCAPE_EDGE_X = 4
+/**
+ * Lo que va en las puntas de las columnas, fuera de los abanicos: dos filas de botones de 44 px con 4 de hueco en cada punta. La de la izquierda lleva arriba la barra (≡, la salida o el reloj y la chapa
+ * del rival) y abajo lo de pocas veces (las salidas, el ⋯, el chat, el ⚙); la de la derecha, sólo abajo: tu chapa y lo que se toca seguido (deshacer, los pasos: `LANDSCAPE_SEAT`). Así tu mano, lo que más se toca, tiene el
+ * abanico más alto. Lo reservado es fijo (no depende de qué botones haya): el campo y las manos no se mueven. La columna mide por lo menos 96 px: dos botones de 44 por fila con su hueco y 4 de orilla.
+ */
+export const LANDSCAPE_CHROME = 96
+export const LANDSCAPE_COLUMN_MIN = 96
+/** Abajo a la derecha: tu chapa (con el número grande mide 61 px) y debajo deshacer y los pasos (44), con 4 de hueco. */
+export const LANDSCAPE_SEAT = 112
+/** El hueco entre los botones de una punta y el abanico. */
+const LANDSCAPE_CHROME_GAP = 4
+/** La carta de la mano acostado: hasta 72 px de ancho, y la columna le deja 12 px de cada lado. Cinco cartas tuyas muestran por lo menos 20 px cada una; las del rival, 12. */
+const LANDSCAPE_HAND_MAX = 72
+const LANDSCAPE_HAND_PAD = 12
+const LANDSCAPE_HAND_PEEK = 20
+const LANDSCAPE_RIVAL_PEEK = 12
+
+export interface LandscapeDuelLayout {
+  /** La casilla (cuadrada: con el celular acostado el alto es lo que falta), la fila, la carta de adentro (ancho y alto) y cuánto baja desde el borde de la casilla. */
+  cell: number
+  row: number
+  card: number
+  cardHeight: number
+  cardTop: number
+  /** El campo: ancho, alto (de la caja; en 3D más alta), su `x`, la `y` de su caja y la que se ve, y lo que baja la perspectiva. */
+  fieldWidth: number
+  fieldHeight: number
+  fieldLeft: number
+  fieldBoxTop: number
+  fieldTop: number
+  drop: number
+  /** Las dos columnas de los costados (la del rival a la izquierda, la tuya a la derecha): su ancho y su `x`. */
+  column: number
+  rivalLeft: number
+  mineLeft: number
+  /** Las manos en abanico vertical en su columna: la carta (la del rival a 0,8 o menos, si su abanico es corto), y la `y` y el alto de cada abanico. */
+  handCard: number
+  rivalCard: number
+  rivalFanTop: number
+  rivalFanHeight: number
+  mineFanTop: number
+  mineFanHeight: number
+}
+
+/**
+ * La geometría del duelo con el celular acostado (diseño B, aprobado por Gastón el 2026-12-23: «dale, tomá tus propias recomendaciones»): el campo a todo el alto, al centro; tu mano en abanico vertical en
+ * la columna de la derecha y la del rival en la de la izquierda, con las vidas pegadas a cada mano. Pura, como `phoneDuelLayout`: sale sólo del tamaño de la pantalla, así **el campo y las manos no se
+ * mueven nunca** (los menús y las hojas se abren encima).
+ * - La fila es la que entra a lo alto (`(alto − 2 × 8 − 4 huecos de 3) / 5`) y la casilla, cuadrada, la misma; si a lo ancho no deja columnas de 96 px (dos botones por fila), se achica hasta dejarlas.
+ * - Cada abanico ocupa su columna salvo los botones de sus puntas (`LANDSCAPE_CHROME`): el del rival, entre las dos de la izquierda; el tuyo, de arriba (8 px) hasta tu chapa.
+ * - La carta de la casilla, como parado: 3 px menos que ella, sin pisar más de 11 px en defensa.
+ * - 3D: la caja crece hacia arriba lo que la perspectiva baja su borde, como en `phoneDuelLayout`.
+ */
+export function landscapeDuelLayout(width: number, height: number, { tilted }: { tilted: boolean }): LandscapeDuelLayout {
+  const minColumn = LANDSCAPE_COLUMN_MIN
+  const rowsFor = (row: number) => row * 5 + 4 * PHONE_GAP
+  const byHeight = (height - 2 * LANDSCAPE_EDGE_Y - 4 * PHONE_GAP) / 5
+  const byWidth = (width - 2 * LANDSCAPE_EDGE_X - 2 * LANDSCAPE_SIDE_GAP - 2 * minColumn - 6 * PHONE_GAP) / FIELD_CELLS
+  const cell = Math.min(byHeight, byWidth)
+  const seen = rowsFor(cell)
+  const fieldHeight = tilted ? (seen * PERSPECTIVE) / (PERSPECTIVE - seen * Math.tan(TILT)) : seen
+  const drop = fieldHeight - seen
+  const row = (fieldHeight - 4 * PHONE_GAP) / 5
+  const card = Math.min(cell - PHONE_GAP, (cell + 2 * DEFENSE_OVERLAP) / CARD_RATIO, row / CARD_RATIO)
+  const fieldWidth = cell * FIELD_CELLS + 6 * PHONE_GAP
+  const fieldLeft = (width - fieldWidth) / 2
+  const fieldTop = (height - seen) / 2
+  const column = fieldLeft - LANDSCAPE_SIDE_GAP - LANDSCAPE_EDGE_X
+  const rivalFanTop = LANDSCAPE_EDGE_Y + LANDSCAPE_CHROME + LANDSCAPE_CHROME_GAP
+  const rivalFanHeight = height - rivalFanTop - LANDSCAPE_CHROME_GAP - LANDSCAPE_CHROME - LANDSCAPE_EDGE_Y
+  const mineFanHeight = height - 2 * LANDSCAPE_EDGE_Y - LANDSCAPE_CHROME_GAP - LANDSCAPE_SEAT
+  const handCard = Math.max(HAND_CARD_MIN * 0.75, Math.min(LANDSCAPE_HAND_MAX, column - 2 * LANDSCAPE_HAND_PAD, (mineFanHeight - 4 * LANDSCAPE_HAND_PEEK) / CARD_RATIO))
+
+  return {
+    cell, row, card, cardHeight: card * CARD_RATIO, cardTop: (row - card * CARD_RATIO) / 2,
+    fieldWidth, fieldHeight, fieldLeft, fieldBoxTop: fieldTop - drop, fieldTop, drop,
+    column, rivalLeft: LANDSCAPE_EDGE_X, mineLeft: width - LANDSCAPE_EDGE_X - column,
+    // El abanico del rival va entre su barra y los botones de abajo; el tuyo, de arriba hasta tu chapa.
+    handCard, rivalCard: Math.min(handCard * RIVAL_SCALE, (rivalFanHeight - 4 * LANDSCAPE_RIVAL_PEEK) / CARD_RATIO),
+    rivalFanTop, rivalFanHeight, mineFanTop: LANDSCAPE_EDGE_Y, mineFanHeight,
+  }
 }

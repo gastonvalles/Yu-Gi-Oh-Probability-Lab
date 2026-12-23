@@ -10,7 +10,8 @@ export const THEIR_HAND = {
 } as const
 
 /** El duelo del celular (`phoneDuelLayout`): la mano del rival a 0,8 de la tuya, su carta y el ancho de su abanico. Lo da la mesa; sin él, `THEIR_HAND`. */
-export const TheirHandSize = createContext<{ cardWidth: number; maxWidth: number; room: number } | null>(null)
+/** Con el celular acostado (`landscapeDuelLayout`), `vertical` es el alto del abanico en su columna: las cartas van de arriba abajo, derechas, y la caja mide `maxWidth` × `vertical`. */
+export const TheirHandSize = createContext<{ cardWidth: number; maxWidth: number; room: number; vertical?: number } | null>(null)
 
 /** Las cartas de la mano del rival, de dorso o boca arriba (se tocan o no): lo que se baraja a la vista (`shuffleHand`). */
 export const THEIR_HAND_CARDS = '[data-rival-drop="hand"] [data-their-card]'

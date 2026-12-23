@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
 
 import { toggleDuelFullscreen, useDuelFullscreen } from '../../app/duel-fullscreen'
 import { setMatView, useMatView } from '../../app/mat-view'
@@ -32,6 +32,30 @@ export const MatSaveContext = createContext<{ onSave: () => void; canSave: boole
 
 /** Las salidas y problemas de la mano en el celular (`RulesPill`), que la mesa pone en la barra antes de Deshacer: la de la práctica y la de «Jugar solo automático». Sin ella, nada. */
 export const MatRulesContext = createContext<ReactNode>(null)
+
+/**
+ * El duelo con el celular acostado (`landscapeDuelLayout`): la barra de arriba pasa a la columna de la izquierda, que la mesa le da a todo el alto. Arriba, dos filas (≡ y la salida o el reloj; debajo la
+ * chapa del rival); abajo, hasta dos filas con lo de pocas veces: lo suyo (las salidas, el ⋯ y salir) y `foot`, lo de la botonera que la mesa manda ahí (el chat, el ⚙). `float` es la caja de los avisos y
+ * del resultado, sobre el borde de arriba del campo (medida desde la columna). Sin él (`null`), la barra de siempre.
+ */
+export const MatSideContext = createContext<{ foot: ReactNode; float: CSSProperties } | null>(null)
+
+/** Las dos puntas de la columna de la izquierda acostado: arriba la barra, abajo lo de pocas veces (ver `MatSideContext`). Las filas de 44 px no se mueven aunque falte algún botón. */
+export function MatSideBar({ top, seat, bottom }: { top: ReactNode; seat: ReactNode; bottom: ReactNode }) {
+  return (
+    <div data-bar-side="" className="flex h-full min-w-0 flex-col justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
+        <div role="toolbar" aria-label={t('practice.mat.name')} className={cx('h-11', MAT_BAR_ROW)}>
+          {top}
+        </div>
+        <span data-bar-seat="" className="flex h-11 min-w-0 items-center *:min-w-0">
+          {seat}
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-wrap-reverse items-center gap-1">{bottom}</div>
+    </div>
+  )
+}
 
 /**
  * El replay partido de «Jugar solo automático» en el celular (sin la fila de abajo): qué paso se mira (`step`, el segundo renglón del aviso del repaso). La mesa lo da sólo mientras se repasa un

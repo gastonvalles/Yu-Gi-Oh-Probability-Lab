@@ -13,6 +13,7 @@ import { flushSync } from 'react-dom'
 
 import {
   computeHandLayout,
+  computeVerticalHandLayout,
   fanAngle,
   moveItem,
   slotIndexAtCenter,
@@ -136,6 +137,11 @@ interface PracticeHandProps {
   onDragOver: (target: string | null, id: string) => void
   /** Se soltó sobre una zona de la mesa. */
   onDrop: (card: HandCardData, target: string) => void
+  /**
+   * Con el celular acostado (`landscapeDuelLayout`): la mano va en abanico vertical, de arriba abajo en su columna, en este alto (px), y sus cartas miden `maxCardWidth`. Sin abanico inclinado: las
+   * cartas quedan derechas y se reordenan arrastrando a lo alto; el campo queda a la izquierda.
+   */
+  vertical?: number
   className?: string
 }
 
@@ -164,13 +170,17 @@ const siblingIndex = (element: HTMLElement) => (element.parentElement ? Array.pr
  * Mano en abanico: un toque abre el menú de la carta, se reordena arrastrando dentro de la mano, se
  * arrastra fuera de la mano hasta una zona de la mesa, y se reparte desde el mazo.
  */
-export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowOf, links, medals, tallies, dimUnlit, muted, flash, targeted, selectedId, getDeckRect, dealsFromDeck, getField, onReorder, onTap, onDragOver, onDrop, className }: PracticeHandProps) {
+export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowOf, links, medals, tallies, dimUnlit, muted, flash, targeted, selectedId, getDeckRect, dealsFromDeck, getField, onReorder, onTap, onDragOver, onDrop, vertical, className }: PracticeHandProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const width = useElementWidth(containerRef) || FALLBACK_WIDTH
   // El tamaño de la carta sale de la mano inicial (no cambia al jugar o robar), pero la separación, el abanico y el centrado salen de las cartas que hay: al salir una, las que quedan se vuelven a centrar.
   const count = Math.max(1, cards.length)
   // Memorizado: es una prop de cada carta (`HandCard` va con `memo`), así que un objeto nuevo en cada render las redibujaría a todas.
-  const layout = useMemo(() => computeHandLayout(width, count, maxCardWidth, sizeSlots), [width, count, maxCardWidth, sizeSlots])
+  const layout = useMemo(() => (vertical ? computeVerticalHandLayout(vertical, count, maxCardWidth) : computeHandLayout(width, count, maxCardWidth, sizeSlots)), [vertical, width, count, maxCardWidth, sizeSlots])
+  // En vertical la carta va centrada a lo ancho de la columna.
+  const crossX = vertical ? Math.max(0, (width - layout.cardWidth) / 2) : 0
+  const verticalRef = useRef(vertical)
+  verticalRef.current = vertical
   // La carta arrastrada: sólo cuál es. Dónde está se escribe en su `transform` por el ref, un cuadro por vez, sin pasar por React.
   const [draggedId, setDraggedId] = useState<string | null>(null)
   // `at`: su lugar en el DOM cuando tomó el puntero (ver `handlePointerEnd`). `weight`: su peso (`card-weight.ts`); `x`, `y`, `scale` y `tilt`, lo último que pidió el dedo.
@@ -194,7 +204,8 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      grabDx: event.clientX - rect.left - slotLeft(layout, index),
+      // En vertical, `grabDx` es a lo alto (la `y` de la carta en su columna).
+      grabDx: vertical ? event.clientY - rect.top - slotLeft(layout, index) : event.clientX - rect.left - slotLeft(layout, index),
       moved: false,
       outside: null,
       element: event.currentTarget,
@@ -236,13 +247,16 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
     const container = containerRef.current
     const rect = container.getBoundingClientRect()
     const current = layoutRef.current
-    const x = move.clientX - rect.left - state.grabDx
-    const y = move.clientY - state.startY
+    const isVertical = Boolean(verticalRef.current)
+    // En vertical, `along` es la `y` que pide el dedo dentro de la columna; la carta se mueve libre en las dos direcciones desde su lugar.
+    const along = isVertical ? move.clientY - rect.top - state.grabDx : move.clientX - rect.left - state.grabDx
+    const x = isVertical ? (rect.width - current.cardWidth) / 2 + move.clientX - state.startX : along
+    const y = isVertical ? along - TOP_ROOM + 16 : move.clientY - state.startY
 
     // Fuera de la mano la carta busca una zona de la mesa; adentro (o a los costados, a su altura), se reordena.
     const target = dropTargetAt(move.clientX, move.clientY, state.element)
     const overHand = target !== null && (target.drop === 'hand' || container.contains(target.element))
-    const besideHand = target === null && move.clientY >= rect.top && move.clientY <= rect.bottom
+    const besideHand = target === null && (isVertical ? move.clientX >= rect.left && move.clientX <= rect.right : move.clientY >= rect.top && move.clientY <= rect.bottom)
     const insideHand = overHand || besideHand
     const outside = target && !insideHand ? target.drop : null
 
@@ -253,7 +267,8 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
     let tilt = 0
 
     if (field && !insideHand) {
-      const progress = clamp01((rect.top - move.clientY) / Math.max(1, rect.top - field.rect.bottom))
+      // En vertical el campo está a la izquierda de tu columna.
+      const progress = isVertical ? clamp01((rect.left - move.clientX) / Math.max(1, rect.left - field.rect.right)) : clamp01((rect.top - move.clientY) / Math.max(1, rect.top - field.rect.bottom))
       const zoneScale = Math.min(LIFT_SCALE, field.zoneWidth / Math.max(1, current.cardWidth))
       scale = LIFT_SCALE + (zoneScale - LIFT_SCALE) * progress
       tilt = MAX_TILT * progress
@@ -272,7 +287,7 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
     if (insideHand) {
       const currentIds = cardsRef.current.map((card) => card.id)
       const from = currentIds.indexOf(state.id)
-      const to = slotIndexAtCenter(current, x + current.cardWidth / 2, currentIds.length)
+      const to = isVertical ? slotIndexAtCenter(current, along + current.cardHeight / 2, currentIds.length, true) : slotIndexAtCenter(current, x + current.cardWidth / 2, currentIds.length)
 
       if (from !== -1 && to !== from) {
         onReorder(moveItem(currentIds, from, to))
@@ -361,10 +376,12 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLElement>, id: string) => {
     const from = ids.indexOf(id)
 
-    if (event.key === 'ArrowLeft' && from > 0) {
+    const [back, forward] = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']
+
+    if (event.key === back && from > 0) {
       event.preventDefault()
       onReorder(moveItem(ids, from, from - 1))
-    } else if (event.key === 'ArrowRight' && from < ids.length - 1) {
+    } else if (event.key === forward && from < ids.length - 1) {
       event.preventDefault()
       onReorder(moveItem(ids, from, from + 1))
     } else if (event.key === 'Enter' || event.key === ' ') {
@@ -389,7 +406,10 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
   const onCardKeyDown = useCallback((event: ReactKeyboardEvent<HTMLDivElement>, id: string) => latest.current.handleKeyDown(event, id), [])
   const deckRect = useCallback(() => latest.current.getDeckRect(), [])
   /** El lugar de la carta `index` en el abanico, en reposo: un poco más abajo y más inclinada cuanto más lejos del centro. */
-  const restTransform = (index: number) => `translate3d(${slotLeft(layout, index)}px, ${TOP_ROOM + Math.abs(index - (count - 1) / 2) ** 2 * HAND_FAN_RISE}px, 0) rotate(${fanAngle(index, count, fanDegrees)}deg)`
+  const restTransform = (index: number) =>
+    vertical
+      ? `translate3d(${crossX}px, ${slotLeft(layout, index)}px, 0) rotate(0deg)`
+      : `translate3d(${slotLeft(layout, index)}px, ${TOP_ROOM + Math.abs(index - (count - 1) / 2) ** 2 * HAND_FAN_RISE}px, 0) rotate(${fanAngle(index, count, fanDegrees)}deg)`
 
   return (
     <div
@@ -398,7 +418,8 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
       role="list"
       aria-label={t('practice.hand.label')}
       data-drop="hand"
-      style={{ height: layout.cardHeight + TOP_ROOM + FAN_ROOM }}
+      data-axis={vertical ? 'vertical' : undefined}
+      style={{ height: vertical ?? layout.cardHeight + TOP_ROOM + FAN_ROOM }}
     >
       {cards.map((card, index) => {
         const isDragged = draggedId === card.id
