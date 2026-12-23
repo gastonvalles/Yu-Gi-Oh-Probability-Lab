@@ -95,15 +95,16 @@ export function ResultHero({ tone, title, reason, note, role = 'dialog', onLeave
       <h2 id={titleId} className="sr-only">
         {title}
       </h2>
-      <section data-result-block="" className="pointer-events-auto @container relative grid w-full justify-items-center gap-2 px-2 pb-4 pt-11 @min-[36rem]:pt-4">
+      <section data-result-block="" className="pointer-events-auto @container relative grid w-full justify-items-center gap-2 px-2 pb-4 pt-11 @min-[36rem]:pt-4 [@media(max-height:50rem)_and_(max-width:39.999rem)]:gap-1.5 [@media(max-height:50rem)_and_(max-width:39.999rem)]:pb-3 [@media(max-height:50rem)_and_(max-width:39.999rem)]:pt-3">
         {/* La banda: de lado a lado, opaca y recta (detrás del texto y los botones no se ve ninguna carta); arriba y abajo, el campo. Se abre desde el medio (`band-in`). */}
         <span aria-hidden="true" data-result-band="" className="absolute inset-0 anim-band-in border-y border-border-subtle bg-background/95 motion-reduce:anim-none" />
         {close ? <CloseButton size="lg" aria-label={closeLabel} title={closeLabel} className="absolute right-1 top-1" onClick={close} /> : null}
-        {/* La palabra: su tamaño, por el ancho que tiene («Victoria» entra en un renglón desde 360 px). */}
+        {/* La palabra: su tamaño, por el ancho que tiene («Victoria» entra en un renglón desde 360 px). En un celular bajo (menos de 800 px de alto y de 640 de ancho: el iPhone con las barras de Safari, el SE), más chica y sin el
+            aire de arriba para la ✕: así el bloque queda en menos de un tercio del alto y el campo se sigue viendo. */}
         <div aria-hidden="true" data-result-word={tone} className="@container relative grid w-full place-items-center">
           <p
             className={cx(
-              'm-0 whitespace-nowrap text-display font-extrabold uppercase italic leading-none tracking-tight [paint-order:stroke_fill] [-webkit-text-stroke:0.1875rem_var(--color-foreground)] text-shadow-[0_0_1.5rem_rgb(255_255_255/0.45)] @min-[21rem]:text-hit @min-[28rem]:text-hit-lg',
+              'm-0 whitespace-nowrap text-display font-extrabold uppercase italic leading-none tracking-tight [paint-order:stroke_fill] [-webkit-text-stroke:0.1875rem_var(--color-foreground)] text-shadow-[0_0_1.5rem_rgb(255_255_255/0.45)] @min-[21rem]:text-hit @min-[28rem]:text-hit-lg [@media(max-height:50rem)_and_(max-width:39.999rem)]:text-display',
               // Con «Efectos: Livianos», crece de 1,5 a 1 en 300 ms (`result-grow`); si no, «Victoria» cae como un golpe y «Derrota» o «Empate» entran letra por letra (Master Duel, sin alargar). Todo con `motion`.
               tone === 'win' && 'anim-result-slam',
               'fx-lite:anim-result-grow motion-reduce:anim-none',
