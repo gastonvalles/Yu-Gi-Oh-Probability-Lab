@@ -565,8 +565,9 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
   const sideStep = (
     <p data-testid="replay-step" className="m-0 grid min-w-0 text-micro text-foreground" aria-live={playing ? 'off' : 'polite'}>
       <span className="truncate font-semibold text-muted tabular-nums">{cursor === 0 ? t('meta.duels.start') : t('meta.duels.step', { n: cursor, total })}</span>
-      <span data-testid="replay-step-text" className="truncate">
-        {cursor > 0 ? describe(cursor) : result ?? null}
+      {/* La jugada y, en el último paso, el resultado y su porqué (quién se rindió), como en la del celular parado: en un renglón no entran los dos, y el resultado es lo que importa ahí. */}
+      <span data-testid="replay-step-text" className="truncate" title={cursor > 0 ? (result ? `${describe(cursor)} · ${result}` : describe(cursor)) : undefined}>
+        {cursor > 0 ? (result ?? describe(cursor)) : null}
       </span>
     </p>
   )
