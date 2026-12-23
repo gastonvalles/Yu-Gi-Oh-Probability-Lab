@@ -82,10 +82,21 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       const zone = await myZone(page, 3)
       const from = await center(monster!)
       const to = await center(zone)
-      await page.mouse.move(from.x, from.y)
-      await page.mouse.down()
-      for (let step = 1; step <= 12; step++) await page.mouse.move(from.x + ((to.x - from.x) * step) / 12, from.y + ((to.y - from.y) * step) / 12)
-      await page.mouse.up()
+      const who = test.info().project.name
+      const within = <T,>(what: string, work: Promise<T>) =>
+        Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`${what}: más de 10 s`)), 10_000))])
+      console.log(`[${who}] arrastre de ${JSON.stringify(from)} a ${JSON.stringify(to)}`)
+      try {
+        await within('mover al origen', page.mouse.move(from.x, from.y))
+        await within('apretar', page.mouse.down())
+        for (let step = 1; step <= 12; step++) await within(`paso ${step}`, page.mouse.move(from.x + ((to.x - from.x) * step) / 12, from.y + ((to.y - from.y) * step) / 12))
+        await within('soltar', page.mouse.up())
+      } catch (error) {
+        console.log(`[${who}] ${(error as Error).message}`)
+        const alive = await within('la página responde', page.evaluate(() => `${document.readyState}, ${document.querySelectorAll('[data-dragging], [data-holding]').length} arrastres`)).catch((e: Error) => e.message)
+        console.log(`[${who}] ${alive}`)
+        throw error
+      }
       // Soltada en una zona libre puede preguntar cómo sale: se elige la Invocación Normal (o lo primero que ofrezca).
       const menu = page.getByRole('menu')
       if (await shows(menu.first())) {
