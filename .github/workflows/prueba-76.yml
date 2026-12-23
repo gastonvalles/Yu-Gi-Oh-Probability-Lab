@@ -24,9 +24,9 @@ jobs:
       - run: (node --experimental-strip-types e2e/capturas/servir.mjs > /tmp/servir.log 2>&1 &) && sleep 3 && curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4173/sw.js
       - name: Producción (sw.js de main)
         continue-on-error: true
-        run: npx playwright test -c playwright.capturas.config.ts e2e/capturas/sw76.spec.ts
+        run: npx playwright test -c playwright.capturas.config.ts e2e/capturas/sin-conexion-copia.spec.ts e2e/prod/sin-conexion.spec.ts --grep "Inicio"
       - name: Local con el arreglo
         continue-on-error: true
-        run: npx playwright test -c playwright.capturas.config.ts e2e/capturas/sw76.spec.ts
+        run: npx playwright test -c playwright.capturas.config.ts e2e/capturas/sin-conexion-copia.spec.ts e2e/prod/sin-conexion.spec.ts --grep "Inicio"
         env:
           BASE_URL: http://127.0.0.1:4173
