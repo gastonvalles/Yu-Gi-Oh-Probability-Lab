@@ -766,7 +766,7 @@ function PracticeMatBody({
   const bare = !isDesktop && Boolean(duel?.scoreInHeader)
   // El celular acostado (diseño B, `landscapeDuelLayout`): el campo a todo el alto, al centro, y cada mano en abanico vertical en su columna. Repasando un combo, la mesa de siempre.
   const phoneLandscape = useMediaQuery(PHONE_LANDSCAPE_MEDIA_QUERY)
-  const sideways = bare && phoneLandscape && !session.replay
+  const sideways = bare && phoneLandscape
   // Lo que el sistema se guarda a los costados y abajo (el iPhone acostado: la isla y la barra de inicio): la geometría va en lo que queda.
   const safe = useSafeSides(sideways)
   const screen = useSyncExternalStore(onResize, screenSize)
@@ -3222,6 +3222,23 @@ function PracticeMatBody({
   // botones en un renglón y, debajo, la línea de tiempo con la lista (Gastón, 2026-10-29: «chips de replay debajo del reproductor»). Tu mano se achica (`REVIEW_HAND`) y el campo y ella suben
   // (`REVIEW_LIFT`) lo que dejó libre arriba la línea de tiempo, para quedar enteros arriba de los dos renglones.
   const splitReplay = bare && replayBar !== null
+  // Acostado, los botones del replay van abajo en la columna de la izquierda (96 px): anterior y siguiente arriba, reproducir y la velocidad («1×») abajo. Volver al principio, tocando el
+  // comienzo de la línea de tiempo.
+  const sideTransport = splitReplay ? (
+    <ReplayTransport
+      total={replayMarks.length}
+      cursor={session.cursor}
+      playing={autoplay}
+      playLabel={replayLabel}
+      speed={speed}
+      onTogglePlay={togglePlay}
+      onPrevious={previousStep}
+      onNext={nextStep}
+      onSpeed={setSpeed}
+      compactSpeed
+      className="pointer-events-auto grid! grid-cols-2 justify-items-center gap-1! [&>div]:order-2 [&>span]:contents [&>span>button:nth-child(2)]:order-1 [&>span>button:nth-child(2)]:size-11"
+    />
+  ) : null
   const replayLink = splitReplay
     ? { step: session.cursor === 0 ? t('practice.mat.startingHand') : t('practice.replay.stepShort', { step: session.cursor, total: session.actions.length, text: steps[session.cursor - 1] ?? '' }) }
     : null
@@ -3427,7 +3444,7 @@ function PracticeMatBody({
                   {side ? (
                     // Acostado: la barra en la columna de la izquierda, a todo el alto (`MatSideContext`), y los avisos sobre el borde de arriba del campo.
                     <>
-                      <MatSideContext.Provider value={{ foot: <span inert={choosing} className="contents">{dock}</span>, float: { left: side.fieldLeft - side.rivalLeft, top: side.fieldTop - SIDE_EDGE, width: side.fieldWidth } }}>
+                      <MatSideContext.Provider value={{ foot: splitReplay ? sideTransport : <span inert={choosing} className="contents">{dock}</span>, float: { left: side.fieldLeft - side.rivalLeft, top: side.fieldTop - SIDE_EDGE, width: side.fieldWidth } }}>
                         <div className="absolute z-30" style={{ left: safe.left + side.rivalLeft, top: SIDE_EDGE, width: side.column, height: screenHeight - safe.bottom - 2 * SIDE_EDGE }}>
                           {duel?.header}
                         </div>
@@ -3710,10 +3727,17 @@ function PracticeMatBody({
             {side ? (
               <div inert={choosing} data-mat-seat="" style={{ height: LANDSCAPE_SEAT }} className="absolute inset-x-0 bottom-0 flex flex-col items-start justify-end gap-1 *:pointer-events-auto [&>[data-life-badge]]:max-w-full">
                 {duel?.life}
-                <span className="flex items-center gap-1">
-                  {undoButton}
-                  {duel?.steps ? stepsButton : null}
-                </span>
+                {splitReplay ? (
+                  // Repasando un combo: debajo de tu chapa, la línea de tiempo y la lista de pasos (los botones del replay van abajo a la izquierda).
+                  <div data-replay-timeline="" className="w-full">
+                    <ReplayTimeline marks={replayMarks} cursor={session.cursor} describe={describeStep} onSeek={seekTimeline} onOpenSteps={openSteps} />
+                  </div>
+                ) : (
+                  <span className="flex items-center gap-1">
+                    {undoButton}
+                    {duel?.steps ? stepsButton : null}
+                  </span>
+                )}
               </div>
             ) : null}
             {/* El celular: tu fila de abajo (60 px), tu chapa a la izquierda y la botonera cuadrada a la derecha; lo que falta elegir se apoya encima (`status`). */}
@@ -3724,7 +3748,7 @@ function PracticeMatBody({
                 <span className="flex items-center gap-2">{dockRow}</span>
               </div>
             ) : null}
-            {splitReplay ? (
+            {splitReplay && !side ? (
               <div className="pointer-events-auto absolute inset-x-0 bottom-0 grid">
                 <ReplayTransport total={replayMarks.length} cursor={session.cursor} playing={autoplay} playLabel={replayLabel} speed={speed} onTogglePlay={togglePlay} onRestart={restart} onPrevious={previousStep} onNext={nextStep} onSpeed={setSpeed} />
                 <div data-replay-timeline="">
