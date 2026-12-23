@@ -97,6 +97,11 @@ test('@cadena con dos jugadores, el que tiene una Trampa colocada ve el aviso cu
     await test.step('Los dos están listos y Ana va primero', async () => {
       await ana.getByRole('button', { name: 'Estoy listo', exact: true }).click()
       await beto.getByRole('button', { name: 'Estoy listo', exact: true }).click()
+      // Card #26: con los dos listos, la sala entra entera en el celular más chico (320 × 568), sin scroll. Se mira en la pantalla de Ana y vuelve al escritorio.
+      await expect(ana.getByRole('button', { name: 'Piedra, papel o tijera', exact: true })).toBeVisible()
+      await ana.setViewportSize({ width: 320, height: 568 })
+      await expect.poll(() => scrollers(ana), { message: 'la sala con los dos listos, a 320 × 568, no scrollea' }).toEqual([])
+      await ana.setViewportSize({ width: 1440, height: 900 })
       await ana.getByRole('button', { name: 'Piedra, papel o tijera', exact: true }).click()
       await ana.getByRole('button', { name: 'Piedra', exact: true }).click()
       await beto.getByRole('button', { name: 'Tijera', exact: true }).click()
@@ -177,4 +182,13 @@ async function leave(page: Page) {
   await page.getByRole('button', { name: 'Salir del duelo', exact: true }).last().click()
   const confirm = page.getByRole('alertdialog').getByRole('button', { name: /^(Abandonar y perder|Salir|Cerrar la sala)$/ })
   if (await confirm.isVisible({ timeout: 5_000 }).catch(() => false)) await confirm.click()
+}
+
+/** Lo que scrollea en la página: el documento o cualquier caja con scroll vertical que tenga más contenido que alto (con su tamaño, para saber cuánto sobra). */
+function scrollers(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [document.scrollingElement!, ...document.querySelectorAll('*')]
+      .filter((node) => (node === document.scrollingElement || /auto|scroll/.test(getComputedStyle(node).overflowY)) && node.scrollHeight > node.clientHeight + 1)
+      .map((node) => `${node.tagName.toLowerCase()}${typeof node.className === 'string' && node.className ? `.${node.className.split(' ').slice(0, 3).join('.')}` : ''}: ${node.scrollHeight} > ${node.clientHeight}`),
+  )
 }
