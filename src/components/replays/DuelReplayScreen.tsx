@@ -32,7 +32,7 @@ import { AttackFx, measureStrike, type Strike } from '../probability/AttackFx'
 import { Spotlight, landingDelay } from '../probability/MatFx'
 import { FX_RGB } from '../probability/practice-styles'
 import { DESKTOP_AUTO_HAND, DESKTOP_HAND_GAP, MAT_GAP } from '../probability/PracticeMat'
-import { ReplayTimeline, ReplayTransport, type ReplayMark, type ReplaySpeed } from '../probability/ReplayBar'
+import { REPLAY_SPEEDS, ReplayTimeline, ReplayTransport, formatSpeed, type ReplayMark, type ReplaySpeed } from '../probability/ReplayBar'
 import { stepTone } from '../probability/step-tone'
 import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
@@ -547,6 +547,8 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
     },
     { label: t('practice.mat.sounds'), icon: sounds ? 'volume' : 'volume-off', checked: sounds, onSelect: () => setSoundsOn(!sounds) },
     ...(restartInRow ? [] : [{ label: t('practice.replay.restart'), icon: 'skip-back' as const, onSelect: () => jump(0) }]),
+    // Acostado, la velocidad no entra con los botones en su columna: va acá y cada toque pasa a la siguiente (0,5× → 1× → 1,5× → 2× → 0,5×).
+    ...(sideways ? [{ label: t('practice.replay.speed'), icon: 'play' as const, meta: formatSpeed(speed), onSelect: () => setSpeed(REPLAY_SPEEDS[(REPLAY_SPEEDS.indexOf(speed) + 1) % REPLAY_SPEEDS.length]!) }] : []),
     ...actions,
   ]
 
@@ -715,7 +717,8 @@ export function DuelReplayScreen({ replay, onClose, shared, actions, startAt, ba
                 <span className="flex [&>*]:max-w-full">{badge(top, 'top')}</span>
               </div>
               <div className="absolute z-20" style={{ left: safe.left + side.rivalLeft, bottom: safe.bottom + SIDE_EDGE, width: side.column }}>
-                <ReplayTransport {...transport} className="grid! grid-cols-2 justify-items-center gap-1! [&>span]:contents" />
+                {/* Anterior y siguiente arriba, reproducir abajo a lo ancho (la velocidad va en el menú). */}
+                <ReplayTransport {...transport} withSpeed={false} className="grid! grid-cols-2 justify-items-center gap-1! [&>span]:contents [&_button:nth-child(2)]:col-span-2 [&_button:nth-child(2)]:row-start-2" />
               </div>
               <div className="absolute z-20 grid content-end gap-1" style={{ left: safe.left + side.mineLeft, bottom: safe.bottom + SIDE_EDGE, width: side.column, height: LANDSCAPE_SEAT - SIDE_EDGE }}>
                 <span className="flex [&>*]:max-w-full">{badge(bottom, 'bottom')}</span>

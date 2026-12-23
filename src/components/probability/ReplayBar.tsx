@@ -10,7 +10,7 @@ import { FX_RGB, type FxTone } from './practice-styles'
 
 /** Las velocidades del replay, como en YGOPocket: la mitad, normal, una vez y media y el doble. */
 export type ReplaySpeed = 0.5 | 1 | 1.5 | 2
-const REPLAY_SPEEDS: readonly ReplaySpeed[] = [0.5, 1, 1.5, 2]
+export const REPLAY_SPEEDS: readonly ReplaySpeed[] = [0.5, 1, 1.5, 2]
 
 /** Una marca por jugada: la que cambia de fase lleva una rayita arriba y la que empieza un turno, una línea que la separa de la anterior; `tone` es el color de lo que hace (`stepTone`), sin color (`null`) va en gris. */
 export interface ReplayMark {
@@ -22,7 +22,7 @@ export interface ReplayMark {
 /** En escritorio con poco alto, la línea de tiempo va en el renglón de los botones aunque la barra sea angosta (en dos renglones le tapaba la mano). */
 const SHORT_DESKTOP_ROW = 'min-[1101px]:[@media(max-height:46rem)]:order-none min-[1101px]:[@media(max-height:46rem)]:basis-0'
 
-const formatSpeed =(speed: number) => `${new Intl.NumberFormat(numberLocale()).format(speed)}×`
+export const formatSpeed = (speed: number) => `${new Intl.NumberFormat(numberLocale()).format(speed)}×`
 
 /** La mano inicial, verde: el principio. */
 const START_TONE: FxTone = 'green'
@@ -319,7 +319,7 @@ export const ReplayBar = memo(function ReplayBar({ marks, cursor, playing, playL
  * El replay partido, abajo (Gastón, 2026-10-27, opción B: «dónde estás arriba, los botones abajo»): lo que se toca seguido en un renglón de 48 px, al alcance del pulgar: volver al principio a la
  * izquierda, anterior, el botón grande y siguiente al medio, y la velocidad a la derecha. Todos de 44 px con el dedo (el grande, 48). La línea de tiempo va debajo (`ReplayTimeline`; Gastón, 2026-10-29).
  */
-export const ReplayTransport = memo(function ReplayTransport({ total, cursor, playing, playLabel, speed, onTogglePlay, onRestart, onPrevious, onNext, onSpeed, className }: Omit<TransportProps, 'onRestart'> & { onRestart?: (() => void) | undefined }) {
+export const ReplayTransport = memo(function ReplayTransport({ total, cursor, playing, playLabel, speed, onTogglePlay, onRestart, onPrevious, onNext, onSpeed, className, withSpeed = true }: Omit<TransportProps, 'onRestart'> & { onRestart?: (() => void) | undefined; withSpeed?: boolean }) {
   return (
     // Todos de 44 px también con el mouse o un toque que el navegador no marca como grueso ([&_button]: los de anterior, siguiente, volver al principio y la velocidad).
     // Sin `onRestart` (el replay de un duelo en el celular, que lo lleva en su menú), sin volver al principio.
@@ -328,7 +328,8 @@ export const ReplayTransport = memo(function ReplayTransport({ total, cursor, pl
       <span className="mx-auto flex items-center gap-2">
         <StepButtons total={total} cursor={cursor} playing={playing} playLabel={playLabel} onTogglePlay={onTogglePlay} onPrevious={onPrevious} onNext={onNext} />
       </span>
-      <SpeedMenu speed={speed} onSpeed={onSpeed} tall />
+      {/* Sin `withSpeed` (el replay de un duelo con el celular acostado, en una columna de 96 px), la velocidad va en el menú. */}
+      {withSpeed ? <SpeedMenu speed={speed} onSpeed={onSpeed} tall /> : null}
     </div>
   )
 })
