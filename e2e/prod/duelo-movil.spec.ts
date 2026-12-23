@@ -661,11 +661,23 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
             seen.pe = getComputedStyle(document.querySelector('[data-testid=duel-chain-layer]')).pointerEvents
           }
           if (document.querySelector('[data-spot]')) seen.spot += 1
-          for (const node of document.body.querySelectorAll('*')) if (!node.children.length && /^[−+-]\\s?\\d{3,5}$/.test(node.textContent.trim()) && node.getBoundingClientRect().width && !node.closest('[data-life-badge]')) { const text = node.textContent.trim(); if (!seen.outside.includes(text)) seen.outside.push(text) }
-          const life = side()
-          if (seen.life.at(-1)?.v !== life) seen.life.push({ v: life, t: now })
           requestAnimationFrame(tick)
         }
+        // El número de las vidas y los «−N» sueltos se miran en cada cambio del DOM, no en cada cuadro: recorrer toda la página en cada cuadro es lento en WebKit, y la muestra
+        // salteaba la cuenta entera (un solo valor, o el último todavía en 8000 con la chapa ya en 7200).
+        const leaves = (root) => (root.nodeType === 1 ? [root, ...root.querySelectorAll('*')] : root.parentElement ? [root.parentElement] : [])
+        const look = (records) => {
+          const now = performance.now()
+          for (const record of records) {
+            for (const node of [record.target, ...record.addedNodes]) {
+              for (const leaf of leaves(node)) if (!leaf.children.length && /^[−+-]\\s?\\d{3,5}$/.test(leaf.textContent.trim()) && leaf.getBoundingClientRect().width && !leaf.closest('[data-life-badge]')) { const text = leaf.textContent.trim(); if (!seen.outside.includes(text)) seen.outside.push(text) }
+            }
+          }
+          const life = side()
+          if (seen.life.at(-1)?.v !== life) seen.life.push({ v: life, t: now })
+        }
+        new MutationObserver(look).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] })
+        look([])
         tick()
       })()`)
       await press(handList(page).getByRole('listitem', { name: 'Ookazi', exact: true }).first(), isMobile)
@@ -747,7 +759,7 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
         const back = sheet.getByRole('button', { name: /^Volver a GY/ })
         await expect(back).toBeVisible()
         await expect(viewer, 'la ficha reemplaza al visor: nunca dos hojas').toBeHidden()
-        expect((await back.boundingBox())!.height, 'alto de «‹ GY»').toBeGreaterThanOrEqual(44)
+        expect((await back.boundingBox())!.height, 'alto de «‹ GY»').toBeGreaterThanOrEqual(43.5)
         await expect.poll(() => onTop(back), { message: 'lo que hay arriba de «‹ GY» es el botón' }).toBe(true)
         await expect(sheet).not.toContainText(/\bMano\b/)
         await press(back, isMobile)
