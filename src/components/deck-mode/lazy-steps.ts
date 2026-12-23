@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 
-import { assetUrlsOf, refreshAssets } from '../../app/asset-recovery'
+import { assetUrlsOf, pageLeaving, refreshAssets } from '../../app/asset-recovery'
 import { loadFinderDecks } from '../shell/finder-decks-loader'
 
 /**
@@ -55,7 +55,7 @@ function writeFlag(on: boolean): void {
  * Tras un deploy, un HTML viejo puede pedir un chunk que ya no existe. La primera vez se recarga la
  * página (trae el HTML nuevo); si vuelve a fallar, el error sigue hasta la pantalla de "Algo salió mal".
  * Antes de recargar se vuelven a bajar los archivos que fallaron salteando el caché: un 404 de justo después de un deploy queda guardado
- * como "inmutable" y una recarga común lo reusaría (ver public/recover.js).
+ * como "inmutable" y una recarga común lo reusaría (ver public/recover.js). Si falló porque la página se está yendo (`pageLeaving`), no hace nada.
  */
 export function orReload<T>(load: () => Promise<T>): () => Promise<T> {
   return async () => {
@@ -64,6 +64,10 @@ export function orReload<T>(load: () => Promise<T>): () => Promise<T> {
       writeFlag(false)
       return loaded
     } catch (error) {
+      // La página se está yendo (una recarga a mitad de la carga): la navegación ya trae todo de nuevo. Ni se marca ni se recarga otra vez.
+      if (pageLeaving()) {
+        return new Promise<T>(() => {})
+      }
       if (readFlag()) {
         throw error
       }

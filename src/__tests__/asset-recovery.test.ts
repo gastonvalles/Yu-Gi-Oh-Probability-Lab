@@ -209,6 +209,24 @@ describe('la misma cura para las pantallas que se cargan al usarlas (después de
       expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
+    it('si la página se está yendo (una recarga a mitad de la carga, Safari la corta), no baja nada, no marca y no recarga otra vez', async () => {
+      const fetchMock = vi.fn(async () => new Response(''))
+      vi.stubGlobal('fetch', fetchMock)
+      window.dispatchEvent(new Event('beforeunload'))
+      let settled = false
+      void orReload(async () => {
+        throw new TypeError('Importing a module script failed.')
+      })().then(() => (settled = true), () => (settled = true))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(settled).toBe(false)
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(reload).not.toHaveBeenCalled()
+      expect(sessionStorage.getItem('ygo-lab:chunk-reload')).toBeNull()
+      // Volvió (la navegación no se hizo, o desde el caché del navegador): la recuperación vuelve a andar.
+      window.dispatchEvent(new Event('pageshow'))
+    })
+
     it('si carga bien, borra la marca y devuelve la pantalla', async () => {
       sessionStorage.setItem('ygo-lab:chunk-reload', '1')
 

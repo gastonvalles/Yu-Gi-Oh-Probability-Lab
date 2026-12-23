@@ -25,3 +25,26 @@ export function assetUrlsOf(error: unknown): string[] {
 export async function refreshAssets(urls: readonly string[]): Promise<void> {
   await Promise.all(urls.map((url) => fetch(url, { cache: 'reload' }).catch(() => undefined)))
 }
+
+/** Cuánto vale la marca de que la página se va: una navegación que se cancela (un enlace de descarga) no deja la recuperación apagada para siempre. */
+const LEAVING_MS = 10_000
+let leavingAt = 0
+
+if (typeof window !== 'undefined') {
+  const mark = () => {
+    leavingAt = Date.now()
+  }
+  window.addEventListener('beforeunload', mark)
+  window.addEventListener('pagehide', mark)
+  window.addEventListener('pageshow', () => {
+    leavingAt = 0
+  })
+}
+
+/**
+ * Si la página se está yendo (una recarga u otra navegación, hace menos de 10 s). Safari corta las cargas de la página al empezar a navegar y la pantalla
+ * que estaba cargando falla: no es un archivo roto, y volver a bajarlos y recargar sólo suma una recarga más (y los cortes de esas bajadas, card #76).
+ */
+export function pageLeaving(now: number = Date.now()): boolean {
+  return leavingAt > 0 && now - leavingAt < LEAVING_MS
+}
