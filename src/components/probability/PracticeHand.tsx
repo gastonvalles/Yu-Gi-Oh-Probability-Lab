@@ -320,7 +320,7 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
     }
   }
 
-  const handlePointerEnd = (event: ReactPointerEvent<HTMLElement>, id: string) => {
+  const handlePointerEnd = (event: ReactPointerEvent<HTMLElement>) => {
     const state = dragRef.current
 
     if (!state || state.pointerId !== event.pointerId) {
@@ -329,28 +329,27 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
 
     // Arrastrada por encima de otra, la mano se reordena y React mueve esta carta en el DOM (cambia de lugar entre sus hermanas): el navegador le saca el puntero,
     // pero el arrastre sigue (si no, en diagonal hacia el campo la carta volvía a la mano a mitad de camino). Si se lo saca otra cosa (el celular, sin avisar), termina.
+    // El puntero se le vuelve a pedir un instante después, no adentro de este aviso: ahí WebKit (Safari en el iPhone) se cuelga y la página entera deja de responder (#34).
+    // Mientras tanto los movimientos y el soltar llegan a la carta que quede debajo, y cuentan para esta (`state`).
     if (event.type === 'lostpointercapture' && state.element.isConnected && siblingIndex(state.element) !== state.at) {
-      try {
-        state.element.setPointerCapture(event.pointerId)
-        state.at = siblingIndex(state.element)
-        return
-      } catch {
-        // sin puntero
-      }
+      state.at = siblingIndex(state.element)
+      const { pointerId } = event
+      window.setTimeout(() => {
+        if (dragRef.current !== state) return
+
+        try {
+          state.element.setPointerCapture(pointerId)
+        } catch {
+          // Sin puntero (ya se levantó el dedo en otro lado): termina sin soltarla en ninguna parte.
+          finishDrag(state)
+        }
+      }, 0)
+      return
     }
 
-    dragRef.current = null
-    if (state.moved) releasedFrom.set(state.element, state.element.style.transform)
-    window.cancelAnimationFrame(moveFrameRef.current)
-    moveFrameRef.current = 0
-    pendingMoveRef.current = null
-    setDraggedId(null)
-
-    const card = cardsRef.current.find((entry) => entry.id === id)
-
-    if (state.outside !== null) {
-      onDragOver(null, state.id)
-    }
+    finishDrag(state)
+    // La carta es la del arrastre: el soltar puede llegarle a otra (la de debajo, mientras se vuelve a pedir el puntero).
+    const card = cardsRef.current.find((entry) => entry.id === state.id)
 
     if (!card) {
       return
@@ -369,7 +368,21 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
     }
 
     if (event.type === 'pointerup') {
-      onTap(card, event.currentTarget.getBoundingClientRect())
+      onTap(card, state.element.getBoundingClientRect())
+    }
+  }
+
+  /** Termina el arrastre (sin soltar la carta): la saca del estado, corta los cuadros y apaga la zona que haya encendido. */
+  const finishDrag = (state: NonNullable<typeof dragRef.current>) => {
+    dragRef.current = null
+    if (state.moved) releasedFrom.set(state.element, state.element.style.transform)
+    window.cancelAnimationFrame(moveFrameRef.current)
+    moveFrameRef.current = 0
+    pendingMoveRef.current = null
+    setDraggedId(null)
+
+    if (state.outside !== null) {
+      onDragOver(null, state.id)
     }
   }
 
@@ -402,7 +415,7 @@ export function PracticeHand({ cards, sizeSlots, maxCardWidth, fanDegrees, glowO
   const nextTick = useCallback(() => latest.current.tick(), [])
   const onCardPointerDown = useCallback((event: ReactPointerEvent<HTMLDivElement>, id: string) => latest.current.handlePointerDown(event, id), [])
   const onCardPointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => latest.current.handlePointerMove(event), [])
-  const onCardPointerEnd = useCallback((event: ReactPointerEvent<HTMLDivElement>, id: string) => latest.current.handlePointerEnd(event, id), [])
+  const onCardPointerEnd = useCallback((event: ReactPointerEvent<HTMLDivElement>) => latest.current.handlePointerEnd(event), [])
   const onCardKeyDown = useCallback((event: ReactKeyboardEvent<HTMLDivElement>, id: string) => latest.current.handleKeyDown(event, id), [])
   const deckRect = useCallback(() => latest.current.getDeckRect(), [])
   /** El lugar de la carta `index` en el abanico, en reposo: un poco más abajo y más inclinada cuanto más lejos del centro. */
@@ -491,7 +504,7 @@ interface HandCardProps {
   /** Fijas (las arma `PracticeHand` una vez): reciben el id de la carta, así el `memo` de la carta no se rompe en cada render de la mano. */
   onPointerDown: (event: ReactPointerEvent<HTMLDivElement>, id: string) => void
   onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void
-  onPointerEnd: (event: ReactPointerEvent<HTMLDivElement>, id: string) => void
+  onPointerEnd: (event: ReactPointerEvent<HTMLDivElement>) => void
   onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>, id: string) => void
 }
 
@@ -677,10 +690,10 @@ const HandCard = memo(function HandCard({
       onPointerLeave={() => setHovered(false)}
       onPointerDown={(event) => onPointerDown(event, card.id)}
       onPointerMove={onPointerMove}
-      onPointerUp={(event) => onPointerEnd(event, card.id)}
-      onPointerCancel={(event) => onPointerEnd(event, card.id)}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
       // Un puntero que se pierde sin avisar (el navegador del celular) corta el arrastre: no queda una zona encendida. Si se perdió porque la mano se reordenó, se retoma (`handlePointerEnd`).
-      onLostPointerCapture={(event) => onPointerEnd(event, card.id)}
+      onLostPointerCapture={onPointerEnd}
       onKeyDown={(event) => onKeyDown(event, card.id)}
       onContextMenu={(event) => event.preventDefault()}
     >

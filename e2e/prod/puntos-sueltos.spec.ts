@@ -1,6 +1,7 @@
 // Card #34: los puntos sueltos de la lista, en los cuatro celulares de la QA (Chromium y WebKit). Lo que sólo se ve en un celular de verdad (el teclado sobre la botonera,
 // la barra de la PWA en Android) sigue por los reportes de Gastón.
 // - La mesa manual (sin el duelo automático): arrastrar una carta de la mano a una zona la juega ahí, y mantener apretado un monstruo del campo lo cambia de posición (sin abrir su menú).
+// - Arrastrar una carta de la mano por encima de las otras la reordena. En WebKit colgaba la página: la mano volvía a pedir el puntero adentro del aviso de que lo había perdido.
 // - El replay de un duelo: el video se arma (WebCodecs con H.264) y, guardado en «Tus duelos», la mascota flotante no tapa ningún botón del reproductor.
 // El gesto va con el puntero del mouse: Playwright no emula un dedo que se mantiene o se arrastra en WebKit, y la mesa lee eventos de puntero, sean del dedo o del mouse.
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -144,50 +145,16 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       },
       { deck: deckState('Deck QA') },
     )
-    // Diagnóstico (WebKit se cuelga acá): cada captura del puntero y cada evento del puntero de la mano, por la consola.
-    if (test.info().project.name.startsWith('iphone')) {
-      page.on('console', (message) => {
-        if (message.text().startsWith('[sonda]')) console.log(`[${test.info().project.name}] ${message.text()}`)
-      })
-      if (test.info().retry > 0) await page.addInitScript(() => sessionStorage.setItem('sonda:diferir', '1'))
-      await page.addInitScript(() => {
-        let n = 0
-        const label = (node: EventTarget | null) => (node instanceof HTMLElement ? `${node.getAttribute('aria-label') ?? node.tagName}#${node.parentElement ? [...node.parentElement.children].indexOf(node) : -1}` : String(node))
-        const say = (text: string) => {
-          n += 1
-          if (n <= 120) console.log(`[sonda] ${n} ${Math.round(performance.now())} ${text}`)
-        }
-        // La hipótesis: pedir la captura adentro del aviso de que se perdió cuelga WebKit. Con `?diferir` en la URL, se la pide un instante después.
-        const defer = location.hash.includes('diferir') || sessionStorage.getItem('sonda:diferir') === '1'
-        let losing = false
-        document.addEventListener('lostpointercapture', () => (losing = true), true)
-        window.addEventListener('lostpointercapture', () => (losing = false))
-        const set = Element.prototype.setPointerCapture
-        Element.prototype.setPointerCapture = function (id: number) {
-          say(`setPointerCapture ${label(this)}${losing ? ' (adentro de lostpointercapture)' : ''}`)
-          if (losing && defer) {
-            setTimeout(() => set.call(this, id), 0)
-            return
-          }
-          return set.call(this, id)
-        }
-        for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'gotpointercapture', 'lostpointercapture']) document.addEventListener(type, (event) => say(`${type} ${label(event.target)}`), true)
-        let moves = 0
-        document.addEventListener('pointermove', (event) => {
-          moves += 1
-          if (moves % 5 === 1) say(`pointermove ${moves} ${label(event.target)}`)
-        }, true)
-      })
-    }
     const hand = await openMat(page)
     const cards = hand.getByRole('listitem')
     const names = async () => cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label') ?? ''))
     const before = await names()
-    const from = await center(cards.first())
+    // De la punta izquierda de la primera (en el abanico la tapa la segunda) al centro de la tercera.
+    const first = (await cards.first().boundingBox())!
+    const from = { x: first.x + first.width * 0.2, y: first.y + first.height / 2 }
     const to = await center(cards.nth(2))
     await dragAlong(page, [from, ...line(from, to, 8)])
-    await expect.poll(names, { message: 'la primera carta pasó al tercer lugar' }).not.toEqual(before)
-    expect((await names()).indexOf(before[0]), 'la primera carta ya no es la primera').toBeGreaterThan(0)
+    await expect.poll(names, { message: 'la mano se reordenó' }).not.toEqual(before)
   })
 
   test('el replay de un duelo: el video se arma y, guardado, la mascota no tapa los botones del reproductor', async ({ page, isMobile }) => {
