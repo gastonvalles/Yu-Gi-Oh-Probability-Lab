@@ -149,6 +149,7 @@ test.describe('#34, puntos sueltos en los celulares', () => {
       page.on('console', (message) => {
         if (message.text().startsWith('[sonda]')) console.log(`[${test.info().project.name}] ${message.text()}`)
       })
+      if (test.info().retry > 0) await page.addInitScript(() => sessionStorage.setItem('sonda:diferir', '1'))
       await page.addInitScript(() => {
         let n = 0
         const label = (node: EventTarget | null) => (node instanceof HTMLElement ? `${node.getAttribute('aria-label') ?? node.tagName}#${node.parentElement ? [...node.parentElement.children].indexOf(node) : -1}` : String(node))
@@ -156,9 +157,18 @@ test.describe('#34, puntos sueltos en los celulares', () => {
           n += 1
           if (n <= 120) console.log(`[sonda] ${n} ${Math.round(performance.now())} ${text}`)
         }
+        // La hipótesis: pedir la captura adentro del aviso de que se perdió cuelga WebKit. Con `?diferir` en la URL, se la pide un instante después.
+        const defer = location.hash.includes('diferir') || sessionStorage.getItem('sonda:diferir') === '1'
+        let losing = false
+        document.addEventListener('lostpointercapture', () => (losing = true), true)
+        window.addEventListener('lostpointercapture', () => (losing = false))
         const set = Element.prototype.setPointerCapture
         Element.prototype.setPointerCapture = function (id: number) {
-          say(`setPointerCapture ${label(this)}`)
+          say(`setPointerCapture ${label(this)}${losing ? ' (adentro de lostpointercapture)' : ''}`)
+          if (losing && defer) {
+            setTimeout(() => set.call(this, id), 0)
+            return
+          }
           return set.call(this, id)
         }
         for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'gotpointercapture', 'lostpointercapture']) document.addEventListener(type, (event) => say(`${type} ${label(event.target)}`), true)
