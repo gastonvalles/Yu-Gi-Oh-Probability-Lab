@@ -49,8 +49,15 @@ jobs:
 
       - run: npm ci
       # Sin scripts de instalación (`.npmrc`): los navegadores se bajan a mano, con las librerías del sistema.
-      # A veces la descarga se cuelga sin error: cada intento tiene 4 minutos y hay tres.
-      - run: for i in 1 2 3; do timeout 240 npx playwright install --with-deps chromium webkit && break; echo "intento $i colgado"; done
+      # A veces la descarga se cuelga sin error: cada intento tiene 4 minutos y hay tres. El apt-get del intento cortado puede quedar vivo con el candado de dpkg: se lo termina antes del siguiente.
+      - run: |
+          for i in 1 2 3; do
+            timeout 240 npx playwright install --with-deps chromium webkit && exit 0
+            echo "intento $i colgado"
+            sudo pkill -9 -f 'apt-get|dpkg' || true
+            sudo dpkg --configure -a || true
+          done
+          exit 1
 
       - name: Build de la rama
         if: ${{ inputs.rama }}

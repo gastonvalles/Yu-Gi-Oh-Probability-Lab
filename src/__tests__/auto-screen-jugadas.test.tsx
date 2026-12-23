@@ -572,6 +572,32 @@ describe('auto-screen · soltar una carta de la mano en una casilla', () => {
     expect(screen.getAllByRole('menuitem').map((item) => item.getAttribute('aria-label') ?? item.textContent)).toEqual(['Colocar', 'Invocación Normal'])
   })
 
+  it('al reordenarse, el puntero se le vuelve a pedir un instante después y no adentro del aviso de que lo perdió (ahí WebKit se cuelga)', () => {
+    const fake = renderAuto()
+    // Después de armar la mesa: el arnés pone su `setPointerCapture` de mentira.
+    const capture = vi.spyOn(HTMLElement.prototype, 'setPointerCapture').mockImplementation(() => {})
+
+    try {
+      core(() => fake.ask(IDLE))
+      window.requestAnimationFrame = (callback) => {
+        callback(0)
+        return 0
+      }
+      const dragged = handCard('Ash Blossom')
+      document.elementsFromPoint = () => [handCard('Called by the Grave')]
+      fireEvent.pointerDown(dragged, { ...pointer, clientX: 10, clientY: 10 })
+      fireEvent.pointerMove(dragged, { ...pointer, clientX: 400, clientY: 12 })
+      capture.mockClear()
+      fireEvent.lostPointerCapture(dragged, { pointerId: 1 })
+      expect(capture, 'no adentro del aviso').not.toHaveBeenCalled()
+      // El arnés usa relojes de mentira.
+      vi.advanceTimersByTime(1)
+      expect(capture).toHaveBeenCalledWith(1)
+    } finally {
+      capture.mockRestore()
+    }
+  })
+
   it('mientras se arrastra se enciende sólo la casilla donde la carta tiene jugada', () => {
     const fake = renderAuto()
 
