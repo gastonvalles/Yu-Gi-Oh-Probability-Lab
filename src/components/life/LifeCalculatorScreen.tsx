@@ -325,7 +325,7 @@ export function LifeCalculatorScreen({ onClose, duel }: { /** Con `onClose` la c
           : // Entra entera en el alto que le da el armazón, sin scroll: el teclado y el «=» (una fila más de teclas) se reparten lo que dejan el reloj, las vidas y el número que se escribe. En un celular bajo (hasta 600 px de alto: 320 × 568) se aprieta todo un poco (huecos, aire, el título chico y los nombres de reiniciar y deshacer) y entra igual, con teclas de 44 px; más bajo todavía, scrollea en vez de pisarse.
             "@container grid h-full min-h-0 gap-2 overflow-y-auto overflow-x-hidden bg-background px-3 [grid-template-areas:'head'_'lp'_'disp'_'pad'_'eq'] [grid-template-rows:auto_minmax(auto,1.2fr)_auto_minmax(auto,4fr)_minmax(3rem,1fr)] [@media(max-height:600px)]:gap-1 [@media(max-height:600px)]:[grid-template-rows:auto_auto_auto_minmax(auto,4fr)_minmax(2.75rem,1fr)] @xl:[grid-template-areas:'head_head'_'lp_pad'_'disp_pad'_'._pad'_'._eq'] @xl:[grid-template-columns:minmax(0,1fr)_minmax(0,1.1fr)] @xl:[grid-template-rows:auto_minmax(0,1fr)_auto_auto_auto] @xl:gap-x-4",
         // Como vista de la app, las barras del armazón ya dejan los márgenes seguros; a pantalla completa (la del duelo), los pone ella.
-        landscape ? (onClose ? 'pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'pt-2') : onClose ? 'pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'py-2 [@media(max-height:600px)]:py-1.5',
+        landscape ? (onClose ? 'pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'pt-2') : onClose ? 'pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] pt-[calc(env(safe-area-inset-top,0px)+0.5rem)]' : 'py-2 [@media(max-height:600px)]:py-1',
       )}
       onPointerDown={unlockAudio}
     >
@@ -464,7 +464,7 @@ function DuelistPanel({ position, big = false, name, lp, selected, disabled = fa
         PRESSABLE,
         'grid min-w-0 content-center justify-items-center gap-1 rounded-card px-1 text-foreground',
         // Acostado, el panel es contenedor también a lo alto: el número no pasa del alto que le deja el nombre (`--score-max`).
-        big ? 'py-1 [--score-max:calc(100cqh-2.75rem)] [container-type:size]' : '@container py-3 @xl:py-1 @xl/life:[--score-max:11rem] [@media(max-height:600px)]:py-1',
+        big ? 'py-1 [--score-max:calc(100cqh-2.75rem)] [container-type:size]' : '@container py-3 @xl:py-1 @xl/life:[--score-max:11rem] [@media(max-height:600px)]:gap-0.5 [@media(max-height:600px)]:py-1',
         selected ? 'bg-card-background/70' : 'bg-transparent',
         disabled && 'cursor-default active:scale-100',
       )}
