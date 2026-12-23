@@ -152,7 +152,7 @@ export function PlayHome({ view, name, onName, deckName, onOpenBuilder, deckRead
       return
     }
 
-    const found = pickRoom(list, prefs)
+    const found = pickRoom(list, prefs, autoRoom)
 
     if (found) {
       setSearch({ kind: 'joining', name: found.host })
@@ -162,7 +162,7 @@ export function PlayHome({ view, name, onName, deckName, onOpenBuilder, deckRead
 
     setSearch({ kind: 'opening' })
     writePrefs(prefs)
-    // Con el modo automático, también automática: la lista no lo dice (el relay no publica ese dato), la ficha de la sala sí.
+    // Con el modo automático, también automática (y sólo entra a salas de tu mismo modo).
     onOpenDuel({ ...prefs, isPublic: Boolean(rooms), ...(autoRoom ? { auto: true } : {}) })
   }
 

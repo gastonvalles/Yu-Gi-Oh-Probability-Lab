@@ -355,7 +355,7 @@ export function DuelScreen({ handSize, mainIds, extraIds, sideIds, cardsById, de
 
     const { name: host, settings: current } = listing.current
 
-    void rooms.register(publicCode, { host, match: current.match, siding: current.siding, format: current.format, limitMin: current.limitMin, ...(current.genesysCap !== undefined ? { genesysCap: current.genesysCap } : {}) }, publicToken)
+    void rooms.register(publicCode, { host, match: current.match, siding: current.siding, format: current.format, limitMin: current.limitMin, ...(current.genesysCap !== undefined ? { genesysCap: current.genesysCap } : {}), auto: current.auto === true }, publicToken)
   }, [rooms, publicCode, publicToken, awaitingRival])
 
   useEffect(() => {
@@ -364,7 +364,7 @@ export function DuelScreen({ handSize, mainIds, extraIds, sideIds, cardsById, de
     }
 
     const { name: host, settings: current } = listing.current
-    const info = { host, match: current.match, siding: current.siding, format: current.format, limitMin: current.limitMin, ...(current.genesysCap !== undefined ? { genesysCap: current.genesysCap } : {}) }
+    const info = { host, match: current.match, siding: current.siding, format: current.format, limitMin: current.limitMin, ...(current.genesysCap !== undefined ? { genesysCap: current.genesysCap } : {}), auto: current.auto === true }
     let alive = true
 
     const beat = () => {
