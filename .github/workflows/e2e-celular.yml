@@ -49,7 +49,8 @@ jobs:
 
       - run: npm ci
       # Sin scripts de instalación (`.npmrc`): los navegadores se bajan a mano, con las librerías del sistema.
-      - run: npx playwright install --with-deps chromium webkit
+      # A veces la descarga se cuelga sin error: cada intento tiene 4 minutos y hay tres.
+      - run: for i in 1 2 3; do timeout 240 npx playwright install --with-deps chromium webkit && break; echo "intento $i colgado"; done
 
       - name: Build de la rama
         if: ${{ inputs.rama }}

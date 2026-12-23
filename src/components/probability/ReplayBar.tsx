@@ -150,7 +150,7 @@ function Timeline({ marks, cursor, describe, onSeek, className }: TimelineProps)
 }
 
 /** La velocidad con su menú que se abre hacia arriba (la barra va abajo de la mesa): 0,5× · 1× · 1,5× · 2×. `tall`: 44 px con el dedo, como los otros botones del reproductor partido. */
-function SpeedMenu({ speed, onSpeed, tall = false }: { speed: ReplaySpeed; onSpeed: (speed: ReplaySpeed) => void; tall?: boolean }) {
+function SpeedMenu({ speed, onSpeed, tall = false, compact = false }: { speed: ReplaySpeed; onSpeed: (speed: ReplaySpeed) => void; tall?: boolean; /** Sólo «1×», sin la flecha: entra en 44 px (el repaso con el celular acostado). */ compact?: boolean }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
@@ -212,11 +212,12 @@ function SpeedMenu({ speed, onSpeed, tall = false }: { speed: ReplaySpeed; onSpe
         className={cx(
           'inline-flex h-9 items-center gap-1.5 rounded-control bg-lavender px-3 text-body font-semibold tabular-nums text-foreground transition-colors duration-150 hover:bg-lavender-hover focus-visible:outline-none focus-visible:shadow-focus motion-reduce:transition-none',
           tall ? 'pointer-coarse:h-11' : 'pointer-coarse:h-10',
+          compact && 'justify-center px-0',
         )}
         onClick={() => setOpen((current) => !current)}
       >
         {formatSpeed(speed)}
-        <Icon name="chevron-down" size={14} strokeWidth={2.2} className={cx('transition-transform duration-150 motion-reduce:transition-none', open && 'rotate-180')} />
+        {compact ? null : <Icon name="chevron-down" size={14} strokeWidth={2.2} className={cx('transition-transform duration-150 motion-reduce:transition-none', open && 'rotate-180')} />}
       </button>
       {menu}
     </div>
@@ -319,7 +320,7 @@ export const ReplayBar = memo(function ReplayBar({ marks, cursor, playing, playL
  * El replay partido, abajo (Gastón, 2026-10-27, opción B: «dónde estás arriba, los botones abajo»): lo que se toca seguido en un renglón de 48 px, al alcance del pulgar: volver al principio a la
  * izquierda, anterior, el botón grande y siguiente al medio, y la velocidad a la derecha. Todos de 44 px con el dedo (el grande, 48). La línea de tiempo va debajo (`ReplayTimeline`; Gastón, 2026-10-29).
  */
-export const ReplayTransport = memo(function ReplayTransport({ total, cursor, playing, playLabel, speed, onTogglePlay, onRestart, onPrevious, onNext, onSpeed, className, withSpeed = true }: Omit<TransportProps, 'onRestart'> & { onRestart?: (() => void) | undefined; withSpeed?: boolean }) {
+export const ReplayTransport = memo(function ReplayTransport({ total, cursor, playing, playLabel, speed, onTogglePlay, onRestart, onPrevious, onNext, onSpeed, className, withSpeed = true, compactSpeed = false }: Omit<TransportProps, 'onRestart'> & { onRestart?: (() => void) | undefined; withSpeed?: boolean; compactSpeed?: boolean }) {
   return (
     // Todos de 44 px también con el mouse o un toque que el navegador no marca como grueso ([&_button]: los de anterior, siguiente, volver al principio y la velocidad).
     // Sin `onRestart` (el replay de un duelo en el celular, que lo lleva en su menú), sin volver al principio.
@@ -329,7 +330,7 @@ export const ReplayTransport = memo(function ReplayTransport({ total, cursor, pl
         <StepButtons total={total} cursor={cursor} playing={playing} playLabel={playLabel} onTogglePlay={onTogglePlay} onPrevious={onPrevious} onNext={onNext} />
       </span>
       {/* Sin `withSpeed` (el replay de un duelo con el celular acostado, en una columna de 96 px), la velocidad va en el menú. */}
-      {withSpeed ? <SpeedMenu speed={speed} onSpeed={onSpeed} tall /> : null}
+      {withSpeed ? <SpeedMenu speed={speed} onSpeed={onSpeed} tall compact={compactSpeed} /> : null}
     </div>
   )
 })

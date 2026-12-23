@@ -10,7 +10,8 @@
         "title": "El duelo con el celular acostado",
         "novedades": [
           "Girá el celular durante un duelo y la mesa se acomoda a lo ancho: el campo entero al centro, tu mano a la derecha y la del rival a la izquierda, cada una en su columna.",
-          "El replay de un duelo también se acomoda con el celular acostado: el campo entero al centro y los botones del replay en la columna de la izquierda (la velocidad, en el menú ⋯)."
+          "El replay de un duelo también se acomoda con el celular acostado: el campo entero al centro y los botones del replay en la columna de la izquierda (la velocidad, en el menú ⋯).",
+          "Repasar un combo guardado con el celular acostado también usa esta mesa: los botones del replay abajo a la izquierda y la línea de tiempo debajo de tus vidas."
         ],
         "comoSeUsa": [
           "Arriba a la izquierda quedan el menú, la salida y las vidas del rival; abajo a la izquierda, el ⚙ y lo que se usa poco. Abajo a la derecha, tus vidas, Deshacer y los pasos, a mano del pulgar.",
@@ -25,14 +26,15 @@
           "Con el celular acostado, la confirmación de «Rendirse» se abría aplastada: ahora se lee y se toca."
         ],
         "ojo": [
-          "Repasando un combo guardado, la mesa sigue como con el celular parado."
+          "En el replay de un duelo con el celular acostado, la velocidad está en el menú ⋯ (en la columna no entra junto a los botones)."
         ]
       },
       "en": {
         "title": "Duels with your phone sideways",
         "novedades": [
           "Turn your phone during a duel and the table spreads out: the whole field in the middle, your hand on the right and your opponent's on the left, each in its own column.",
-          "A duel's replay also fits with your phone sideways: the whole field in the middle and the replay buttons in the left column (speed is in the ⋯ menu)."
+          "A duel's replay also fits with your phone sideways: the whole field in the middle and the replay buttons in the left column (speed is in the ⋯ menu).",
+          "Reviewing a saved combo with your phone sideways uses this table too: the replay buttons at the bottom left and the timeline under your life points."
         ],
         "comoSeUsa": [
           "Top left you'll find the menu, the exit and your opponent's life points; bottom left, ⚙ and what you rarely use. Bottom right, your life points, Undo and the steps, right under your thumb.",
@@ -47,7 +49,7 @@
           "With your phone sideways, the “Surrender” confirmation opened squashed: now it can be read and tapped."
         ],
         "ojo": [
-          "While reviewing a saved combo, the table stays as it is with the phone upright."
+          "In a duel's replay with your phone sideways, speed is in the ⋯ menu (it doesn't fit next to the buttons in the column)."
         ]
       }
     },
