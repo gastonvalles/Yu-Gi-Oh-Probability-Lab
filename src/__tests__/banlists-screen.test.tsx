@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import '@testing-library/jest-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { banlistsOf, type Banlist } from '../app/banlists'
+import { banlistsOf, isUpcoming, type Banlist } from '../app/banlists'
 import { cardSmallImageUrl } from '../app/card-prices'
 import { setMetaRegion, useMetaRegion } from '../app/use-meta-region'
 import { BanlistsScreen } from '../components/banlists/BanlistsScreen'
@@ -15,7 +15,7 @@ function TierListsRegion() {
 }
 
 // El arte real lee el store (el aviso de la banlist): acá sólo importa qué carta es, y se anota cada vez que se dibuja una.
-const { fetchCardsByIds, drawnArt, injected } = vi.hoisted(() => ({ fetchCardsByIds: vi.fn(), drawnArt: [] as Array<string | null>, injected: { tcg: null as Banlist[] | null, ocg: null as Banlist[] | null } }))
+const { fetchCardsByIds, drawnArt, injected } = vi.hoisted(() => ({ fetchCardsByIds: vi.fn(), drawnArt: [] as Array<string | null>, injected: { tcg: null as Banlist[] | null } }))
 
 // «Hoy» es el 17 de octubre de 2026 (la lista del 19 todavía no rige); y una prueba puede reemplazar las listas del TCG por otras armadas a mano.
 vi.mock('../app/banlists', async (importOriginal) => {
@@ -23,7 +23,7 @@ vi.mock('../app/banlists', async (importOriginal) => {
 
   return {
     ...original,
-    banlistsOf: (region: 'tcg' | 'ocg') => injected[region] ?? original.banlistsOf(region),
+    banlistsOf: (region: 'tcg' | 'ocg') => (region === 'tcg' && injected.tcg) || original.banlistsOf(region),
     isUpcoming: (list: Banlist) => original.isUpcoming(list, '2026-10-17'),
   }
 })
@@ -42,7 +42,6 @@ vi.mock('../ygoprodeck', async (importOriginal) => ({ ...(await importOriginal<t
 beforeEach(() => {
   drawnArt.length = 0
   injected.tcg = null
-  injected.ocg = null
   setMetaRegion('tcg')
   fetchCardsByIds.mockReset()
   fetchCardsByIds.mockResolvedValue([])
@@ -136,16 +135,17 @@ describe('la pantalla de banlists', () => {
   })
 
   it('cambiar de región muestra las listas del OCG y vuelve a la más nueva', () => {
-    // Las del OCG, hasta la de octubre de 2026: una lista anunciada después no cambia la prueba.
-    injected.ocg = banlistsOf('ocg').filter((entry) => entry.date <= '2026-10-01')
     render(<BanlistsScreen />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Lista anterior' }))
     fireEvent.change(screen.getByRole('combobox', { name: 'Región: TCG' }), { target: { value: 'ocg' } })
 
+    // La más nueva sale de los datos (la sincronización diaria suma las listas anunciadas): es la primera opción, con su rótulo.
+    const [newest] = within(picker()).getAllByRole('option')
+
     expect(screen.getByRole('combobox', { name: 'Región: OCG' })).toHaveDisplayValue('OCG')
-    expect(screen.getByRole('combobox', { name: 'Elegir la lista' })).toHaveDisplayValue('1 de octubre de 2026')
-    expect(screen.getByText('Vigente')).toBeInTheDocument()
+    expect(picker()).toHaveDisplayValue(newest!.textContent!)
+    expect(screen.getByText(isUpcoming(banlistsOf('ocg')[0]!) ? 'Próxima' : 'Vigente')).toBeInTheDocument()
   })
 
   it('un link a una lista (el del buscador de la app) la abre en su región; elegir otra suelta el link', () => {
