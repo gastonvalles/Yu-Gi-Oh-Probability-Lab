@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 
-import { assetUrlsOf, pageLeaving, refreshAssets } from '../../app/asset-recovery'
+import { assetUrlsOf, pageLeaving, refreshAssets, untilStaying } from '../../app/asset-recovery'
 import { loadFinderDecks } from '../shell/finder-decks-loader'
 
 /**
@@ -58,15 +58,17 @@ function writeFlag(on: boolean): void {
  * como "inmutable" y una recarga común lo reusaría (ver public/recover.js). Si falló porque la página se está yendo (`pageLeaving`), no hace nada.
  */
 export function orReload<T>(load: () => Promise<T>): () => Promise<T> {
-  return async () => {
+  const attempt = async (): Promise<T> => {
     try {
       const loaded = await load()
       writeFlag(false)
       return loaded
     } catch (error) {
-      // La página se está yendo (una recarga a mitad de la carga): la navegación ya trae todo de nuevo. Ni se marca ni se recarga otra vez.
+      // La página se está yendo (una recarga a mitad de la carga): la navegación ya trae todo de nuevo. Ni se marca ni se recarga otra vez. Si al final no se fue
+      // (una navegación cancelada), se vuelve a intentar desde el principio: la pantalla no queda cargando para siempre.
       if (pageLeaving()) {
-        return new Promise<T>(() => {})
+        await untilStaying()
+        return attempt()
       }
       if (readFlag()) {
         throw error
@@ -79,6 +81,8 @@ export function orReload<T>(load: () => Promise<T>): () => Promise<T> {
       return new Promise<T>(() => {})
     }
   }
+
+  return attempt
 }
 
 export const LazyInicioScreen = lazy(orReload(() => loaders.inicio().then((m) => ({ default: m.InicioScreen }))))

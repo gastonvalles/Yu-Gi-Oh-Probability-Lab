@@ -48,3 +48,16 @@ if (typeof window !== 'undefined') {
 export function pageLeaving(now: number = Date.now()): boolean {
   return leavingAt > 0 && now - leavingAt < LEAVING_MS
 }
+
+/** Espera a que la página deje de estar «yéndose»: vuelve (`pageshow`) o pasan los 10 s. Si de verdad se fue, no termina nunca (y no importa). */
+export function untilStaying(): Promise<void> {
+  return new Promise((resolve) => {
+    const left = Math.max(0, leavingAt + LEAVING_MS - Date.now())
+    const done = () => {
+      window.removeEventListener('pageshow', done)
+      resolve()
+    }
+    window.addEventListener('pageshow', done)
+    setTimeout(done, left)
+  })
+}
