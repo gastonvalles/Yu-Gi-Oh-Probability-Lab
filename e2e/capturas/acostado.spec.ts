@@ -72,7 +72,7 @@ for (const view of ['3d', '2d'] as const)
       await page.waitForTimeout(1_500)
       await page.screenshot({ path: info.outputPath('2-carta.jpg'), type: 'jpeg', quality: 55 })
       // Invocar: si pide la casilla, la tira de «elegir» va sobre tu mano.
-      const summon = page.getByRole('button', { name: 'Invocar', exact: true })
+      const summon = page.getByRole('menuitem', { name: 'Invocación Normal' }).or(page.getByText('Invocar', { exact: true })).first()
       if (await summon.isVisible().catch(() => false)) {
         await summon.click({ force: true })
         await page.waitForTimeout(1_500)
