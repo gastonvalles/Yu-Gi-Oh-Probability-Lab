@@ -543,6 +543,9 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
         await expect(sheet, 'cerrar el visor vuelve a la ficha').toHaveAttribute('data-sheet', 'closed')
         // Abierta («detalle»): los botones no se mueven, ni al final ni en el pase (se muestrea cada cuadro); con un efecto larguísimo, se desplaza el texto y la fila queda dentro de la pantalla.
         const rowBefore = (await boxOf(page, '[data-auto-panel] [role=menu]'))!
+        // Si se mueven, el mensaje dice dónde estaba la pantalla (#77: en el iPhone con las barras de Safari la fila pasaba de 744 a 607).
+        const screenNow = () => page.evaluate(() => ({ ih: innerHeight, vv: Math.round(visualViewport?.height ?? 0), vt: Math.round(visualViewport?.offsetTop ?? 0), sy: scrollY, ch: document.documentElement.clientHeight, sheet: Math.round(document.querySelector('[data-auto-panel][data-sheet]')?.getBoundingClientRect().bottom ?? -1), menus: Array.from(document.querySelectorAll('[data-auto-panel] [role=menu]')).filter((node) => node.getClientRects().length).map((node) => Math.round(node.getBoundingClientRect().top)) }))
+        const screenBefore = await screenNow()
         const watchRow = () => page.evaluate(() => {
           const seen = { top: [Infinity, -Infinity], bottom: -Infinity, vh: window.innerHeight }
           const w = window as unknown as { __row: typeof seen; __rowRaf: number }
@@ -564,7 +567,12 @@ test.describe('duelo automático (donde están el núcleo y /auto-data: el sitio
         await watchRow()
         await press(sheet.getByRole('button', { name: 'Ver el detalle' }), isMobile)
         await expect(sheet).toHaveAttribute('data-sheet', 'open')
-        await expect.poll(async () => (await boxOf(page, '[data-auto-panel] [role=menu]'))!.y, { message: 'los botones no se mueven al abrirla' }).toBe(rowBefore.y)
+        await expect
+          .poll(async () => (await boxOf(page, '[data-auto-panel] [role=menu]'))!.y, { message: `los botones no se mueven al abrirla (antes ${JSON.stringify({ row: rowBefore.y, ...screenBefore })})` })
+          .toBe(rowBefore.y)
+          .catch(async (error: Error) => {
+            throw new Error(`${error.message}\nahora: ${JSON.stringify(await screenNow())}`)
+          })
         const opening = await readRow()
         expect(opening.top[1]! - opening.top[0]!, 'la fila de botones, quieta en el pase al abrir').toBeLessThanOrEqual(0.5)
         expect(opening.bottom, 'la fila de botones, dentro de la pantalla en el pase al abrir').toBeLessThanOrEqual(opening.vh)
