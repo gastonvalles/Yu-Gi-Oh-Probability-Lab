@@ -21,11 +21,11 @@
 ["SDBE-EN010","Common","Unlimited",0.11,71235,77901552,"Hieratic Dragon of Tefnuit"],
 ["SDBE-EN011","Common","1st Edition",0.32,71236,15960641,"Mirage Dragon"],
 ["SDBE-EN011","Common","Unlimited",0.18,71236,15960641,"Mirage Dragon"],
-["SDBE-EN012","Common","1st Edition",0.18,71237,20277376,"Divine Dragon Apocralyph"],
+["SDBE-EN012","Common","1st Edition",0.2,71237,20277376,"Divine Dragon Apocralyph"],
 ["SDBE-EN012","Common","Unlimited",0.11,71237,20277376,"Divine Dragon Apocralyph"],
 ["SDBE-EN013","Common","1st Edition",0.41,71238,79814787,"The White Stone of Legend"],
 ["SDBE-EN013","Common","Unlimited",0.2,71238,79814787,"The White Stone of Legend"],
-["SDBE-EN014","Common","1st Edition",0.23,71239,34627841,"Kaibaman"],
+["SDBE-EN014","Common","1st Edition",0.25,71239,34627841,"Kaibaman"],
 ["SDBE-EN014","Common","Unlimited",0.2,71239,34627841,"Kaibaman"],
 ["SDBE-EN015","Common","1st Edition",0.16,71240,66337215,"Herald of Creation"],
 ["SDBE-EN015","Common","Unlimited",0.15,71240,66337215,"Herald of Creation"],
@@ -49,8 +49,8 @@
 ["SDBE-EN024","Common","Unlimited",0.24,71249,38120068,"Trade-In"],
 ["SDBE-EN025","Common","1st Edition",0.97,71250,39701395,"Cards of Consonance"],
 ["SDBE-EN025","Common","Unlimited",0.69,71250,39701395,"Cards of Consonance"],
-["SDBE-EN026","Common","1st Edition",0.18,71251,18756904,"White Elephant's Gift"],
-["SDBE-EN026","Common","Unlimited",0.08,71251,18756904,"White Elephant's Gift"],
+["SDBE-EN026","Common","1st Edition",0.23,71251,18756904,"White Elephant's Gift"],
+["SDBE-EN026","Common","Unlimited",0.09,71251,18756904,"White Elephant's Gift"],
 ["SDBE-EN027","Common","1st Edition",0.2,71252,2295440,"One for One"],
 ["SDBE-EN027","Common","Unlimited",0.3,71252,2295440,"One for One"],
 ["SDBE-EN028","Common","1st Edition",0.49,71253,83764719,"Monster Reborn"],
@@ -78,5 +78,5 @@
 ["SDBE-EN039","Common","1st Edition",0.68,71264,82382815,"Champion's Vigilance"],
 ["SDBE-EN039","Common","Unlimited",0.1,71264,82382815,"Champion's Vigilance"],
 ["SDBE-EN040","Ultra Rare","1st Edition",0.45,71265,40908371,"Azure-Eyes Silver Dragon"],
-["SDBE-EN040","Ultra Rare","Unlimited",0.25,71265,40908371,"Azure-Eyes Silver Dragon"]
+["SDBE-EN040","Ultra Rare","Unlimited",0.24,71265,40908371,"Azure-Eyes Silver Dragon"]
 ]
