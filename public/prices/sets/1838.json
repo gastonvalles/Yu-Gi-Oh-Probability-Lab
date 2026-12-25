@@ -6,9 +6,9 @@
 ["DPRP-EN005","Super Rare","1st Edition",10.89,122944,44968459,"Silent Burning"],
 ["DPRP-EN006","Super Rare","1st Edition",1.45,122945,80352158,"Magnet Reverse"],
 ["DPRP-EN007","Super Rare","1st Edition",2.83,122946,17841166,"Magnet Force"],
-["DPRP-EN008","Ultra Rare","1st Edition",0.43,122947,43845801,"Neutron Blast"],
+["DPRP-EN008","Ultra Rare","1st Edition",0.57,122947,43845801,"Neutron Blast"],
 ["DPRP-EN009","Ultra Rare","1st Edition",0.56,122948,39238953,"Lullaby of Obedience"],
-["DPRP-EN010","Super Rare","1st Edition",0.86,122949,80230510,"Tribute Burial"],
+["DPRP-EN010","Super Rare","1st Edition",0.85,122949,80230510,"Tribute Burial"],
 ["DPRP-EN011","Ultra Rare","1st Edition",5.67,122950,16625614,"Dark Sanctuary"],
 ["DPRP-EN012","Rare","1st Edition",1.15,122951,62873545,"Dragon Master Knight"],
 ["DPRP-EN013","Rare","1st Edition",1.39,122952,40737112,"Dark Magician of Chaos"],
@@ -28,7 +28,7 @@
 ["DPRP-EN027","Rare","1st Edition",0.44,122966,25119460,"YZ-Tank Dragon"],
 ["DPRP-EN028","Rare","1st Edition",0.48,122967,71490127,"Dragon's Mirror"],
 ["DPRP-EN029","Rare","1st Edition",0.33,122968,41620959,"Dragon Shrine"],
-["DPRP-EN030","Super Rare","1st Edition",0.73,122969,87025064,"Silver's Cry"],
+["DPRP-EN030","Super Rare","1st Edition",0.75,122969,87025064,"Silver's Cry"],
 ["DPRP-EN031","Rare","1st Edition",0.22,122970,13513663,"Castle of Dragon Souls"],
 ["DPRP-EN032","Common","1st Edition",0.21,122971,76052811,"Helpoemer"],
 ["DPRP-EN033","Rare","1st Edition",0.33,122972,26905245,"Metal Reflect Slime"],
@@ -44,5 +44,5 @@
 ["DPRP-EN043","Common","1st Edition",0.25,122982,67287533,"Spirit Message \"N\""],
 ["DPRP-EN044","Common","1st Edition",0.28,122983,94772232,"Spirit Message \"A\""],
 ["DPRP-EN045","Common","1st Edition",0.23,122984,30170981,"Spirit Message \"L\""],
-["DPRP-EN046","Rare","1st Edition",3.36,122985,63519819,"Thousand-Eyes Restrict"]
+["DPRP-EN046","Rare","1st Edition",3.33,122985,63519819,"Thousand-Eyes Restrict"]
 ]

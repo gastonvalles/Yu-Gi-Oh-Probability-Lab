@@ -13,7 +13,7 @@
 ["SR13-EN012","Common","1st Edition",0.1,454825,5498296,"Scarr, Scout of Dark World"],
 ["SR13-EN013","Common","1st Edition",0.12,454828,25847467,"Kahkki, Guerilla of Dark World"],
 ["SR13-EN014","Common","1st Edition",0.13,454831,51232472,"Gren, Tactician of Dark World"],
-["SR13-EN015","Common","1st Edition",0.18,454833,7623640,"Ceruli, Guru of Dark World"],
+["SR13-EN015","Common","1st Edition",0.19,454833,7623640,"Ceruli, Guru of Dark World"],
 ["SR13-EN016","Common","1st Edition",0.1,454834,7459013,"Zure, Knight of Dark World"],
 ["SR13-EN017","Common","1st Edition",0.06,454837,60606759,"Renge, Gatekeeper of Dark World"],
 ["SR13-EN018","Common","1st Edition",0.13,454839,43316238,"Danger! Bigfoot!"],
@@ -24,8 +24,8 @@
 ["SR13-EN023","Common","1st Edition",0.19,454850,47217354,"Fabled Raven"],
 ["SR13-EN024","Common","1st Edition",0.13,454851,60990740,"Absolute King Back Jack"],
 ["SR13-EN025","Ultra Rare","1st Edition",0.2,454860,30284022,"Dark World Puppetry"],
-["SR13-EN026","Ultra Rare","1st Edition",0.2,454861,76672730,"Dark World Archives"],
-["SR13-EN027","Common","1st Edition",0.39,454862,74117290,"Dark World Dealings"],
+["SR13-EN026","Ultra Rare","1st Edition",0.19,454861,76672730,"Dark World Archives"],
+["SR13-EN027","Common","1st Edition",0.4,454862,74117290,"Dark World Dealings"],
 ["SR13-EN028","Common","1st Edition",0.08,454863,85325774,"Charge Into a Dark World"],
 ["SR13-EN029","Common","1st Edition",0.08,454864,93431518,"Gateway to Dark World"],
 ["SR13-EN030","Common","1st Edition",0.11,454865,93554166,"Dark World Lightning"],
@@ -43,5 +43,5 @@
 ["SR13-EN042","Ultra Rare","1st Edition",0.17,454879,65956182,"Dark World Accession"],
 ["SR13-EN043","Common","1st Edition",0.18,454880,34230233,"Grapha, Dragon Lord of Dark World"],
 ["SR13-EN044","Common","1st Edition",0.25,454881,60228941,"Snoww, Unlight of Dark World"],
-["SR13-EN045","Common","1st Edition",0.25,454882,33017655,"The Gates of Dark World"]
+["SR13-EN045","Common","1st Edition",0.24,454882,33017655,"The Gates of Dark World"]
 ]

@@ -21,7 +21,7 @@
 ["SDCR-EN009","Common","Unlimited",0.06,79491,39439590,"Cyber Dinosaur"],
 ["SDCR-EN010","Common","1st Edition",0.22,79492,33093439,"Cyber Eltanin"],
 ["SDCR-EN010","Common","Unlimited",0.13,79492,33093439,"Cyber Eltanin"],
-["SDCR-EN011","Common","1st Edition",0.28,79493,67159705,"Armored Cybern"],
+["SDCR-EN011","Common","1st Edition",0.29,79493,67159705,"Armored Cybern"],
 ["SDCR-EN011","Common","Unlimited",0.11,79493,67159705,"Armored Cybern"],
 ["SDCR-EN012","Common","1st Edition",0.4,79494,50400231,"Satellite Cannon"],
 ["SDCR-EN012","Common","Unlimited",0.38,79494,50400231,"Satellite Cannon"],
@@ -65,7 +65,7 @@
 ["SDCR-EN031","Common","Unlimited",0.21,79513,47594192,"Three of a Kind"],
 ["SDCR-EN032","Common","1st Edition",3.67,79514,59616123,"Trap Stun"],
 ["SDCR-EN032","Common","Unlimited",3.44,79514,59616123,"Trap Stun"],
-["SDCR-EN033","Common","1st Edition",10.14,79515,70342110,"Dimensional Prison"],
+["SDCR-EN033","Common","1st Edition",10.13,79515,70342110,"Dimensional Prison"],
 ["SDCR-EN033","Common","Unlimited",9.62,79515,70342110,"Dimensional Prison"],
 ["SDCR-EN034","Common","1st Edition",0.25,79516,1224927,"Malevolent Catastrophe"],
 ["SDCR-EN034","Common","Unlimited",0.2,79516,1224927,"Malevolent Catastrophe"],
@@ -73,8 +73,8 @@
 ["SDCR-EN035","Common","Unlimited",0.36,79517,12607053,"Waboku"],
 ["SDCR-EN036","Common","1st Edition",0.19,79518,97077563,"Call of the Haunted"],
 ["SDCR-EN036","Common","Unlimited",0.18,79518,97077563,"Call of the Haunted"],
-["SDCR-EN037","Ultra Rare","1st Edition",0.93,79519,74157028,"Cyber Twin Dragon"],
+["SDCR-EN037","Ultra Rare","1st Edition",0.92,79519,74157028,"Cyber Twin Dragon"],
 ["SDCR-EN037","Ultra Rare","Unlimited",0.56,79519,74157028,"Cyber Twin Dragon"],
 ["SDCR-EN038","Ultra Rare","1st Edition",2.29,79520,58069384,"Cyber Dragon Nova"],
-["SDCR-EN038","Ultra Rare","Unlimited",2.21,79520,58069384,"Cyber Dragon Nova"]
+["SDCR-EN038","Ultra Rare","Unlimited",2.19,79520,58069384,"Cyber Dragon Nova"]
 ]
