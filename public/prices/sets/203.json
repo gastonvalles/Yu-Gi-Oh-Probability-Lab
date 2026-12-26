@@ -1,5 +1,5 @@
 [
-["EXVC-EN000","Super Rare","1st Edition",1.64,40026,10028593,"Reborn Tengu"],
+["EXVC-EN000","Super Rare","1st Edition",1.61,40026,10028593,"Reborn Tengu"],
 ["EXVC-EN000","Super Rare","Unlimited",1.35,40026,10028593,"Reborn Tengu"],
 ["EXVC-EN001","Rare","1st Edition",1.8,40027,78922939,"Junk Servant"],
 ["EXVC-EN001","Rare","Unlimited",1.29,40027,78922939,"Junk Servant"],
@@ -12,7 +12,7 @@
 ["EXVC-EN005","Secret Rare","1st Edition",5.68,40031,14198496,"Mystic Piper"],
 ["EXVC-EN005","Secret Rare","Unlimited",2.55,40031,14198496,"Mystic Piper"],
 ["EXVC-EN006","Common","1st Edition",0.19,40032,40583194,"Force Resonator"],
-["EXVC-EN006","Common","Unlimited",0.16,40032,40583194,"Force Resonator"],
+["EXVC-EN006","Common","Unlimited",0.18,40032,40583194,"Force Resonator"],
 ["EXVC-EN007","Common","1st Edition",0.18,40033,77087109,"Clock Resonator"],
 ["EXVC-EN007","Common","Unlimited",0.24,40033,77087109,"Clock Resonator"],
 ["EXVC-EN008","Super Rare","1st Edition",2.12,40034,3072808,"Blackwing - Hillen the Tengu-wind"],
@@ -219,7 +219,7 @@
 ["EXVC-EN097","Secret Rare","Unlimited",1.98,40123,64550682,"Scrap Orthros"],
 ["EXVC-EN098","Super Rare","1st Edition",0.81,40124,37349495,"Naturia Eggplant"],
 ["EXVC-EN098","Super Rare","Unlimited",0.62,40124,37349495,"Naturia Eggplant"],
-["EXVC-EN099","Secret Rare","1st Edition",7.19,40125,98884569,"Blue Rose Dragon"],
+["EXVC-EN099","Secret Rare","1st Edition",7.03,40125,98884569,"Blue Rose Dragon"],
 ["EXVC-EN099","Secret Rare","Unlimited",5.45,40125,98884569,"Blue Rose Dragon"],
 ["EXVC-ENSP1","Ultra Rare","Limited",2.54,81003,10028593,"Reborn Tengu"]
 ]

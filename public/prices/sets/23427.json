@@ -1,12 +1,12 @@
 [
-["OP24-EN001","Ultimate Rare","Unlimited",18.96,538688,22850702,"Chaos Angel"],
+["OP24-EN001","Ultimate Rare","Unlimited",18.92,538688,22850702,"Chaos Angel"],
 ["OP24-EN002","Ultimate Rare","Unlimited",8.65,538689,28168628,"Rock of the Vanquisher"],
-["OP24-EN003","Ultimate Rare","Unlimited",16.73,538690,18144507,"Harpie's Feather Duster"],
-["OP24-EN004","Super Rare","Unlimited",2.59,538693,83986578,"King Tiger Wanghu"],
-["OP24-EN005","Super Rare","Unlimited",5.9,538694,26236560,"Unchained Twins - Aruha"],
-["OP24-EN006","Super Rare","Unlimited",1.62,538695,37629703,"Labrynth Chandraglier"],
+["OP24-EN003","Ultimate Rare","Unlimited",16.64,538690,18144507,"Harpie's Feather Duster"],
+["OP24-EN004","Super Rare","Unlimited",2.58,538693,83986578,"King Tiger Wanghu"],
+["OP24-EN005","Super Rare","Unlimited",5.77,538694,26236560,"Unchained Twins - Aruha"],
+["OP24-EN006","Super Rare","Unlimited",1.61,538695,37629703,"Labrynth Chandraglier"],
 ["OP24-EN007","Super Rare","Unlimited",0.24,538696,92565383,"Cornfield Coatl"],
-["OP24-EN008","Super Rare","Unlimited",1.23,538697,41165831,"Unchained Soul of Sharvara"],
+["OP24-EN008","Super Rare","Unlimited",1.27,538697,41165831,"Unchained Soul of Sharvara"],
 ["OP24-EN009","Super Rare","Unlimited",2.02,538698,79559912,"D/D/D Wave High King Caesar"],
 ["OP24-EN010","Super Rare","Unlimited",0.23,538699,21347668,"Purrely Sleepy Memory"],
 ["OP24-EN011","Super Rare","Unlimited",0.35,538700,63086455,"Terrors of the Overroot"],
@@ -25,5 +25,5 @@
 ["OP24-EN024","Common","Unlimited",0.28,538716,50692511,"Raidraptor - Call"],
 ["OP24-EN025","Common","Unlimited",0.22,538717,57160136,"Cynet Mining"],
 ["OP24-EN026","Common","Unlimited",0.14,538718,36183881,"Majespecter Tornado"],
-["OP24-EN027","Common","Unlimited",0.08,538719,2572890,"Majespecter Tempest"]
+["OP24-EN027","Common","Unlimited",0.1,538719,2572890,"Majespecter Tempest"]
 ]
