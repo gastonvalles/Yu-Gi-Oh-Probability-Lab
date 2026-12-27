@@ -23,7 +23,7 @@
 ["DPBC-EN022","Common","1st Edition",0.16,99982,423705,"Gearfried the Iron Knight"],
 ["DPBC-EN023","Common","1st Edition",0.22,99983,30860696,"Rocket Warrior"],
 ["DPBC-EN024","Common","1st Edition",0.55,99985,71625222,"Time Wizard"],
-["DPBC-EN025","Rare","1st Edition",0.39,99986,81439173,"Foolish Burial"],
+["DPBC-EN025","Rare","1st Edition",0.38,99986,81439173,"Foolish Burial"],
 ["DPBC-EN026","Common","1st Edition",0.17,99987,91512835,"Insect Queen"],
 ["DPBC-EN027","Rare","1st Edition",0.63,99988,77585513,"Jinzo"],
 ["DPBC-EN028","Common","1st Edition",0.18,99989,3643300,"The Legendary Fisherman"],
@@ -41,9 +41,9 @@
 ["DPBC-EN040","Common","1st Edition",0.33,100001,77778835,"Hysteric Party"],
 ["DPBC-EN041","Rare","1st Edition",0.26,100002,81480461,"Barrel Dragon"],
 ["DPBC-EN042","Common","1st Edition",0.25,100003,26302522,"Blast Sphere"],
-["DPBC-EN043","Common","1st Edition",6.68,100004,53183600,"Blue-Eyes Toon Dragon"],
+["DPBC-EN043","Common","1st Edition",7,100004,53183600,"Blue-Eyes Toon Dragon"],
 ["DPBC-EN044","Common","1st Edition",1.89,100005,90960358,"Toon Dark Magician Girl"],
-["DPBC-EN045","Common","1st Edition",0.88,100006,42386471,"Toon Gemini Elf"],
+["DPBC-EN045","Common","1st Edition",0.9,100006,42386471,"Toon Gemini Elf"],
 ["DPBC-EN046","Common","1st Edition",0.25,100007,15259703,"Toon World"],
 ["DPBC-EN047","Rare","1st Edition",4.12,100008,89997728,"Toon Table of Contents"]
 ]

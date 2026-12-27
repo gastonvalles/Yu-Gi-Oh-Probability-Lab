@@ -13,7 +13,7 @@
 ["DEM3-EN012","Common","Unlimited",4,217869,53129443,"Dark Hole"],
 ["DEM3-EN013","Common","Unlimited",3.05,217872,34016756,"Riryoku"],
 ["DEM3-EN014","Common","Unlimited",7.5,217873,58775978,"Nightmare's Steelcage"],
-["DEM3-EN015","Common","Unlimited",7.5,217875,67775894,"Wonder Wand"],
+["DEM3-EN015","Common","Unlimited",null,217875,67775894,"Wonder Wand"],
 ["DEM3-EN016","Common","Unlimited",null,217877,88610708,"Bashing Shield"],
 ["DEM3-EN017","Common","Unlimited",null,217878,44095762,"Mirror Force"],
 ["DEM3-EN018","Common","Unlimited",3.03,217879,37576645,"Reckless Greed"],

@@ -12,7 +12,7 @@
 ["GENF-EN005","Rare","1st Edition",0.28,48024,51254277,"Big Jaws"],
 ["GENF-EN005","Rare","Unlimited",0.22,48024,51254277,"Big Jaws"],
 ["GENF-EN006","Common","1st Edition",0.13,48025,98649372,"Skull Kraken"],
-["GENF-EN006","Common","Unlimited",0.07,48025,98649372,"Skull Kraken"],
+["GENF-EN006","Common","Unlimited",0.08,48025,98649372,"Skull Kraken"],
 ["GENF-EN007","Common","1st Edition",0.32,48026,24137081,"Drill Barnacle"],
 ["GENF-EN007","Common","Unlimited",0.17,48026,24137081,"Drill Barnacle"],
 ["GENF-EN008","Rare","1st Edition",0.32,48027,50532786,"Jawsman"],
@@ -141,7 +141,7 @@
 ["GENF-EN062","Common","Unlimited",0.18,48081,52263685,"Peeking Goblin"],
 ["GENF-EN063","Common","1st Edition",0.17,48082,99657399,"Asleep at the Switch"],
 ["GENF-EN063","Common","Unlimited",0.08,48082,99657399,"Asleep at the Switch"],
-["GENF-EN064","Common","1st Edition",0.4,48083,25642998,"Poseidon Wave"],
+["GENF-EN064","Common","1st Edition",0.37,48083,25642998,"Poseidon Wave"],
 ["GENF-EN064","Common","Unlimited",0.26,48083,25642998,"Poseidon Wave"],
 ["GENF-EN065","Common","1st Edition",0.16,48084,52140003,"Explosive Urchin"],
 ["GENF-EN065","Common","Unlimited",0.13,48084,52140003,"Explosive Urchin"],
@@ -222,6 +222,6 @@
 ["GENF-EN099","Secret Rare","1st Edition",23.34,48118,37926346,"Steelswarm Roach"],
 ["GENF-EN099","Secret Rare","Unlimited",11.78,48118,37926346,"Steelswarm Roach"],
 ["GENF-ENSE1","Super Rare","Limited",12.82,60104,40854197,"Elemental HERO Absolute Zero"],
-["GENF-ENSE2","Super Rare","Limited",0.67,60105,11747708,"Spore"],
+["GENF-ENSE2","Super Rare","Limited",0.68,60105,11747708,"Spore"],
 ["GENF-ENSP1","Ultra Rare","Limited",0.63,79811,96457619,"Xyz Veil"]
 ]

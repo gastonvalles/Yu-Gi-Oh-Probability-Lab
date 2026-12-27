@@ -1,7 +1,7 @@
 [
 ["HSRD-EN001","Super Rare","1st Edition",1.05,105998,81275020,"Speedroid Terrortop"],
 ["HSRD-EN002","Common","1st Edition",0.28,105999,27660735,"Speedroid Tri-Eyed Dice"],
-["HSRD-EN003","Common","1st Edition",0.25,106000,53054833,"Speedroid Double Yoyo"],
+["HSRD-EN003","Common","1st Edition",0.2,106000,53054833,"Speedroid Double Yoyo"],
 ["HSRD-EN004","Rare","1st Edition",0.46,106001,80559548,"Speedroid Razorang"],
 ["HSRD-EN005","Common","1st Edition",0.52,106002,16947147,"Speedroid Menko"],
 ["HSRD-EN006","Super Rare","1st Edition",1.4,106003,53932291,"Speedroid Taketomborg"],
@@ -24,7 +24,7 @@
 ["HSRD-EN023","Common","1st Edition",1.26,106020,70902743,"Red Dragon Archfiend"],
 ["HSRD-EN024","Rare","1st Edition",0.48,106021,97489701,"Red Nova Dragon"],
 ["HSRD-EN025","Common","1st Edition",0.22,106022,23008320,"Resonator Call"],
-["HSRD-EN026","Common","1st Edition",0.33,106023,2542230,"Red Cocoon"],
+["HSRD-EN026","Common","1st Edition",0.34,106023,2542230,"Red Cocoon"],
 ["HSRD-EN027","Rare","1st Edition",0.29,106024,41197012,"Red Carpet"],
 ["HSRD-EN028","Rare","1st Edition",0.53,106025,49036338,"PSY-Frame Driver"],
 ["HSRD-EN029","Common","1st Edition",0.32,106026,75425043,"PSY-Framegear Alpha"],
@@ -56,7 +56,7 @@
 ["HSRD-EN055","Common","1st Edition",0.21,106052,32180819,"Psychokinesis"],
 ["HSRD-EN056","Rare","1st Edition",0.55,106053,98645731,"Pot of Duality"],
 ["HSRD-EN057","Common","1st Edition",0.14,106054,64107820,"Future Glow"],
-["HSRD-EN058","Common","1st Edition",0.17,106055,94192409,"Compulsory Evacuation Device"],
+["HSRD-EN058","Common","1st Edition",0.19,106055,94192409,"Compulsory Evacuation Device"],
 ["HSRD-EN059","Common","1st Edition",0.09,106056,97705809,"Supercharge"],
 ["HSRD-EN060","Common","1st Edition",0.31,106057,82633308,"Psychic Overload"]
 ]
