@@ -1,17 +1,20 @@
 name: QA en celulares
 
-# El smoke de sólo lectura contra el sitio PUBLICADO (`npm run test:prod:celular`) en cuatro celulares: el de siempre (Chromium, 390×844), un iPhone en
-# WebKit (el motor de Safari), un iPhone SE (WebKit, 375 px) y un Android de 360 px. Igual que el smoke: nunca crea salas ni envía formularios.
-# Corre a mano (Actions › «QA en celulares» › Run workflow) y en las PR que tocan las pruebas de producción o su config. No abre issues: el resultado es
-# el de la corrida, con trazas y capturas de lo que falló en el artefacto.
-# A mano se puede probar el build de la rama elegida en vez del sitio publicado (`rama`: Vercel no arma previews): se construye con los datos del duelo
-# automático y lo sirve `scripts/servir-dist.mjs` en esta máquina. Y `filtro` corre sólo las pruebas cuyo nombre lo contiene (`--grep`).
-# Con `rama`, las de «sin conexión» no dicen nada: sin https ni relay, WebKit rechaza los módulos del service worker y Online no se arma igual que publicado.
+# El smoke de sólo lectura (`npm run test:prod:celular`) en cuatro celulares: el de siempre (Chromium, 390×844), un iPhone en WebKit (el motor de Safari), un iPhone SE
+# (WebKit, 375 px) y un Android de 360 px. Igual que el smoke: nunca crea salas ni envía formularios.
+# Por defecto prueba el BUILD DE LA RAMA, armado con los datos del duelo automático y servido por `scripts/servir-dist.mjs` en esta máquina (Vercel no arma previews): no toca
+# el sitio publicado. Cada celular arranca sin caché y vuelve a bajar todo, así que una corrida completa contra producción son unos 23 mil «Edge Requests» de Vercel (el plan Hobby
+# trae 1.000.000 al mes; con 58 corridas en un día se agotaron y Vercel pausó el equipo). Por eso el sitio publicado sólo se prueba a mano y a propósito (`publicado`), y la
+# revisión diaria de producción es `e2e-prod.yml`.
+# Corre a mano (Actions › «QA en celulares» › Run workflow) y en las PR que tocan las pruebas de producción o su config (siempre contra el build de la rama; no con `package.json`:
+# Dependabot lo cambia seguido). No abre issues: el resultado es el de la corrida, con trazas y capturas de lo que falló en el artefacto. `filtro` corre sólo las pruebas cuyo
+# nombre lo contiene (`--grep`).
+# Contra el build de la rama las de «sin conexión» no dicen nada: sin https ni relay, WebKit rechaza los módulos del service worker y Online no se arma igual que publicado.
 on:
   workflow_dispatch:
     inputs:
-      rama:
-        description: Probar el build de la rama elegida (no el sitio publicado)
+      publicado:
+        description: Probar el sitio PUBLICADO en vez del build de la rama (gasta unos 23 mil Edge Requests de Vercel por corrida)
         type: boolean
         default: false
       filtro:
@@ -22,7 +25,6 @@ on:
     paths:
       - 'e2e/prod/**'
       - 'playwright.prod.config.ts'
-      - 'package.json'
       - '.github/workflows/e2e-celular.yml'
 
 permissions:
@@ -60,13 +62,13 @@ jobs:
           exit 1
 
       - name: Build de la rama
-        if: ${{ inputs.rama }}
+        if: ${{ !inputs.publicado }}
         run: npm run build
         env:
           AUTO_DATA_BUILD: '1'
 
       - name: Servir el build de la rama
-        if: ${{ inputs.rama }}
+        if: ${{ !inputs.publicado }}
         run: |
           node --experimental-strip-types scripts/servir-dist.mjs 4173 &
           for i in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:4173 && break; sleep 1; done
