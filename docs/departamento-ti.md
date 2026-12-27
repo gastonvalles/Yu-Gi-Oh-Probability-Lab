@@ -70,7 +70,7 @@ lee y mueve cards;** los agentes reportan y el Jefe lo pega. `docs/roadmap.md` g
   navegadores propios (Ana y Beto, contextos de la misma prueba: nunca entra nadie de afuera), Ana coloca una Trampa, Beto activa una
   Mágica y Ana tiene que ver «Beto activó …. Podés responder con …». Al final los dos salen. El smoke y la noche lo dejan afuera.
 - **En celulares:** `npm run test:prod:celular` suma un iPhone en WebKit, un iPhone SE y un Android de 360 px; lo corre
-  `e2e-celular.yml`, a mano o en las PR que tocan `e2e/prod/`.
+  `e2e-celular.yml`, a mano o en las PR que tocan `e2e/prod/`: contra el build de la rama; el sitio publicado, sólo a mano (`publicado`: ~23 mil Edge Requests por corrida).
 - **Después de cada deploy:** `EXPECT_SHA=<commit> npm run test:prod` espera hasta 10 min a que `/build.json` (lo escribe cada
   build) sirva el commit mergeado. Una repetición por caso; si sigue rojo, card Expedite con traza y captura (`test-results/`) y,
   si falla lo crítico (portada, armador, Lab, Solo) dos veces seguidas, **el Jefe revierte el último merge** con una PR y le avisa
