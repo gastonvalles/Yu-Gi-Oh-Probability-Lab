@@ -8,10 +8,10 @@
 ["GLD4-EN007","Gold Rare","Limited",7.96,47560,33508719,"Morphing Jar"],
 ["GLD4-EN008","Common","Limited",0.24,47561,67959180,"Goddess of Whim"],
 ["GLD4-EN009","Common","Limited",0.84,47562,79575620,"Injection Fairy Lily"],
-["GLD4-EN010","Gold Rare","Limited",4.14,47563,24317029,"Gravekeeper's Spy"],
+["GLD4-EN010","Gold Rare","Limited",4.43,47563,24317029,"Gravekeeper's Spy"],
 ["GLD4-EN011","Gold Rare","Limited",3.18,47564,23205979,"Spirit Reaper"],
 ["GLD4-EN012","Gold Rare","Limited",7.94,47565,9596126,"Chaos Sorcerer"],
-["GLD4-EN013","Gold Rare","Limited",9.98,47566,72989439,"Black Luster Soldier - Envoy of the Beginning"],
+["GLD4-EN013","Gold Rare","Limited",10.07,47566,72989439,"Black Luster Soldier - Envoy of the Beginning"],
 ["GLD4-EN014","Common","Limited",0.67,47567,73891874,"White-Horned Dragon"],
 ["GLD4-EN015","Common","Limited",3.22,47568,90960358,"Toon Dark Magician Girl"],
 ["GLD4-EN016","Common","Limited",0.21,47569,49905576,"Meltiel, Sage of the Sky"],
@@ -34,7 +34,7 @@
 ["GLD4-EN033","Common","Limited",0.18,47586,56606928,"Eternal Drought"],
 ["GLD4-EN034","Common","Limited",0.46,47587,94716515,"Eradicating Aerosol"],
 ["GLD4-EN035","Common","Limited",0.3,47588,68005187,"Soul Exchange"],
-["GLD4-EN036","Common","Limited",0.39,47589,15259703,"Toon World"],
+["GLD4-EN036","Common","Limited",0.4,47589,15259703,"Toon World"],
 ["GLD4-EN037","Common","Limited",1.38,47590,74137509,"Graceful Dice"],
 ["GLD4-EN038","Common","Limited",4.51,47591,13604200,"Sage's Stone"],
 ["GLD4-EN039","Gold Rare","Limited",14.01,47592,89997728,"Toon Table of Contents"],
@@ -48,5 +48,5 @@
 ["GLD4-EN047","Gold Rare","Limited",20.66,47600,93016201,"Royal Oppression"],
 ["GLD4-EN048","Common","Limited",0.49,47601,76515293,"Xing Zhen Hu"],
 ["GLD4-EN049","Common","Limited",0.32,47602,35027493,"Deck Devastation Virus"],
-["GLD4-EN050","Gold Rare","Limited",8.84,47603,59616123,"Trap Stun"]
+["GLD4-EN050","Gold Rare","Limited",8.83,47603,59616123,"Trap Stun"]
 ]

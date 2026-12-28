@@ -1,7 +1,7 @@
 [
 ["YSKR-EN001","Common","1st Edition",0.95,77786,89631139,"Blue-Eyes White Dragon"],
-["YSKR-EN001","Common","Unlimited",0.58,77786,89631139,"Blue-Eyes White Dragon"],
-["YSKR-EN001","Ultimate Rare","1st Edition",20.14,77739,89631139,"Blue-Eyes White Dragon"],
+["YSKR-EN001","Common","Unlimited",0.57,77786,89631139,"Blue-Eyes White Dragon"],
+["YSKR-EN001","Ultimate Rare","1st Edition",20.41,77739,89631139,"Blue-Eyes White Dragon"],
 ["YSKR-EN001","Ultimate Rare","Unlimited",9.71,77739,89631139,"Blue-Eyes White Dragon"],
 ["YSKR-EN002","Common","1st Edition",0.26,77740,85639257,"Aqua Madoor"],
 ["YSKR-EN002","Common","Unlimited",0.26,77740,85639257,"Aqua Madoor"],
@@ -36,7 +36,7 @@
 ["YSKR-EN017","Common","1st Edition",0.1,77754,1434352,"Chaos Necromancer"],
 ["YSKR-EN017","Common","Unlimited",0.15,77754,1434352,"Chaos Necromancer"],
 ["YSKR-EN018","Common","1st Edition",1.04,77755,39507162,"Blade Knight"],
-["YSKR-EN018","Common","Unlimited",1.03,77755,39507162,"Blade Knight"],
+["YSKR-EN018","Common","Unlimited",1,77755,39507162,"Blade Knight"],
 ["YSKR-EN019","Common","1st Edition",1.22,77756,75830094,"Horus the Black Flame Dragon LV4"],
 ["YSKR-EN019","Common","Unlimited",0.64,77756,75830094,"Horus the Black Flame Dragon LV4"],
 ["YSKR-EN020","Common","1st Edition",1.11,77757,11224103,"Horus the Black Flame Dragon LV6"],
@@ -94,7 +94,7 @@
 ["YSKR-EN046","Common","1st Edition",1.09,77783,36361633,"Threatening Roar"],
 ["YSKR-EN046","Common","Unlimited",0.56,77783,36361633,"Threatening Roar"],
 ["YSKR-EN047","Common","1st Edition",0.25,77784,35539880,"Birthright"],
-["YSKR-EN047","Common","Unlimited",0.14,77784,35539880,"Birthright"],
+["YSKR-EN047","Common","Unlimited",0.12,77784,35539880,"Birthright"],
 ["YSKR-EN048","Common","1st Edition",0.11,77785,87106146,"Damage Gate"],
 ["YSKR-EN048","Common","Unlimited",0.08,77785,87106146,"Damage Gate"]
 ]

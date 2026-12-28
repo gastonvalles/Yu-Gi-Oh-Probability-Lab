@@ -10,7 +10,7 @@
 ["YS11-EN009","Common","1st Edition",0.14,47751,23168060,"Key Man the Key Warrior"],
 ["YS11-EN010","Common","1st Edition",0.07,47752,59563768,"Tenshin"],
 ["YS11-EN011","Common","1st Edition",0.11,47753,86952477,"Shine Knight"],
-["YS11-EN012","Common","1st Edition",0.31,47754,97017120,"Giant Rat"],
+["YS11-EN012","Common","1st Edition",0.33,47754,97017120,"Giant Rat"],
 ["YS11-EN013","Common","1st Edition",0.3,47755,95956346,"Shining Angel"],
 ["YS11-EN014","Common","1st Edition",1.1,47756,39507162,"Blade Knight"],
 ["YS11-EN015","Common","1st Edition",0.21,47757,2460565,"Marauding Captain"],
@@ -21,7 +21,7 @@
 ["YS11-EN020","Common","1st Edition",0.31,47762,5438492,"Warrior Lady of the Wasteland"],
 ["YS11-EN021","Common","1st Edition",0.06,47763,22346472,"Blustering Winds"],
 ["YS11-EN022","Common","1st Edition",0.11,47764,58441120,"Harmonic Waves"],
-["YS11-EN023","Common","1st Edition",0.12,47765,85839825,"Xyz Energy"],
+["YS11-EN023","Common","1st Edition",0.18,47765,85839825,"Xyz Energy"],
 ["YS11-EN024","Common","1st Edition",0.32,47766,5318639,"Mystical Space Typhoon"],
 ["YS11-EN025","Common","1st Edition",0.24,47767,66788016,"Fissure"],
 ["YS11-EN026","Common","1st Edition",0.23,47768,72302403,"Swords of Revealing Light"],
@@ -41,5 +41,5 @@
 ["YS11-EN040","Common","1st Edition",0.37,47782,10118318,"Reinforce Truth"],
 ["YS11-EN041","Ultra Rare","1st Edition",0.75,47783,84013237,"Number 39: Utopia"],
 ["YS11-EN042","Super Rare","1st Edition",0.76,47784,10002346,"Gachi Gachi Gantetsu"],
-["YS11-EN043","Super Rare","1st Edition",0.37,47785,47506081,"Grenosaurus"]
+["YS11-EN043","Super Rare","1st Edition",0.31,47785,47506081,"Grenosaurus"]
 ]
